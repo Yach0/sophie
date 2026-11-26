@@ -5,6 +5,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from aiogram import BaseMiddleware
+from aiogram.enums import MessageEntityType
 from aiogram.exceptions import TelegramAPIError
 from aiogram.types import Message, TelegramObject, Update
 from pymongo.errors import PyMongoError
@@ -60,7 +61,11 @@ class SpamDetectionMiddleware(BaseMiddleware):
             return
 
         try:
-            result = await asyncio.to_thread(predict_message, text)
+            entities = message.entities if message.text else message.caption_entities
+            links = tuple(
+                entity.url for entity in entities or () if entity.type == MessageEntityType.TEXT_LINK and entity.url
+            )
+            result = await asyncio.to_thread(predict_message, text, links)
             spam_prob = result["spam_probability"]
             nsfw_prob = result["nsfw_probability"]
 

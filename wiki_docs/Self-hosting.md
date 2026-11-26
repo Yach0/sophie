@@ -114,6 +114,8 @@ USSR currently ships a binary spam classifier. Sophie records its spam probabili
 NSFW probability is zero because this artifact has no NSFW output. This integration
 collects matches for group message text and captions; it does not delete messages or
 run image classification. Administrators and group-whitelisted users are exempt.
+Link-aware artifacts also receive embedded link destinations from Telegram message
+and caption entities. Classification treats URLs as text and runs locally.
 
 The artifact was trained with scikit-learn 1.8; the current dependency uses 1.9 and
 emits a version warning when loading it. The build and CI smoke checks exercise

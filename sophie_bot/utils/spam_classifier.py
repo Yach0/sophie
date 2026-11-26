@@ -3,7 +3,7 @@ from __future__ import annotations
 from functools import cache
 from hashlib import sha256
 from pathlib import Path
-from typing import Protocol, TypedDict, cast
+from typing import Protocol, TypedDict, cast, runtime_checkable
 
 import joblib
 import numpy as np
@@ -22,6 +22,11 @@ class TextClassifier(Protocol):
     def predict_proba(self, texts: list[str]) -> NDArray[np.float64]: ...
 
 
+@runtime_checkable
+class LinkedTextClassifier(Protocol):
+    def predict_proba_with_links(self, texts: list[str], links: list[tuple[str, ...]]) -> NDArray[np.float64]: ...
+
+
 class SpamPrediction(TypedDict):
     spam_probability: float
     nsfw_probability: float
@@ -33,12 +38,15 @@ def load_classifier() -> TextClassifier:
     return cast(TextClassifier, joblib.load(MODEL_PATH))
 
 
-def predict_message(text: str) -> SpamPrediction:
+def predict_message(text: str, links: tuple[str, ...] = ()) -> SpamPrediction:
     # The pinned artifact is a binary LogisticRegression pipeline, whereas USSR's
     # public predictor expects a MultiOutputClassifier and crashes on this model.
     classifier = load_classifier()
     spam_column = list(classifier.classes_).index(1)
-    probabilities = classifier.predict_proba([text])
+    if links and isinstance(classifier, LinkedTextClassifier):
+        probabilities = classifier.predict_proba_with_links([text], [links])
+    else:
+        probabilities = classifier.predict_proba([text])
     return {
         "spam_probability": float(probabilities[0, spam_column]),
         # This artifact has no NSFW classifier; do not reinterpret ham as NSFW.

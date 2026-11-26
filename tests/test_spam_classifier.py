@@ -48,10 +48,23 @@ def test_binary_artifact_and_cached_loading(
     monkeypatch.setattr(spam_classifier.joblib, "load", loader)
 
     for text in ("buy now", "/etc/passwd"):
-        result = spam_classifier.predict_message(text)
+        result = spam_classifier.predict_message(text, ("https://example.test",))
         assert result == {"spam_probability": 0.9, "nsfw_probability": 0.0}
         model.predict_proba.assert_called_with([text])
     loader.assert_called_once_with(spam_classifier.MODEL_PATH)
+
+
+def test_link_aware_artifact_receives_embed_destination(
+    monkeypatch: pytest.MonkeyPatch, classifier_cache: None
+) -> None:
+    model = MagicMock(classes_=np.array([0, 1]))
+    model.predict_proba_with_links = MagicMock(return_value=np.array([[0.2, 0.8]]))
+    monkeypatch.setattr(spam_classifier.joblib, "load", MagicMock(return_value=model))
+    links = ("https://example.test/details",)
+
+    assert spam_classifier.predict_message("view details", links)["spam_probability"] == 0.8
+    model.predict_proba_with_links.assert_called_once_with(["view details"], [links])
+    model.predict_proba.assert_not_called()
 
 
 def test_missing_artifact_raises_instead_of_returning_empty_result(
