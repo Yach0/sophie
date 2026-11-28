@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from typing import Any, cast
+from typing import Any
 
 from aiogram import BaseMiddleware
 from aiogram.dispatcher.event.bases import SkipHandler
@@ -68,7 +68,7 @@ class AntifloodEnforcerMiddleware(BaseMiddleware):
     async def _increment_flood_count(self, chat_id: int, user_id: int) -> int:
         """Increment and return user's message count."""
         key = self._get_count_key(chat_id, user_id)
-        count = await cast(Awaitable[int], self.services.redis.incr(key))
+        count = await self.services.redis.incr(key)
         # Set expiration on first increment
         if count == 1:
             await self.services.redis.expire(key, FLOOD_WINDOW_SECONDS)
