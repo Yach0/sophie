@@ -13,14 +13,14 @@ from aiogram.types import Chat
 from mistralai.client.sdk import Mistral
 from openai import AsyncOpenAI
 
-from sophie_bot.db.models.ai.ai_catalog import AICatalogModelModel, AIModelRole
+from sophie_bot.db.models.ai.ai_catalog import AICatalogModelModel, AICatalogProviderModel, AIModelRole
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.db.models.ai.ai_moderator import AIModeratorModel
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.feature_flag import FeatureFlagOverride
 from sophie_bot.modules.ai.api import catalog as catalog_api
 from sophie_bot.modules.ai.api.catalog_schemas import ModelCreate
-from sophie_bot.modules.ai.utils import transcription, transform_audio, transform_video
+from sophie_bot.modules.ai.utils import ai_catalog, transcription, transform_audio, transform_video
 from sophie_bot.modules.ai.utils.ai_catalog import bump_version, load_catalog
 from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
 from sophie_bot.modules.ai.utils.moderation import ModerationCategory, check_moderator
@@ -32,6 +32,38 @@ from tests.test_ai_media_pathways import _download, _media_message
 from tests.utils.native_catalog import select_native_models
 
 pytestmark = pytest.mark.usefixtures("native_catalog")
+
+
+async def test_provider_rotation_during_reload_invalidates_snapshot(
+    test_services: ApplicationServices, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    redis = test_services.redis
+    load_documents = ai_catalog.load_documents
+    rotated = False
+
+    async def load_during_rotation(
+        document_type: type[AICatalogProviderModel | AICatalogModelModel], query: dict | None = None
+    ) -> list[AICatalogProviderModel] | list[AICatalogModelModel]:
+        nonlocal rotated
+        if document_type is AICatalogProviderModel:
+            providers = await load_documents(AICatalogProviderModel, query)
+            if not rotated:
+                # The reader already holds the old rows when another process saves and invalidates.
+                provider = await AICatalogProviderModel.find_one(AICatalogProviderModel.name == "mistral")
+                assert provider is not None
+                provider.api_key = "offline-rotated"
+                await provider.save()
+                await bump_version(redis=redis)
+                rotated = True
+            return providers
+        return await load_documents(AICatalogModelModel, query)
+
+    monkeypatch.setattr(ai_catalog, "load_documents", load_during_rotation)
+    await bump_version(redis=redis)  # Trigger a reload of the populated fixture snapshot.
+    await ai_catalog.get_catalog(redis=redis)
+    snapshot = await ai_catalog.get_catalog(redis=redis)
+    assert snapshot.providers["mistral"].api_key == "offline-rotated"
+    assert await ai_catalog.get_catalog(redis=redis) is snapshot
 
 
 @pytest.fixture
