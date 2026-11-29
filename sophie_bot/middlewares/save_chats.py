@@ -4,7 +4,7 @@ from typing import Any, override
 import structlog
 from aiogram import BaseMiddleware
 from aiogram.enums import ChatMemberStatus, ChatType
-from aiogram.types import Chat, ChatJoinRequest, ChatMemberUpdated, Message, TelegramObject, Update, User
+from aiogram.types import CallbackQuery, Chat, ChatJoinRequest, ChatMemberUpdated, Message, TelegramObject, Update, User
 
 from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
@@ -284,6 +284,23 @@ class SaveChatsMiddleware(BaseMiddleware):
             )
 
     @staticmethod
+    async def save_callback_query(callback: CallbackQuery, context: RequestContext) -> None:
+        actor = await ChatModel.upsert_user(callback.from_user)
+        context.actor = actor
+        if callback.message is None:
+            return
+
+        chat = callback.message.chat
+        if chat.id == actor.tid:
+            event_chat = actor
+        else:
+            event_chat = await ChatModel.get_by_tid(chat.id)
+            if event_chat is None and chat.type != ChatType.PRIVATE:
+                event_chat = await ChatModel.upsert_group(chat)
+        context.event_chat = event_chat
+        context.target_chat = event_chat
+
+    @staticmethod
     async def save_from_user(data: dict[str, Any], context: RequestContext) -> None:
         if not (from_user := data.get("event_from_user")):
             return
@@ -347,7 +364,9 @@ class SaveChatsMiddleware(BaseMiddleware):
             await self.handle_message(event.edited_message, data, context)
         elif event.edited_channel_post:
             await self.handle_message(event.edited_channel_post, data, context)
-        elif any((event.callback_query, event.inline_query, event.poll_answer)):
+        elif event.callback_query:
+            await self.save_callback_query(event.callback_query, context)
+        elif event.inline_query or event.poll_answer:
             await self.save_from_user(data, context)
         elif event.chat_join_request:
             await self.save_chat_join_request(event.chat_join_request, context)
