@@ -46,6 +46,5 @@ class FeatureFlagOverride(Document):
 
     @staticmethod
     async def delete_override(feature: str, chat_tid: int | None = None) -> None:
-        override = await FeatureFlagOverride.get_override(feature, chat_tid=chat_tid)
-        if override is not None:
+        if (override := await FeatureFlagOverride.get_override(feature, chat_tid=chat_tid)) is not None:
             await override.delete()
