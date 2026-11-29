@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from functools import partial
 from typing import Literal
 from unittest.mock import AsyncMock
@@ -8,7 +9,7 @@ from unittest.mock import AsyncMock
 import httpx2
 import pytest
 from aiogram import Dispatcher
-from aiogram.types import InlineQuery, PollAnswer, Update, User
+from aiogram.types import CallbackQuery, Chat, InaccessibleMessage, InlineQuery, Message, PollAnswer, Update, User
 
 from sophie_bot.config import CONFIG
 from sophie_bot.db.models import BetaModeModel, ChatModel
@@ -127,9 +128,65 @@ async def test_forwarding_posts_serialized_update_and_closes_client(
         assert request.headers["Content-Type"] == "text/plain; charset=utf-8"
 
 
-@pytest.mark.parametrize("event_type", ("inline_query", "poll_answer"))
+@pytest.mark.parametrize("chat_mode", (CurrentMode.beta, CurrentMode.stable, None))
+async def test_callback_routes_by_its_message_chat(
+    chat_mode: CurrentMode | None,
+    db_init: object,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    user = User(id=7_650_321_002, is_bot=False, first_name="User")
+    chat = Chat(id=-1007650321002, type="supergroup", title="Group")
+    actor = await ChatModel.upsert_user(user)
+    actor_mode = CurrentMode.stable if chat_mode is CurrentMode.beta else CurrentMode.beta
+    await BetaModeModel.set_mode(actor.iid, actor_mode)
+    if chat_mode is not None:
+        group = await ChatModel.upsert_group(chat)
+        await BetaModeModel.set_mode(group.iid, chat_mode)
+    else:
+        monkeypatch.setattr("sophie_bot.middlewares.beta.GlobalSettings.get_by_key", AsyncMock(return_value=None))
+
+    message = (
+        InaccessibleMessage(chat=chat, message_id=1)
+        if chat_mode is CurrentMode.stable
+        else Message(chat=chat, message_id=1, date=datetime.now(UTC))
+    )
+    update = Update(
+        update_id=1,
+        callback_query=CallbackQuery(
+            id="callback",
+            chat_instance="instance",
+            from_user=user,
+            message=message,
+            data="group-button",
+        ),
+    )
+    beta = BetaMiddleware()
+    forward = AsyncMock()
+    stable = AsyncMock()
+    monkeypatch.setattr(beta, "send_request", forward)
+    data: dict[str, object] = {"event_from_user": user}
+    if chat_mode is None:
+        data["event_chat"] = chat
+    try:
+        await SaveChatsMiddleware()(partial(beta, stable), update, data)
+
+        if chat_mode is CurrentMode.beta:
+            forward.assert_awaited_once()
+            stable.assert_not_awaited()
+        else:
+            forward.assert_not_awaited()
+            stable.assert_awaited_once()
+    finally:
+        if (group := await ChatModel.get_by_tid(chat.id)) is not None:
+            await BetaModeModel.find(BetaModeModel.chat.id == group.iid).delete()
+            await group.delete()
+        await BetaModeModel.find(BetaModeModel.chat.id == actor.iid).delete()
+        await actor.delete()
+
+
+@pytest.mark.parametrize("event_type", ("inline_query", "inline_callback", "poll_answer"))
 async def test_chatless_updates_follow_the_actors_beta_assignment(
-    event_type: Literal["inline_query", "poll_answer"],
+    event_type: Literal["inline_query", "inline_callback", "poll_answer"],
     db_init: object,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -141,6 +198,13 @@ async def test_chatless_updates_follow_the_actors_beta_assignment(
             update = Update(
                 update_id=1,
                 inline_query=InlineQuery(id="query", from_user=user, query="notes", offset=""),
+            )
+        elif event_type == "inline_callback":
+            update = Update(
+                update_id=1,
+                callback_query=CallbackQuery(
+                    id="callback", chat_instance="instance", from_user=user, inline_message_id="inline-message"
+                ),
             )
         else:
             update = Update(

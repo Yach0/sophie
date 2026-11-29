@@ -593,6 +593,7 @@ Sophie implements a unique proxying system where the Stable instance can redirec
 - `PROXY_BETA_INSTANCE_URL`: URL of the beta instance.
 
 When enabled, the bot can route requests between instances based on configuration, allowing for "canary" style deployments or easy beta testing for specific users/chats.
+Button clicks on group messages follow the group's beta or stable assignment. Callbacks from inline messages that provide no chat follow the user's assignment.
 For an HTTPS beta endpoint, install its issuing CA in the stable instance's system trust store.
 
 ## Environment Variables Reference
