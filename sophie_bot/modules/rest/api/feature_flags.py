@@ -12,23 +12,28 @@ from sophie_bot.services.rest import get_services
 from sophie_bot.utils.api.auth import get_current_operator
 from sophie_bot.utils.feature_flags import (
     FEATURE_FLAGS,
+    FeatureRole,
     FeatureRollout,
     FeatureType,
     FeatureValue,
     bump_rollout,
     delete_chat_override,
     delete_override,
+    delete_role_override,
     delete_rollout,
     get_allowed_string_values,
     get_default_value,
+    get_global_value,
+    get_role_override,
     get_rollout,
     get_rollout_percentage,
-    get_value,
     get_value_kind,
     is_valid_value_type,
     list_chat_override_details,
+    list_role_overrides,
     list_rollouts,
     set_chat_override,
+    set_role_override,
     set_rollout,
     set_timed_rollout,
     set_value,
@@ -40,7 +45,6 @@ from sophie_bot.utils.feature_flags import (
 ServicesDep = Annotated[ApplicationServices, Depends(get_services)]
 
 
-# Operator-only: these switches change the bot's behaviour globally.
 router = APIRouter(
     prefix="/op/feature-flags",
     tags=["feature_flags"],
@@ -88,6 +92,12 @@ class ChatOverride(BaseModel):
     feature: str
     value: FeatureValue
     source: str
+
+
+class RoleOverride(BaseModel):
+    role: FeatureRole
+    feature: str
+    value: FeatureValue
 
 
 def _feature_or_404(feature: str) -> FeatureType:
@@ -140,7 +150,7 @@ async def _describe(
     allowed = get_allowed_string_values(feature)
     return FeatureFlag(
         name=feature,
-        value=await get_value(feature, redis=services.redis),
+        value=await get_global_value(feature, redis=services.redis),
         default=get_default_value(feature),
         value_kind=get_value_kind(feature),
         allowed_values=sorted(allowed) if allowed is not None else None,
@@ -182,6 +192,49 @@ async def reset_feature_flag(feature: str, services: ServicesDep) -> FeatureFlag
     typed = _feature_or_404(feature)
     await delete_override(typed, redis=services.redis)
     return await _describe(typed, set(), services=services)
+
+
+# ── Role overrides ───────────────────────────────────────────────────────────
+
+
+@router.get("/role-overrides", response_model=list[RoleOverride])
+async def list_feature_role_overrides(role: FeatureRole | None = None) -> list[RoleOverride]:
+    """List explicit role overrides, optionally for one bot instance role."""
+    roles = (role,) if role is not None else tuple(FeatureRole)
+    overrides: list[RoleOverride] = []
+    for selected_role in roles:
+        values = await list_role_overrides(selected_role)
+        overrides.extend(
+            RoleOverride(role=selected_role, feature=feature, value=value) for feature, value in sorted(values.items())
+        )
+    return overrides
+
+
+@router.get("/{feature}/role/{role}", response_model=RoleOverride)
+async def get_feature_role_override(feature: str, role: FeatureRole, services: ServicesDep) -> RoleOverride:
+    typed = _feature_or_404(feature)
+    value = await get_role_override(typed, role, redis=services.redis)
+    if value is None:
+        raise HTTPException(status_code=404, detail="No override for this role")
+    return RoleOverride(role=role, feature=typed, value=value)
+
+
+@router.put("/{feature}/role/{role}", response_model=RoleOverride)
+async def set_feature_role_override(
+    feature: str,
+    role: FeatureRole,
+    data: FeatureFlagUpdate,
+    services: ServicesDep,
+) -> RoleOverride:
+    typed = _feature_or_404(feature)
+    value = _validated(typed, data.value)
+    await set_role_override(typed, role, value, redis=services.redis)
+    return RoleOverride(role=role, feature=typed, value=value)
+
+
+@router.delete("/{feature}/role/{role}", status_code=204)
+async def delete_feature_role_override(feature: str, role: FeatureRole, services: ServicesDep) -> None:
+    await delete_role_override(_feature_or_404(feature), role, redis=services.redis)
 
 
 # ── Progressive rollouts ─────────────────────────────────────────────────────

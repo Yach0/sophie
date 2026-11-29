@@ -75,6 +75,64 @@ async def _operator_client(
 
 
 @pytest.mark.usefixtures("db_init")
+async def test_operator_role_overrides_are_independent(monkeypatch: pytest.MonkeyPatch, test_redis: object) -> None:
+    feature = "ai_chatbot_show_model_name"
+    prefix = "/op/feature-flags"
+    beta_url = f"{prefix}/{feature}/role/beta"
+    stable_url = f"{prefix}/{feature}/role/stable"
+    beta_override = {"role": "beta", "feature": feature, "value": True}
+    stable_override = {"role": "stable", "feature": feature, "value": False}
+
+    client = await _operator_client(monkeypatch, test_redis)
+    try:
+        assert (await client.get(beta_url)).status_code == 404
+        created = await client.put(beta_url, json={"value": True})
+        assert created.status_code == 200 and created.json() == beta_override
+        assert (await client.get(stable_url)).status_code == 404
+        assert (await client.put(stable_url, json={"value": False})).json() == stable_override
+
+        listed = await client.get(f"{prefix}/role-overrides")
+        assert listed.status_code == 200
+        assert listed.json() == [beta_override, stable_override]
+        filtered = await client.get(f"{prefix}/role-overrides", params={"role": "stable"})
+        assert filtered.status_code == 200 and filtered.json() == [stable_override]
+
+        read = await client.get(beta_url)
+        assert read.status_code == 200 and read.json() == beta_override
+        global_flags = await client.get(prefix)
+        global_flag = next(flag for flag in global_flags.json() if flag["name"] == feature)
+        assert global_flag["value"] is False and global_flag["overridden"] is False
+
+        deleted = await client.delete(beta_url)
+        assert deleted.status_code == 204 and not deleted.content
+        assert (await client.get(beta_url)).status_code == 404
+        assert (await client.get(stable_url)).json() == stable_override
+        assert (await client.delete(stable_url)).status_code == 204
+    finally:
+        await client.aclose()
+
+
+@pytest.mark.usefixtures("db_init")
+async def test_role_override_rejects_invalid_requests(monkeypatch: pytest.MonkeyPatch, test_redis: object) -> None:
+    prefix = "/op/feature-flags"
+    beta_url = f"{prefix}/ai_chatbot_show_model_name/role/beta"
+    async with AsyncClient(transport=ASGITransport(app=_app(test_redis)), base_url="http://panel.test") as client:
+        assert (await client.put(beta_url, json={"value": True})).status_code == 401
+
+    client = await _operator_client(monkeypatch, test_redis)
+    try:
+        assert (await client.put(beta_url, json={"value": "yes"})).status_code == 422
+        assert (await client.put(f"{prefix}/unknown/role/beta", json={"value": True})).status_code == 404
+        assert (
+            await client.put(f"{prefix}/ai_chatbot_show_model_name/role/unknown", json={"value": True})
+        ).status_code == 422
+        assert (await client.get(f"{prefix}/role-overrides", params={"role": "unknown"})).status_code == 422
+        assert (await client.get(beta_url)).status_code == 404
+    finally:
+        await client.aclose()
+
+
+@pytest.mark.usefixtures("db_init")
 async def test_the_panel_flow_works_through_the_real_app(
     monkeypatch: pytest.MonkeyPatch,
     test_redis: object,
