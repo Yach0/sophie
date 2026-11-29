@@ -61,6 +61,10 @@ from sophie_bot.modules.ai.utils.ai_retry_status import ai_retry_status
 
 TextStreamCallback = Callable[[str], Awaitable[None]]
 ToolCallCallback = Callable[[str], Awaitable[None]]
+ContextProjection = Callable[
+    [AIModelCandidate, Sequence[ModelRequest | ModelResponse]],
+    tuple[list[UserContent], list[ModelRequest | ModelResponse]],
+]
 
 # Cheap, broadly-capable model used as a last resort once every candidate the catalog offers has
 # failed. Better a degraded answer than none. It closes every chain, so a purpose the operator gave
@@ -185,13 +189,7 @@ class AIRequestOptions:
     service_tier: str | None = None
     prompt_cache: bool = False
     single_model: bool = False
-    context_projection: (
-        Callable[
-            [AIModelCandidate, Sequence[ModelRequest | ModelResponse]],
-            tuple[list[UserContent], list[ModelRequest | ModelResponse]],
-        ]
-        | None
-    ) = None
+    context_projection: ContextProjection | None = None
 
     @property
     def has_extra_body(self) -> bool:
@@ -307,6 +305,22 @@ def _current_run_messages(
         len(messages),
     )
     return list(messages[start:])
+
+
+def _omitted_system_prompts(
+    messages: Sequence[ModelRequest | ModelResponse],
+    retained: Sequence[ModelRequest | ModelResponse],
+) -> list[ModelRequest]:
+    # Moving a request-scoped prompt out of its answered request would make it applicable again.
+    parts = [
+        part
+        for message in messages
+        for part in message.parts
+        if isinstance(part, SystemPromptPart)
+        and part.scope == "conversation"
+        and not any(part in message.parts for message in retained)
+    ]
+    return [ModelRequest(parts=parts)] if parts else []
 
 
 def _accumulated_public_text(terminal_output: str, new_messages: Sequence[ModelRequest | ModelResponse]) -> str:
@@ -572,44 +586,44 @@ class _ModelRequests:
             )
         return request_context
 
-    def prepare(self, _ctx: RunContext[object], request_context: ModelRequestContext) -> ModelRequestContext:
-        self.active = next(candidate for candidate in self.candidates if candidate.model is request_context.model)
+    def _project_messages(
+        self,
+        ctx: RunContext[object],
+        messages: list[ModelRequest | ModelResponse],
+        project: ContextProjection,
+    ) -> list[ModelRequest | ModelResponse]:
+        current = _current_run_messages(ctx, messages)
+        try:
+            prompt, history = project(self.active, current[1:])
+        except ValueError as error:
+            index = self.candidates.index(self.active)
+            if index + 1 < len(self.candidates):
+                raise RetryModelRequest(self.candidates[index + 1].model) from error
+            raise ai_request_failed_from_error(error, self.error_context()) from error
+
+        if not current or not isinstance(first_request := current[0], ModelRequest):
+            raise RuntimeError("The current AI run is missing its initial request")
+        # The SDK puts the run's prompt first, before hooks append extra user parts.
+        # Earlier hooks may rewrite it, so its content need not still match ctx.prompt.
+        prompt_part = next((part for part in first_request.parts if isinstance(part, UserPromptPart)), None)
+        if prompt_part is None:
+            raise RuntimeError("The initial AI request is missing its user prompt")
+        first_request = replace(
+            first_request,
+            parts=[replace(part, content=prompt) if part is prompt_part else part for part in first_request.parts],
+        )
+        standing = _omitted_system_prompts(messages, [*history, *current])
+        return [*standing, *history, first_request, *current[1:]]
+
+    def prepare(self, ctx: RunContext[object], request_context: ModelRequestContext) -> ModelRequestContext:
+        active = next((candidate for candidate in self.candidates if candidate.model is request_context.model), None)
+        if active is None:
+            raise RuntimeError("The model request does not match an AI plan candidate")
+        self.active = active
         messages = request_context.messages
         options = self.request_options
         if options is not None and options.context_projection is not None:
-            current = _current_run_messages(_ctx, messages)
-            try:
-                prompt, history = options.context_projection(self.active, current[1:])
-            except ValueError as error:
-                index = self.candidates.index(self.active)
-                if index + 1 < len(self.candidates):
-                    raise RetryModelRequest(self.candidates[index + 1].model) from error
-                raise ai_request_failed_from_error(error, self.error_context()) from error
-            first_request = cast(ModelRequest, current[0])
-            # The SDK puts the run's prompt first, before hooks append extra user parts.
-            # Earlier hooks may rewrite it, so its content need not still match ctx.prompt.
-            prompt_part = next(part for part in first_request.parts if isinstance(part, UserPromptPart))
-            first_request = replace(
-                first_request,
-                parts=[replace(part, content=prompt) if part is prompt_part else part for part in first_request.parts],
-            )
-            # Carry only standing prompts from omitted history. Moving a request-scoped
-            # prompt out of its answered request would make it applicable again.
-            # Avoid copying prompts already retained by the projection or the current request.
-            system_parts = [
-                part
-                for message in messages
-                for part in message.parts
-                if isinstance(part, SystemPromptPart)
-                and part.scope == "conversation"
-                and not any(part in retained.parts for retained in [*history, *current])
-            ]
-            messages = [
-                *([ModelRequest(parts=system_parts)] if system_parts else []),
-                *history,
-                first_request,
-                *current[1:],
-            ]
+            messages = self._project_messages(ctx, messages, options.context_projection)
         settings = _candidate_model_settings(
             {**(request_context.model_settings or {}), **(self.model_settings or {})},
             options,

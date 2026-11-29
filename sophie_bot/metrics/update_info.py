@@ -76,60 +76,56 @@ def get_message_kind(message: Message) -> str:
     return "other"
 
 
+def _update_payload(
+    event: Update,
+) -> tuple[str, Message | CallbackQuery | InlineQuery | ChatMemberUpdated | ChatJoinRequest | None]:
+    for update_type, payload in (
+        ("message", event.message),
+        ("edited_message", event.edited_message),
+        ("callback_query", event.callback_query),
+        ("inline_query", event.inline_query),
+        ("chat_member", event.chat_member),
+        ("my_chat_member", event.my_chat_member),
+        ("chat_join_request", event.chat_join_request),
+    ):
+        if payload is not None:
+            return update_type, payload
+    return "unknown", None
+
+
+def _payload_type(event: TelegramObject) -> str:
+    match event:
+        case Message():
+            return "message"
+        case CallbackQuery():
+            return "callback_query"
+        case InlineQuery():
+            return "inline_query"
+        case ChatMemberUpdated():
+            return "chat_member"
+        case ChatJoinRequest():
+            return "chat_join_request"
+        case _:
+            return "unknown"
+
+
 def extract_update_info(event: TelegramObject) -> UpdateInfo:
     """Extract update information for labeling."""
-
-    update_type = "unknown"
-    chat_type = "unknown"
+    update_type, payload = _update_payload(event) if isinstance(event, Update) else (_payload_type(event), event)
     transport = "webhook" if CONFIG.webhooks_enable else "polling"
     message_kind: str | None = None
-
-    # Extract update type and chat type
-    if isinstance(event, Update):
-        # Determine update type
-        if event.message:
-            update_type = "message"
-            message_kind = get_message_kind(event.message)
-            chat_type = event.message.chat.type if event.message.chat else "unknown"
-        elif event.edited_message:
-            update_type = "edited_message"
-            message_kind = get_message_kind(event.edited_message)
-            chat_type = event.edited_message.chat.type if event.edited_message.chat else "unknown"
-        elif event.callback_query:
-            update_type = "callback_query"
-            chat_type = (
-                event.callback_query.message.chat.type
-                if (event.callback_query.message and event.callback_query.message.chat)
-                else "unknown"
-            )
-        elif event.inline_query:
-            update_type = "inline_query"
+    chat_type = "unknown"
+    match payload:
+        case Message():
+            message_kind = get_message_kind(payload)
+            chat_type = payload.chat.type if payload.chat else "unknown"
+        case CallbackQuery():
+            if payload.message and payload.message.chat:
+                chat_type = payload.message.chat.type
+        case InlineQuery():
             chat_type = "inline"
-        elif event.chat_member:
-            update_type = "chat_member"
-            chat_type = event.chat_member.chat.type if event.chat_member.chat else "unknown"
-        elif event.my_chat_member:
-            update_type = "my_chat_member"
-            chat_type = event.my_chat_member.chat.type if event.my_chat_member.chat else "unknown"
-        elif event.chat_join_request:
-            update_type = "chat_join_request"
-            chat_type = event.chat_join_request.chat.type if event.chat_join_request.chat else "unknown"
-    elif isinstance(event, Message):
-        update_type = "message"
-        message_kind = get_message_kind(event)
-        chat_type = event.chat.type if event.chat else "unknown"
-    elif isinstance(event, CallbackQuery):
-        update_type = "callback_query"
-        chat_type = event.message.chat.type if (event.message and event.message.chat) else "unknown"
-    elif isinstance(event, InlineQuery):
-        update_type = "inline_query"
-        chat_type = "inline"
-    elif isinstance(event, ChatMemberUpdated):
-        update_type = "chat_member"
-        chat_type = event.chat.type if event.chat else "unknown"
-    elif isinstance(event, ChatJoinRequest):
-        update_type = "chat_join_request"
-        chat_type = event.chat.type if event.chat else "unknown"
+        case ChatMemberUpdated() | ChatJoinRequest():
+            chat_type = payload.chat.type if payload.chat else "unknown"
 
     return {
         "update_type": update_type,

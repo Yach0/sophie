@@ -13,7 +13,11 @@ from sophie_bot.utils.i18n import gettext as _
 
 
 class BanlistCooldownFilter(Filter):
-    async def __call__(self, message: Message, services: ApplicationServices) -> bool | dict[str, Any]:  # ty: ignore[incompatible-mutable-override]
+    async def __call__(  # ty: ignore[incompatible-mutable-override]
+        self,
+        message: Message,
+        services: ApplicationServices,
+    ) -> bool | dict[str, Any]:
         if not message.from_user:
             raise SkipHandler
 

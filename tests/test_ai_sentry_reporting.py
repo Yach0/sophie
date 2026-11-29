@@ -347,10 +347,10 @@ def test_contextual_non_provider_failure_keeps_native_sentry_grouping_and_traceb
         with ai_error_scope(context):
             raise failure from ValueError("original cause")
 
-    try:
+    with pytest.raises((KeyError, TelegramBadRequest)) as raised:
         failed_delivery()
-    except (KeyError, TelegramBadRequest) as error:
-        event_id = SophieErrorHandler.capture_sentry(error) if route == "global" else capture_ai_error(error, context)
+    error = raised.value
+    event_id = SophieErrorHandler.capture_sentry(error) if route == "global" else capture_ai_error(error, context)
 
     (event,) = sentry_events
     assert event_id == event["event_id"]
@@ -378,11 +378,9 @@ def test_global_handler_sanitizes_and_groups_contextual_provider_failure(
     origin: Literal["explicit", "automatic"], sentry_events: list[dict[str, Any]]
 ) -> None:
     context = AIErrorContext(operation="transcription", model_name="voxtral", origin=origin)
-    try:
-        with ai_error_scope(context):
-            raise _model_http_error(402)
-    except ModelHTTPError as error:
-        event_id = SophieErrorHandler.capture_sentry(error)
+    with pytest.raises(ModelHTTPError) as raised, ai_error_scope(context):
+        raise _model_http_error(402)
+    event_id = SophieErrorHandler.capture_sentry(raised.value)
 
     (event,) = sentry_events
     assert event_id == event["event_id"]
@@ -604,13 +602,11 @@ async def test_nested_agents_report_unexpected_failure_once(sentry_events: list[
 
 
 def test_global_provider_failure_log_does_not_include_private_traceback() -> None:
-    try:
+    with pytest.raises(ModelHTTPError) as raised:
         raise ModelHTTPError(402, "model", body="private provider payload")
-    except ModelHTTPError as failure:
-        with capture_logs() as logs:
-            SophieErrorHandler.log_to_console(
-                type(failure), failure, failure.__traceback__, sentry_event_id="reference"
-            )
+    failure = raised.value
+    with capture_logs() as logs:
+        SophieErrorHandler.log_to_console(type(failure), failure, failure.__traceback__, sentry_event_id="reference")
     assert len(logs) == 1
     assert logs[0]["sentry_event_id"] == "reference"
     assert "exc_info" not in logs[0]

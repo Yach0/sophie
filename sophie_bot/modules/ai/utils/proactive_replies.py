@@ -433,6 +433,44 @@ async def _react_to_message(
     )
 
 
+async def _cached_reply_message(
+    target_message: MessageType, chat: Chat, created_at: datetime, *, services: ApplicationServices
+) -> Message | None:
+    if target_message.reply_to_message_id is None:
+        return None
+    cached = await get_cached_messages(
+        chat.id,
+        now=max(datetime.now(UTC), created_at),
+        redis=services.redis,
+    )
+    reply_row = next(
+        (
+            row
+            for row in cached
+            if row.message_id == target_message.reply_to_message_id
+            and (row.message_thread_id or 0) == (target_message.message_thread_id or 0)
+        ),
+        None,
+    )
+    reply_user_id = reply_row.user_id if reply_row else target_message.reply_to_user_id
+    return Message(
+        message_id=target_message.reply_to_message_id,
+        date=reply_row.created_at if reply_row and reply_row.created_at else created_at,
+        chat=chat,
+        from_user=(
+            User(
+                id=reply_user_id,
+                is_bot=reply_row.is_bot if reply_row else reply_user_id == CONFIG.bot_id,
+                first_name="",
+            )
+            if reply_user_id is not None
+            else None
+        ),
+        text=reply_row.text if reply_row else None,
+        message_thread_id=target_message.message_thread_id,
+    )
+
+
 async def _build_answer_history(
     chat_tid: int,
     target_message: MessageType,
@@ -447,39 +485,7 @@ async def _build_answer_history(
             raise ValueError("Modern proactive history requires a chatbot context")
         created_at = target_message.created_at or datetime.now(UTC)
         chat = Chat(id=chat_tid, type=context.connection.type.value)
-        reply = None
-        if target_message.reply_to_message_id is not None:
-            cached = await get_cached_messages(
-                chat_tid,
-                now=max(datetime.now(UTC), created_at),
-                redis=services.redis,
-            )
-            reply_row = next(
-                (
-                    row
-                    for row in cached
-                    if row.message_id == target_message.reply_to_message_id
-                    and (row.message_thread_id or 0) == (target_message.message_thread_id or 0)
-                ),
-                None,
-            )
-            reply_user_id = reply_row.user_id if reply_row else target_message.reply_to_user_id
-            reply = Message(
-                message_id=target_message.reply_to_message_id,
-                date=reply_row.created_at if reply_row and reply_row.created_at else created_at,
-                chat=chat,
-                from_user=(
-                    User(
-                        id=reply_user_id,
-                        is_bot=reply_row.is_bot if reply_row else reply_user_id == CONFIG.bot_id,
-                        first_name="",
-                    )
-                    if reply_user_id is not None
-                    else None
-                ),
-                text=reply_row.text if reply_row else None,
-                message_thread_id=target_message.message_thread_id,
-            )
+        reply = await _cached_reply_message(target_message, chat, created_at, services=services)
         message = Message(
             message_id=target_message.message_id,
             date=created_at,

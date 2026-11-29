@@ -116,8 +116,8 @@ async def test_modern_cache_controls_reach_supported_wire_payloads(
 def _registered_capacities(monkeypatch: pytest.MonkeyPatch, capacities: dict[str, int | None]) -> None:
     provider = CatalogProvider(name="openrouter", kind=AIProviderKind.openrouter, base_url=None, api_key="offline")
     monkeypatch.setattr(
-        ai_catalog,
-        "_catalog",
+        ai_catalog._cache,
+        "snapshot",
         AICatalog(
             version="capacity-tests",
             providers={provider.name: provider},
@@ -268,8 +268,8 @@ def test_unregistered_agent_model_receives_no_profile_capacity(monkeypatch: pyte
 def test_registered_capacity_lookup_accepts_exact_upstream_alias(monkeypatch: pytest.MonkeyPatch) -> None:
     provider = CatalogProvider(name="custom", kind=AIProviderKind.openai_compatible, base_url=None, api_key="offline")
     monkeypatch.setattr(
-        ai_catalog,
-        "_catalog",
+        ai_catalog._cache,
+        "snapshot",
         AICatalog(
             models={
                 "custom/model": CatalogModel(
@@ -311,8 +311,8 @@ def test_ambiguous_upstream_alias_does_not_choose_a_registry_capacity(
 ) -> None:
     provider = CatalogProvider(name="custom", kind=AIProviderKind.openai_compatible, base_url=None, api_key="offline")
     monkeypatch.setattr(
-        ai_catalog,
-        "_catalog",
+        ai_catalog._cache,
+        "snapshot",
         AICatalog(
             models={
                 name: CatalogModel(

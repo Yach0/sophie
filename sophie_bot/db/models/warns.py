@@ -24,7 +24,7 @@ class WarnSettingsModel(Document):
         name = "warn_settings"
 
     @staticmethod
-    async def _find_by_chat_iid(chat_iid: PydanticObjectId) -> WarnSettingsModel | None:
+    async def find_by_chat_iid(chat_iid: PydanticObjectId) -> WarnSettingsModel | None:
         by_link_id = await WarnSettingsModel.find_one(WarnSettingsModel.chat.id == chat_iid)
         if by_link_id:
             return by_link_id
@@ -33,7 +33,7 @@ class WarnSettingsModel(Document):
 
     @staticmethod
     async def get_or_create(chat_iid: PydanticObjectId) -> WarnSettingsModel:
-        if settings := await WarnSettingsModel._find_by_chat_iid(chat_iid):
+        if settings := await WarnSettingsModel.find_by_chat_iid(chat_iid):
             return settings
 
         chat = await ChatModel.get_by_iid(chat_iid)

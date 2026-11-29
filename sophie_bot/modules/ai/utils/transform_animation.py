@@ -14,7 +14,7 @@ from aiogram.exceptions import TelegramAPIError
 from aiogram.types import Animation, Document
 from aiohttp import ClientError
 
-from sophie_bot.modules.ai.utils.media_download import MediaLimitError, download_media
+from sophie_bot.modules.ai.utils.media_download import download_media
 
 STILL_TIMEOUT = 5
 ANIMATION_INSTRUCTION = (
@@ -76,6 +76,6 @@ async def extract_animation_samples(media: Animation | Document, *, bot: Bot) ->
                     await process.wait()
             if process.returncode == 0:
                 return await asyncio.to_thread(read_samples, Path(directory))
-    except (OSError, TimeoutError, MediaLimitError, TelegramAPIError, ClientError, ValueError):
+    except (OSError, TelegramAPIError, ClientError, ValueError):
         return []
     return []

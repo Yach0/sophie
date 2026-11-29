@@ -60,6 +60,18 @@ def collect_tool_call_ids(messages: Iterable[ToolExchange]) -> set[str]:
     }
 
 
+def _replayable_returns(messages: Sequence[ToolExchange], skipped: set[str]) -> dict[str, ToolReturnPart]:
+    return {
+        part.tool_call_id: part
+        for message in messages
+        if isinstance(message, ModelRequest)
+        for part in message.parts
+        if isinstance(part, ToolReturnPart)
+        and part.tool_call_id not in skipped
+        and part.tool_name not in NON_REPLAYABLE_TOOLS
+    }
+
+
 def extract_tool_exchanges(
     messages: Sequence[ToolExchange],
     *,
@@ -73,15 +85,7 @@ def extract_tool_exchanges(
     token usage of its own and cannot be counted twice when it is replayed.
     """
     skipped = set(skip_tool_call_ids)
-    returns: dict[str, ToolReturnPart] = {
-        part.tool_call_id: part
-        for message in messages
-        if isinstance(message, ModelRequest)
-        for part in message.parts
-        if isinstance(part, ToolReturnPart)
-        and part.tool_call_id not in skipped
-        and part.tool_name not in NON_REPLAYABLE_TOOLS
-    }
+    returns = _replayable_returns(messages, skipped)
     if not returns:
         return []
 

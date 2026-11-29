@@ -5,7 +5,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import uuid4
-from xml.etree import ElementTree  # deepsource: skip - BAN-B405 - only serializing XML, no parsing
+from xml.etree import ElementTree
 
 from beanie.exceptions import RevisionIdWasChanged
 from pydantic import BaseModel, Field

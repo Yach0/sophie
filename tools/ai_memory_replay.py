@@ -15,7 +15,7 @@ from pydantic_ai import Agent, RunContext
 from pydantic_ai.capabilities import Hooks
 from pydantic_ai.messages import ModelRequest, ModelResponse, SystemPromptPart
 from pydantic_ai.models import ModelRequestContext
-from pydantic_ai.models.openrouter import OpenRouterModel
+from pydantic_ai.models.openrouter import OpenRouterModel, OpenRouterModelSettings
 from pydantic_ai.providers.openrouter import OpenRouterProvider
 from pydantic_ai.usage import UsageLimits
 
@@ -115,6 +115,15 @@ class ReplayScore(BaseModel):
                 self.correct += 1
         self.extra += len(unmatched)
 
+    def record_response(self, response: ModelResponse) -> None:
+        self.responses += 1
+        self.input_tokens += response.usage.input_tokens
+        self.output_tokens += response.usage.output_tokens
+        cost = (response.provider_details or {}).get("cost")
+        if isinstance(cost, int | float):
+            self.responses_with_cost += 1
+            self.reported_cost_usd += cost
+
     def record_case(self, case: ReplayCase, facts: Sequence[MemoryFact], *, failure: str | None = None) -> None:
         before = (self.correct, self.missed, self.extra)
         self.count_facts(case.expected, facts)
@@ -155,15 +164,9 @@ async def score_case(
     score: ReplayScore,
 ) -> None:
     async def observe(
-        _ctx: RunContext[None], *, request_context: ModelRequestContext, response: ModelResponse
+        _ctx: RunContext[None], *, response: ModelResponse, **_request: ModelRequestContext
     ) -> ModelResponse:
-        score.responses += 1
-        score.input_tokens += response.usage.input_tokens
-        score.output_tokens += response.usage.output_tokens
-        cost = (response.provider_details or {}).get("cost")
-        if isinstance(cost, int | float):
-            score.responses_with_cost += 1
-            score.reported_cost_usd += cost
+        score.record_response(response)
         return response
 
     async def run[OutputT: BaseModel](
@@ -232,10 +235,10 @@ async def main() -> None:
     terra = OpenRouterModel(
         args.review_model,
         provider=provider,
-        settings={
-            "openrouter_reasoning": {"effort": "low"},
-            "openrouter_provider": {"require_parameters": True},
-        },
+        settings=OpenRouterModelSettings(
+            openrouter_reasoning={"effort": "low"},
+            openrouter_provider={"require_parameters": True},
+        ),
     )
     luna = OpenRouterModel(args.routine_model, provider=provider, settings=terra.settings)
     variants = {"review_only": (terra, None), "routine_only": (luna, None), "tiered": (terra, luna)}

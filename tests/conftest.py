@@ -180,4 +180,4 @@ async def native_catalog(db_init: Any, test_services: ApplicationServices) -> As
     await AICatalogModelModel.delete_all()
     await AICatalogProviderModel.delete_all()
     await FeatureFlagOverride.find(FeatureFlagOverride.feature == "ai_moderation_provider").delete()
-    ai_catalog._catalog = previous
+    ai_catalog._cache.snapshot = previous
