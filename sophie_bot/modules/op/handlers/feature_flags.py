@@ -15,26 +15,31 @@ from sophie_bot.utils import flags
 from sophie_bot.utils.feature_flags import (
     FEATURE_FLAGS,
     ChatFeatureOverride,
+    FeatureRole,
     FeatureRollout,
     FeatureType,
     FeatureValue,
     bump_rollout,
     delete_chat_override,
     delete_override,
+    delete_role_override,
     delete_rollout,
     get_allowed_string_values,
     get_default_value,
+    get_global_value,
+    get_role_override,
     get_rollout,
     get_rollout_percentage,
     get_value,
-    is_enabled,
     is_valid_value_type,
     list_all,
     list_chat_override_details,
     list_chat_overrides,
+    list_role_overrides,
     list_rollouts,
     parse_feature_value,
     set_chat_override,
+    set_role_override,
     set_rollout,
     set_timed_rollout,
     set_value,
@@ -46,11 +51,14 @@ from sophie_bot.utils.i18n import lazy_gettext as l_
 _CURRENT_CHAT_SENTINEL = object()
 _ROLLOUT_LIST_SENTINEL = object()
 _CHAT_OPTION = "chat"
+_ROLE_OPTION = "role"
 _ROLLOUT_OPTION = "rollout"
 _DAYS_OPTION = "days"
 _ROLLOUT_BUMP_OPTION = "rollout_bump"
 _CHAT_OVERRIDES_OPTION = "chat_overrides"
-_KEY_VALUE_HELP = "^chat[=<chat_id>] ^chat_overrides ^rollout=<0-100> ^days=<days> ^rollout_bump=<0-100>"
+_KEY_VALUE_HELP = (
+    "^chat[=<chat_id>] ^role=<beta|stable> ^chat_overrides ^rollout=<0-100> ^days=<days> ^rollout_bump=<0-100>"
+)
 _MESSAGE_SOFT_LIMIT = 3400
 
 
@@ -76,7 +84,7 @@ def _reply_unknown_feature(event: Message, feature: str) -> Any:
 def _reply_usage(event: Message) -> Any:
     allowed = ", ".join(FEATURE_FLAGS)
     doc = Doc(
-        _("Usage: /op_ff [^chat[=<chat_id>]] <feature> <value>"),
+        _("Usage: /op_ff [^chat[=<chat_id>] | ^role=<beta|stable>] <feature> <value>"),
         Template(_("Allowed features: {features}"), features=Code(allowed)),
     )
     return event.reply(doc.to_html())
@@ -155,6 +163,7 @@ def _build_options_arg() -> OptionalArg:
         KeyValuesArg(
             KeyValueArg(_CHAT_OVERRIDES_OPTION, BooleanArg()),
             KeyValueArg(_CHAT_OPTION, _IntKeyValue(no_value=_CURRENT_CHAT_SENTINEL)),
+            KeyValueArg(_ROLE_OPTION, WordArg()),
             KeyValueArg(_ROLLOUT_BUMP_OPTION, _IntKeyValue()),
             KeyValueArg(_ROLLOUT_OPTION, _IntKeyValue(no_value=_ROLLOUT_LIST_SENTINEL)),
             KeyValueArg(_DAYS_OPTION, _IntKeyValue()),
@@ -221,7 +230,7 @@ def _render_key_value_help() -> Template:
     return Template(_("Args: {args}"), args=Code(_KEY_VALUE_HELP))
 
 
-def _chunk_lines(title: str, lines: list[str], empty_text: str, *, blockquote: bool) -> list[Doc]:
+def _chunk_lines(title: str | Template, lines: list[str], empty_text: str, *, blockquote: bool) -> list[Doc]:
     pending_lines = lines or [empty_text]
     docs: list[Doc] = []
     current_lines: list[str] = []
@@ -279,7 +288,7 @@ def _render_chat_override_list(overrides: list[ChatFeatureOverride]) -> list[Doc
     return docs
 
 
-@flags.handler_help(description=l_("Shows / changes feature flags, chat overrides, and rollouts."))
+@flags.handler_help(description=l_("Shows / changes feature flags, role and chat overrides, and rollouts."))
 class FeatureFlagsHandler(SophieMessageHandler):
     @staticmethod
     def filters() -> tuple[CallbackType, ...]:
@@ -305,6 +314,18 @@ class FeatureFlagsHandler(SophieMessageHandler):
         rollout_percentage = _extract_rollout_percentage(rollout_arg)
         days = _extract_optional_int(_extract_option_value(options, _DAYS_OPTION))
         rollout_bump = _extract_optional_int(_extract_option_value(options, _ROLLOUT_BUMP_OPTION))
+        role_arg = _extract_option_value(options, _ROLE_OPTION)
+        role = None
+        if role_arg is not None:
+            role_name = str(role_arg).lower()
+            if role_name not in FeatureRole:
+                return await self.event.reply(_("Choose a role with ^role=beta or ^role=stable."))
+            role = FeatureRole(role_name)
+            if (
+                any(option is not None for option in (chat_tid, rollout_percentage, days, rollout_bump))
+                or chat_overrides
+            ):
+                return await self.event.reply(_("Role overrides cannot be combined with chat or rollout options."))
 
         if not _is_valid_percentage(rollout_percentage):
             return await self.event.reply(_("Usage: /op_ff ^rollout=<0-100> <feature> <value>"))
@@ -323,10 +344,19 @@ class FeatureFlagsHandler(SophieMessageHandler):
             return await self._handle_rollout(feature, raw_value, chat_tid, rollout_percentage, days, rollout_bump)
 
         if not feature and raw_value is None:
+            if role is not None:
+                overrides = await list_role_overrides(role)
+                docs = _chunk_lines(
+                    Template(_("Feature flag overrides for {role}"), role=Code(role)),
+                    [_render_feature_summary(name, value, None) for name, value in sorted(overrides.items())],
+                    _("No feature flag overrides are set for this role."),
+                    blockquote=False,
+                )
+                return await self._reply_docs(docs)
             states = (
                 await list_chat_overrides(chat_tid, redis=self.services.redis)
                 if chat_tid is not None
-                else await list_all(redis=self.services.redis)
+                else await list_all(redis=self.services.redis, include_role=False)
             )
             rollouts = {} if chat_tid is not None else await list_rollouts(redis=self.services.redis)
             # Per-chat listing intentionally treats "Changed" as explicit chat-level overrides only.
@@ -353,17 +383,41 @@ class FeatureFlagsHandler(SophieMessageHandler):
             ]
             return await self._reply_docs(_render_flag_list(changed_lines, all_lines, rollout_lines))
 
-        if feature and raw_value is None and _is_feature_type(feature):
-            value = await get_value(feature, chat_tid=chat_tid, redis=self.services.redis)
-            return await self.event.reply(_render_full_value(feature, value))
-
-        if not feature or raw_value is None:
+        if not feature:
             return await _reply_usage(self.event)
 
         if not _is_feature_type(feature):
             return await _reply_unknown_feature(self.event, feature)
 
+        if raw_value is None:
+            if role is not None:
+                value = await get_role_override(feature, role, redis=self.services.redis)
+                if value is None:
+                    return await self.event.reply(
+                        Template(
+                            _("No override is set for {feature} on {role}."),
+                            feature=Code(feature),
+                            role=Code(role),
+                        ).to_html()
+                    )
+                return await self.event.reply(self._render_role_value(feature, role, value))
+            value = (
+                await get_value(feature, chat_tid=chat_tid, redis=self.services.redis)
+                if chat_tid is not None
+                else await get_global_value(feature, redis=self.services.redis)
+            )
+            return await self.event.reply(_render_full_value(feature, value))
+
         if raw_value.strip().lower() == "unset":
+            if role is not None:
+                await delete_role_override(feature, role, redis=self.services.redis)
+                return await self.event.reply(
+                    Template(
+                        _("{feature} override for {role} deleted."),
+                        feature=Code(feature),
+                        role=Code(role),
+                    ).to_html()
+                )
             if chat_tid is not None:
                 await delete_chat_override(feature, chat_tid, redis=self.services.redis)
                 return await self.event.reply(
@@ -385,6 +439,10 @@ class FeatureFlagsHandler(SophieMessageHandler):
         if not _is_valid_feature_value(feature, value):
             return await _reply_invalid_feature_value(self.event, feature, value)
 
+        if role is not None:
+            await set_role_override(feature, role, value, redis=self.services.redis)
+            return await self.event.reply(self._render_role_value(feature, role, value))
+
         if chat_tid is not None:
             await set_chat_override(feature, chat_tid, value, redis=self.services.redis)
             current = await get_value(feature, chat_tid=chat_tid, redis=self.services.redis)
@@ -398,15 +456,17 @@ class FeatureFlagsHandler(SophieMessageHandler):
             )
 
         await set_value(feature, value, redis=self.services.redis)
-        # Read back for confirmation from the runtime backend.
-        current = (
-            await is_enabled(feature, redis=self.services.redis)
-            if isinstance(value, bool)
-            else await get_value(feature, redis=self.services.redis)
-        )
-        return await self.event.reply(
-            Template(_("{feature}: {value}"), feature=Code(feature), value=Code(_stringify_value(current))).to_html()
-        )
+        current = await get_global_value(feature, redis=self.services.redis)
+        return await self.event.reply(_render_full_value(feature, current))
+
+    @staticmethod
+    def _render_role_value(feature: FeatureType, role: FeatureRole, value: FeatureValue) -> str:
+        return Template(
+            _("{feature} for {role}: {value}"),
+            feature=Code(feature),
+            role=Code(role),
+            value=Code(_stringify_value(value)),
+        ).to_html()
 
     async def _reply_docs(self, docs: list[Doc]) -> None:
         for index, doc in enumerate(docs):

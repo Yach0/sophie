@@ -174,6 +174,21 @@ the `antispam_ofd_content_scan` feature flag). The built-in USSR classifier runs
 locally with no external network requests. Review providers' terms and privacy
 practices before enabling third-party sources.
 
+## Role-specific feature flags
+
+Use `/op_ff ^role=beta <feature> <value>` to set an override on beta bot
+instances. Use `^role=stable` for stable bot instances. Sophie matches the role
+against the bot's `INSTANCE_NAME`. The deployment templates already set these names.
+
+- `/op_ff ^role=beta` lists beta overrides.
+- `/op_ff ^role=beta <feature>` shows the beta override for one flag.
+- `/op_ff ^role=beta <feature> unset` removes that override.
+
+Sophie checks per-chat overrides first, then the instance role, then the global
+override, then the percentage rollout and built-in default. Per-chat overrides
+include entries already saved by percentage rollouts. To enable a boolean flag
+only on beta, keep its global value off and set its beta override to `true`.
+
 ## AI models and providers
 
 Sophie's AI models, the endpoints they are served from and the API keys used to reach them live in
