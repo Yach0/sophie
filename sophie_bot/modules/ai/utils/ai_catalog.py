@@ -176,6 +176,9 @@ async def load_documents[DocumentT: Document](
 async def load_catalog(*, redis: Redis) -> AICatalog:
     global _catalog  # deepsource: skip - PYL-W0603 - catalog snapshot is a singleton reloaded on change
 
+    # Read the version before fetching Mongo rows. A concurrent mutation
+    # then invalidates this snapshot rather than tagging stale rows with its newer version.
+    version = await _current_version(redis=redis)
     providers = {
         provider.name: CatalogProvider(
             name=provider.name,
@@ -234,7 +237,7 @@ async def load_catalog(*, redis: Redis) -> AICatalog:
     }
 
     _catalog = AICatalog(
-        version=await _current_version(redis=redis),
+        version=version,
         providers=providers,
         models=models,
         roles=roles,
