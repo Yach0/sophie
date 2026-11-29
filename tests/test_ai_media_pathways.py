@@ -31,6 +31,7 @@ from sophie_bot.modules.ai.middlewares.cache_user_messages import CacheUserMessa
 from sophie_bot.modules.ai.utils import (
     animation_still,
     media_download,
+    modern_context,
     transcription,
     transform_animation,
     transform_audio,
@@ -401,6 +402,27 @@ async def test_thumbnail_path_is_preserved(
     assert parts[2] == BinaryContent(data=b"thumbnail", media_type="image/jpeg")
     assert "Telegram thumbnail" in parts[1]
     assert download.await_args.args == ("thumb",)
+
+
+async def test_animation_thumbnail_timeout_falls_back_to_sample(
+    test_services: ApplicationServices, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    message = _media_message("animation", thumbnail=True)
+    download = AsyncMock(side_effect=TimeoutError("thumbnail download timed out"))
+    monkeypatch.setattr(test_services.bot, "download", download)
+    sample = transform_animation.AnimationSample(data=b"sample", index=0, count=1, progression=False)
+    extract = AsyncMock(return_value=[sample])
+    monkeypatch.setattr(modern_context, "extract_animation_samples", extract)
+
+    parts = await build_message_parts(
+        message, "caption", "", None, True, bot=test_services.bot, redis=test_services.redis
+    )
+
+    assert parts[0] == "caption"
+    assert parts[2] == BinaryContent(data=sample.data, media_type="image/jpeg")
+    download.assert_awaited_once()
+    assert download.await_args.args == ("thumb",)
+    extract.assert_awaited_once_with(message.animation, bot=test_services.bot)
 
 
 @pytest.mark.parametrize("failure", ["corrupt", "oversize", "timeout"])
