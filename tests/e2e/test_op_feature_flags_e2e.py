@@ -10,6 +10,8 @@ from aiogram_test_framework.factories import ChatFactory
 from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.feature_flag import FeatureFlagOverride
+from sophie_bot.services.application import ApplicationServices
+from sophie_bot.utils.feature_flags import get_value, list_all, set_chat_override
 
 
 @pytest.fixture(autouse=True)
@@ -102,6 +104,70 @@ async def test_op_ff_set_global(test_client: TestClient) -> None:
     )
 
     assert "ai_chatbot_show_model_name</code>: <code>true</code>" in response_text
+
+
+@pytest.mark.asyncio
+async def test_op_ff_beta_override_lifecycle(test_client: TestClient, test_services: ApplicationServices) -> None:
+    feature = "ai_chatbot_show_model_name"
+    chat_tid = -1002950000094
+    redis = test_services.redis
+
+    with patch.object(CONFIG, "instance_name", "beta"):
+        assert await get_value(feature, chat_tid=chat_tid, redis=redis) is False
+
+    for command, expected in (
+        (f"{feature} false", f"<code>{feature}</code>: <code>false</code>"),
+        (f"^role=beta {feature} true", "for <code>beta</code>: <code>true</code>"),
+        (f"^role=beta {feature}", "for <code>beta</code>: <code>true</code>"),
+        ("^role=beta", f"{feature}: false -&gt; true"),
+        (feature, f"<code>{feature}</code>: <code>false</code>"),
+    ):
+        with patch.object(CONFIG, "instance_name", "beta"):
+            response = await _send_op_ff(test_client, chat_tid=chat_tid, user_tid=929500094, command=f"op_ff {command}")
+        assert expected in response
+
+    await redis.flushall()
+    with patch.object(CONFIG, "instance_name", "stable"):
+        assert await get_value(feature, chat_tid=chat_tid, redis=redis) is False
+    with patch.object(CONFIG, "instance_name", "beta"):
+        assert await get_value(feature, chat_tid=chat_tid, redis=redis) is True
+        assert (await list_all(redis=redis))[feature] is True
+        await set_chat_override(feature, chat_tid, False, redis=redis)
+        assert await get_value(feature, chat_tid=chat_tid, redis=redis) is False
+
+    for command, expected in (
+        (f"{feature} true", f"<code>{feature}</code>: <code>true</code>"),
+        (f"^role=stable {feature} false", "for <code>stable</code>: <code>false</code>"),
+        (f"^role=beta {feature} unset", "override for <code>beta</code> deleted"),
+        (f"^role=beta {feature}", "No override is set"),
+    ):
+        response = await _send_op_ff(test_client, chat_tid=chat_tid, user_tid=929500094, command=f"op_ff {command}")
+        assert expected in response
+
+    with patch.object(CONFIG, "instance_name", "beta"):
+        assert await get_value(feature, redis=redis) is True
+    with patch.object(CONFIG, "instance_name", "stable"):
+        assert await get_value(feature, redis=redis) is False
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("options", "expected"),
+    [
+        ("^role=unknown", "Choose a role"),
+        ("^role=beta ^chat", "Role overrides cannot be combined"),
+        ("^role=beta ^rollout=100", "Role overrides cannot be combined"),
+    ],
+)
+async def test_op_ff_rejects_invalid_role_options(test_client: TestClient, options: str, expected: str) -> None:
+    response = await _send_op_ff(
+        test_client,
+        chat_tid=-1002950000095,
+        user_tid=929500095,
+        command=f"op_ff {options} ai_chatbot_show_model_name true",
+    )
+    assert expected in response
+    assert await FeatureFlagOverride.find_all().count() == 0
 
 
 @pytest.mark.asyncio
