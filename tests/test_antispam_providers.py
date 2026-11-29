@@ -19,27 +19,19 @@ from sophie_bot.modules.antispam.registry import ProviderRegistry
 EXPORT_URL = "https://cas.example/export.csv"
 
 
-class PausedExport(httpx2.AsyncByteStream):
-    def __init__(self) -> None:
-        self.staged = asyncio.Event()
-        self.resume = asyncio.Event()
-
-    def __aiter__(self) -> AsyncIterator[bytes]:
-        return self._chunks()
-
-    async def _chunks(self) -> AsyncIterator[bytes]:
-        yield b"user_id,offenses\n202,3\n"
-        self.staged.set()
-        await self.resume.wait()
-        yield b"203,2\n"
-
-
 async def test_cas_mirror_swaps_after_complete_download_and_keeps_conditional_headers(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(cas, "CSV_BATCH_SIZE", 1)
-    pending = PausedExport()
+    staged = asyncio.Event()
+    resume = asyncio.Event()
     calls = 0
+
+    async def export_chunks() -> AsyncIterator[bytes]:
+        yield b"user_id,offenses\n202,3\n"
+        staged.set()
+        await resume.wait()
+        yield b"203,2\n"
 
     def export(request: httpx2.Request) -> httpx2.Response:
         nonlocal calls
@@ -52,7 +44,7 @@ async def test_cas_mirror_swaps_after_complete_download_and_keeps_conditional_he
         if calls == 2:
             assert request.headers["If-None-Match"] == '"v1"'
             assert request.headers["If-Modified-Since"] == "Wed, 25 Nov 2026 10:00:00 GMT"
-            return httpx2.Response(200, stream=pending, headers={"ETag": '"v2"'})
+            return httpx2.Response(200, content=export_chunks(), headers={"ETag": '"v2"'})
         if calls == 3:
             assert request.headers["If-None-Match"] == '"v2"'
             assert "If-Modified-Since" not in request.headers
@@ -65,11 +57,11 @@ async def test_cas_mirror_swaps_after_complete_download_and_keeps_conditional_he
         previous = await redis.hget(provider.mirror_key, "set")
         task = asyncio.create_task(provider.sync_bulk())
         try:
-            await asyncio.wait_for(pending.staged.wait(), timeout=2)
+            await asyncio.wait_for(staged.wait(), timeout=2)
             assert (await provider.check_user(101)).matched
             assert not (await provider.check_user(202)).matched
         finally:
-            pending.resume.set()
+            resume.set()
             await task
         current = await redis.hget(provider.mirror_key, "set")
         assert previous is not None and current is not None and current != previous
