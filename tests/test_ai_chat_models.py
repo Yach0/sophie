@@ -102,7 +102,9 @@ def _patch_model_builder(monkeypatch: pytest.MonkeyPatch) -> dict[str, object]:
 
 def test_unlisted_model_uses_catalog_openrouter_key(monkeypatch: pytest.MonkeyPatch) -> None:
     provider = CatalogProvider(name="openrouter", kind="openrouter", base_url=None, api_key="catalog-key")
-    monkeypatch.setattr(ai_catalog, "_catalog", AICatalog(version="override-key", providers={"openrouter": provider}))
+    monkeypatch.setattr(
+        ai_catalog._cache, "snapshot", AICatalog(version="override-key", providers={"openrouter": provider})
+    )
     monkeypatch.setattr(ai_providers, "TESTING", False)
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
 
@@ -114,7 +116,9 @@ def test_unlisted_model_uses_catalog_openrouter_key(monkeypatch: pytest.MonkeyPa
 
 def test_missing_catalog_openrouter_key_does_not_use_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     provider = CatalogProvider(name="openrouter", kind="openrouter", base_url=None, api_key="")
-    monkeypatch.setattr(ai_catalog, "_catalog", AICatalog(version="missing-key", providers={"openrouter": provider}))
+    monkeypatch.setattr(
+        ai_catalog._cache, "snapshot", AICatalog(version="missing-key", providers={"openrouter": provider})
+    )
     monkeypatch.setattr(ai_providers, "TESTING", False)
     monkeypatch.setenv("OPENROUTER_API_KEY", "ignored-environment-key")
 

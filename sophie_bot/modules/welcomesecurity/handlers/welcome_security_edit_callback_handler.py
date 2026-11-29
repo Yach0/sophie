@@ -33,7 +33,8 @@ class WelcomeSecurityEditCallbackHandler(SophieCallbackQueryHandler):
             return await self.event.answer(_("Finish your current action or use /cancel first."), show_alert=True)
         prompt = await message.answer(
             _(
-                "Reply to this message with the new security message, or use /cancel. You can include supported media and buttons."
+                "Reply to this message with the new security message, or use /cancel. "
+                "You can include supported media and buttons."
             ),
             reply_markup=ForceReply(selective=True),
         )

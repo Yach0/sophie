@@ -484,11 +484,11 @@ async def run_chain(
     native_candidates = tuple(replace(active, model=request_for(active)) for active in candidates)
     plan = AIModelPlan(native_candidates)
     result = await run_ai_text(Agent(plan.primary), "hello", model_plan=plan)
-    served = next(
+    (served,) = [
         original
         for original, native in zip(candidates, native_candidates, strict=True)
         if native.model is result.served_model
-    )
+    ]
     return result.output, served
 
 
@@ -940,7 +940,7 @@ async def test_reserved_request_sends_tool_schemas_with_claude_history() -> None
         payload = json.loads(request.content)
         assert [tool["function"]["name"] for tool in payload["tools"]] == ["mutate"]
         assert payload["tool_choice"] == "none"
-        call = next(message["tool_calls"][0] for message in payload["messages"] if message.get("tool_calls"))
+        (call,) = [call for message in payload["messages"] for call in message.get("tool_calls") or ()]
         assert call["function"]["name"] == "mutate"
         assert {
             "role": "tool",

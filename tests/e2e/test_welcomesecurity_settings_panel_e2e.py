@@ -42,7 +42,7 @@ async def _click(
 async def test_settings_commands_open_flagged_panel(test_client: TestClient, command: str) -> None:
     admin, group, chat, _ = await _panel_group(test_client)
     requests = await test_client.send_command(command=command, from_user=admin, chat=group)
-    sent = next(request for request in requests if request.request_type == RequestType.SEND_MESSAGE)
+    (sent,) = [request for request in requests if request.request_type == RequestType.SEND_MESSAGE]
     assert "Unanswered CAPTCHA" in sent.text and "Media restriction" in sent.text
     keyboard = sent.params["reply_markup"]
     if not isinstance(keyboard, dict):
@@ -94,7 +94,8 @@ async def test_settings_show_effective_service_flags_and_pending_counts(test_cli
     await pending.save()
     requests = await _click(test_client, admin, chat, message, "pending")
     text = "\n".join(request.text or "" for request in requests)
-    assert "Verified CAPTCHA records" in text
+    assert "<b>Verified CAPTCHA records</b>: 1" in text
+    assert "<b>Awaiting CAPTCHA</b>: 0" in text
     assert await WSUserModel.get(pending.id) is not None
     assert not any(request.request_type == RequestType.RESTRICT_CHAT_MEMBER for request in requests)
 

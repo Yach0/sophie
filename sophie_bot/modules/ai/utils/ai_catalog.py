@@ -136,12 +136,17 @@ class AICatalog:
         return tuple(role.model_name for role in self.roles_for(mode, purpose))
 
 
-_catalog = AICatalog()
+@dataclass(slots=True)
+class _CatalogCache:
+    snapshot: AICatalog = field(default_factory=AICatalog)
+
+
+_cache = _CatalogCache()
 
 
 def catalog() -> AICatalog:
     """The last loaded snapshot, for synchronous model building. Await ``get_catalog`` to refresh."""
-    return _catalog
+    return _cache.snapshot
 
 
 def mask_api_key(api_key: str) -> str:
@@ -174,8 +179,6 @@ async def load_documents[DocumentT: Document](
 
 
 async def load_catalog(*, redis: Redis) -> AICatalog:
-    global _catalog  # deepsource: skip - PYL-W0603 - catalog snapshot is a singleton reloaded on change
-
     # Read the version before fetching Mongo rows. A concurrent mutation
     # then invalidates this snapshot rather than tagging stale rows with its newer version.
     version = await _current_version(redis=redis)
@@ -236,22 +239,23 @@ async def load_catalog(*, redis: Redis) -> AICatalog:
         for key, role_candidates in candidates.items()
     }
 
-    _catalog = AICatalog(
+    snapshot = AICatalog(
         version=version,
         providers=providers,
         models=models,
         roles=roles,
     )
 
+    _cache.snapshot = snapshot
     log.info("AI catalog loaded", providers=len(providers), models=len(models), roles=len(roles))
-    return _catalog
+    return snapshot
 
 
 async def get_catalog(*, redis: Redis) -> AICatalog:
     with sentry_sdk.start_span(name="Look up AI catalog", attributes={"sentry.op": "ai.cache"}) as span:
-        changed = _catalog.version != await _current_version(redis=redis)
+        changed = _cache.snapshot.version != await _current_version(redis=redis)
         span.set_attribute("ai.cache.hit", not changed)
-        current_catalog = await load_catalog(redis=redis) if changed else _catalog
+        current_catalog = await load_catalog(redis=redis) if changed else _cache.snapshot
         span.set_attribute("ai.catalog.provider_count", len(current_catalog.providers))
         span.set_attribute("ai.catalog.model_count", len(current_catalog.models))
         return current_catalog

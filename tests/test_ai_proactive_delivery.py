@@ -168,7 +168,8 @@ async def test_proactive_delivery_preserves_rich_reply_and_commits_output(delive
     assert '<a href="https://example.com">context</a>' in kwargs["rich_message"].html
     assert "<code>code</code>" in kwargs["rich_message"].html
     cached = await get_cached_messages(delivery.chat.tid, redis=delivery.services.redis)
-    answer = next(row for row in cached if row.message_id == 100)
+    answer = next((row for row in cached if row.message_id == 100), None)
+    assert answer is not None
     assert answer.text == ANSWER
     assert answer.handled_by_ai and answer.proactively_answered
     assert not answer.eligible_for_proactive_ai

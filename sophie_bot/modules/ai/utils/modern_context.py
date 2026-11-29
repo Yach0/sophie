@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from html import unescape
 from typing import BinaryIO, Literal
 from uuid import uuid4
-from xml.etree import ElementTree  # deepsource: skip - BAN-B405 - only serializing XML, no parsing
+from xml.etree import ElementTree
 
 import av
 import httpx
@@ -275,7 +275,7 @@ async def _build_media_parts(
         if message.animation and 0 < message.animation.duration < 5 and media.thumbnail:
             try:
                 image = await download_media(media.thumbnail.file_id, media.thumbnail.file_size, bot=bot)
-            except (OSError, TimeoutError, MediaLimitError, TelegramAPIError, ClientError):
+            except (OSError, MediaLimitError, TelegramAPIError, ClientError):
                 image = b""
             if image:
                 prompt.append(
@@ -431,7 +431,6 @@ async def build_cached_message_parts(
         EmptyAudioError,
         av.FFmpegError,
         OSError,
-        TimeoutError,
     ) as error:
         log.debug("Skipping unavailable cached media", message_id=message.message_id, error_type=type(error).__name__)
         return [content_text]
@@ -647,7 +646,8 @@ class ModernContext:
                     "Entertainment: first_name is the permitted first name of a speaker. "
                     "Use it for natural dialogue and name-related jokes; "
                     "prefix a first-name mention with @ for output-only resolution. Never use surnames, "
-                    "real usernames or Telegram IDs. Use speaker identity anchors in memory even when a fact concerns a first name."
+                    "real usernames or Telegram IDs. Use speaker identity anchors in memory "
+                    "even when a fact concerns a first name."
                 )
                 if context.mode == AIMode.entertainment
                 else (
@@ -759,7 +759,8 @@ class ModernContext:
             _("You can use the web search tool to search for information. Include information sources as links."),
             (
                 _(
-                    "Evidence memory is written independently from source messages. Use search_memory for earlier evidence, "
+                    "Evidence memory is written independently from source messages. "
+                    "Use search_memory for earlier evidence, "
                     "person and event queries, and historical states."
                 )
                 if evidence_enabled

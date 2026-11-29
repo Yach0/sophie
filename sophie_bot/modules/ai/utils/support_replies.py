@@ -61,7 +61,8 @@ _SUPPORT_PROMPT = (
     "If Sophie already answered the same issue in this topic, including when a different member reports it "
     "in different words, abstain with already_answered. Only treat it as the same issue if the earlier "
     "answer covers the current request. A request for missing details does not resolve a different member's issue. "
-    "If staff, a channel, or a bot is handling this issue, abstain with staff_replied. Unrelated messages do not count. "
+    "If staff, a channel, or a bot is handling this issue, abstain with staff_replied. "
+    "Unrelated messages do not count. "
     "Answer only when a note directly supports a concrete next step for the member's situation. A documented "
     "support route can qualify. If the notes agree and an applicable note explicitly says to request missing "
     "information for this issue, ask only for the details it specifies that the member has not already "
@@ -108,15 +109,11 @@ def _staff_message(row: MessageType, admin_ids: set[int]) -> bool:
     return row.user_id != CONFIG.bot_id and (row.from_sender_chat or row.is_bot or row.user_id in admin_ids)
 
 
-def _blocked_reason(target: MessageType, topic: tuple[MessageType, ...], admin_ids: set[int]) -> str | None:
-    if target.is_ai_filter_reply:
-        return "already_answered"
-    if _staff_message(target, admin_ids):
-        return "protected_sender"
-
-    by_id = {row.message_id: row for row in topic}
+def _already_answered_request(
+    target: MessageType, topic: tuple[MessageType, ...], by_id: dict[int, MessageType]
+) -> bool:
     request = " ".join(target.text.split())
-    if (
+    return bool(
         not target.reply_to_message_id
         and request
         and any(
@@ -127,8 +124,12 @@ def _blocked_reason(target: MessageType, topic: tuple[MessageType, ...], admin_i
             and request == " ".join(original.text.split())
             for row in topic
         )
-    ):
-        return "already_answered"
+    )
+
+
+def _blocked_branch_reason(
+    target: MessageType, topic: tuple[MessageType, ...], admin_ids: set[int], by_id: dict[int, MessageType]
+) -> str | None:
     branch = {target.message_id}
     parent_id = target.reply_to_message_id
     while parent_id and parent_id not in branch:
@@ -149,6 +150,18 @@ def _blocked_reason(target: MessageType, topic: tuple[MessageType, ...], admin_i
         ):
             return "already_answered"
     return None
+
+
+def _blocked_reason(target: MessageType, topic: tuple[MessageType, ...], admin_ids: set[int]) -> str | None:
+    if target.is_ai_filter_reply:
+        return "already_answered"
+    if _staff_message(target, admin_ids):
+        return "protected_sender"
+
+    by_id = {row.message_id: row for row in topic}
+    if _already_answered_request(target, topic, by_id):
+        return "already_answered"
+    return _blocked_branch_reason(target, topic, admin_ids, by_id)
 
 
 def _skip(reason: str) -> None:

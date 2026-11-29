@@ -4,7 +4,6 @@ import asyncio
 import json
 from collections.abc import Sequence
 from datetime import UTC, datetime, timedelta
-from itertools import count
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -42,9 +41,8 @@ from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.ai_features import AI_FEATURE_MEMORY_WRITER
 from sophie_bot.utils.feature_flags import set_chat_override
+from tests.e2e.helpers import next_group_id
 from tools.ai_memory_replay import ExpectedMemory
-
-_CHAT_TIDS = count(-10011992, -1)
 
 
 @pytest.mark.parametrize("invalid_fields", [{"event": " "}, {"speaker_tid": None}, {"evidence_ids": []}])
@@ -115,7 +113,7 @@ def _source(
 async def writer_chat(test_services: ApplicationServices) -> ChatModel:
     redis = test_services.redis
     chat = await ChatModel(
-        tid=next(_CHAT_TIDS),
+        tid=next_group_id(),
         type=ChatType.supergroup,
         first_name_or_title="Writer test",
         username=None,

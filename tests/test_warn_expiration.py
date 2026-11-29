@@ -163,9 +163,10 @@ async def test_api_listing_excludes_expired_and_reports_unknown_date(test_servic
 
     response = await get_user_warns(chat, user.tid, user, test_services)
 
-    assert {warning.reason for warning in response} == {"Unknown date", "Fresh"}
-    assert next(warning for warning in response if warning.reason == "Unknown date").date is None
-    assert next(warning for warning in response if warning.reason == "Fresh").date is not None
+    dates = {warning.reason: warning.date for warning in response}
+    assert dates.keys() == {"Unknown date", "Fresh"}
+    assert dates["Unknown date"] is None
+    assert dates["Fresh"] is not None
 
 
 @pytest.mark.asyncio

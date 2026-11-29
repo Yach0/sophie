@@ -171,7 +171,8 @@ async def test_ai_filter_payload_matches_ordinary_reply(test_client: TestClient,
             for request in filtered
             if "rich_message" in request.params and request.request_type == RequestType.OTHER
         )
-        produced = next(produced_candidates)
+        produced = next(produced_candidates, None)
+        assert produced is not None
         assert produced.params["chat_id"] == group.id
         assert produced.params["reply_parameters"]["message_id"] == schedule.call_args.args[1][0]
         assert produced.response.message_id in schedule.call_args.args[1]
@@ -291,15 +292,14 @@ async def test_ai_filter_silent_mode_tracks_final_replies(
             assert len(schedule.call_args.args[1]) == 1  # Silent enforcement still removes the trigger.
             assert schedule.call_args.kwargs == {"delay_seconds": 30}
             return
-        else:
-            _final_payload(
-                [request for request in requests if request.request_type != RequestType.SEND_MESSAGE],
-                streaming=streaming,
-            )
-            assert len(plain_sends) == 1
-            assert plain_sends[0].text == " \n<b><b>[🪄 Reply]</b></b>\nStatic reply"
-            final_ai = [request for request in requests if "rich_message" in request.params][-1]
-            reply_ids = [final_ai.response.message_id, plain_sends[0].response.message_id]
+        _final_payload(
+            [request for request in requests if request.request_type != RequestType.SEND_MESSAGE],
+            streaming=streaming,
+        )
+        assert len(plain_sends) == 1
+        assert plain_sends[0].text == " \n<b><b>[🪄 Reply]</b></b>\nStatic reply"
+        final_ai = [request for request in requests if "rich_message" in request.params][-1]
+        reply_ids = [final_ai.response.message_id, plain_sends[0].response.message_id]
 
         trigger_id_candidates = (
             request.params["reply_parameters"]["message_id"]
@@ -307,14 +307,16 @@ async def test_ai_filter_silent_mode_tracks_final_replies(
             if request.request_type in {RequestType.SEND_MESSAGE, RequestType.OTHER}
             and "reply_parameters" in request.params
         )
-        trigger_id = next(trigger_id_candidates)
+        trigger_id = next(trigger_id_candidates, None)
+        assert trigger_id is not None
         schedule.assert_called_once_with(group.id, [trigger_id, *reply_ids], delay_seconds=30)
         assert len(set(reply_ids)) == len(reply_ids)
         await deletions.delete_messages_after_delay(group.id, schedule.call_args.args[1], delay_seconds=0)
         deletion_candidates = (
             request for request in test_client.capture.all_requests if "message_ids" in request.params
         )
-        deletion = next(deletion_candidates)
+        deletion = next(deletion_candidates, None)
+        assert deletion is not None
         assert deletion.params["chat_id"] == group.id
         assert deletion.params["message_ids"] == [trigger_id, *reply_ids]
 

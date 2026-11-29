@@ -47,7 +47,7 @@ from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
 
 
 def _button(requests: list[CapturedRequest], label: str) -> InlineKeyboardButton:
-    return next(
+    buttons = (
         button
         for request in requests
         if request.reply_markup
@@ -55,6 +55,9 @@ def _button(requests: list[CapturedRequest], label: str) -> InlineKeyboardButton
         for button in row
         if button.text == label
     )
+    button = next(buttons, None)
+    assert button is not None, f"Missing inline button: {label}"
+    return button
 
 
 def _callback(requests: list[CapturedRequest], label: str) -> str:
@@ -477,7 +480,10 @@ async def test_help_shows_memory_commands_in_one_section(
     requests = await test_client.send_callback(
         PMHelpModule(module_name="ai", back_to_start=False).pack(), from_user=user, message=_bot_message(private_chat)
     )
-    html = next(request.params["rich_message"]["html"] for request in requests if request.params.get("rich_message"))
+    html = next(
+        (request.params["rich_message"]["html"] for request in requests if request.params.get("rich_message")), None
+    )
+    assert html is not None
     leading, heading, remainder = html.partition("<h2>Memory</h2>")
     assert heading and "/ai_memory" not in leading
     memory, _, following = remainder.partition("<h2>")
@@ -554,7 +560,8 @@ async def test_browse_memories_by_mention_reply_or_search(
     bot_message = _bot_message(group)
     result = await test_client.send_callback(callback, from_user=user, message=bot_message)
     assert "Sam enjoys hiking" in _message_text(result) and "Source messages" not in _message_text(result)
-    payload = next(request for request in result if request.params.get("rich_message"))
+    payload = next((request for request in result if request.params.get("rich_message")), None)
+    assert payload is not None
     assert payload.params["reply_parameters"]["message_id"] == bot_message.message_id
     assert not payload.reply_markup
     forged_sources = AIMemoryPageCallback.unpack(callback).model_copy(update={"view": "sources", "target": ""}).pack()
@@ -610,7 +617,8 @@ async def test_edit_memory_inline_uses_the_requesters_reply(
     denied = await test_client.send_callback(edit, from_user=other, message=message)
     assert "another user" in _message_text(denied)
     prompt_requests = await test_client.send_callback(edit, from_user=user, message=message)
-    prompt_request = next(request for request in prompt_requests if "new memory text" in (request.text or ""))
+    prompt_request = next((request for request in prompt_requests if "new memory text" in (request.text or "")), None)
+    assert prompt_request is not None
     assert prompt_request.reply_markup == {"force_reply": True, "selective": True}
     assert isinstance(prompt_request.response, Message)
     prompt = prompt_request.response.model_copy(update={"chat": group})
@@ -687,7 +695,8 @@ async def test_memory_buttons_paginate_and_reject_other_users(
     assert "Fact 3" not in text and "Unrelated" not in text
     assert "Page 1 of 2" in text and 4096 < telegram_html_length(text)
     assert len(text.encode("utf-8")) <= 30_000 and 8 < text.count("<li>") < 16
-    payload = next(request for request in requests if request.params.get("rich_message"))
+    payload = next((request for request in requests if request.params.get("rich_message")), None)
+    assert payload is not None
     assert payload.params["reply_parameters"]["message_id"]
     assert [[button["text"] for button in row] for row in payload.reply_markup["inline_keyboard"]] == [["Next ▶️"]]
     assert len(_rich_callbacks(requests, "Edit")) == len(_rich_callbacks(requests, "Details")) == text.count("<li>")
@@ -844,7 +853,9 @@ async def test_memory_proposal_callback_authorization_and_lifecycle(
         other_chat = await ChatModel.get_by_tid(other_group.id)
         assert other_chat is not None
         assert not (await read_memory(other_chat, cutoff, redis=test_services.redis)).facts
-        markup = next(InlineKeyboardMarkup.model_validate(item.reply_markup) for item in requests if item.reply_markup)
+        reply_markup = next((item.reply_markup for item in requests if item.reply_markup), None)
+        assert reply_markup is not None
+        markup = InlineKeyboardMarkup.model_validate(reply_markup)
         assert [len(row) for row in markup.inline_keyboard] == [1, 1]
         assert [button.text for row in markup.inline_keyboard for button in row] == ["Confirm memory change", "Cancel"]
         assert AIMemoryEditCallback.unpack(original).token == AIMemoryEditCallback.unpack(cancel).token

@@ -173,13 +173,8 @@ async def test_real_candidate_retry_projects_only_the_attempted_request(
                 for model in (primary, fallback)
             )
         )
-        # deepsource: skip - PYL-R1728 - async comprehension with await cannot be a generator for tuple()
-        budgets = tuple(
-            [
-                ModelTokenBudget.for_model(await load_token_counter(model.model_name), 200000, 0, 2048)
-                for model in (primary, fallback)
-            ]
-        )
+        counters = [await load_token_counter(model.model_name) for model in (primary, fallback)]
+        budgets = tuple(ModelTokenBudget.for_model(counter, 200000, 0, 2048) for counter in counters)
         history = ModernContext(redis=MagicMock(), chat_tid=1)
         history._budget = budgets[0].input_tokens
         history._token_budgets = budgets

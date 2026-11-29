@@ -56,7 +56,7 @@ def test_persistence_replaces_only_the_data_volume(
         text=True,
         check=True,
     )
-    command = next(line for line in generated.stdout.splitlines() if line.startswith("ExecStart="))
+    (command,) = [line for line in generated.stdout.splitlines() if line.startswith("ExecStart=")]
     assert f"-v {DATA_DIRECTORY}:/data:rw,Z" in command
     assert command.count(":/data") == 1
     assert "-v /var/sophie/redis:/data" not in command

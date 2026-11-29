@@ -16,7 +16,11 @@ class IsConnectedFilter(Filter):
         self.allow_abort = allow_abort
         super().__init__()
 
-    async def __call__(self, event: Message | CallbackQuery, context: RequestContext) -> bool:  # ty: ignore[incompatible-mutable-override]
+    async def __call__(  # ty: ignore[incompatible-mutable-override]
+        self,
+        event: Message | CallbackQuery,
+        context: RequestContext,
+    ) -> bool:
         connection = context.connection
         return bool(connection and connection.is_connected and event.from_user)
 

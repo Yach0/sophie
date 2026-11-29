@@ -28,12 +28,16 @@ class AIBotMentionFilter(Filter):
         if not addressed:
             return False
 
-        # Telegram offsets count UTF-16 code units; let aiogram extract each retained span.
-        parts: list[str] = []
-        offset = 0
-        for entity in sorted(addressed, key=lambda mention: mention.offset):
-            parts.append(MessageEntity(type="mention", offset=offset, length=entity.offset - offset).extract_from(text))
-            offset = entity.offset + entity.length
-        text_length = len(text.encode("utf-16-le")) // 2
-        parts.append(MessageEntity(type="mention", offset=offset, length=text_length - offset).extract_from(text))
-        return {"ai_mention_prompt": "".join(parts).strip()}
+        return {"ai_mention_prompt": _remove_mentions(text, addressed)}
+
+
+def _remove_mentions(text: str, mentions: list[MessageEntity]) -> str:
+    # Telegram offsets count UTF-16 code units; let aiogram extract each retained span.
+    parts: list[str] = []
+    offset = 0
+    for entity in sorted(mentions, key=lambda mention: mention.offset):
+        parts.append(MessageEntity(type="mention", offset=offset, length=entity.offset - offset).extract_from(text))
+        offset = entity.offset + entity.length
+    text_length = len(text.encode("utf-16-le")) // 2
+    parts.append(MessageEntity(type="mention", offset=offset, length=text_length - offset).extract_from(text))
+    return "".join(parts).strip()

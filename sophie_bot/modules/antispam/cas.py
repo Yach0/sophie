@@ -159,7 +159,7 @@ class CasProvider:
             line = line.strip().lstrip("\ufeff")
             if not line:
                 continue
-            row = next(csv.reader([line], strict=True))
+            (row,) = csv.reader([line], strict=True)
             first_column = row[0].strip()
             if first_row and first_column.lower() in {"id", "user_id", "user_tid", "telegram_id"}:
                 first_row = False

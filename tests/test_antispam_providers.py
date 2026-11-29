@@ -24,7 +24,10 @@ class PausedExport(httpx2.AsyncByteStream):
         self.staged = asyncio.Event()
         self.resume = asyncio.Event()
 
-    async def __aiter__(self) -> AsyncIterator[bytes]:
+    def __aiter__(self) -> AsyncIterator[bytes]:
+        return self._chunks()
+
+    async def _chunks(self) -> AsyncIterator[bytes]:
         yield b"user_id,offenses\n202,3\n"
         self.staged.set()
         await self.resume.wait()
