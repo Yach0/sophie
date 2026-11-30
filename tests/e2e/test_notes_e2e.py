@@ -63,6 +63,99 @@ async def _save_note_directly(chat_model: ChatModel, names: tuple[str, ...], tex
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("existing_note", [False, True])
+async def test_save_hashtag_name_takes_precedence_over_retrieval(test_client: TestClient, existing_note: bool) -> None:
+    user, group, _user_model = await create_test_user_and_group(test_client)
+    await grant_admin(group.id, user.id)
+    chat_model = await ChatModel.get_by_tid(group.id)
+    assert chat_model is not None
+    if existing_note:
+        await _save_note_directly(chat_model, ("example",), "Example note body")
+
+    before = len(test_client.capture.get_by_type(RequestType.SEND_MESSAGE))
+    await test_client.send_message(text="/save #example Example note body", from_user=user, chat=group)
+
+    sends = test_client.capture.get_by_type(RequestType.SEND_MESSAGE)[before:]
+    assert len(sends) == 1
+    action = "updated" if existing_note else "created"
+    assert f"Note was successfully {action}" in (sends[0].text or "")
+    saved_note = await NoteModel.get_by_notenames(chat_model.iid, ("example",))
+    assert saved_note is not None
+    assert saved_note.names == ("example",)
+    assert saved_note.text == "Example note body"
+    assert saved_note.version == 3
+
+    before = len(test_client.capture.get_by_type(RequestType.SEND_MESSAGE))
+    await test_client.send_message(text="#example", from_user=user, chat=group)
+    sends = test_client.capture.get_by_type(RequestType.SEND_MESSAGE)[before:]
+    assert len(sends) == 1
+    assert "Example note body" in (sends[0].text or "")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("names", ["#", "#|#example", "#example|#"])
+async def test_save_rejects_empty_hashtag_alias(test_client: TestClient, names: str) -> None:
+    user, group, _user_model = await create_test_user_and_group(test_client)
+    await grant_admin(group.id, user.id)
+
+    before = len(test_client.capture.get_by_type(RequestType.SEND_MESSAGE))
+    await test_client.send_message(text=f"/save {names} Example note body", from_user=user, chat=group)
+
+    sends = test_client.capture.get_by_type(RequestType.SEND_MESSAGE)[before:]
+    assert len(sends) == 1
+    assert "Please provide at least one valid note name." in (sends[0].text or "")
+    assert await NoteModel.find_one(NoteModel.chat_tid == group.id) is None
+
+
+@pytest.mark.asyncio
+async def test_save_hashtag_name_requires_admin(test_client: TestClient) -> None:
+    user, group, _user_model = await create_test_user_and_group(test_client)
+    chat_model = await ChatModel.get_by_tid(group.id)
+    assert chat_model is not None
+
+    before = len(test_client.capture.get_by_type(RequestType.SEND_MESSAGE))
+    await test_client.send_message(text="/save #example Example note body", from_user=user, chat=group)
+
+    sends = test_client.capture.get_by_type(RequestType.SEND_MESSAGE)[before:]
+    assert len(sends) == 1
+    assert "admin" in (sends[0].text or "").lower()
+    assert await NoteModel.get_by_notenames(chat_model.iid, ("example",)) is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("prefix", ["/", "!"])
+async def test_clear_with_hashtag_keeps_command_routing(test_client: TestClient, prefix: str) -> None:
+    user, group, _user_model = await create_test_user_and_group(test_client)
+    await grant_admin(group.id, user.id)
+    chat_model = await ChatModel.get_by_tid(group.id)
+    assert chat_model is not None
+    await _save_note_directly(chat_model, ("example",), "Example note body")
+
+    before = len(test_client.capture.get_by_type(RequestType.SEND_MESSAGE))
+    await test_client.send_message(text=f"{prefix}clear #example", from_user=user, chat=group)
+
+    sends = test_client.capture.get_by_type(RequestType.SEND_MESSAGE)[before:]
+    assert len(sends) == 1
+    assert "No notes were found with the specified names" in (sends[0].text or "")
+    assert await NoteModel.get_by_notenames(chat_model.iid, ("example",)) is not None
+
+
+@pytest.mark.asyncio
+async def test_command_in_later_router_with_hashtag_keeps_routing(test_client: TestClient) -> None:
+    user, group, _user_model = await create_test_user_and_group(test_client)
+    chat_model = await ChatModel.get_by_tid(group.id)
+    assert chat_model is not None
+    await _save_note_directly(chat_model, ("example",), "Example note body")
+
+    before = len(test_client.capture.get_by_type(RequestType.SEND_MESSAGE))
+    await test_client.send_message(text="/rules #example", from_user=user, chat=group)
+
+    sends = test_client.capture.get_by_type(RequestType.SEND_MESSAGE)[before:]
+    assert len(sends) == 1
+    assert "No rules are set for this chat" in (sends[0].text or "")
+
+
+@pytest.mark.asyncio
 async def test_hashtag_note_ignores_bot_authors_but_answers_humans(test_client: TestClient) -> None:
     human, group, chat_model = await _setup_group_and_user(
         test_client,

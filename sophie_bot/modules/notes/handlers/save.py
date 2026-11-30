@@ -47,8 +47,8 @@ class SaveNote(SophieMessageHandler):
 
         raw_text, text_offset, buttons = parse_text_with_buttons(self.data)
 
-        notenames: tuple[str, ...] = normalize_notenames(self.data["notenames"])
-        if not notenames:
+        notenames: tuple[str, ...] = normalize_notenames(name.removeprefix("#") for name in self.data["notenames"])
+        if not notenames or any(not name.removeprefix("#") for name in self.data["notenames"]):
             await self.event.reply(_("Please provide at least one valid note name."))
             return
 
