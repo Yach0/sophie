@@ -36,7 +36,7 @@ dependencies = [
     "httpx2>=2.13.0,<3",
     "pyfederation>=2.2.1,<3",
     # The AI retry classifier still recognises legacy httpx exceptions from Tavily, and pyfederation uses httpx.
-    "httpx>=0.28.1,<0.29",
+    "httpx>=0.29,<0.30",
     "uvicorn>=0.54,<0.55",
     "uvloop>=0.23,<0.24",
     "pyjwt>=2.14.0,<3",
