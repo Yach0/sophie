@@ -127,6 +127,7 @@ async def test_chatbot_mermaid_delivery(
     inline = inline_replies[0]
     assert inline.html is not None and inline.media is not None
     assert len(inline.html) <= TELEGRAM_MESSAGE_SAFE_LIMIT
+    assert inline.html.index(_PREFIX.strip()) < inline.html.index("<img") < inline.html.index(explanation[:80])
     if near_limit:
         assert explanation not in inline.html
         assert "..." in inline.html

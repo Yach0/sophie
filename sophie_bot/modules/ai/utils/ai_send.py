@@ -5,10 +5,10 @@ from typing import Any
 
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
-from aiogram.types import InlineKeyboardMarkup, InputRichMessage, InputRichMessageMedia, Message, ReplyParameters
-from stfu_tg import Doc
+from aiogram.types import InlineKeyboardMarkup, InputRichMessage, Message, ReplyParameters
+from stfu_tg import Doc, render_rich_payload
 
-from sophie_bot.modules.ai.utils.rich_delivery import with_photo_url_fallback
+from sophie_bot.modules.ai.utils.rich_delivery import rich_photo_uploads, with_photo_url_fallback
 from sophie_bot.modules.utils_.telegram_exceptions import REPLIED_NOT_FOUND, REPLY_MESSAGE_INVALID
 
 
@@ -22,7 +22,6 @@ async def send_ai_rich_message(
     doc: Doc,
     *,
     on_delivered: Callable[[str], None] | None = None,
-    rich_media: list[InputRichMessageMedia] | None = None,
     **reply_kwargs: Any,
 ) -> Message:
     """Send a rich AI reply, falling back to a plain message if its source was deleted."""
@@ -50,7 +49,10 @@ async def send_ai_rich_message(
                 **reply_kwargs,
             )
 
-    return await with_photo_url_fallback(doc.to_rich(), send, on_delivered=on_delivered, media=rich_media)
+    payload = render_rich_payload(doc)
+    return await with_photo_url_fallback(
+        payload.html, send, on_delivered=on_delivered, media=rich_photo_uploads(payload)
+    )
 
 
 async def send_ai_rich_message_to_chat(
@@ -67,7 +69,9 @@ async def send_ai_rich_message_to_chat(
         reply_parameters = ReplyParameters(message_id=reply_to_message_id)
     if reply_parameters is not None:
         send_kwargs["reply_parameters"] = reply_parameters
+    payload = render_rich_payload(doc)
     return await with_photo_url_fallback(
-        doc.to_rich(),
+        payload.html,
         lambda rich_message: bot.send_rich_message(chat_id=chat_id, rich_message=rich_message, **send_kwargs),
+        media=rich_photo_uploads(payload),
     )

@@ -1,5 +1,4 @@
 import asyncio
-import re
 import sys
 from collections.abc import Iterator
 from contextlib import suppress
@@ -7,14 +6,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from aiogram.exceptions import TelegramAPIError, TelegramBadRequest
-from aiogram.types import BufferedInputFile, InputMediaDocument, InputMediaPhoto, InputRichMessageMedia, Message
-from markdown_it import MarkdownIt
-from stfu_tg import Image, Pre, Slideshow
+from aiogram.types import BufferedInputFile, InputMediaDocument, InputMediaPhoto, Message
+from stfu_tg import Pre, Slideshow, UploadPhoto
+from stfu_tg.ai_md import FencedCode, ai_markdown_to_doc
 
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.logger import log
 
-_MARKDOWN = MarkdownIt("commonmark", {"html": False})
 MAX_MERMAID_DIAGRAMS = 5
 _MAX_SOURCE_BYTES = 3600
 _RENDER_TIMEOUT_SECONDS = 5
@@ -29,22 +27,20 @@ class MermaidAttachment:
     png: bytes
 
 
-def _mermaid_fences(text: str) -> Iterator[tuple[int, int, str, str]]:
-    if "mermaid" not in text.lower():
-        return
-    for token in _MARKDOWN.parse(text):
-        if token.type == "fence" and token.level == 0 and token.info.strip().casefold() == "mermaid" and token.map:
-            start, end = token.map
-            yield start, end, token.markup, token.content
-
-
 def _markdown_lines(text: str) -> list[str]:
     return text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
 
 
+def _mermaid_fences(text: str) -> Iterator[FencedCode]:
+    if "mermaid" in text.casefold():
+        for block in ai_markdown_to_doc(text):
+            if isinstance(block, FencedCode) and (block.language or "").casefold() == "mermaid":
+                yield block
+
+
 def mermaid_preview_text(text: str) -> str:
     fence = next(_mermaid_fences(text), None)
-    return "\n".join(_markdown_lines(text)[: fence[0]]) if fence is not None else text
+    return "\n".join(_markdown_lines(text)[: fence.start_line]) if fence is not None else text
 
 
 async def _render_png(source: bytes) -> bytes | None:
@@ -77,48 +73,46 @@ async def _render_png(source: bytes) -> bytes | None:
     return png
 
 
-async def prepare_mermaid_attachments(text: str) -> tuple[str, tuple[MermaidAttachment, ...]]:
+async def prepare_mermaid_attachments(text: str) -> tuple[str, tuple[MermaidAttachment, ...], int]:
     lines = _markdown_lines(text)
     diagrams: list[MermaidAttachment] = []
     parts: list[str] = []
     cursor = 0
     attempts = 0
-    for start, end, marker, content in _mermaid_fences(text):
-        source = content.strip()
-        closing_fence = rf" {{0,3}}{re.escape(marker[0])}{{{len(marker)},}}[ \t]*"
-        if not source or not re.fullmatch(closing_fence, lines[end - 1]):
+    first_offset = 0
+    for fence in _mermaid_fences(text):
+        if not fence.closed:
+            continue
+        source = fence.source.strip()
+        if not source:
             continue
         encoded_source = source.encode()
         if len(encoded_source) > _MAX_SOURCE_BYTES or source.startswith("---") or "%%{" in source:
             continue
         attempts += 1
         if png := await _render_png(encoded_source):
+            parts.extend(lines[cursor : fence.start_line])
+            if not diagrams:
+                first_offset = len("\n".join(parts))
             diagrams.append(MermaidAttachment(source, png))
-            parts.extend(lines[cursor:start])
             parts.append("")
-            cursor = end
+            cursor = fence.end_line
         if attempts >= MAX_MERMAID_DIAGRAMS:
             break
 
     if not diagrams:
-        return text, ()
+        return text, (), 0
     parts.extend(lines[cursor:])
     body = "\n".join(parts)
-    return (body if body.strip() else _("Mermaid diagram")), tuple(diagrams)
+    return (body if body.strip() else _("Mermaid diagram")), tuple(diagrams), first_offset
 
 
-def build_rich_mermaid_media(
-    diagrams: tuple[MermaidAttachment, ...],
-) -> tuple[Image | Slideshow, list[InputRichMessageMedia]]:
-    media = [
-        InputRichMessageMedia(
-            id=f"mermaid-{index}",
-            media=InputMediaPhoto(media=BufferedInputFile(diagram.png, filename=f"diagram-{index}.png")),
-        )
+def build_rich_mermaid_block(diagrams: tuple[MermaidAttachment, ...]) -> UploadPhoto | Slideshow:
+    images = [
+        UploadPhoto(f"mermaid-{index}", diagram.png, f"diagram-{index}.png", alt=_("Mermaid diagram"))
         for index, diagram in enumerate(diagrams, 1)
     ]
-    images = [Image(f"tg://photo?id={item.id}", alt=_("Mermaid diagram")) for item in media]
-    return (images[0] if len(images) == 1 else Slideshow(*images)), media
+    return images[0] if len(images) == 1 else Slideshow(*images)
 
 
 async def send_mermaid_attachments(message: Message, diagrams: tuple[MermaidAttachment, ...]) -> None:

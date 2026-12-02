@@ -6,7 +6,7 @@ from secrets import token_urlsafe
 from typing import Any
 
 from aiogram.exceptions import TelegramAPIError, TelegramBadRequest, TelegramForbiddenError
-from aiogram.types import InputRichMessageMedia, Message
+from aiogram.types import Message
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from pydantic_ai.models import Model
 from redis.exceptions import RedisError
@@ -75,7 +75,7 @@ from sophie_bot.modules.ai.utils.memory_edits import (
 from sophie_bot.modules.ai.utils.memory_view import memory_edit_confirmation
 from sophie_bot.modules.ai.utils.mention_usernames import MentionPolicy
 from sophie_bot.modules.ai.utils.mermaid_attachments import (
-    build_rich_mermaid_media,
+    build_rich_mermaid_block,
     prepare_mermaid_attachments,
     send_mermaid_attachments,
 )
@@ -169,7 +169,8 @@ async def _build_fitting_reply_doc(
     services: ApplicationServices,
     mention_policy: MentionPolicy = MentionPolicy.OPAQUE,
     speaker_names: Sequence[tuple[int, str]] = (),
-    rich_suffix: Sequence[Element] = (),
+    inline_block: tuple[int, Element] | None = None,
+    rich_suffix: Element | None = None,
 ) -> tuple[Doc, str]:
     """Return the fitted document and its public Rich body, independently of native history.
 
@@ -200,9 +201,10 @@ async def _build_fitting_reply_doc(
             strip_alien_html_tags=strip_alien_html_tags,
             mention_policy=mention_policy,
             speaker_names=speaker_names,
+            inline_block=inline_block,
         )
-        reply_doc = Doc(*doc, *rich_suffix) if rich_suffix else doc
-        html_length = len(reply_doc.to_rich() if rich_suffix else reply_doc.to_html())
+        reply_doc = Doc(*doc, rich_suffix) if rich_suffix is not None else doc
+        html_length = len(reply_doc.to_rich() if inline_block is not None else reply_doc.to_html())
         if html_length <= TELEGRAM_MESSAGE_SAFE_LIMIT:
             return reply_doc, doc.body.to_rich()
 
@@ -228,8 +230,9 @@ async def _build_fitting_reply_doc(
         strip_alien_html_tags=strip_alien_html_tags,
         mention_policy=mention_policy,
         speaker_names=speaker_names,
+        inline_block=inline_block,
     )
-    return (Doc(*doc, *rich_suffix) if rich_suffix else doc), doc.body.to_rich()
+    return (Doc(*doc, rich_suffix) if rich_suffix is not None else doc), doc.body.to_rich()
 
 
 async def _send_chatbot_ai_failure_reply(
@@ -455,12 +458,15 @@ async def ai_chatbot_reply(
         )
         output_text = str(result.output)
         diagrams = ()
+        first_diagram_offset = 0
         if mermaid_attachments:
-            output_text, diagrams = await prepare_mermaid_attachments(output_text)
+            output_text, diagrams, first_diagram_offset = await prepare_mermaid_attachments(output_text)
         output_text = truncate_output(header, output_text)
         tool_labels = used_tool_labels(result.new_messages)
 
-        async def fit_reply(*rich_suffix: Element) -> tuple[Doc, str]:
+        async def fit_reply(
+            *, inline_block: tuple[int, Element] | None = None, rich_suffix: Element | None = None
+        ) -> tuple[Doc, str]:
             return await _build_fitting_reply_doc(
                 header,
                 output_text,
@@ -473,6 +479,7 @@ async def ai_chatbot_reply(
                 strip_alien_html_tags=strip_alien_html_tags,
                 mention_policy=mention_policy,
                 speaker_names=speaker_names,
+                inline_block=inline_block,
                 rich_suffix=rich_suffix,
             )
 
@@ -493,14 +500,11 @@ async def ai_chatbot_reply(
 
         inline_reply = None
         if diagrams:
-            image_block, media = build_rich_mermaid_media(diagrams)
-            inline_doc = Doc(*doc, image_block)
-            inline_body = fitted_output_text
-            if len(inline_doc.to_rich()) > TELEGRAM_MESSAGE_SAFE_LIMIT:
-                rich_suffix = (help_tip, image_block) if help_tip is not None else (image_block,)
-                inline_doc, inline_body = await fit_reply(*rich_suffix)
+            inline_doc, inline_body = await fit_reply(
+                inline_block=(first_diagram_offset, build_rich_mermaid_block(diagrams)), rich_suffix=help_tip
+            )
             if len(inline_doc.to_rich()) <= TELEGRAM_MESSAGE_SAFE_LIMIT:
-                inline_reply = (inline_doc, inline_body, media)
+                inline_reply = (inline_doc, inline_body)
 
         await repair_pending_memory_context(connection.db_model, redis=services.redis)
         if int(await services.redis.get(get_context_epoch_key(message.chat.id)) or 0) != context_epoch:
@@ -509,18 +513,16 @@ async def ai_chatbot_reply(
                 return await message_streamer.send_final(changed, **kwargs)
             return await message.reply(changed.to_html())
 
-        async def send_final(reply: Doc, *, rich_media: list[InputRichMessageMedia] | None = None) -> Message:
+        async def send_final(reply: Doc) -> Message:
             if message_streamer:
-                return await message_streamer.send_final(reply, rich_media=rich_media, **kwargs)
-            return await send_ai_rich_message(
-                message, reply, reply_markup=kwargs.get("reply_markup"), rich_media=rich_media
-            )
+                return await message_streamer.send_final(reply, **kwargs)
+            return await send_ai_rich_message(message, reply, reply_markup=kwargs.get("reply_markup"))
 
         final_message = None
         if inline_reply is not None:
-            inline_doc, inline_body, media = inline_reply
+            inline_doc, inline_body = inline_reply
             try:
-                final_message = await send_final(inline_doc, rich_media=media)
+                final_message = await send_final(inline_doc)
             except (TelegramBadRequest, TelegramForbiddenError) as error:
                 log.info("Telegram rejected inline Mermaid images", error_type=type(error).__name__)
             else:
