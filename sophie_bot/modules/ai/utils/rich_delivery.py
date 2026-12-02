@@ -4,7 +4,7 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
 from aiogram.exceptions import TelegramBadRequest
-from aiogram.types import InputRichMessage
+from aiogram.types import InputRichMessage, InputRichMessageMedia
 
 from sophie_bot.utils.logger import log
 
@@ -59,13 +59,14 @@ async def with_photo_url_fallback[Result](
     send: Callable[[InputRichMessage], Awaitable[Result]],
     *,
     on_delivered: Callable[[str], None] | None = None,
+    media: list[InputRichMessageMedia] | None = None,
 ) -> Result:
     """Retry a rejected AI photo payload once as links, preserving the rest of the answer."""
     delivered_html = rich_html
     try:
-        result = await send(InputRichMessage(html=rich_html))
+        result = await send(InputRichMessage(html=rich_html, media=media))
     except TelegramBadRequest as error:
-        if error.message.removeprefix("Bad Request: ") != "RICH_MESSAGE_PHOTO_URL_INVALID":
+        if media or error.message.removeprefix("Bad Request: ") != "RICH_MESSAGE_PHOTO_URL_INVALID":
             raise
         parser = _PhotoLinkParser(rich_html)
         fallback = parser.render()

@@ -5,8 +5,8 @@ from contextlib import AsyncExitStack
 from secrets import token_urlsafe
 from typing import Any
 
-from aiogram.exceptions import TelegramAPIError
-from aiogram.types import Message
+from aiogram.exceptions import TelegramAPIError, TelegramBadRequest, TelegramForbiddenError
+from aiogram.types import InputRichMessageMedia, Message
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from pydantic_ai.models import Model
 from redis.exceptions import RedisError
@@ -75,6 +75,7 @@ from sophie_bot.modules.ai.utils.memory_edits import (
 from sophie_bot.modules.ai.utils.memory_view import memory_edit_confirmation
 from sophie_bot.modules.ai.utils.mention_usernames import MentionPolicy
 from sophie_bot.modules.ai.utils.mermaid_attachments import (
+    build_rich_mermaid_media,
     prepare_mermaid_attachments,
     send_mermaid_attachments,
 )
@@ -486,10 +487,25 @@ async def ai_chatbot_reply(
             if message_streamer:
                 return await message_streamer.send_final(changed, **kwargs)
             return await message.reply(changed.to_html())
-        if message_streamer:
-            final_message = await message_streamer.send_final(doc, **kwargs)
-        else:
-            final_message = await send_ai_rich_message(message, doc, reply_markup=kwargs.get("reply_markup"))
+
+        async def send_final(reply: Doc, *, rich_media: list[InputRichMessageMedia] | None = None) -> Message:
+            if message_streamer:
+                return await message_streamer.send_final(reply, rich_media=rich_media, **kwargs)
+            return await send_ai_rich_message(
+                message, reply, reply_markup=kwargs.get("reply_markup"), rich_media=rich_media
+            )
+
+        final_message = None
+        if diagrams:
+            image_block, media = build_rich_mermaid_media(diagrams)
+            try:
+                final_message = await send_final(Doc(*doc, image_block), rich_media=media)
+            except (TelegramBadRequest, TelegramForbiddenError) as error:
+                log.info("Telegram rejected inline Mermaid images", error_type=type(error).__name__)
+            else:
+                diagrams = ()
+        if final_message is None:
+            final_message = await send_final(doc)
 
         await history.finish_run(
             result.new_messages,

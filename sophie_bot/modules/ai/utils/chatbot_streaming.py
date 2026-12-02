@@ -9,7 +9,7 @@ from random import choice
 from typing import Any
 
 from aiogram import Bot
-from aiogram.types import InlineKeyboardMarkup, InputRichMessage, Message
+from aiogram.types import InlineKeyboardMarkup, InputRichMessage, InputRichMessageMedia, Message
 from redis.asyncio import Redis
 from stfu_tg import Doc, Italic, Template
 from stfu_tg.doc import Element
@@ -160,7 +160,9 @@ class ChatbotMessageStreamer:
     async def update_research_progress(self, stage: ResearchProgressStage) -> None:
         await self._update_status(Italic(random_research_progress_text(stage)))
 
-    async def send_final(self, doc: Doc, **reply_kwargs: Any) -> Message:
+    async def send_final(
+        self, doc: Doc, *, rich_media: list[InputRichMessageMedia] | None = None, **reply_kwargs: Any
+    ) -> Message:
         await self._cancel_pending_update()
         rendered_rich = doc.to_rich()
         reply_markup = editable_reply_markup(reply_kwargs.get("reply_markup"))
@@ -168,7 +170,11 @@ class ChatbotMessageStreamer:
             reply_markup = None
         if self.response_message is None:
             self.response_message = await send_ai_rich_message(
-                self.source_message, doc, on_delivered=self._record_delivered_rich, **reply_kwargs
+                self.source_message,
+                doc,
+                on_delivered=self._record_delivered_rich,
+                rich_media=rich_media,
+                **reply_kwargs,
             )
             self._last_rendered_rich = rendered_rich
             self._last_sent_reply_markup = reply_markup
@@ -178,7 +184,9 @@ class ChatbotMessageStreamer:
         if "reply_markup" not in reply_kwargs:
             reply_markup = self._last_sent_reply_markup
         response_message = self.response_message
-        result = await self._edit_rich_message(response_message, rendered_rich, reply_markup=reply_markup)
+        result = await self._edit_rich_message(
+            response_message, rendered_rich, reply_markup=reply_markup, rich_media=rich_media
+        )
         self.final_message_sent = True
         return result if isinstance(result, Message) else self.response_message
 
@@ -295,13 +303,18 @@ class ChatbotMessageStreamer:
         rendered_rich: str,
         *,
         reply_markup: InlineKeyboardMarkup | None = None,
+        rich_media: list[InputRichMessageMedia] | None = None,
     ) -> Message | bool:
         # Reuse the successful fallback for the same source, including keyboard-only edits.
         rich_html = self._last_sent_rich if rendered_rich == self._last_rendered_rich else rendered_rich
         assert rich_html is not None
 
         async def edit(rich_message: InputRichMessage) -> Message | bool:
-            if rich_message.html == self._last_sent_rich and reply_markup == self._last_sent_reply_markup:
+            if (
+                not rich_media
+                and rich_message.html == self._last_sent_rich
+                and reply_markup == self._last_sent_reply_markup
+            ):
                 return response_message
             return await self._editing_bot().edit_message_text(
                 chat_id=response_message.chat.id,
@@ -311,7 +324,9 @@ class ChatbotMessageStreamer:
             )
 
         previous_rich = self._last_sent_rich
-        result = await with_photo_url_fallback(rich_html, edit, on_delivered=self._record_delivered_rich)
+        result = await with_photo_url_fallback(
+            rich_html, edit, on_delivered=self._record_delivered_rich, media=rich_media
+        )
         # An equivalent link render must not discard the known photo fallback.
         if rendered_rich != previous_rich:
             self._last_rendered_rich = rendered_rich
