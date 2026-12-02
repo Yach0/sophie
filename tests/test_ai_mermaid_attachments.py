@@ -33,19 +33,19 @@ async def test_mermaid_does_not_render_incomplete_or_ineligible_blocks(
 
 
 async def test_mermaid_preserves_failed_blocks_and_caps_render_attempts(monkeypatch: pytest.MonkeyPatch) -> None:
-    render = AsyncMock(side_effect=[None, b"png"])
+    render = AsyncMock(side_effect=[None, b"png", b"png", b"png", b"png"])
     monkeypatch.setattr(mermaid_attachments, "_render_png", render)
     failed = "```mermaid\ninvalid\n```"
     valid = "~~~Mermaid\nflowchart LR; A --> B\n~~~"
     skipped = "```mermaid\nflowchart LR; B --> C\n```"
 
-    text, diagrams = await prepare_mermaid_attachments(f"{failed}\n\n{valid}\n\n{skipped}")
+    text, diagrams = await prepare_mermaid_attachments("\n\n".join([failed, *([valid] * 4), skipped]))
 
     assert failed in text
     assert skipped in text
     assert "A --> B" not in text
-    assert diagrams == (MermaidAttachment("flowchart LR; A --> B", b"png"),)
-    assert render.await_count == 2
+    assert diagrams == (MermaidAttachment("flowchart LR; A --> B", b"png"),) * 4
+    assert render.await_count == 5
 
 
 def test_mermaid_preview_hides_incomplete_diagram_source() -> None:

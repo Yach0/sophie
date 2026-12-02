@@ -34,6 +34,7 @@ from sophie_bot.modules.ai.utils.ai_run import (
 )
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.ai_usage_service import charge_ai_usage
+from sophie_bot.modules.ai.utils.mermaid_attachments import MAX_MERMAID_DIAGRAMS
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.modules.ai.utils.sophie_inspect import is_sophie_inspect_chat
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT
@@ -95,7 +96,7 @@ def build_chatbot_agent(
     if mermaid_attachments:
         instructions += (
             "\nTo show a diagram, use a top-level fenced `mermaid` block. "
-            "Sophie renders up to two blocks as image attachments. "
+            f"Sophie renders up to {MAX_MERMAID_DIAGRAMS} Mermaid blocks per reply. "
             "Keep diagrams concise and use plain Mermaid syntax without configuration or external assets. "
             "If the user asks for Mermaid source, put it in a `text` fence so it stays visible."
         )
