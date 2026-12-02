@@ -16,7 +16,6 @@ from sophie_bot.modules.ai.utils.ai_chat_models import get_chat_summary_model_pl
 from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed, ai_request_failed_message
 from sophie_bot.modules.ai.utils.ai_tasks import AIStructuredTask, run_structured_task
 from sophie_bot.modules.ai.utils.cache_messages import MessageType, get_cached_messages
-from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.modules.op.json_schemas.op_task_ai import OpTaskAIResult
 from sophie_bot.utils import flags
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT
@@ -110,8 +109,7 @@ class OpTaskHandler(SophieMessageHandler):
         )
         history_text = _build_history_context(messages)
 
-        history = OldContext(services=self.services)
-        history.add_system(
+        instructions = (
             "You are a project management assistant for SophieBot, a Telegram bot. "
             "Analyze the provided chat context and operator notes to generate a well-structured GitLab issue. "
             "Return a concise title, a detailed markdown description, and suggested labels."
@@ -123,8 +121,6 @@ class OpTaskHandler(SophieMessageHandler):
         if reply_context:
             prompt_parts.append(f"Replied message context:\n{reply_context}")
         prompt_parts.append(f"Recent chat history:\n{history_text}")
-
-        history.add_custom("\n\n".join(prompt_parts), name="OperatorTask")
 
         model_plan = await get_chat_summary_model_plan(
             chat_model.iid,
@@ -139,7 +135,8 @@ class OpTaskHandler(SophieMessageHandler):
                     feature=AI_FEATURE_CHATBOT,
                 ),
                 model_plan,
-                history,
+                "\n\n".join(prompt_parts),
+                instructions=instructions,
                 chat_iid=chat_model.iid,
                 chat_tid=chat_tid,
                 redis=self.services.redis,

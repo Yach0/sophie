@@ -26,7 +26,6 @@ from sophie_bot.modules.ai.callbacks import (
 from sophie_bot.modules.ai.utils.ai_mode import resolve_chat_capabilities
 from sophie_bot.modules.ai.utils.ai_send import send_ai_rich_message
 from sophie_bot.modules.ai.utils.cache_messages import get_context_epoch_key
-from sophie_bot.modules.ai.utils.chatbot_tool_history import reset_tool_exchanges
 from sophie_bot.modules.ai.utils.evidence_memory import (
     MemoryContextChanged,
     clear_memory,
@@ -486,7 +485,6 @@ class AIMemoryClearHandler(SophieCallbackQueryHandler):
 
         await mutate_memory(chat, clear, redis=redis)
         await ModernContext.reset(chat.tid, redis=redis)
-        await reset_tool_exchanges(chat.tid, redis=redis)
         await AIMemoryModel.clear(chat.iid)
         await AIChatSummaryModel.find(AIChatSummaryModel.chat.id == chat.iid).delete()
         result = _("Shared AI memory and context were cleared.")

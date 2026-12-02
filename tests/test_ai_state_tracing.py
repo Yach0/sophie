@@ -6,12 +6,10 @@ from typing import Any
 
 import pytest
 import sentry_sdk
-from pydantic_ai.messages import ModelMessagesTypeAdapter, ModelRequest, ModelResponse, ToolCallPart, ToolReturnPart
 from sentry_sdk.envelope import Envelope
 from sentry_sdk.transport import Transport
 
 from sophie_bot.modules.ai.utils.cache_messages import MessageType, get_cached_messages_between
-from sophie_bot.modules.ai.utils.chatbot_tool_history import get_tool_exchanges
 
 
 class _TraceTransport(Transport):
@@ -32,18 +30,14 @@ class _TraceTransport(Transport):
 
 
 class _CacheRedis:
-    def __init__(self, message: MessageType, tool_payload: bytes) -> None:
+    def __init__(self, message: MessageType) -> None:
         self.message = message
-        self.tool_payload = tool_payload
         self.fail_reads = False
 
     async def zrangebyscore(self, _key: str, minimum: float, maximum: float) -> list[str]:
         if self.fail_reads:
             raise RuntimeError("cache unavailable")
         return [self.message.model_dump_json()] if minimum <= self.message.created_at.timestamp() <= maximum else []
-
-    async def hgetall(self, _key: str) -> dict[bytes, bytes]:
-        return {b"99": self.tool_payload}
 
 
 @pytest.fixture
@@ -72,15 +66,7 @@ def cache() -> _CacheRedis:
         created_at=datetime(2026, 9, 28, tzinfo=UTC),
         username="private_name",
     )
-    exchange = [
-        ModelResponse(
-            parts=[ToolCallPart(tool_name="research", args={"secret": "private search"}, tool_call_id="private-id")]
-        ),
-        ModelRequest(
-            parts=[ToolReturnPart(tool_name="research", content="sensitive tool result", tool_call_id="private-id")]
-        ),
-    ]
-    return _CacheRedis(message, ModelMessagesTypeAdapter.dump_json(exchange))
+    return _CacheRedis(message)
 
 
 @pytest.mark.asyncio
@@ -96,25 +82,19 @@ async def test_cache_spans_are_children_of_active_trace_with_private_payload_exc
             cache.message.created_at,
             redis=cache,  # type: ignore[arg-type]
         )
-        exchanges = await get_tool_exchanges(123456, redis=cache)  # type: ignore[arg-type]
         assert messages == (cache.message,)
-        assert len(exchanges[99]) == 2
 
     sentry_sdk.flush()
-    assert len(trace_events) == 3
+    assert len(trace_events) == 2
     spans = {span["name"]: span for span in trace_events if not span["is_segment"]}
-    assert set(spans) == {"Read cached messages", "Read tool history"}
+    assert set(spans) == {"Read cached messages"}
     assert {span["parent_span_id"] for span in spans.values()} == {root_span.span_id}
     assert {span["trace_id"] for span in spans.values()} == {root_span.trace_id}
     message_attrs = spans["Read cached messages"]["attributes"]
-    history_attrs = spans["Read tool history"]["attributes"]
     assert message_attrs["ai.cache.hit"]["value"] is True
     assert message_attrs["ai.cache.message_count"]["value"] == 1
-    assert history_attrs["ai.cache.hit"]["value"] is True
-    assert history_attrs["ai.cache.run_count"]["value"] == 1
-    assert message_attrs["sentry.op"]["value"] == history_attrs["sentry.op"]["value"] == "ai.cache"
+    assert message_attrs["sentry.op"]["value"] == "ai.cache"
     assert "sensitive" not in str(trace_events)
-    assert "private-id" not in str(trace_events)
     assert "123456" not in str(trace_events)
 
 

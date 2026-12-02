@@ -9,7 +9,7 @@ from aiogram.exceptions import TelegramAPIError
 from aiogram.types import Message
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from pydantic_ai.models import Model
-from redis.exceptions import RedisError, WatchError
+from redis.exceptions import RedisError
 from sentry_sdk.ai import set_conversation_id
 from stfu_tg import Doc
 from stfu_tg.doc import Element
@@ -37,7 +37,7 @@ from sophie_bot.modules.ai.utils.ai_run import AIAgentResult
 from sophie_bot.modules.ai.utils.ai_send import editable_reply_markup, send_ai_rich_message
 from sophie_bot.modules.ai.utils.ai_tool import AITool
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
-from sophie_bot.modules.ai.utils.cache_messages import MessageType, enqueue_cached_message, get_context_epoch_key
+from sophie_bot.modules.ai.utils.cache_messages import build_cached_ai_reply, get_context_epoch_key
 from sophie_bot.modules.ai.utils.chatbot_agent import (
     ChatbotRunCallbacks,
     ChatbotRunRequest,
@@ -60,11 +60,6 @@ from sophie_bot.modules.ai.utils.chatbot_streaming import (
     build_message_streamer,
     chatbot_streaming_session,
 )
-from sophie_bot.modules.ai.utils.chatbot_tool_history import (
-    ToolExchange,
-    collect_tool_call_ids,
-    remember_chatbot_tool_history,
-)
 from sophie_bot.modules.ai.utils.evidence_memory import repair_pending_memory_context
 from sophie_bot.modules.ai.utils.help_tip import (
     build_help_mode_keyboard,
@@ -80,7 +75,6 @@ from sophie_bot.modules.ai.utils.memory_edits import (
 from sophie_bot.modules.ai.utils.memory_view import memory_edit_confirmation
 from sophie_bot.modules.ai.utils.mention_usernames import MentionPolicy
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
-from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.modules.ai.utils.research import build_research_markdown_file, retrieve_latest_research_response
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.feature_flags import is_enabled
@@ -92,7 +86,7 @@ __all__ = ("ai_chatbot_reply",)
 
 async def _send_chatbot_debug_document(
     message: Message,
-    history: OldContext | ModernContext,
+    history: ModernContext,
     result: AIAgentResult[str] | None,
     model_plan: AIModelPlan,
     context: SophieAIToolContext,
@@ -168,7 +162,7 @@ async def _build_fitting_reply_doc(
     strip_alien_html_tags: bool = False,
     *,
     services: ApplicationServices,
-    mention_policy: MentionPolicy = MentionPolicy.LEGACY_DISPLAY_NAMES,
+    mention_policy: MentionPolicy = MentionPolicy.OPAQUE,
     speaker_names: Sequence[tuple[int, str]] = (),
 ) -> tuple[Doc, str]:
     """Return the fitted document and its public Rich body, independently of native history.
@@ -180,7 +174,6 @@ async def _build_fitting_reply_doc(
     mention_index = (
         await resolve_reply_mention_index(
             chat_tid,
-            redis=services.redis,
             mention_policy=mention_policy,
             speaker_names=speaker_names,
         )
@@ -256,57 +249,6 @@ async def _send_chatbot_ai_failure_reply(
         return message_streamer.response_message
 
     return await message.reply(**failure_message, disable_web_page_preview=True, **reply_kwargs)
-
-
-async def _cache_chatbot_reply(
-    message: Message,
-    final_message: Message,
-    output_text: str,
-    result: AIAgentResult[str],
-    previous_history: Sequence[ToolExchange],
-    *,
-    services: ApplicationServices,
-    history: ModernContext | None = None,
-    expected_epoch: int | None = None,
-) -> None:
-    """Cache the fitted public body while preserving the complete native turn for follow-ups."""
-    cached_message = MessageType(
-        text=output_text,
-        user_id=CONFIG.bot_id,
-        message_id=final_message.message_id,
-        created_at=final_message.date,
-        username="Sophie",
-        is_bot=True,
-        message_thread_id=final_message.message_thread_id,
-        handled_by_ai=True,
-        eligible_for_proactive_ai=False,
-        reply_to_message_id=message.message_id,
-        reply_to_user_id=message.from_user.id if message.from_user else None,
-        reply_to_username=(message.from_user.username or message.from_user.full_name if message.from_user else None),
-    )
-    if history is not None:
-        await history.finish_run(result.new_messages, final_message, cached_message=cached_message)
-    else:
-        try:
-            async with services.redis.pipeline(transaction=True) as pipe:
-                if expected_epoch is not None:
-                    epoch_key = get_context_epoch_key(message.chat.id)
-                    await pipe.watch(epoch_key)
-                    if int(await pipe.get(epoch_key) or 0) != expected_epoch:
-                        return
-                    pipe.multi()
-                enqueue_cached_message(pipe, message.chat.id, cached_message)
-                await pipe.execute()
-        except WatchError:
-            return
-        await remember_chatbot_tool_history(
-            message.chat.id,
-            final_message.message_id,
-            result.message_history,
-            previous_history,
-            redis=services.redis,
-            expected_epoch=expected_epoch,
-        )
 
 
 async def _send_memory_edit_confirmation(
@@ -417,20 +359,12 @@ async def ai_chatbot_reply(
             )
         except AIRequestFailed as err:
             return await _send_chatbot_ai_failure_reply(message, message_streamer, err, **kwargs)
-        if isinstance(history, ModernContext):
-            cleanup.push_async_callback(history.abort)
-        mention_policy = select_mention_policy(modern=isinstance(history, ModernContext), mode=context.mode)
-        speaker_names = (
-            history.mention_speaker_names
-            if isinstance(history, ModernContext) and mention_policy == MentionPolicy.MODERN_FIRST_NAMES
-            else ()
-        )
+        cleanup.push_async_callback(history.abort)
+        mention_policy = select_mention_policy(context.mode)
+        speaker_names = history.mention_speaker_names
         if message_streamer:
             message_streamer.mention_policy = mention_policy
             message_streamer.speaker_names = speaker_names
-        # Whatever tool calls history already contains were replayed from a previous
-        # answer and must not be stored a second time.
-        previous_history = list(history.message_history)
         service_tier = await resolve_chat_service_tier(
             AIModelPurpose.chatbot,
             chat_tid=message.chat.id,
@@ -445,7 +379,6 @@ async def ai_chatbot_reply(
                     history=history,
                     model_plan=model_plan,
                     service_tier=service_tier,
-                    thread_id=message.message_thread_id,
                     callbacks=ChatbotRunCallbacks(
                         on_text_stream=(message_streamer.stream if message_streamer and not evidence_enabled else None),
                         on_tool_call=on_tool_call,
@@ -499,22 +432,14 @@ async def ai_chatbot_reply(
             model_label=model_display_name(model) if show_model_name else None,
             redis=services.redis,
         )
-        # The agent normalizes history, so message offsets cannot identify new research.
         research_response = (
-            retrieve_latest_research_response(
-                result.message_history, skip_tool_call_ids=collect_tool_call_ids(previous_history)
-            )
+            retrieve_latest_research_response(result.new_messages)
             if await is_enabled(
                 "ai_chatbot_research_quote",
                 chat_tid=message.chat.id,
                 redis=services.redis,
             )
             else None
-        )
-        tool_labels = used_tool_labels(
-            result.new_messages
-            if isinstance(history, ModernContext)
-            else result.message_history[len(previous_history) :]
         )
         output_text = truncate_output(header, str(result.output))
         doc, fitted_output_text = await _build_fitting_reply_doc(
@@ -525,7 +450,7 @@ async def ai_chatbot_reply(
             explicit_debug_mode=False,  # Provider diagnostics are delivered in the attachment.
             chat_tid=message.chat.id,
             services=services,
-            tool_labels=tool_labels,
+            tool_labels=used_tool_labels(result.new_messages),
             strip_alien_html_tags=strip_alien_html_tags,
             mention_policy=mention_policy,
             speaker_names=speaker_names,
@@ -533,8 +458,7 @@ async def ai_chatbot_reply(
         if await should_offer_help_mode(
             message,
             mode,
-            result.message_history,
-            previous_message_count=len(previous_history),
+            result.new_messages,
             redis=services.redis,
         ):
             doc += build_help_mode_tip()
@@ -554,15 +478,10 @@ async def ai_chatbot_reply(
         else:
             final_message = await send_ai_rich_message(message, doc, reply_markup=kwargs.get("reply_markup"))
 
-        await _cache_chatbot_reply(
-            message,
+        await history.finish_run(
+            result.new_messages,
             final_message,
-            fitted_output_text,
-            result,
-            previous_history,
-            services=services,
-            history=history if isinstance(history, ModernContext) else None,
-            expected_epoch=context_epoch,
+            cached_message=build_cached_ai_reply(message, final_message, fitted_output_text),
         )
         if research_response is not None:
             await final_message.reply_document(build_research_markdown_file(research_response), caption=_("Research"))

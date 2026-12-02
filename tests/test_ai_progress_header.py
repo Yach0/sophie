@@ -31,7 +31,7 @@ from sophie_bot.modules.ai.utils.chatbot_response import (
     used_tool_labels,
 )
 from sophie_bot.modules.ai.utils.chatbot_streaming import ChatbotMessageStreamer, build_message_streamer
-from sophie_bot.modules.ai.utils.old_context import OldContext
+from sophie_bot.modules.ai.utils.modern_context import build_message_prompt
 
 pytestmark = pytest.mark.usefixtures("db_init")
 
@@ -152,11 +152,7 @@ async def test_draft_displays_action_below_body_and_removes_it_after_new_text(
     html = response_message.bot.edit_message_text.await_args.kwargs["rich_message"].html
     assert _custom_emoji_ids(html) == [AI_GENERATING_EMOJI_ID, *ANIMATED_LINE_IDS]
     assert html.count("Let me check.") == 1
-    assert (
-        html.index("Let me check.")
-        < html.index("<i>Searching the web...</i>")
-        < html.index(ANIMATED_LINE_IDS[0])
-    )
+    assert html.index("Let me check.") < html.index("<i>Searching the web...</i>") < html.index(ANIMATED_LINE_IDS[0])
 
     await streamer.stream("Here is the answer.")
     html = response_message.bot.edit_message_text.await_args.kwargs["rich_message"].html
@@ -184,9 +180,7 @@ async def test_media_preparation_stacks_video_voice_and_image_activities(
         return destination
 
     download = AsyncMock(side_effect=download_to_buffer)
-    history = OldContext(
-        services=cast(Any, SimpleNamespace(bot=SimpleNamespace(download=download), redis=test_redis))
-    )
+    services = cast(Any, SimpleNamespace(bot=SimpleNamespace(download=download), redis=test_redis))
     monkeypatch.setattr(
         "sophie_bot.modules.ai.utils.modern_context.transform_video_to_text",
         AsyncMock(return_value="video speech"),
@@ -213,29 +207,35 @@ async def test_media_preparation_stacks_video_voice_and_image_activities(
             },
         }
     )
-    await history.add_from_message(video_message, on_activity=streamer.update_processing_activity)
+    prompt = await build_message_prompt(
+        video_message, services=services, on_activity=streamer.update_processing_activity
+    )
     html = response_message.bot.edit_message_text.await_args.kwargs["rich_message"].html
     assert html.startswith(f'<tg-emoji emoji-id="{AI_GENERATING_EMOJI_ID}">💭</tg-emoji><br>')
     assert "<i>Processing video...</i><br><i>Transcribing video audio...</i><br>" in html
-    assert any("video speech" in part for part in history.prompt if isinstance(part, str))
+    assert any("video speech" in part for part in prompt if isinstance(part, str))
 
     voice_message = video_message.model_copy(
         update={"video": None, "voice": Voice(file_id="voice-file", file_unique_id="voice-unique", duration=3)}
     )
-    await history.add_from_message(voice_message, on_activity=streamer.update_processing_activity)
+    voice_prompt = await build_message_prompt(
+        voice_message, services=services, on_activity=streamer.update_processing_activity
+    )
     image_message = video_message.model_copy(
         update={
             "video": None,
             "photo": [PhotoSize(file_id="photo-file", file_unique_id="photo-unique", width=160, height=120)],
         }
     )
-    await history.add_from_message(image_message, on_activity=streamer.update_processing_activity)
+    image_prompt = await build_message_prompt(
+        image_message, services=services, on_activity=streamer.update_processing_activity
+    )
     html = response_message.bot.edit_message_text.await_args.kwargs["rich_message"].html
     assert html.index("Processing video...") < html.index("Transcribing video audio...")
     assert html.index("Transcribing video audio...") < html.index("Transcribing voice message...")
     assert html.index("Transcribing voice message...") < html.index("Processing image...")
-    assert any(part == "voice speech" for part in history.prompt if isinstance(part, str))
-    assert any(isinstance(part, BinaryContent) and part.data == b"image-bytes" for part in history.prompt)
+    assert any(part == "voice speech" for part in voice_prompt if isinstance(part, str))
+    assert any(isinstance(part, BinaryContent) and part.data == b"image-bytes" for part in image_prompt)
 
 
 @pytest.mark.asyncio
@@ -452,6 +452,7 @@ async def test_tool_call_displays_only_italic_activity(tool_name: str, test_redi
     assert tool.custom_emoji_id not in html
     assert tool_name not in html
 
+
 @pytest.mark.asyncio
 async def test_source_inspection_uses_italic_activity_without_emoji(test_redis: object) -> None:
     response_message = _response_message()
@@ -478,7 +479,6 @@ async def test_source_inspection_uses_italic_activity_without_emoji(test_redis: 
     )
     assert "Source Inspection</i>" not in rich_html
     assert "sophie_inspect" not in rich_html
-
 
 
 @pytest.mark.asyncio
@@ -552,9 +552,7 @@ async def test_fallback_final_replaces_draft_with_exactly_one_simple_header(test
         "5573451671289200650",
         "5841424383217766066",
     ]
-    assert rendered_html.startswith(
-        f'<tg-emoji emoji-id="{AI_CHATBOT_CUSTOM_EMOJI_ID}">✨</tg-emoji> (Search)'
-    )
+    assert rendered_html.startswith(f'<tg-emoji emoji-id="{AI_CHATBOT_CUSTOM_EMOJI_ID}">✨</tg-emoji> (Search)')
     assert rendered_html.count(BATTERY_EMOJI) == 1
     assert "50% (fallback-model)" in rendered_html
     assert rendered_html.count("Fallback answer") == 1
@@ -590,7 +588,9 @@ async def test_finished_reply_uses_custom_ai_emoji_and_battery_footer(
 
     header = await build_chatbot_header(cast(Any, "chat-iid"), redis=test_redis)
 
-    doc = await build_reply_doc(header, "Hello", None, None, False, -100123, redis=test_redis, strip_alien_html_tags=False)
+    doc = await build_reply_doc(
+        header, "Hello", None, None, False, -100123, redis=test_redis, strip_alien_html_tags=False
+    )
     text = doc.to_rich()
     assert text.startswith(f'<tg-emoji emoji-id="{AI_CHATBOT_CUSTOM_EMOJI_ID}">✨</tg-emoji> Hello')
     assert BATTERY_EMOJI in text
@@ -641,8 +641,10 @@ def test_used_tool_categories_render_before_reply_body() -> None:
     assert text.startswith(f'<tg-emoji emoji-id="{AI_CUSTOM_EMOJI_ID}">✨</tg-emoji> (Search, Notes) Reply here')
     assert 'emoji-id="5535248817659576336"' not in text
     assert 'emoji-id="5537203062138994712"' not in text
-    assert build_ai_message_doc(header, "Reply here", tool_labels=labels).to_md().startswith(
-        "✨ (Search, Notes) Reply here"
+    assert (
+        build_ai_message_doc(header, "Reply here", tool_labels=labels)
+        .to_md()
+        .startswith("✨ (Search, Notes) Reply here")
     )
 
 
@@ -691,9 +693,7 @@ def test_header_visibility_is_per_tool_and_preserves_visible_search(
         "save_note",
         replace(AI_TOOLS_BY_NAME["save_note"], display_in_ai_header=False),
     )
-    hidden_only = used_tool_labels(
-        [ModelResponse(parts=[ToolCallPart(tool_name="save_note", args={})])]
-    )
+    hidden_only = used_tool_labels([ModelResponse(parts=[ToolCallPart(tool_name="save_note", args={})])])
     hidden_doc = build_ai_message_doc(ai_credit_header(70), "Answer", tool_labels=hidden_only)
     assert hidden_doc.to_md().startswith("✨ Answer")
 

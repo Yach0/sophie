@@ -289,18 +289,10 @@ API references: [OpenAI file transcription](https://developers.openai.com/api/re
 [Mistral classifiers](https://docs.mistral.ai/api/endpoint/classifiers).
 
 `context_window_tokens` is the model's authoritative positive integer context capacity.
-The `add_ai_model_context_sizes` migration fetches the public OpenRouter models API once,
-matching exact `api_name` first and exact catalog `name` second. Existing configured
-capacities are preserved; unmatched models stay undefined and are reported. Set those
-manually with `/op_ai_model <name> ^context_window_tokens=<tokens>` or the operator API.
-Network or invalid-response errors stop the migration before it changes any capacities.
-Rollback removes only unchanged migration-added values and preserves later operator edits.
-
-Modern context requires a configured capacity for every possible chatbot candidate,
-including the last-resort model. Missing capacities stop the request with an AI configuration
-failure reply and are reported for diagnosis; no provider-profile or model-name estimate is used.
-Legacy context can still use models with undefined capacities.
-
+Set it with `/op_ai_model <name> ^context_window_tokens=<tokens>` or the operator API.
+Every chatbot candidate needs a configured capacity, including the last-resort model
+`mistralai/mistral-small-2603`. Missing capacities stop the request with an AI
+configuration error.
 
 > **Warning:** AI requests require a configured catalog model and a key on its provider. Check
 > `/op_ai_providers` and `/op_ai_models` after deploying; environment keys do not configure OpenRouter.
@@ -371,19 +363,14 @@ The low, middle, and high battery icons correspond to 0–32%, 33–65%, and 66�
 `ai_chatbot_show_model_name` adds the model beside the battery reading.
 Only the assistant's answer is stored in conversation history; the displayed header,
 tool titles, and battery footer are not.
-Legacy context replays recent tool calls and results, with each stored result capped by
-`ai_chatbot_tool_history_max_chars`. Proactive replies use the same inline custom-emoji
-header and bottom battery footer. Header styles are no longer configurable.
+Proactive replies use the same inline custom-emoji header and bottom battery footer.
 
-### Modern AI context
+### AI conversation context
 
-Modern history is opt-in. Run the model-context-size migration and configure every
-unmatched model, including last-resort candidates, before enabling it:
-
-```text
-/op_ff ^chat=<chat_id> ai_chatbot_modern_context true
-/op_ff ^chat=<chat_id> ai_chatbot_modern_context_tokens unset
-```
+Direct and proactive chatbot replies use the same token-budgeted history. Before
+upgrading from a version that had a context switch, verify the catalog capacity for
+every chatbot model, including the last-resort model. Previous values for the
+removed switch have no effect.
 
 `ModernContext` keeps one serialized session per chat, topic and AI mode. It appends
 new chat messages and native assistant/tool exchanges once, rather than rebuilding
@@ -431,9 +418,9 @@ tokenizers does not reuse stale token estimates.
 
 Cache retention is separate from these budgets: the shared message cache expires
 after 48 hours, but retained native session events are pruned by tokens, not age.
-The modern builder reads the eligible cache without a latest-10 seed cap;
-legacy/count-limited seed policies do not control native session growth. Changes
-to cold-start seed selection or 48-hour cache retention are deferred.
+New sessions seed from the eligible cache for their topic. Existing sessions
+continue from their stored native history. Filter-generated answers use a bounded
+same-topic transcript and cache their public reply for chatbot follow-ups.
 
 Admission budgets the history before a run; newly generated tool results can grow
 beyond the reserved headroom. It does not impose a new per-tool-step truncation policy.
@@ -461,7 +448,7 @@ Stable instructions precede conversation history. Each request carries one curre
 runtime snapshot with the date, escaped XML chat notes and 1-based XML memory items;
 earlier runtime blocks are removed structurally from replayed history. Previous-chat
 summary context uses only the newest stored daily summary for that chat, with its
-`summary_date` rendered in both runtime XML and chatbot instructions. An empty or
+`summary_date` rendered in runtime XML. An empty or
 missing latest summary clears that context without generating a replacement. Current/replied
 speakers and memory references can appear in the entertainment roster; old private
 alias maps do not grow the roster forever.
@@ -475,7 +462,7 @@ sessions retain their legacy `uN`/`UN` speaker labels until reset. Typed builder
 select these labels instead of real handles or Telegram IDs for attribution fields.
 Entertainment alone includes literal first-name attribution. Its outgoing first-name
 mentions resolve to usernames only when the session identity lookup is unambiguous;
-known ambiguous names remain plain. Other modern modes keep alias-only attribution.
+known ambiguous names remain plain. Other AI modes keep alias-only attribution.
 Authored messages, notes, summaries, configuration prompts and arbitrary native tool
 data are not scanned or redacted. Only XML syntax is escaped. Native provider message
 parts and signatures replay unchanged; there is no generic sanitization processor.
@@ -493,9 +480,8 @@ unsupported OpenAI cache fields. Actual cache reads/writes are recorded from pro
 usage; cache hits remain provider-dependent.
 
 `/ai_reset` clears the shared message cache and native sessions in one epoch-fenced
-transaction. Pre-reset incoming messages and modern deliveries cannot repopulate it
+transaction. Pre-reset incoming messages and chatbot deliveries cannot repopulate it
 after their handler or generation finishes. Tool history and memory are also cleared.
-Switching the flag off uses `OldContext`; it does not reinterpret the modern session.
 After a deployment that retires old display headers, reset affected histories if
 previously decorated cache entries remain.
 

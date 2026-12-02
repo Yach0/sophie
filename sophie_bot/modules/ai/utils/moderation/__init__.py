@@ -22,7 +22,7 @@ from sophie_bot.modules.ai.utils.moderation.thresholds import (
     resolve_level_multipliers,
     resolve_thresholds,
 )
-from sophie_bot.modules.ai.utils.old_context import OldContext
+from sophie_bot.modules.ai.utils.modern_context import build_message_prompt
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.feature_flags import get_chat_override, get_value
 from sophie_bot.utils.logger import log
@@ -71,11 +71,11 @@ async def check_moderator(
     *,
     services: ApplicationServices,
 ) -> ModerationResult:
-    history = OldContext(services=services)
-    await history.add_from_message(message, normalize_texts=True)
+    prompt = await build_message_prompt(message, services=services, normalize_texts=True)
+    texts = [part for part in prompt if isinstance(part, str) and part]
 
     provider = await get_moderation_provider(chat_tid, services=services)
-    scores = await provider.classify(history, redis=services.redis)
+    scores = await provider.classify(texts, redis=services.redis)
     if not scores:
         return ModerationResult(triggered=frozenset(), triggered_native=frozenset(), scores={})
 
@@ -103,7 +103,7 @@ async def check_moderator(
         scores=scores,
         adjusted_scores=adjusted,
         thresholds=resolved_thresholds,
-        input_count=len(history.to_moderation),
+        input_count=len(texts),
     )
 
     return ModerationResult(triggered=triggered, triggered_native=triggered_native, scores=scores)

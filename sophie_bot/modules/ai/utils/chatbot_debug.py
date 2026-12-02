@@ -20,7 +20,6 @@ from sophie_bot.modules.ai.utils.ai_run import AIAgentResult
 from sophie_bot.modules.ai.utils.ai_tokens import TOOL_SCHEMA_TOKEN_RESERVE
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
-from sophie_bot.modules.ai.utils.old_context import CHATBOT_CACHE_MESSAGE_LIMIT, OldContext
 from sophie_bot.utils.feature_flags import FeatureType, get_value
 
 _REQUEST_PARAMETERS = TypeAdapter(ModelRequestParameters)
@@ -96,7 +95,7 @@ def _redact(value: object, secrets: set[str]) -> object:
 
 
 async def build_chatbot_debug_file(
-    history: OldContext | ModernContext,
+    history: ModernContext,
     result: AIAgentResult[str] | None,
     model_plan: AIModelPlan,
     context: SophieAIToolContext,
@@ -120,16 +119,11 @@ async def build_chatbot_debug_file(
     # flags, credentials, environment variables, or trigger additional tool/instruction builders.
     flag_names: tuple[FeatureType, ...] = (
         "ai_chatbot",
-        "ai_chatbot_modern_context",
+        "ai_chatbot_modern_context_tokens",
         "ai_chatbot_request_limit",
         "ai_chatbot_tool_calls_limit",
         "ai_chatbot_response_tokens_limit",
         "ai_search_provider",
-    )
-    flag_names += (
-        ("ai_chatbot_modern_context_tokens",)
-        if isinstance(history, ModernContext)
-        else ("ai_chatbot_history_max_age_minutes",)
     )
     flags = {
         name: await get_value(name, chat_tid=context.chat_tid, redis=context.services.redis) for name in flag_names
@@ -166,16 +160,11 @@ async def build_chatbot_debug_file(
             }
             for candidate in model_plan.candidates
         ],
-        "context_budget": history.debug_budget()
-        if isinstance(history, ModernContext)
-        else {
-            "cache_message_limit": CHATBOT_CACHE_MESSAGE_LIMIT,
-            "trimming": "Legacy cache/history limits applied before this snapshot; removed content is not retained.",
-        },
-        "tool_schema_token_reserve": TOOL_SCHEMA_TOKEN_RESERVE if isinstance(history, ModernContext) else None,
+        "context_budget": history.debug_budget(),
+        "tool_schema_token_reserve": TOOL_SCHEMA_TOKEN_RESERVE,
         "built_history": ModelMessagesTypeAdapter.dump_python(history.message_history, mode="json"),
-        "built_instructions": history.instructions if isinstance(history, ModernContext) else None,
-        "runtime_context": history.runtime_context if isinstance(history, ModernContext) else None,
+        "built_instructions": history.instructions,
+        "runtime_context": history.runtime_context,
         "current_prompt": ModelMessagesTypeAdapter.dump_python(
             [ModelRequest(parts=[UserPromptPart(content=history.prompt)])], mode="json"
         ),

@@ -27,7 +27,6 @@ from sophie_bot.modules.ai.utils.ai_errors import (
     ai_request_failed_message,
 )
 from sophie_bot.modules.ai.utils.ai_tasks import AIStructuredTask, run_structured_task
-from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.shared.lock_constants import (
     CONTENT_TYPES,
     ENTITY_TYPES,
@@ -214,12 +213,9 @@ class AIFilterAddHandler(SophieMessageHandler):
     @ai_error_boundary(AIErrorContext(operation="suggestions", origin="explicit"))
     async def handle(self) -> Any:
         prompt: str = self.data["prompt"].strip()
-        history = OldContext(services=self.services)
         base_prompt = str(
             await get_value("ai_filter_suggestions_prompt", chat_tid=self.event.chat.id, redis=self.services.redis)
         )
-        history.add_system(_build_system_prompt(base_prompt))
-        history.prompt = [prompt]
 
         model_plan = await get_chat_default_model_plan(
             self.connection.db_model.iid,
@@ -235,7 +231,8 @@ class AIFilterAddHandler(SophieMessageHandler):
                     feature=AI_FEATURE_FILTER,
                 ),
                 model_plan,
-                history,
+                prompt,
+                instructions=_build_system_prompt(base_prompt),
                 chat_iid=self.connection.db_model.iid,
                 chat_tid=self.event.chat.id,
                 redis=self.services.redis,

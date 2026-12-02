@@ -162,9 +162,9 @@ async def test_translate_document_reply(
 
     model.assert_awaited_once()
     streamer.stop.assert_awaited_once_with()
-    context = model.call_args.args[2]
-    media = [part for part in context.prompt if isinstance(part, BinaryContent)]
+    prompt = model.call_args.args[2]
+    media = [part for part in prompt if isinstance(part, BinaryContent)]
     assert media == [BinaryContent(data=b"decoded still", media_type="image/jpeg")]
     if caption:
-        assert caption in context.prompt
+        assert caption in prompt
     download.assert_not_awaited()

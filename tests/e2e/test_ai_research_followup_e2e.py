@@ -7,6 +7,7 @@ from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from typing import Any, cast
 from unittest.mock import AsyncMock, patch
+from xml.etree import ElementTree
 
 import pytest
 from aiogram import Bot
@@ -31,7 +32,6 @@ from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.modules.ai.agent_tools.kagi_search import KagiSearchResult
-from sophie_bot.modules.ai.utils.chatbot_tool_history import get_tool_exchanges
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.feature_flags import set_chat_override
 from tests.e2e.helpers import create_test_user_and_group, next_message_id
@@ -74,10 +74,14 @@ async def test_research_followups_only_attach_new_reports(test_client: TestClien
         assert isinstance(latest_request, ModelRequest)
         if any(isinstance(part, ToolReturnPart) for part in latest_request.parts):
             return ModelResponse(parts=[TextPart(f"Research summary {report_count}")])
-        user_prompt = next((part.content for part in reversed(latest_request.parts) if isinstance(part, UserPromptPart)), None)
+        user_prompt = next(
+            (part.content for part in reversed(latest_request.parts) if isinstance(part, UserPromptPart)), None
+        )
         assert user_prompt is not None
-        latest_text = user_prompt if isinstance(user_prompt, str) else user_prompt[-1]
-        if str(latest_text).endswith(("research this topic", "Please research an updated report")):
+        payload = user_prompt if isinstance(user_prompt, str) else "".join(user_prompt)
+        prompt = ElementTree.fromstring(f"<prompt>{payload}</prompt>")
+        latest_text = prompt.findtext("./message[@context='current']/text")
+        if latest_text in {"research this topic", "Please research an updated report"}:
             return ModelResponse(
                 parts=[ToolCallPart("research_topic", {"topic": "bot research"}, f"research-{report_count + 1}")]
             )
@@ -146,11 +150,11 @@ async def test_research_followups_only_attach_new_reports(test_client: TestClien
         assert len(edits) > edit_count
         return sent_messages[edits[-1].params["message_id"]]
 
+    model = FunctionModel(llm_response, stream_function=llm_stream)
     with (
-        patch(
-            "sophie_bot.modules.ai.utils.ai_model_factory.get_ai_model",
-            return_value=FunctionModel(llm_response, stream_function=llm_stream),
-        ),
+        patch("sophie_bot.modules.ai.utils.ai_model_factory.get_ai_model", return_value=model),
+        patch("sophie_bot.modules.ai.utils.ai_model_factory.registered_context_window_tokens", return_value=32000),
+        patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model),
         patch("sophie_bot.utils.notes_search.create_embedding", AsyncMock(return_value=None)),
         patch.object(CONFIG, "kagi_api_key", "test-key"),
         patch(
@@ -174,8 +178,6 @@ async def test_research_followups_only_attach_new_reports(test_client: TestClien
         assert len(documents) == 1
         assert documents[0].params["document"].filename == "Report_1.md"
         assert documents[0].params["reply_parameters"]["message_id"] == original.message_id
-        stored = await get_tool_exchanges(group.id, redis=services.redis)
-        assert original.message_id in stored
         assert report_count == 1
 
         for question in ("Explain the conclusion", "What are the limitations?"):

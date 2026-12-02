@@ -33,7 +33,6 @@ from sophie_bot.modules.ai.utils.cache_messages import MessageType, cache_messag
 from sophie_bot.modules.ai.utils.chatbot_response import build_chatbot_header, build_reply_doc
 from sophie_bot.modules.ai.utils.mention_usernames import MentionPolicy
 from sophie_bot.modules.ai.utils.modern_context import render_chat_notes_for_prompt
-from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.modules.ai.utils.proactive_tracking import (
     DECISION_FAILURE_COOLDOWN_SECONDS,
     acquire_lock,
@@ -185,10 +184,8 @@ async def _decide_support_reply(
     *,
     services: ApplicationServices,
 ) -> SupportDecision:
-    history = OldContext(services=services)
-    history.add_system(_SUPPORT_PROMPT)
     relevant = topic[-SUPPORT_CONTEXT_LIMIT:]
-    history.prompt = [
+    prompt = [
         json.dumps(
             {
                 "target_id": target.message_id,
@@ -221,7 +218,8 @@ async def _decide_support_reply(
             service_tier_feature_key="ai_proactive_replies_service_tier",
         ),
         await get_proactive_replies_model_plan(chat.tid, redis=services.redis),
-        history,
+        prompt,
+        instructions=_SUPPORT_PROMPT,
         chat_iid=chat.iid,
         chat_tid=chat.tid,
         session_id=f"proactive:support:{chat.iid}",

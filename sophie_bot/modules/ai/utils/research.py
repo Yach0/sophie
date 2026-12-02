@@ -46,7 +46,6 @@ from sophie_bot.modules.ai.utils.ai_response import render_ai_response
 from sophie_bot.modules.ai.utils.ai_run import AIAgentResult
 from sophie_bot.modules.ai.utils.ai_tasks import AIStructuredTask, run_structured_task
 from sophie_bot.modules.ai.utils.feature_settings import ResearchWorkflowSettings, get_research_workflow_settings
-from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.ai_features import AI_FEATURE_RESEARCH
 from sophie_bot.utils.exception import SophieException
@@ -187,18 +186,6 @@ async def _run_queries(
     return sources
 
 
-def _build_history(
-    system_prompt: str,
-    user_prompt: str,
-    *,
-    services: ApplicationServices,
-) -> OldContext:
-    history = OldContext(services=services)
-    history.add_system(system_prompt)
-    history.prompt = [user_prompt]
-    return history
-
-
 def _sources_payload(sources: list[ResearchSource]) -> str:
     return json.dumps([source.model_dump() for source in sources], ensure_ascii=False, indent=2)
 
@@ -208,13 +195,14 @@ def _queries_payload(queries: list[ResearchSearchQuery]) -> str:
 
 
 async def run_research_structured_step[ResearchStepT: BaseModel](
-    history: OldContext,
+    user_prompt: str,
     output_type: type[ResearchStepT],
     connection: ChatConnection,
     model_plan: AIModelPlan,
     settings: ResearchWorkflowSettings,
     session_suffix: str,
     *,
+    instructions: str,
     services: ApplicationServices,
 ) -> AIAgentResult[ResearchStepT]:
     return await run_structured_task(
@@ -224,7 +212,8 @@ async def run_research_structured_step[ResearchStepT: BaseModel](
             feature=AI_FEATURE_RESEARCH,
         ),
         model_plan,
-        history,
+        user_prompt,
+        instructions=instructions,
         chat_iid=connection.db_model.iid,
         chat_tid=connection.tid,
         session_id=f"research:{connection.db_model.iid}:{session_suffix}",
@@ -241,28 +230,26 @@ async def _generate_initial_queries(
     *,
     services: ApplicationServices,
 ) -> ResearchQueryPlan:
-    history = _build_history(
+    instructions = (
+        "You plan web research for Sophie, a Telegram bot.\n"
+        "Generate precise, diverse search queries that help answer the user's request.\n"
+        "Do not answer the request yet. Return only the structured query plan."
+    )
+    user_prompt = "\n".join(
         (
-            "You plan web research for Sophie, a Telegram bot.\n"
-            "Generate precise, diverse search queries that help answer the user's request.\n"
-            "Do not answer the request yet. Return only the structured query plan."
-        ),
-        "\n".join(
-            (
-                "Research request:",
-                prompt,
-                f"Return up to {settings.queries_per_round} search queries.",
-            )
-        ),
-        services=services,
+            "Research request:",
+            prompt,
+            f"Return up to {settings.queries_per_round} search queries.",
+        )
     )
     result = await run_research_structured_step(
-        history,
+        user_prompt,
         ResearchQueryPlan,
         connection,
         model_plan,
         settings,
         "queries",
+        instructions=instructions,
         services=services,
     )
     return ResearchQueryPlan(queries=_limit_queries(result.output.queries, settings.queries_per_round))
@@ -279,35 +266,33 @@ async def _decide_next_step(
     *,
     services: ApplicationServices,
 ) -> ResearchDecision:
-    history = _build_history(
+    instructions = (
+        "You review web search results for a multistage research workflow.\n"
+        "Choose action='search' only when follow-up searches are needed "
+        "because evidence is missing, weak, outdated, or contradictory.\n"
+        "Choose action='continue' when there is enough evidence to summarize.\n"
+        "When action='search', return focused follow-up queries and do not exceed the requested limit."
+    )
+    user_prompt = "\n".join(
         (
-            "You review web search results for a multistage research workflow.\n"
-            "Choose action='search' only when follow-up searches are needed "
-            "because evidence is missing, weak, outdated, or contradictory.\n"
-            "Choose action='continue' when there is enough evidence to summarize.\n"
-            "When action='search', return focused follow-up queries and do not exceed the requested limit."
-        ),
-        "\n".join(
-            (
-                "Research request:",
-                prompt,
-                f"Round: {round_index + 1} of {settings.max_rounds}",
-                "Queries already run:",
-                _queries_payload(queries),
-                "Search results gathered so far:",
-                _sources_payload(sources),
-                f"Return up to {settings.queries_per_round} follow-up queries if more search is needed.",
-            )
-        ),
-        services=services,
+            "Research request:",
+            prompt,
+            f"Round: {round_index + 1} of {settings.max_rounds}",
+            "Queries already run:",
+            _queries_payload(queries),
+            "Search results gathered so far:",
+            _sources_payload(sources),
+            f"Return up to {settings.queries_per_round} follow-up queries if more search is needed.",
+        )
     )
     result = await run_research_structured_step(
-        history,
+        user_prompt,
         ResearchDecision,
         connection,
         model_plan,
         settings,
         f"decision:{round_index}",
+        instructions=instructions,
         services=services,
     )
     return ResearchDecision(
@@ -326,31 +311,29 @@ async def _summarize_research(
     *,
     services: ApplicationServices,
 ) -> AIAgentResult[ResearchFinalResponse]:
-    history = _build_history(
+    instructions = (
+        "You summarize multistage web research for Sophie, a Telegram bot.\n"
+        "Use only the provided search results as evidence.\n"
+        "Mention uncertainty when evidence is weak or sources disagree.\n"
+        "Return a concise final answer, a short research_title, and a sources list "
+        "containing only sources used to support the answer."
+    )
+    user_prompt = "\n".join(
         (
-            "You summarize multistage web research for Sophie, a Telegram bot.\n"
-            "Use only the provided search results as evidence.\n"
-            "Mention uncertainty when evidence is weak or sources disagree.\n"
-            "Return a concise final answer, a short research_title, and a sources list "
-            "containing only sources used to support the answer."
-        ),
-        "\n".join(
-            (
-                "Research request:",
-                prompt,
-                "Search results:",
-                _sources_payload(sources),
-            )
-        ),
-        services=services,
+            "Research request:",
+            prompt,
+            "Search results:",
+            _sources_payload(sources),
+        )
     )
     return await run_research_structured_step(
-        history,
+        user_prompt,
         ResearchFinalResponse,
         connection,
         model_plan,
         settings,
         "summary",
+        instructions=instructions,
         services=services,
     )
 
@@ -485,18 +468,10 @@ def _research_response_from_tool_content(content: object) -> ResearchFinalRespon
 
 def retrieve_latest_research_response(
     message_history: list[ModelRequest | ModelResponse],
-    *,
-    skip_tool_call_ids: Iterable[str] = (),
 ) -> ResearchFinalResponse | None:
-    """Find the latest report, excluding replayed calls regardless of history normalization."""
-    skipped = set(skip_tool_call_ids)
     for message in reversed(message_history):
         for part in reversed(message.parts):
-            if (
-                not isinstance(part, ToolReturnPart)
-                or part.tool_name != "research_topic"
-                or part.tool_call_id in skipped
-            ):
+            if not isinstance(part, ToolReturnPart) or part.tool_name != "research_topic":
                 continue
             return _research_response_from_tool_content(part.content)
     return None

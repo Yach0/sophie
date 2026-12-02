@@ -971,20 +971,17 @@ async def test_latest_daily_summary_replaces_persisted_runtime(
             assert [node.findtext("title") for node in nodes] == ([expected] if expected else [])
             if expected:
                 assert runtime.find("chat_summaries").get("summary_date") == yesterday.isoformat()
-            instructions = await modern_context.build_chatbot_instructions(context)
             payload = _payload(history)
-            for rendered in (payload, instructions):
-                assert "Ancient topic" not in rendered
-                assert "Decoy" not in rendered
-                if expected:
-                    assert expected in rendered
-                    assert yesterday.isoformat() in rendered
-                else:
-                    assert "Yesterday topic" not in rendered
-                    assert "Updated topic" not in rendered
+            assert "Ancient topic" not in payload
+            assert "Decoy" not in payload
+            if expected:
+                assert expected in payload
+                assert yesterday.isoformat() in payload
+            else:
+                assert "Yesterday topic" not in payload
+                assert "Updated topic" not in payload
             if expected == "Updated topic":
                 assert "Yesterday topic" not in payload
-                assert "Yesterday topic" not in instructions
             assert "Original reply" in payload
             assert payload.count("<runtime_context>") == 1
             await history.finish_run(_events(history), _message(message_id + 1, user_id=CONFIG.bot_id))
@@ -1318,7 +1315,6 @@ async def test_prepared_history_uses_model_capacity_or_explicit_chat_cap(
     plan = AIModelPlan((AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=200000),))
     monkeypatch.setattr(ai_run, "get_ai_model", lambda name: TestModel(model_name="unknown-fallback"))
     monkeypatch.setattr(ai_run, "registered_context_window_tokens", lambda name: 8192)
-    monkeypatch.setattr(chatbot_context, "is_enabled", AsyncMock(return_value=True))
 
     async def flag_value(feature: str, **kwargs: object) -> int:
         return configured_limit if feature == "ai_chatbot_modern_context_tokens" else 1024

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
 from contextlib import AsyncExitStack
 from datetime import UTC, datetime
 from typing import Literal
@@ -10,13 +9,12 @@ from aiogram.exceptions import TelegramBadRequest
 from aiogram.types import Chat, Message, ReactionTypeEmoji, User
 from pydantic import BaseModel, Field
 from pydantic_ai.exceptions import UsageLimitExceeded
-from redis.exceptions import WatchError
+from pydantic_ai.messages import UserContent
 from sentry_sdk.ai import set_conversation_id
 
 from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
-from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.metrics import (
     track_ai_conversation,
     track_ai_proactive_action,
@@ -42,7 +40,6 @@ from sophie_bot.modules.ai.utils.ai_tasks import AIStructuredTask, run_structure
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.cache_messages import (
     MessageType,
-    enqueue_cached_message,
     get_cached_messages,
     get_context_epoch_key,
 )
@@ -59,17 +56,14 @@ from sophie_bot.modules.ai.utils.chatbot_response import (
     truncate_output,
     used_tool_labels,
 )
-from sophie_bot.modules.ai.utils.evidence_memory import MemoryQuery, memory_context, repair_pending_memory_context
+from sophie_bot.modules.ai.utils.evidence_memory import repair_pending_memory_context
 from sophie_bot.modules.ai.utils.feature_settings import ProactiveReplySettings, get_proactive_reply_settings
 from sophie_bot.modules.ai.utils.modern_context import (
-    DecisionMessage,
     ModernContext,
     build_decision_prompt,
     build_proactive_answer_prompt,
     build_proactive_decision_instructions,
-    render_proactive_answer_target,
 )
-from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.modules.ai.utils.proactive_tracking import DECISION_FAILURE_COOLDOWN_SECONDS, decision_failure_key
 from sophie_bot.modules.ai.utils.proactive_tracking import (
     acquire_lock as _acquire_lock,
@@ -290,28 +284,16 @@ async def _generate_decision(
         service_tier=service_tier or "none",
         message_count=len(messages),
     )
-    modern = await is_enabled("ai_chatbot_modern_context", chat_tid=chat_tid, redis=services.redis)
-    message_ids: dict[int, int] = {}
-    decision_messages: Sequence[MessageType | DecisionMessage] = messages
-    if modern:
-        decision_messages, message_ids = await ModernContext.private_batch(
-            messages, services=services, mode=await get_chat_mode(chat.iid)
-        )
-    history = OldContext(services=services)
-    history.add_system(build_proactive_decision_instructions())
+    decision_messages, message_ids = await ModernContext.private_batch(
+        messages, services=services, mode=await get_chat_mode(chat.iid)
+    )
+    instructions = [build_proactive_decision_instructions()]
+    prompt: list[UserContent] = []
     if await is_enabled("ai_memory_retrieval", chat_tid=chat_tid, redis=services.redis):
-        evidence = (
-            await ModernContext.memory_for_batch(chat, messages, services=services)
-            if modern
-            else await memory_context(
-                chat,
-                MemoryQuery(text=" ".join(row.text for row in messages), purpose="automatic"),
-                redis=services.redis,
-            )
-        )
+        evidence = await ModernContext.memory_for_batch(chat, messages, services=services)
         if evidence:
-            history.add_custom(evidence, name="Social memory evidence")
-        history.add_system(
+            prompt.append(f"Social memory evidence: {evidence}")
+        instructions.append(
             "Use relevant group norms, personal preferences, open questions and recent bot interventions "
             "when choosing reply, react or silence. Stay silent if someone already answered. "
             "Unknown preferences are not permission to interrupt."
@@ -321,7 +303,7 @@ async def _generate_decision(
         if allowed_reactions
         else "Reactions are disabled; choose only none or answer."
     )
-    history.prompt = [build_decision_prompt(decision_messages, settings) + "\n" + reaction_choices]
+    prompt.append(build_decision_prompt(decision_messages, settings) + "\n" + reaction_choices)
     result = await run_structured_task(
         AIStructuredTask(
             output_type=ProactiveDecision,
@@ -329,27 +311,24 @@ async def _generate_decision(
             feature=AI_FEATURE_CHATBOT,
         ),
         model_plan,
-        history,
+        prompt,
+        instructions=instructions,
         chat_iid=chat.iid,
         chat_tid=chat_tid,
         session_id=f"proactive:{chat.iid}",
         service_tier=service_tier,
         redis=services.redis,
     )
-    decision = result.output
-    if modern:
-        decision = decision.model_copy(
-            update={
-                "actions": [
-                    action.model_copy(
-                        update={
-                            "message_id": message_ids.get(action.message_id) if action.message_id is not None else None
-                        }
-                    )
-                    for action in decision.actions
-                ]
-            }
-        )
+    decision = result.output.model_copy(
+        update={
+            "actions": [
+                action.model_copy(
+                    update={"message_id": message_ids.get(action.message_id) if action.message_id is not None else None}
+                )
+                for action in result.output.actions
+            ]
+        }
+    )
     limited_actions = _limit_actions(decision, settings)
 
     track_ai_proactive_event("decision_generated", _METRIC_ATTRIBUTES)
@@ -472,37 +451,25 @@ async def _cached_reply_message(
 
 
 async def _build_answer_history(
-    chat_tid: int,
     target_message: MessageType,
-    *,
-    services: ApplicationServices,
-    context: SophieAIToolContext | None = None,
-    model_plan: AIModelPlan | None = None,
-) -> OldContext | ModernContext:
-    modern = await is_enabled("ai_chatbot_modern_context", chat_tid=chat_tid, redis=services.redis)
-    if modern:
-        if context is None:
-            raise ValueError("Modern proactive history requires a chatbot context")
-        created_at = target_message.created_at or datetime.now(UTC)
-        chat = Chat(id=chat_tid, type=context.connection.type.value)
-        reply = await _cached_reply_message(target_message, chat, created_at, services=services)
-        message = Message(
-            message_id=target_message.message_id,
-            date=created_at,
-            chat=chat,
-            from_user=User(id=target_message.user_id, is_bot=target_message.is_bot, first_name=""),
-            text=target_message.text,
-            message_thread_id=target_message.message_thread_id,
-            reply_to_message=reply,
-        )
-        return await prepare_chatbot_history(
-            message, context, model_plan=model_plan, request_context=build_proactive_answer_prompt()
-        )
-    history = OldContext(services=services)
-    history.add_system(build_proactive_answer_prompt())
-    await history.add_from_cache(chat_tid)
-    history.prompt = [render_proactive_answer_target(target_message)]
-    return history
+    context: SophieAIToolContext,
+    model_plan: AIModelPlan,
+) -> ModernContext:
+    created_at = target_message.created_at or datetime.now(UTC)
+    chat = Chat(id=context.chat_tid, type=context.connection.type.value)
+    reply = await _cached_reply_message(target_message, chat, created_at, services=context.services)
+    message = Message(
+        message_id=target_message.message_id,
+        date=created_at,
+        chat=chat,
+        from_user=User(id=target_message.user_id, is_bot=target_message.is_bot, first_name=""),
+        text=target_message.text,
+        message_thread_id=target_message.message_thread_id,
+        reply_to_message=reply,
+    )
+    return await prepare_chatbot_history(
+        message, context, model_plan=model_plan, request_context=build_proactive_answer_prompt()
+    )
 
 
 @ai_error_boundary(AIErrorContext(operation="response", origin="automatic"))
@@ -523,9 +490,7 @@ async def _answer_message(
             title=chat.first_name_or_title,
             db_model=chat,
         )
-        modern = await is_enabled("ai_chatbot_modern_context", chat_tid=chat_tid, redis=services.redis)
-        retrieve = await is_enabled("ai_memory_retrieval", chat_tid=chat_tid, redis=services.redis)
-        mode = await get_chat_mode(chat.iid) if modern or retrieve else AIMode.support
+        mode = await get_chat_mode(chat.iid)
         model_plan = await get_chat_default_model_plan(chat.iid, chat_tid=chat_tid, redis=services.redis)
         model = model_plan.primary
         service_tier = await resolve_chat_service_tier(AIModelPurpose.chatbot, chat_tid=chat_tid, redis=services.redis)
@@ -548,9 +513,7 @@ async def _answer_message(
             services=services,
         )
         try:
-            history = await _build_answer_history(
-                chat_tid, target_message, services=services, context=context, model_plan=model_plan
-            )
+            history = await _build_answer_history(target_message, context, model_plan)
         except AIRequestFailed as error:
             await services.redis.set(
                 decision_failure_key(services.bot.id, chat_tid), "1", ex=DECISION_FAILURE_COOLDOWN_SECONDS
@@ -563,9 +526,7 @@ async def _answer_message(
                 cooldown_seconds=DECISION_FAILURE_COOLDOWN_SECONDS,
             )
             return
-        if isinstance(history, ModernContext):
-            cleanup.push_async_callback(history.abort)
-        previous_history = list(history.message_history)
+        cleanup.push_async_callback(history.abort)
         async with track_ai_conversation():
             set_conversation_id(f"{chat.iid}:proactive")
             result = await run_chatbot(
@@ -574,8 +535,6 @@ async def _answer_message(
                     history=history,
                     model_plan=model_plan,
                     service_tier=service_tier,
-                    thread_id=target_message.message_thread_id,
-                    session_id=f"{chat.iid}:{target_message.message_thread_id or 'proactive'}",
                     use_base_tools=True,
                 )
             )
@@ -593,11 +552,6 @@ async def _answer_message(
             redis=services.redis,
         )
         output_text = truncate_output(header, str(result.output))
-        tool_labels = used_tool_labels(
-            result.new_messages
-            if isinstance(history, ModernContext)
-            else result.message_history[len(previous_history) :]
-        )
         doc = await build_reply_doc(
             header,
             output_text,
@@ -605,14 +559,10 @@ async def _answer_message(
             result,
             False,
             chat_tid=chat_tid,
-            mention_policy=select_mention_policy(modern=isinstance(history, ModernContext), mode=context.mode),
-            speaker_names=(
-                history.mention_speaker_names
-                if isinstance(history, ModernContext) and context.mode == AIMode.entertainment
-                else ()
-            ),
+            mention_policy=select_mention_policy(context.mode),
+            speaker_names=history.mention_speaker_names,
             redis=services.redis,
-            tool_labels=tool_labels,
+            tool_labels=used_tool_labels(result.new_messages),
             strip_alien_html_tags=await is_enabled(
                 "ai_chatbot_strip_alien_html_tags",
                 chat_tid=chat_tid,
@@ -677,21 +627,7 @@ async def _answer_message(
             reply_to_user_id=target_message.user_id,
             reply_to_username=target_message.username,
         )
-        if isinstance(history, ModernContext):
-            await history.finish_run(result.new_messages, sent_message, cached_message=cached_message)
-        else:
-            try:
-                async with services.redis.pipeline(transaction=True) as pipe:
-                    if context_epoch is not None:
-                        epoch_key = get_context_epoch_key(chat_tid)
-                        await pipe.watch(epoch_key)
-                        if int(await pipe.get(epoch_key) or 0) != context_epoch:
-                            return
-                        pipe.multi()
-                    enqueue_cached_message(pipe, chat_tid, cached_message)
-                    await pipe.execute()
-            except WatchError:
-                return
+        await history.finish_run(result.new_messages, sent_message, cached_message=cached_message)
 
 
 async def _execute_actions(

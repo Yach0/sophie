@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import re
-from collections.abc import Awaitable, Callable, Collection, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Collection, Sequence
 from contextlib import suppress
 from copy import copy
 from dataclasses import dataclass, replace
@@ -16,9 +16,7 @@ from xml.etree import ElementTree
 import av
 import httpx
 import httpx2
-import sentry_sdk
 from aiogram import Bot
-from aiogram.enums import ChatMemberStatus
 from aiogram.exceptions import TelegramAPIError
 from aiogram.types import Animation, Document, Message, User, Video, VideoNote
 from aiohttp import ClientError
@@ -40,8 +38,7 @@ from pydantic_ai.messages import (
 )
 from redis.asyncio import Redis
 from redis.exceptions import WatchError
-from stfu_tg import Doc, HList, KeyValue, Section, Template, VList
-from stfu_tg.doc import Element
+from stfu_tg import Doc, HList, Template
 
 from sophie_bot.config import CONFIG
 from sophie_bot.db.models import AIChatSummaryModel, AIMemoryModel, ChatModel, NoteModel
@@ -67,7 +64,6 @@ from sophie_bot.modules.ai.utils.self_reply import cut_titlebar, is_ai_message
 from sophie_bot.modules.ai.utils.transform_animation import ANIMATION_INSTRUCTION, extract_animation_samples
 from sophie_bot.modules.ai.utils.transform_audio import EmptyAudioError, transform_voice_to_text
 from sophie_bot.modules.ai.utils.transform_video import transform_video_to_text
-from sophie_bot.modules.utils_.admin import get_admin_record
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.shared.message_text import message_text
 from sophie_bot.utils.exception import SophieException
@@ -86,107 +82,6 @@ def user_prompt_text(content: str | Sequence[UserContent]) -> str | None:
         item if isinstance(item, str) else item.content for item in content if isinstance(item, (str, TextContent))
     ]
     return "\n".join(text_parts) or None
-
-
-_user_prompt_text = user_prompt_text
-
-
-class AIUserMessageFormatter:
-    @staticmethod
-    def sanitize_name(name: str) -> str:
-        allowed_chars = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-()[] ")
-        return "".join(char for char in name if char in allowed_chars) or "Unknown"
-
-    @classmethod
-    def user_message(
-        cls,
-        text: str,
-        name: str,
-        reply_to_user: str | None = None,
-    ) -> str:
-        name = cls.sanitize_name(name)
-        if reply_to_user:
-            reply_to_user = cls.sanitize_name(reply_to_user)
-            name = f"{name} ({_('reply to')} {reply_to_user})"
-
-        return f"{name}: {text}"
-
-    @staticmethod
-    def context_block(lines: Sequence[str]) -> str:
-        return Doc(
-            Section(
-                VList(*lines),
-                title=_("Recent chat messages (context only — respond solely to the latest message)"),
-            )
-        ).to_md()
-
-
-async def get_chat_model(
-    chat_tid: int,
-    chat_models: dict[int, asyncio.Task[ChatModel | None]],
-) -> ChatModel | None:
-    lookup = chat_models.get(chat_tid)
-    if lookup is None:
-        lookup = asyncio.create_task(ChatModel.get_by_tid(chat_tid))
-        chat_models[chat_tid] = lookup
-    return await lookup
-
-
-_get_chat_model = get_chat_model
-
-
-async def _admin_context_name(
-    chat_tid: int,
-    user_tid: int,
-    name: str,
-    is_group: bool,
-    *,
-    chat_models: dict[int, asyncio.Task[ChatModel | None]] | None = None,
-) -> str:
-    if not is_group:
-        return name
-
-    if chat_models is None:
-        chat_models = {}
-    chat_model = await _get_chat_model(chat_tid, chat_models)
-    user_model = await _get_chat_model(user_tid, chat_models)
-    if not chat_model or not user_model:
-        return name
-    if getattr(chat_model, "type", None) not in {ChatType.group, ChatType.supergroup}:
-        return name
-
-    admin = await get_admin_record(chat_model, user_model)
-    if not admin:
-        return name
-
-    if admin.member.status == ChatMemberStatus.CREATOR:
-        role = "Owner"
-    elif admin.member.status == ChatMemberStatus.ADMINISTRATOR:
-        role = "Admin"
-    else:
-        return name
-
-    custom_title = admin.member.custom_title
-    if custom_title:
-        return f"{name} [{role} - {custom_title}]"
-    return f"{name} [{role}]"
-
-
-async def admin_context_name(
-    chat_tid: int,
-    user_tid: int,
-    name: str,
-    is_group: bool,
-    *,
-    chat_models: dict[int, asyncio.Task[ChatModel | None]] | None = None,
-) -> str:
-    return await _admin_context_name(
-        chat_tid,
-        user_tid,
-        name,
-        is_group,
-        chat_models=chat_models,
-    )
 
 
 def extract_message_content(
@@ -208,15 +103,9 @@ def extract_message_content(
     return content_text
 
 
-_extract_message_content = extract_message_content
-
-
 async def build_message_parts(
     message: Message,
     content_text: str,
-    from_user_name: str,
-    replied_user_name: str | None,
-    disable_name: bool,
     *,
     bot: Bot,
     redis: Redis,
@@ -224,17 +113,6 @@ async def build_message_parts(
     transcribe_video: bool = True,
 ) -> list[UserContent]:
     """Build the list of message parts for the AI context."""
-    # Message's text
-    prompt: list[UserContent] = [
-        content_text
-        if disable_name
-        else AIUserMessageFormatter.user_message(
-            text=content_text,
-            name=from_user_name,
-            reply_to_user=replied_user_name,
-        )
-    ]
-
     # Direct input owns visual processing progress; cached references share extraction
     # below, including transcription activities, without announcing background visual work.
     if on_activity is not None:
@@ -247,11 +125,30 @@ async def build_message_parts(
             await on_activity(_("Processing image..."))
         elif message.video or message.video_note:
             await on_activity(_("Processing video..."))
-    prompt.extend(
-        await _build_media_parts(
-            message, bot=bot, redis=redis, on_activity=on_activity, transcribe_video=transcribe_video
-        )
+    media = await _build_media_parts(
+        message, bot=bot, redis=redis, on_activity=on_activity, transcribe_video=transcribe_video
     )
+    return [content_text, *media]
+
+
+async def build_message_prompt(
+    message: Message,
+    *,
+    services: ApplicationServices,
+    normalize_texts: bool = False,
+    on_activity: ActivityCallback | None = None,
+) -> list[UserContent]:
+    """Build a one-off prompt from the current message and its direct reply target."""
+    reply = message.reply_to_message
+    prompt: list[UserContent] = []
+    for item in (reply, message):
+        if item is None:
+            continue
+        is_sophie = item.from_user is not None and item.from_user.id == CONFIG.bot_id
+        text = extract_message_content(item, None, normalize_texts, is_sophie)
+        prompt.extend(
+            await build_message_parts(item, text, bot=services.bot, redis=services.redis, on_activity=on_activity)
+        )
     return prompt
 
 
@@ -365,9 +262,6 @@ async def _build_media_parts(
     return prompt
 
 
-_build_message_parts = build_message_parts
-
-
 BACKGROUND_MEDIA_TIMEOUT_SECONDS = 5.0
 BACKGROUND_MEDIA_BUDGET_SECONDS = 10.0
 
@@ -453,10 +347,6 @@ def _memory_xml(lines: Sequence[str]) -> ElementTree.Element:
     return root
 
 
-def render_memory_for_prompt(lines: Sequence[str]) -> str:
-    return ElementTree.tostring(_memory_xml(lines), encoding="unicode")
-
-
 @dataclass(frozen=True, slots=True)
 class DecisionMessage:
     message_id: int
@@ -482,7 +372,7 @@ def _replace_media_prompt(request: ModelRequest, prefix: str, content: list[User
         request,
         parts=[
             replace(part, content=content)
-            if isinstance(part, UserPromptPart) and (_user_prompt_text(part.content) or "").startswith(prefix)
+            if isinstance(part, UserPromptPart) and (user_prompt_text(part.content) or "").startswith(prefix)
             else part
             for part in request.parts
         ],
@@ -605,7 +495,7 @@ class ModernContext:
             if isinstance(part, UserPromptPart)
         ]
         for content in [*contents, self.prompt]:
-            text = _user_prompt_text(content) or ""
+            text = user_prompt_text(content) or ""
             for match in re.finditer(
                 r'<(?:message\b[^>]*speaker_id|speaker\b[^>]*id)="([A-Z]{2,}|[uU]\d+)"[^>]*first_name="([^"]*)"',
                 text,
@@ -1107,14 +997,11 @@ class ModernContext:
         )
         if reference and message.content_type == "unknown":
             custom_text = ""
-        body = _extract_message_content(message, custom_text, False, user_tid == CONFIG.bot_id)
+        body = extract_message_content(message, custom_text, False, user_tid == CONFIG.bot_id)
         reply_id = message.reply_to_message.message_id if message.reply_to_message else None
-        parts = await _build_message_parts(
+        parts = await build_message_parts(
             message,
             body,
-            "",
-            None,
-            True,
             bot=services.bot,
             redis=services.redis,
             on_activity=on_activity,
@@ -1277,7 +1164,7 @@ class ModernContext:
             return
         # Direct callers may omit the current runtime snapshot from their prompt.
         if any(
-            self._runtime_update in (_user_prompt_text(part.content) or "")
+            self._runtime_update in (user_prompt_text(part.content) or "")
             for message in [
                 *(message for event in self._state.events for message in event.messages()),
                 ModelRequest(parts=[UserPromptPart(self.prompt)]),
@@ -1435,172 +1322,22 @@ class ModernContext:
             "Pre-trim content and removed-event counts are not retained.",
         }
 
-    def history_debug(self) -> Element:
-        items = VList(prefix="\n")
-        items.append(KeyValue("Instructions", self.instructions))
-        for message in self.message_history:
-            for part in message.parts:
-                items.append(
-                    KeyValue(
-                        part.part_kind,
-                        part.args if isinstance(part, ToolCallPart) else getattr(part, "content", "[media]"),
-                    )
-                )
-        items.append(
-            Section(VList(*(part if isinstance(part, str) else "[media]" for part in self.prompt)), title="Prompt")
-        )
-        return items
 
-
-def _base_chatbot_instruction_doc(system_prompt: str, today: datetime) -> Doc:
-    return Doc(
-        system_prompt,
-        ANIMATION_INSTRUCTION,
-        _("Prefer to use tables when comparing items"),
-        _("Use the conversation history only for context, but respond specifically to the latest prompt."),
-        _("Today is ") + today.strftime("%d %B %Y") + f" ({today.tzname()})",
-        _("You can use the web search tool to search for information. Include information sources as links."),
-    )
-
-
-async def _chat_summary_section(context: SophieAIToolContext) -> Section | None:
-    latest_summary = await AIChatSummaryModel.get_latest(context.chat_iid)
-    if not latest_summary or not latest_summary.lines:
-        return None
-    hide_message_ids = await is_enabled(
-        "ai_summary_improved_privacy", chat_tid=context.chat_tid, redis=context.services.redis
-    )
-    summary_template = (
-        _("{title} | users: {users} | excerpt: {excerpt}")
-        if hide_message_ids
-        else _("{title} | first message #{message_id} | users: {users} | excerpt: {excerpt}")
-    )
-    rendered_summaries = [
-        Template(
-            summary_template,
-            title=line.title,
-            message_id=line.first_message_id,
-            users=", ".join(line.usernames) if line.usernames else "-",
-            excerpt=line.source_excerpt or "-",
-        )
-        for line in latest_summary.lines
-    ]
-    return Section(
-        VList(*rendered_summaries),
-        title=Template(
-            _("Recent chat summaries ({summary_date})"), summary_date=latest_summary.summary_date.isoformat()
-        ),
-    )
-
-
-async def _build_chatbot_runtime_context(context: SophieAIToolContext, mode: AIMode) -> Doc:
-    capabilities = get_capabilities(mode)
-    context_doc = Doc(
-        _("You can also save important things to the memory.") if capabilities.memory else None,
-        _(
-            "If the user asks anything regarding using Sophie bot, make sure to execute the `sophie_help` tool "
-            "to obtain a help context, do not search internet for bot information. "
-            "Do not use it for questions that are not about Sophie."
-        ),
-        Template(_("Available Sophie modules: {modules}"), modules=HList(*context.services.modules.help_modules)),
-    )
-    context_doc += _("You can use the research tool to research complicated topics instead of plain web search.")
-    context_doc += _(
-        "Earlier tool calls and their results are part of the conversation history. "
-        "Reuse that information instead of calling the same tool with the same arguments again, "
-        "unless the user asks for an update or the information may have changed."
-    )
-    chat_model = await ChatModel.get_by_tid(context.chat_tid)
-    if chat_model and chat_model.first_name_or_title:
-        context_doc += Template(
-            _("This conversation is taking place in chat: {chat_name}"), chat_name=chat_model.first_name_or_title
-        )
-    summary = await _chat_summary_section(context)
-    if summary is not None:
-        context_doc += summary
-    if context.user_text:
-        related_notes = await semantic_search_notes(
-            context.chat_iid, context.user_text, limit=5, redis=context.services.redis
-        )
-        if related_notes:
-            context_doc += render_chat_notes_for_prompt(related_notes)
-    if capabilities.memory:
-        evidence_enabled = await is_enabled(
-            "ai_memory_retrieval", chat_tid=context.chat_tid, redis=context.services.redis
-        )
-        if chat_model and evidence_enabled:
-            context_doc += _(
-                "Evidence memory is written independently from source messages. Use search_memory to retrieve evidence "
-                "by person, event, and time."
-            )
-            context_doc += await memory_context(
-                chat_model,
-                MemoryQuery(
-                    text=context.user_text or "",
-                    topic_id=context.topic_id,
-                    anchor_id=context.reply_to_message_id,
-                    purpose="automatic",
-                ),
-                redis=context.services.redis,
-            )
-        if not evidence_enabled:
-            context_doc += render_memory_for_prompt(await AIMemoryModel.get_lines(context.chat_iid))
-    return context_doc
-
-
-_SYSTEM_PROMPT_FLAG_BY_MODE: Mapping[AIMode, FeatureType] = {AIMode.sophie_help: "ai_help_system_prompt"}
-
-
-async def build_chatbot_instructions(context: SophieAIToolContext) -> str:
-    with sentry_sdk.start_span(name="Build chatbot instructions", attributes={"sentry.op": "ai.context"}) as span:
-        mode = context.mode
-        prompt_flag = _SYSTEM_PROMPT_FLAG_BY_MODE.get(mode, "ai_chatbot_system_prompt")
-        system_prompt = str(await get_value(prompt_flag, chat_tid=context.chat_tid, redis=context.services.redis))
-        instruction_doc = _base_chatbot_instruction_doc(system_prompt, datetime.now(UTC))
-        if mode != AIMode.sophie_help:
-            instruction_doc += _(
-                "Represent people only with plain @Display Name text; Sophie resolves mentions to usernames afterward."
-            )
-        instruction_doc += await _build_chatbot_runtime_context(context, mode)
-        span.set_attribute("ai.mode", mode.value)
-        span.set_attribute("ai.has_user_text", bool(context.user_text))
-        return instruction_doc.to_md()
-
-
-def render_messages_for_prompt(
-    messages: Sequence[MessageType | DecisionMessage],
-) -> str:
+def render_messages_for_prompt(messages: Sequence[DecisionMessage]) -> str:
     rendered_messages: list[str] = []
     for message in messages:
-        if isinstance(message, DecisionMessage):
-            node = ElementTree.Element("message", id=str(message.message_id), speaker_id=message.speaker_id)
-            if message.first_name:
-                node.set("first_name", message.first_name)
-            if message.reply_to_message_id:
-                node.set("reply_to", str(message.reply_to_message_id))
-            node.text = message.text
-            rendered_messages.append(ElementTree.tostring(node, encoding="unicode"))
-            continue
-        username = message.username or str(message.user_id)
-        reply_part = ""
+        node = ElementTree.Element("message", id=str(message.message_id), speaker_id=message.speaker_id)
+        if message.first_name:
+            node.set("first_name", message.first_name)
         if message.reply_to_message_id:
-            reply_username = message.reply_to_username or str(message.reply_to_user_id or "unknown")
-            reply_part = f" | replies_to={message.reply_to_message_id} ({reply_username})"
-        rendered_messages.append(
-            " | ".join(
-                (
-                    f"message_id={message.message_id}",
-                    f"time={message.created_at.isoformat() if message.created_at else 'unknown'}",
-                    f"user={username}{reply_part}",
-                    f"text={message.text}",
-                )
-            )
-        )
+            node.set("reply_to", str(message.reply_to_message_id))
+        node.text = message.text
+        rendered_messages.append(ElementTree.tostring(node, encoding="unicode"))
     return "\n".join(rendered_messages)
 
 
 def build_decision_prompt(
-    messages: Sequence[MessageType | DecisionMessage],
+    messages: Sequence[DecisionMessage],
     settings: ProactiveReplySettings,
 ) -> str:
     return "\n".join(
@@ -1643,11 +1380,3 @@ def build_proactive_answer_prompt() -> str:
             "answer minimal instead of trying to cover everything."
         )
     ).to_md()
-
-
-def render_proactive_answer_target(target_message: MessageType) -> str:
-    return AIUserMessageFormatter.user_message(
-        target_message.text,
-        target_message.username or str(target_message.user_id),
-        reply_to_user=target_message.reply_to_user_name,
-    )

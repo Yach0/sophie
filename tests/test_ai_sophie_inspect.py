@@ -52,8 +52,9 @@ def test_only_the_sophie_help_assistant_may_dig_into_sources() -> None:
     assert not any(get_capabilities(mode).sophie_inspect for mode in AIMode if mode is not AIMode.sophie_help)
 
 
-
-async def test_daily_limit_stops_further_runs(monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object) -> None:
+async def test_daily_limit_stops_further_runs(
+    monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
+) -> None:
     monkeypatch.setattr(
         "sophie_bot.modules.ai.utils.sophie_inspect._consume_daily_quota", AsyncMock(return_value=False)
     )
@@ -87,7 +88,9 @@ def _patch_model_resolution(monkeypatch: pytest.MonkeyPatch, *role_models: str) 
     )
 
 
-async def test_a_run_is_bounded_and_charged(monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object) -> None:
+async def test_a_run_is_bounded_and_charged(
+    monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
+) -> None:
     monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect._consume_daily_quota", AsyncMock(return_value=True))
     values = {
         "ai_sophie_inspect_model": "cheap/model",
@@ -97,9 +100,7 @@ async def test_a_run_is_bounded_and_charged(monkeypatch: pytest.MonkeyPatch, tes
     }
     monkeypatch.setattr(
         "sophie_bot.modules.ai.utils.sophie_inspect.get_value",
-        AsyncMock(
-            side_effect=lambda feature, chat_tid=None, **kwargs: values[feature]
-        ),
+        AsyncMock(side_effect=lambda feature, chat_tid=None, **kwargs: values[feature]),
     )
     _patch_model_resolution(monkeypatch, "catalog/model")
     monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect._build_agent", lambda model: SimpleNamespace())
@@ -127,21 +128,21 @@ async def test_a_run_is_bounded_and_charged(monkeypatch: pytest.MonkeyPatch, tes
     assert charge.await_args.args[2].model_name == "cheap/model"
 
 
-async def test_the_model_comes_from_the_catalog(monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object) -> None:
+async def test_the_model_comes_from_the_catalog(
+    monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
+) -> None:
     """Without a model override the sophie_inspect role decides the model."""
     monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect._consume_daily_quota", AsyncMock(return_value=True))
     monkeypatch.setattr(
         "sophie_bot.modules.ai.utils.sophie_inspect.get_value",
-        AsyncMock(
-            side_effect=lambda feature, chat_tid=None, **kwargs: (
-                8 if "limit" in feature else ""
-            )
-        ),
+        AsyncMock(side_effect=lambda feature, chat_tid=None, **kwargs: 8 if "limit" in feature else ""),
     )
     _patch_model_resolution(monkeypatch, "catalog/model", "catalog/backup")
     monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect._build_agent", lambda model: SimpleNamespace())
     run = AsyncMock(
-        return_value=SimpleNamespace(output="answer", usage=RunUsage(input_tokens=4, output_tokens=1), served_model=None)
+        return_value=SimpleNamespace(
+            output="answer", usage=RunUsage(input_tokens=4, output_tokens=1), served_model=None
+        )
     )
     monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect.run_ai_text", run)
     monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect.charge_ai_usage", AsyncMock())
@@ -158,11 +159,7 @@ async def test_running_out_of_budget_propagates_to_global_error_handler(
     monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect._consume_daily_quota", AsyncMock(return_value=True))
     monkeypatch.setattr(
         "sophie_bot.modules.ai.utils.sophie_inspect.get_value",
-        AsyncMock(
-            side_effect=lambda feature, chat_tid=None, **kwargs: (
-                8 if "limit" in feature else "cheap/model"
-            )
-        ),
+        AsyncMock(side_effect=lambda feature, chat_tid=None, **kwargs: 8 if "limit" in feature else "cheap/model"),
     )
     _patch_model_resolution(monkeypatch, "catalog/model")
     monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect._build_agent", lambda model: SimpleNamespace())
@@ -192,7 +189,9 @@ def test_allowed_chat_ids_reject_invalid_entries(raw_value: str, expected: set[i
         assert _parse_chat_ids(raw_value) == expected
 
 
-async def test_a_listed_group_may_use_source_inspection(monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object) -> None:
+async def test_a_listed_group_may_use_source_inspection(
+    monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
+) -> None:
     monkeypatch.setattr(
         "sophie_bot.modules.ai.utils.sophie_inspect.get_value", AsyncMock(return_value="-1001202504432 -100777")
     )
@@ -212,26 +211,9 @@ async def test_the_help_mode_tip_follows_a_documentation_answer(
     monkeypatch.setattr("sophie_bot.modules.ai.utils.help_tip.is_sophie_inspect_chat", AsyncMock(return_value=False))
     message = SimpleNamespace(chat=SimpleNamespace(id=-100123, type="supergroup"))
 
-    assert await should_offer_help_mode(
-        message, AIMode.support, _history_with_tool("sophie_help"), previous_message_count=0, redis=test_redis
-    )
+    assert await should_offer_help_mode(message, AIMode.support, _history_with_tool("sophie_help"), redis=test_redis)
     # Nothing to upsell when the answer did not come from the documentation.
-    assert not await should_offer_help_mode(
-        message, AIMode.support, _history_with_tool("get_notes"), previous_message_count=0, redis=test_redis
-    )
-
-
-async def test_help_mode_tip_does_not_follow_replayed_help_calls(
-    monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
-) -> None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.help_tip.is_sophie_inspect_chat", AsyncMock(return_value=False))
-    message = SimpleNamespace(chat=SimpleNamespace(id=-100123, type="supergroup"))
-    previous_history = _history_with_tool("sophie_help")
-    result_history = previous_history + _history_with_tool("get_notes")
-
-    assert not await should_offer_help_mode(
-        message, AIMode.support, result_history, previous_message_count=len(previous_history), redis=test_redis
-    )
+    assert not await should_offer_help_mode(message, AIMode.support, _history_with_tool("get_notes"), redis=test_redis)
 
 
 async def test_no_tip_where_the_assistant_is_already_the_help_one(
@@ -241,7 +223,7 @@ async def test_no_tip_where_the_assistant_is_already_the_help_one(
     message = SimpleNamespace(chat=SimpleNamespace(id=1, type="private"))
 
     assert not await should_offer_help_mode(
-        message, AIMode.sophie_help, _history_with_tool("sophie_help"), previous_message_count=0, redis=test_redis
+        message, AIMode.sophie_help, _history_with_tool("sophie_help"), redis=test_redis
     )
 
 
@@ -253,7 +235,7 @@ async def test_no_tip_where_source_inspection_is_available(
     message = SimpleNamespace(chat=SimpleNamespace(id=-1001202504432, type="supergroup"))
 
     assert not await should_offer_help_mode(
-        message, AIMode.support, _history_with_tool("sophie_help"), previous_message_count=0, redis=test_redis
+        message, AIMode.support, _history_with_tool("sophie_help"), redis=test_redis
     )
 
 

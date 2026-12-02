@@ -16,7 +16,6 @@ from sophie_bot.modules.ai.utils.ai_errors import (
     run_ai_request_with_retries,
 )
 from sophie_bot.modules.ai.utils.moderation.categories import ModerationCategory
-from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.utils.feature_flags import FeatureType
 from sophie_bot.utils.logger import log
 
@@ -69,7 +68,7 @@ class ModerationProvider(Protocol):
 
     async def classify(
         self,
-        history: OldContext,
+        texts: list[str],
         *,
         redis: Redis,
     ) -> dict[str, float]:

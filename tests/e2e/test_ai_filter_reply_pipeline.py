@@ -13,7 +13,7 @@ from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import MessageFactory
 from aiogram_test_framework.types import CapturedRequest, RequestType
 from pydantic_ai.exceptions import ModelHTTPError
-from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart
+from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, UserPromptPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from sophie_bot.config import CONFIG
@@ -21,8 +21,7 @@ from sophie_bot.db.models import ChatModel, FiltersModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.modules.ai.utils.ai_header import AI_CHATBOT_CUSTOM_EMOJI_ID, AI_GENERATING_EMOJI_ID
 from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, build_model_plan
-from sophie_bot.modules.ai.utils.cache_messages import get_cached_messages
-from sophie_bot.modules.ai.utils.chatbot_tool_history import get_tool_exchanges
+from sophie_bot.modules.ai.utils.cache_messages import cache_message, get_cached_messages
 from sophie_bot.modules.error.handlers.error import SophieErrorHandler
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, set_feature
 
@@ -114,7 +113,7 @@ async def test_ai_filter_payload_matches_ordinary_reply(test_client: TestClient,
             yield chunk
 
     model = FunctionModel(response, stream_function=stream, model_name="test-model")
-    plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name)])
+    plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=32000)])
     schedule = MagicMock()
     with ExitStack() as stack:
         _telegram_rich_response(test_client, stack)
@@ -162,8 +161,27 @@ async def test_ai_filter_payload_matches_ordinary_reply(test_client: TestClient,
             silent=True,
         ).insert()
         # Production matching, dispatch, AI runtime, rendering and Telegram delivery all run.
+        services = test_client.dispatcher.workflow_data["services"]
+        for text, topic_id in (("same topic reference", None), ("different topic reference", 29)):
+            reference = MessageFactory.create(text=text, from_user=user, chat=group)
+            await cache_message(
+                text,
+                group.id,
+                user.id,
+                reference.message_id,
+                reference.date.astimezone(UTC),
+                user.full_name,
+                message_thread_id=topic_id,
+                redis=services.redis,
+            )
         filtered = await test_client.send_message(text="spam comparison", from_user=user, chat=group)
         assert _final_payload(filtered, streaming=streaming) == ordinary_payload
+        filter_prompt = next(
+            part.content for message in histories[-1] for part in message.parts if isinstance(part, UserPromptPart)
+        )
+        assert "same topic reference" in str(filter_prompt)
+        assert "different topic reference" not in str(filter_prompt)
+        assert str(filter_prompt).count("spam comparison") == 1
         assert match.await_count == (1 if handler.startswith("ai:") else 0)
         schedule.assert_called_once()
         produced_candidates = (
@@ -178,7 +196,6 @@ async def test_ai_filter_payload_matches_ordinary_reply(test_client: TestClient,
         assert produced.response.message_id in schedule.call_args.args[1]
         assert len(schedule.call_args.args[1]) == 2
         assert await FiltersModel.get_by_id(filter_item.id) is not None
-        services = test_client.dispatcher.workflow_data["services"]
         final_message = [request for request in filtered if "rich_message" in request.params][-1].response
         cached = [
             entry
@@ -194,7 +211,7 @@ async def test_ai_filter_payload_matches_ordinary_reply(test_client: TestClient,
         assert answer.reply_to_message_id == produced.params["reply_parameters"]["message_id"]
         assert answer.reply_to_user_id == user.id
         # Filters have no tools: an answer must not acquire exchanges from an earlier run.
-        assert final_message.message_id not in await get_tool_exchanges(group.id, redis=services.redis)
+        assert not await services.redis.exists(f"ai:tool_history:{group.id}")
         follow_up = MessageFactory.create(
             text="/ai explain that answer", from_user=user, chat=group, reply_to_message=final_message
         )
@@ -244,7 +261,7 @@ async def test_ai_filter_silent_mode_tracks_final_replies(
             yield chunk
 
     model = FunctionModel(response, stream_function=stream, model_name="test-model")
-    plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name)])
+    plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=32000)])
     actions = {"ai_text": {"prompt": "Compare these items"}}
     if not provider_failure:
         actions["reply"] = {"text": "Static reply"}
@@ -355,9 +372,10 @@ async def test_ai_reply_unexpected_failure_cleans_progress(
             yield chunk
 
     model = FunctionModel(response, stream_function=stream, model_name="test-model")
-    plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name)])
+    plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=32000)])
     with ExitStack() as stack:
         _telegram_rich_response(test_client, stack)
+        stack.enter_context(patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model))
         for module in ("utils.ai_chatbot_reply", "magic_handlers.modern_action"):
             stack.enter_context(
                 patch(f"sophie_bot.modules.ai.{module}.get_chat_default_model_plan", AsyncMock(return_value=plan))
@@ -377,7 +395,12 @@ async def test_ai_reply_unexpected_failure_cleans_progress(
         stack.enter_context(patch.object(test_client.bot, "send_chat_action", AsyncMock(return_value=True)))
         if failure_stage == "caching":
             stack.enter_context(
-                patch("sophie_bot.modules.ai.utils.ai_chatbot_reply.enqueue_cached_message", side_effect=error)
+                patch(
+                    "sophie_bot.modules.ai.utils.modern_context.enqueue_cached_message"
+                    if ordinary
+                    else "sophie_bot.modules.ai.magic_handlers.modern_action.store_cached_message",
+                    side_effect=error,
+                )
             )
         if failure_stage == "delivery":
             generate = test_client.bot.session._generate_response

@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from typing import Final
 
+from openai.types.moderation_text_input_param import ModerationTextInputParam
 from redis.asyncio import Redis
 
 from sophie_bot.modules.ai.utils.ai_clients import get_openai_client
 from sophie_bot.modules.ai.utils.ai_errors import AIErrorContext
 from sophie_bot.modules.ai.utils.moderation.categories import ModerationCategory
 from sophie_bot.modules.ai.utils.moderation.providers.base import NativeCategory, run_moderation_request
-from sophie_bot.modules.ai.utils.old_context import OldContext, convert_to_openai_moderation_format
 
 OPENAI_MODERATION_MODEL: Final[str] = "omni-moderation-latest"
 
@@ -91,11 +91,11 @@ class OpenAIModerationProvider:
 
     async def classify(
         self,
-        history: OldContext,
+        texts: list[str],
         *,
         redis: Redis,
     ) -> dict[str, float]:
-        inputs = convert_to_openai_moderation_format(history.to_moderation)
+        inputs = [ModerationTextInputParam(type="text", text=text) for text in texts]
         if not inputs:
             return {}
 

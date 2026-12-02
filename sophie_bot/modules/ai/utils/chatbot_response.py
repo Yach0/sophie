@@ -24,7 +24,6 @@ from sophie_bot.modules.ai.utils.mention_usernames import (
     MentionIndex,
     MentionPolicy,
     build_mention_index,
-    resolve_mention_index,
     resolve_mentions,
 )
 from sophie_bot.utils.feature_flags import get_value, is_enabled
@@ -32,23 +31,18 @@ from sophie_bot.utils.feature_flags import get_value, is_enabled
 TELEGRAM_MESSAGE_SAFE_LIMIT = 3900
 
 
-def select_mention_policy(*, modern: bool, mode: AIMode) -> MentionPolicy:
-    if not modern:
-        return MentionPolicy.LEGACY_DISPLAY_NAMES
+def select_mention_policy(mode: AIMode) -> MentionPolicy:
     return MentionPolicy.MODERN_FIRST_NAMES if mode == AIMode.entertainment else MentionPolicy.OPAQUE
 
 
 async def resolve_reply_mention_index(
     chat_tid: int | None,
     *,
-    redis: Redis,
     mention_policy: MentionPolicy,
     speaker_names: Sequence[tuple[int, str]] = (),
 ) -> MentionIndex | None:
     if mention_policy == MentionPolicy.OPAQUE or chat_tid is None:
         return None
-    if mention_policy == MentionPolicy.LEGACY_DISPLAY_NAMES:
-        return await resolve_mention_index(chat_tid, redis=redis) or build_mention_index(())
     user_tids = tuple(dict.fromkeys(user_tid for user_tid, _name in speaker_names))
     users = (
         await ChatModel.find(In(ChatModel.tid, user_tids), ChatModel.type == ChatType.private).to_list()
@@ -62,8 +56,7 @@ async def resolve_reply_mention_index(
         (
             MentionCandidate(display_names=(first_name,), username=usernames.get(user_tid, ""))
             for user_tid, first_name in speaker_names
-        ),
-        policy=mention_policy,
+        )
     )
 
 
@@ -145,7 +138,7 @@ async def build_reply_doc(
     mention_index: MentionIndex | None = None,
     *,
     redis: Redis,
-    mention_policy: MentionPolicy = MentionPolicy.LEGACY_DISPLAY_NAMES,
+    mention_policy: MentionPolicy = MentionPolicy.OPAQUE,
     speaker_names: Sequence[tuple[int, str]] = (),
     tool_labels: Sequence[AITool] = (),
     strip_alien_html_tags: bool | None = None,
@@ -157,7 +150,6 @@ async def build_reply_doc(
         if mention_index is None:
             mention_index = await resolve_reply_mention_index(
                 chat_tid,
-                redis=redis,
                 mention_policy=mention_policy,
                 speaker_names=speaker_names,
             )

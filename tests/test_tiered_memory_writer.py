@@ -37,7 +37,6 @@ from sophie_bot.modules.ai.utils.memory_writer import (
     deduplicate_batch,
     extract_memories,
 )
-from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.ai_features import AI_FEATURE_MEMORY_WRITER
 from sophie_bot.utils.feature_flags import set_chat_override
@@ -167,9 +166,9 @@ async def test_single_writer_extracts_distinct_evidence_and_claims_once(
     release_writer = asyncio.Event()
 
     async def fake_run(
-        task: ai_tasks.AIStructuredTask, _plan: AIModelPlan, history: OldContext, **kwargs: object
+        task: ai_tasks.AIStructuredTask, _plan: AIModelPlan, prompt: str, **kwargs: object
     ) -> SimpleNamespace:
-        raw = history.prompt[0]
+        raw = prompt
         assert isinstance(raw, str)
         assert "writer_attempts" not in raw and "9011" not in raw and "4011" not in raw
         assert kwargs["single_model"] is True
@@ -404,12 +403,11 @@ async def test_structured_task_accounts_for_schema_retry_before_validation(
     charge = AsyncMock()
     observer = AsyncMock()
     monkeypatch.setattr(ai_tasks, "charge_ai_usage", charge)
-    history = OldContext(services=test_services)
-    history.prompt = ["Read this chat."]
     result = await ai_tasks.run_structured_task(
         ai_tasks.AIStructuredTask(RoutineMemoryOutput, "memory:writer:routine", AI_FEATURE_MEMORY_WRITER),
         plan,
-        history,
+        "Read this chat.",
+        instructions="Use the provided evidence.",
         chat_iid=writer_chat.iid,
         redis=test_services.redis,
         single_model=True,

@@ -4,13 +4,13 @@ from typing import Final
 
 from mistralai.client.models.moderationobject import ModerationObject
 from mistralai.client.models.moderationresponse import ModerationResponse
+from mistralai.client.models.usermessage import UserMessage
 from redis.asyncio import Redis
 
 from sophie_bot.modules.ai.utils.ai_clients import get_mistral_client
 from sophie_bot.modules.ai.utils.ai_errors import AIErrorContext
 from sophie_bot.modules.ai.utils.moderation.categories import ModerationCategory
 from sophie_bot.modules.ai.utils.moderation.providers.base import NativeCategory, run_moderation_request
-from sophie_bot.modules.ai.utils.old_context import OldContext, convert_to_moderation_format
 
 MISTRAL_MODERATION_MODEL: Final[str] = "mistral-moderation-latest"
 
@@ -53,15 +53,16 @@ class MistralModerationProvider:
 
     async def classify(
         self,
-        history: OldContext,
+        texts: list[str],
         *,
         redis: Redis,
     ) -> dict[str, float]:
-        moderation_messages = convert_to_moderation_format(history.to_moderation)
+        if not texts:
+            return {}
         client = await get_mistral_client(redis=redis)
         response: ModerationResponse = await run_moderation_request(
             lambda: client.classifiers.moderate_chat_async(
-                inputs=moderation_messages,
+                inputs=[UserMessage(content=text) for text in texts],
                 model=self.model_name,
             ),
             AIErrorContext(operation="moderation", model_name=self.model_name),

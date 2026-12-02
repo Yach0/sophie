@@ -52,7 +52,6 @@ from sophie_bot.modules.ai.utils.modern_context import (
     build_cached_message_parts,
     build_message_parts,
 )
-from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.services.application import ApplicationServices
 from tests.test_modern_context import CHAT_TID, OTHER_TID, _build, _byte_counter, _events, _message
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
@@ -145,9 +144,6 @@ async def test_media_processing_activity_depends_on_reference_reuse(
         parts = await build_message_parts(
             message,
             "caption",
-            "",
-            None,
-            True,
             bot=test_services.bot,
             redis=test_services.redis,
             on_activity=activity,
@@ -211,9 +207,6 @@ async def test_failed_image_processing_preserves_direct_and_cached_semantics(
             await build_message_parts(
                 message,
                 "caption",
-                "",
-                None,
-                True,
                 bot=test_services.bot,
                 redis=test_services.redis,
                 on_activity=activity,
@@ -229,10 +222,6 @@ async def test_failed_image_processing_preserves_direct_and_cached_semantics(
         "modern_current",
         "modern_reply",
         "modern_background",
-        "legacy_current",
-        "legacy_reply",
-        "legacy_background",
-        "legacy_cached_reply",
     ],
 )
 async def test_context_media_activity_ownership(
@@ -242,7 +231,7 @@ async def test_context_media_activity_ownership(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     attachment = _media_message(kind, thumbnail=True)
-    cached = "background" in pathway or pathway == "legacy_cached_reply"
+    cached = "background" in pathway
     current = _message(10)
     if "current" in pathway:
         current = attachment.model_copy(update={"message_id": 10})
@@ -284,17 +273,11 @@ async def test_context_media_activity_ownership(
     video = AsyncMock(return_value="video speech")
     monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.transform_voice_to_text", voice)
     monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.transform_video_to_text", video)
-    if pathway.startswith("modern"):
-        history = await _build(current, context, on_activity=activity)
-        try:
-            parts = str(history.prompt) + str(history.message_history)
-        finally:
-            await history.abort()
-    else:
-        history = OldContext(services=context.services)
-        await history.add_from_cache(CHAT_TID, fold_background=True)
-        await history.add_from_message(current, on_activity=activity)
-        parts = str(history.prompt)
+    history = await _build(current, context, on_activity=activity)
+    try:
+        parts = str(history.prompt) + str(history.message_history)
+    finally:
+        await history.abort()
     assert [call.args[0] for call in activity.await_args_list] == expected
     if kind in {"voice", "audio"}:
         voice.assert_awaited_once()
@@ -330,9 +313,7 @@ async def test_audio_uses_shared_transcription_with_original_metadata(
             return_value=SimpleNamespace(audio=SimpleNamespace(transcriptions=SimpleNamespace(complete_async=complete)))
         ),
     )
-    parts = await build_message_parts(
-        message, "caption", "", None, True, bot=test_services.bot, redis=test_services.redis
-    )
+    parts = await build_message_parts(message, "caption", bot=test_services.bot, redis=test_services.redis)
     assert parts == ["caption", "spoken words"]
     download.assert_awaited_once()
     payload = complete.await_args.kwargs["file"]
@@ -372,9 +353,7 @@ async def test_missing_thumbnail_decodes_provider_image_and_cleans_temp_files(
 
     monkeypatch.setattr(transform_animation.asyncio, "create_subprocess_exec", spawn)
     parts = await asyncio.wait_for(
-        build_message_parts(
-            _media_message(kind), "caption", "", None, True, bot=test_services.bot, redis=test_services.redis
-        ),
+        build_message_parts(_media_message(kind), "caption", bot=test_services.bot, redis=test_services.redis),
         timeout=10,
     )
     assert parts[0] == "caption"
@@ -393,9 +372,6 @@ async def test_thumbnail_path_is_preserved(
     parts = await build_message_parts(
         _media_message(kind, thumbnail=True),
         "caption",
-        "",
-        None,
-        True,
         bot=test_services.bot,
         redis=test_services.redis,
     )
@@ -414,9 +390,7 @@ async def test_animation_thumbnail_timeout_falls_back_to_sample(
     extract = AsyncMock(return_value=[sample])
     monkeypatch.setattr(modern_context, "extract_animation_samples", extract)
 
-    parts = await build_message_parts(
-        message, "caption", "", None, True, bot=test_services.bot, redis=test_services.redis
-    )
+    parts = await build_message_parts(message, "caption", bot=test_services.bot, redis=test_services.redis)
 
     assert parts[0] == "caption"
     assert parts[2] == BinaryContent(data=sample.data, media_type="image/jpeg")
@@ -437,9 +411,7 @@ async def test_still_failure_preserves_text(
         )
     if failure == "timeout":
         monkeypatch.setattr(transform_animation, "STILL_TIMEOUT", 0)
-    parts = await build_message_parts(
-        message, "caption", "", None, True, bot=test_services.bot, redis=test_services.redis
-    )
+    parts = await build_message_parts(message, "caption", bot=test_services.bot, redis=test_services.redis)
     assert parts == ["caption"]
     if failure == "oversize":
         download.assert_not_awaited()
@@ -630,35 +602,6 @@ async def test_old_cache_and_history_media_selection_bounds(
         assert transcribe.await_count == 0
     finally:
         await history.abort()
-
-
-@pytest.mark.parametrize("source", ["reply", "background"])
-async def test_legacy_context_resolves_only_selected_media_at_input_build(
-    source: str, test_services: ApplicationServices, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    attachment = _media_message("audio")
-    await cache_message(
-        "caption",
-        CHAT_TID,
-        OTHER_TID,
-        1,
-        attachment.date,
-        None,
-        media=CachedMedia.from_message(attachment),
-        redis=test_services.redis,
-    )
-    transcription = AsyncMock(return_value="legacy transcript")
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.transform_voice_to_text", transcription)
-    history = OldContext(services=test_services)
-    await history.add_from_cache(CHAT_TID, fold_background=True)
-    transcription.assert_not_awaited()
-    current = _message(10)
-    if source == "reply":
-        current = current.model_copy(update={"reply_to_message": attachment})
-    await history.add_from_message(current)
-    history.apply_context_block()
-    assert "legacy transcript" in str(history.prompt)
-    transcription.assert_awaited_once()
 
 
 async def test_retained_metadata_replays_lazily_and_pruned_media_is_not_extracted(
@@ -857,9 +800,7 @@ async def test_duration_threshold_and_exact_frame_order(
     if message.animation:
         message = message.model_copy(update={"animation": message.animation.model_copy(update={"duration": 0})})
     download = _download(test_services.bot, _progression_gif(5, duration_ms), monkeypatch)
-    parts = await build_message_parts(
-        message, "untrusted caption", "", None, True, bot=test_services.bot, redis=test_services.redis
-    )
+    parts = await build_message_parts(message, "untrusted caption", bot=test_services.bot, redis=test_services.redis)
     images = [part for part in parts if isinstance(part, BinaryContent)]
     assert len(images) == len(indices)
     colors = []
@@ -885,9 +826,7 @@ async def test_long_metadata_bypasses_thumbnail_and_deduplicates(
     samples = await transform_animation.extract_animation_samples(message.animation, bot=test_services.bot)
     assert [sample.index for sample in samples] == indices
     assert all(sample.progression for sample in samples)
-    parts = await build_message_parts(
-        message, "caption", "", None, True, bot=test_services.bot, redis=test_services.redis
-    )
+    parts = await build_message_parts(message, "caption", bot=test_services.bot, redis=test_services.redis)
     assert len([part for part in parts if isinstance(part, BinaryContent)]) == len(indices)
     assert all(call.args == ("attachment",) for call in download.await_args_list)
 
@@ -902,7 +841,7 @@ async def test_multiple_animation_groups_and_trusted_system_instruction(
     groups = []
     for message in (first, second):
         parts = await build_message_parts(
-            message, "UNTRUSTED_CAPTION", "", None, True, bot=context.services.bot, redis=context.services.redis
+            message, "UNTRUSTED_CAPTION", bot=context.services.bot, redis=context.services.redis
         )
         labels = [part for part in parts if isinstance(part, str) and "image follows" in part]
         assert len(labels) == 3
@@ -920,9 +859,6 @@ async def test_multiple_animation_groups_and_trusted_system_instruction(
         assert "zero-based frame index 1" in history.instructions
     finally:
         await history.abort()
-    legacy = OldContext(services=context.services)
-    legacy.add_system("trusted")
-    assert transform_animation.ANIMATION_INSTRUCTION in legacy.message_history[0].parts[0].content
 
 
 @pytest.mark.parametrize("limit", ["MAX_FRAMES", "MAX_DECODED_PIXELS", "MAX_STILL_PACKETS"])
@@ -963,10 +899,9 @@ def test_worker_installs_memory_bound(tmp_path: Path, monkeypatch: pytest.Monkey
     assert (tmp_path / "samples.json").exists()
 
 
-@pytest.mark.parametrize("legacy", [False, True])
 @pytest.mark.parametrize("kind", ["video", "video_note"])
 async def test_background_video_never_enters_decoder(
-    legacy: bool, kind: str, context: SophieAIToolContext, monkeypatch: pytest.MonkeyPatch
+    kind: str, context: SophieAIToolContext, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     attachment = _media_message(kind, thumbnail=True)
     await cache_message(
@@ -982,31 +917,22 @@ async def test_background_video_never_enters_decoder(
     download = _download(context.services.bot, b"thumbnail", monkeypatch)
     decoder = MagicMock(side_effect=AssertionError("background video must not decode"))
     monkeypatch.setattr("sophie_bot.modules.ai.utils.transform_video.av.open", decoder)
-    if legacy:
-        history = OldContext(services=context.services)
-        await history.add_from_cache(CHAT_TID, fold_background=True)
-        download.assert_not_awaited()
-        await history.add_from_message(_message(10))
-        assert "video caption" in str(history.prompt)
-    else:
-        history = await _build(_message(10), context)
-        try:
-            assert "video caption" in str(history.message_history)
-        finally:
-            await history.abort()
+    history = await _build(_message(10), context)
+    try:
+        assert "video caption" in str(history.message_history)
+    finally:
+        await history.abort()
     decoder.assert_not_called()
     download.assert_awaited_once()
     assert download.await_args.args == ("thumb",)
 
 
-@pytest.mark.parametrize("legacy", [False, True])
 @pytest.mark.parametrize("source", ["current", "reply"])
 @pytest.mark.parametrize("kind", ["video", "video_note"])
 async def test_explicit_video_still_transcribes(
-    legacy: bool, source: str, kind: str, context: SophieAIToolContext, monkeypatch: pytest.MonkeyPatch
+    source: str, kind: str, context: SophieAIToolContext, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     attachment = _media_message(kind)
-    # A cached explicit reply takes a different path in OldContext.
     await cache_message(
         "video caption",
         CHAT_TID,
@@ -1031,28 +957,21 @@ async def test_explicit_video_still_transcribes(
         if source == "current"
         else _message(10).model_copy(update={"reply_to_message": attachment})
     )
-    if legacy:
-        history = OldContext(services=context.services)
-        await history.add_from_cache(CHAT_TID, fold_background=True)
-        await history.add_from_message(current)
+    history = await _build(current, context)
+    try:
         assert "explicit video speech" in str(history.prompt)
-    else:
-        history = await _build(current, context)
-        try:
-            assert "explicit video speech" in str(history.prompt)
-        finally:
-            await history.abort()
+    finally:
+        await history.abort()
     extract.assert_awaited_once()
     complete.assert_awaited_once()
 
 
-@pytest.mark.parametrize("legacy", [False, True])
 @pytest.mark.parametrize("kind", ["voice", "audio", "video", "video_note"])
 @pytest.mark.parametrize(
     "failure", ["telegram", "connection", "os", "timeout", "empty", "provider", "no_response", "httpx", "httpx2"]
 )
 async def test_cached_media_failure_does_not_poison_later_text_requests(
-    legacy: bool, kind: str, failure: str, context: SophieAIToolContext, monkeypatch: pytest.MonkeyPatch
+    kind: str, failure: str, context: SophieAIToolContext, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     if kind in {"video", "video_note"} and failure in {"empty", "provider", "no_response", "httpx", "httpx2"}:
         pytest.skip("background videos only download thumbnails")
@@ -1091,38 +1010,23 @@ async def test_cached_media_failure_does_not_poison_later_text_requests(
         ),
     )
     for message_id in (10, 12):
-        if legacy:
-            history = OldContext(services=context.services)
-            await history.add_from_cache(CHAT_TID, fold_background=True)
-            await history.add_from_message(_message(message_id))
-            history.apply_context_block()
-            assert "keep media caption" in str(history.prompt)
-            assert "latest question" in str(history.prompt)
-        else:
-            history = await _build(_message(message_id), context)
-            assert "keep media caption" in str(history.message_history)
-            assert "latest question" in str(history.prompt)
-            assert history._state.watermark == message_id
-            await history.finish_run(_events(history), _message(message_id + 1))
+        history = await _build(_message(message_id), context)
+        assert "keep media caption" in str(history.message_history)
+        assert "latest question" in str(history.prompt)
+        assert history._state.watermark == message_id
+        await history.finish_run(_events(history), _message(message_id + 1))
     # Failed media stays optional, and can be retried successfully in a later request.
     _download(context.services.bot, b"recovered media", monkeypatch)
     complete.side_effect = None
-    if legacy:
-        history = OldContext(services=context.services)
-        await history.add_from_cache(CHAT_TID, fold_background=True)
-        await history.add_from_message(_message(14))
-        result = str(history.prompt)
-    else:
-        history = await _build(_message(14), context)
-        result = str(history.message_history)
-        await history.abort()
+    history = await _build(_message(14), context)
+    result = str(history.message_history)
+    await history.abort()
     if kind in {"audio", "voice"}:
         assert "recovered speech" in result
 
 
-@pytest.mark.parametrize("legacy", [False, True])
 async def test_cached_media_unexpected_failure_propagates(
-    legacy: bool, context: SophieAIToolContext, monkeypatch: pytest.MonkeyPatch
+    context: SophieAIToolContext, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     attachment = _media_message("audio")
     await cache_message(
@@ -1138,18 +1042,11 @@ async def test_cached_media_unexpected_failure_propagates(
     download = _download(context.services.bot, b"audio", monkeypatch)
     download.side_effect = ValueError("programming error")
     with pytest.raises(ValueError, match="programming error"):
-        if legacy:
-            history = OldContext(services=context.services)
-            await history.add_from_cache(CHAT_TID, fold_background=True)
-            await history.add_from_message(_message(10))
-        else:
-            await _build(_message(10), context)
+        await _build(_message(10), context)
 
 
-@pytest.mark.parametrize("legacy", [False, True])
 @pytest.mark.parametrize("media_count", [1, 4])
 async def test_pending_background_transcriptions_share_budget_and_can_retry(
-    legacy: bool,
     media_count: int,
     context: SophieAIToolContext,
     monkeypatch: pytest.MonkeyPatch,
@@ -1190,16 +1087,9 @@ async def test_pending_background_transcriptions_share_budget_and_can_retry(
         ),
     )
     async with asyncio.timeout(2):
-        if legacy:
-            history = OldContext(services=context.services)
-            await history.add_from_cache(CHAT_TID, fold_background=True)
-            await history.add_from_message(_message(10))
-            history.apply_context_block()
-            result = str(history.prompt)
-        else:
-            history = await _build(_message(10), context)
-            result = str(history.message_history) + str(history.prompt)
-            await history.finish_run(_events(history), _message(11))
+        history = await _build(_message(10), context)
+        result = str(history.message_history) + str(history.prompt)
+        await history.finish_run(_events(history), _message(11))
     assert complete.await_count == min(media_count, 2)
     assert len(cancellations) == complete.await_count
     for message_id in range(1, media_count + 1):
@@ -1210,23 +1100,15 @@ async def test_pending_background_transcriptions_share_budget_and_can_retry(
     # Neither timeout nor aggregate exhaustion persists as a failed transcript.
     complete.side_effect = None
     complete.return_value = SimpleNamespace(text="recovered speech")
-    if legacy:
-        history = OldContext(services=context.services)
-        await history.add_from_cache(CHAT_TID, fold_background=True)
-        await history.add_from_message(_message(12))
-        result = str(history.prompt)
-    else:
-        history = await _build(_message(12), context)
-        result = str(history.message_history)
-        await history.abort()
+    history = await _build(_message(12), context)
+    result = str(history.message_history)
+    await history.abort()
     assert "recovered speech" in result
     assert complete.await_count == min(media_count, 2) + media_count
 
 
-@pytest.mark.parametrize("legacy", [False, True])
 @pytest.mark.parametrize("source", ["current", "reply"])
 async def test_explicit_audio_does_not_use_background_deadlines(
-    legacy: bool,
     source: str,
     context: SophieAIToolContext,
     monkeypatch: pytest.MonkeyPatch,
@@ -1265,15 +1147,9 @@ async def test_explicit_audio_does_not_use_background_deadlines(
         if source == "current"
         else _message(10).model_copy(update={"reply_to_message": attachment})
     )
-    if legacy:
-        history = OldContext(services=context.services)
-        await history.add_from_cache(CHAT_TID, fold_background=True)
-        await history.add_from_message(current)
+    history = await _build(current, context)
+    try:
         assert "explicit audio speech" in str(history.prompt)
-    else:
-        history = await _build(current, context)
-        try:
-            assert "explicit audio speech" in str(history.prompt)
-        finally:
-            await history.abort()
+    finally:
+        await history.abort()
     complete.assert_awaited_once()

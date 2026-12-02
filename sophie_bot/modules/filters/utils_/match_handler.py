@@ -6,7 +6,7 @@ from typing import Final
 from aiogram.types import Message
 from beanie import PydanticObjectId
 from normality import normalize
-from pydantic_ai.messages import BinaryContent
+from pydantic_ai.messages import BinaryContent, UserContent
 from pydantic_ai.models.openrouter import OpenRouterModelSettings
 from regex import regex
 from stfu_tg import Template
@@ -18,7 +18,6 @@ from sophie_bot.modules.ai.utils.ai_catalog import get_catalog
 from sophie_bot.modules.ai.utils.ai_chat_models import get_chat_filters_model_plan, resolve_chat_service_tier
 from sophie_bot.modules.ai.utils.ai_model_pricing import ai_http_client as openrouter_http_client
 from sophie_bot.modules.ai.utils.ai_tasks import AIStructuredTask, run_structured_task
-from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.modules.filters.utils_.ai_filter_schema import AIFilterResponseSchema, JevResponse
 from sophie_bot.modules.filters.utils_.extract_content import extract_message_content
 from sophie_bot.modules.locks.utils.detect_lock import check_locks
@@ -276,15 +275,10 @@ async def match_ai_handler(
                 services=services,
             )
 
-        # Build the AI message history
-        history = OldContext(services=services)
-
-        # Add system prompt
         system_prompt = _(
             "You are a content moderation assistant. Evaluate whether the provided message content "
             "matches the filter criteria. Be precise and objective in your assessment."
         )
-        history.add_system(system_prompt)
 
         # Build user prompt with filter criteria
         user_prompt_text = Template(
@@ -293,12 +287,9 @@ async def match_ai_handler(
             content=text_content or _("(no text content)"),
         ).to_html()
 
-        # Add text to prompt
-        history.prompt = [user_prompt_text]
-
-        # Add image if present
+        user_prompt: list[UserContent] = [user_prompt_text]
         if image_data:
-            history.prompt.append(
+            user_prompt.append(
                 BinaryContent(
                     media_type="image/jpeg",
                     data=image_data,
@@ -324,7 +315,8 @@ async def match_ai_handler(
                 model_settings=OpenRouterModelSettings(openrouter_reasoning={"effort": "low"}),
             ),
             model_plan,
-            history,
+            user_prompt,
+            instructions=system_prompt,
             chat_iid=chat_iid,
             chat_tid=chat_tid,
             service_tier=service_tier,

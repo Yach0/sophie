@@ -42,7 +42,6 @@ from sophie_bot.modules.ai.utils.ai_tokens import ModelTokenBudget, TokenCounter
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.chatbot_agent import ChatbotRunConfig
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
-from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.services.application import ApplicationServices
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
 
@@ -54,7 +53,7 @@ class DebugPipeline(TypedDict):
     bot: MockBot
     message: Message
     connection: ChatConnection
-    history: OldContext
+    history: ModernContext
     prepare: AsyncMock
     streamer: AsyncMock
     documents: list[SendDocument]
@@ -82,7 +81,11 @@ def debug_pipeline(monkeypatch: pytest.MonkeyPatch, test_services: ApplicationSe
     ).as_(cast(Bot, bot))
     model = TestModel(custom_output_text="Answer", settings={"temperature": 0.25, "max_tokens": 999})
     plan = AIModelPlan((AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=32768),))
-    history = OldContext(services=test_services)
+    history = ModernContext(redis=test_services.redis, chat_tid=message.chat.id)
+    history.instructions = "System instructions"
+    history._budget = 8192
+    history._token_budgets = (ModelTokenBudget(TokenCounter("test"), 8192, 32768),)
+    monkeypatch.setattr(history, "finish_run", AsyncMock())
     history.message_history = [
         ModelRequest(parts=[UserPromptPart("earlier user turn")]),
         ModelResponse(parts=[TextPart("earlier assistant turn")]),
@@ -102,7 +105,6 @@ def debug_pipeline(monkeypatch: pytest.MonkeyPatch, test_services: ApplicationSe
     monkeypatch.setattr(chatbot_reply, "resolve_chat_service_tier", AsyncMock(return_value="priority"))
     monkeypatch.setattr(chatbot_reply, "build_chatbot_header", AsyncMock(return_value=None))
     monkeypatch.setattr(chatbot_reply, "should_offer_help_mode", AsyncMock(return_value=False))
-    monkeypatch.setattr(chatbot_reply, "_cache_chatbot_reply", AsyncMock())
     send_reply = AsyncMock(return_value=message)
     monkeypatch.setattr(chatbot_reply, "send_ai_rich_message", send_reply)
     monkeypatch.setattr(chatbot_agent, "charge_ai_usage", AsyncMock())
@@ -142,20 +144,10 @@ def debug_pipeline(monkeypatch: pytest.MonkeyPatch, test_services: ApplicationSe
     }
 
 
-@pytest.mark.parametrize("modern", [False, True])
 async def test_real_reply_debug_branch_sends_complete_utf8_document(
-    debug_pipeline: DebugPipeline, test_services: ApplicationServices, modern: bool
+    debug_pipeline: DebugPipeline, test_services: ApplicationServices
 ) -> None:
     state = debug_pipeline
-    if modern:
-        history = ModernContext(redis=test_services.redis, chat_tid=state["message"].chat.id)
-        history.message_history = state["history"].message_history
-        history.prompt = state["history"].prompt
-        history.instructions = "Modern system instructions"
-        history._budget = 8192
-        history._token_budgets = (ModelTokenBudget(TokenCounter("test"), 8192, 32768),)
-        state["prepare"].return_value = history
-
     await chatbot_reply.ai_chatbot_reply(state["message"], state["connection"], services=test_services)
 
     assert len(state["documents"]) == 1
@@ -189,8 +181,7 @@ async def test_real_reply_debug_branch_sends_complete_utf8_document(
     assert prepared["parameters"]["function_tools"][0]["name"] == "inspect_context"
     assert "parameters_json_schema" in prepared["parameters"]["function_tools"][0]
     assert "trimming" in payload["context_budget"]
-    if modern:
-        assert payload["context_budget"]["input_budget"] == 8192
+    assert payload["context_budget"]["input_budget"] == 8192
     # The debug path does not attempt an oversized Telegram text reply.
     assert not state["bot"].capture.all_requests or all(
         captured.request_type.value == "sendDocument" for captured in state["bot"].capture.all_requests
@@ -415,7 +406,7 @@ async def test_real_reply_continues_after_debug_document_delivery_failure(
     )
     monkeypatch.setattr(Message, "reply_document", document_reply)
     cache_reply = AsyncMock()
-    monkeypatch.setattr(chatbot_reply, "_cache_chatbot_reply", cache_reply)
+    monkeypatch.setattr(state["history"], "finish_run", cache_reply)
     warning = MagicMock()
     monkeypatch.setattr(chatbot_reply.log, "warning", warning)
 
@@ -439,7 +430,7 @@ async def test_real_reply_continues_after_debug_document_delivery_failure(
         assert "Answer" in state["send_reply"].await_args.args[1].to_html()
         cache_reply.assert_awaited_once()
         assert cache_reply.await_args.args[1] is result
-        assert cache_reply.await_args.args[2] == "<p>Answer</p>"
+        assert cache_reply.await_args.kwargs["cached_message"].text == "<p>Answer</p>"
 
 
 @pytest.mark.parametrize("text", ["basic arithmetic", "bearer bonds", "a basic understanding of bearer instruments"])
@@ -465,7 +456,7 @@ async def test_real_reply_continues_after_debug_document_build_failure(
     warning = MagicMock()
     monkeypatch.setattr(chatbot_reply.log, "warning", warning)
     cache_reply = AsyncMock()
-    monkeypatch.setattr(chatbot_reply, "_cache_chatbot_reply", cache_reply)
+    monkeypatch.setattr(state["history"], "finish_run", cache_reply)
 
     result = await chatbot_reply.ai_chatbot_reply(state["message"], state["connection"], services=test_services)
 
