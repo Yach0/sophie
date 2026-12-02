@@ -2489,7 +2489,6 @@ dependencies = [
     { name = "huggingface-hub" },
     { name = "init-data-py" },
     { name = "lingua-language-detector" },
-    { name = "markdown-it-py" },
     { name = "mem-top" },
     { name = "mistralai" },
     { name = "mmdr" },
@@ -2561,7 +2560,6 @@ requires-dist = [
     { name = "huggingface-hub", specifier = ">=2.2,<3" },
     { name = "init-data-py", specifier = ">=1,<1.1" },
     { name = "lingua-language-detector", specifier = ">=2.2.0,<3" },
-    { name = "markdown-it-py", specifier = ">=4.3,<5" },
     { name = "mem-top", specifier = ">=0.2.1,<0.3" },
     { name = "mistralai", specifier = ">=3,<4" },
     { name = "mmdr", specifier = ">=0.4.1,<0.5" },
@@ -2581,7 +2579,7 @@ requires-dist = [
     { name = "redis", specifier = ">=8.1,<9" },
     { name = "regex", specifier = ">=2026.9.10" },
     { name = "sentry-sdk", specifier = ">=3,<4" },
-    { name = "stfu-tg", git = "https://gitlab.com/SophieBot/stf.git?rev=9385c2e74e6067ae43cfb32e71f7250c19d060a1" },
+    { name = "stfu-tg", git = "https://gitlab.com/SophieBot/stf.git?rev=374594413c28fcdef1ad7bda6f2182c0e915c9ee" },
     { name = "structlog", specifier = ">=26.1,<27" },
     { name = "tenacity", specifier = ">=9.1.4,<10" },
     { name = "tiktoken", specifier = ">=0.12,<1" },
@@ -2648,7 +2646,10 @@ wheels = [
 [[package]]
 name = "stfu-tg"
 version = "4.7"
-source = { git = "https://gitlab.com/SophieBot/stf.git?rev=9385c2e74e6067ae43cfb32e71f7250c19d060a1#9385c2e74e6067ae43cfb32e71f7250c19d060a1" }
+source = { git = "https://gitlab.com/SophieBot/stf.git?rev=374594413c28fcdef1ad7bda6f2182c0e915c9ee#374594413c28fcdef1ad7bda6f2182c0e915c9ee" }
+dependencies = [
+    { name = "markdown-it-py" },
+]
 
 [[package]]
 name = "structlog"

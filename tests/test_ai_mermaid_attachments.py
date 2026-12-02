@@ -19,6 +19,7 @@ from sophie_bot.modules.ai.utils.mermaid_attachments import (
     [
         "```mermaid\nflowchart LR; A --> B",
         "````text\n```mermaid\nflowchart LR; A --> B\n```\n````",
+        ":::details Code sample\n```mermaid\nflowchart LR; A --> B\n```\n:::",
         "```mermaid\n---\nconfig: {}\n---\nflowchart LR; A --> B\n```",
     ],
 )
@@ -28,7 +29,7 @@ async def test_mermaid_does_not_render_incomplete_or_ineligible_blocks(
     render = AsyncMock()
     monkeypatch.setattr(mermaid_attachments, "_render_png", render)
 
-    assert await prepare_mermaid_attachments(text) == (text, ())
+    assert await prepare_mermaid_attachments(text) == (text, (), 0)
     render.assert_not_called()
 
 
@@ -39,10 +40,11 @@ async def test_mermaid_preserves_failed_blocks_and_caps_render_attempts(monkeypa
     valid = "~~~Mermaid\nflowchart LR; A --> B\n~~~"
     skipped = "```mermaid\nflowchart LR; B --> C\n```"
 
-    text, diagrams = await prepare_mermaid_attachments("\n\n".join([failed, *([valid] * 4), skipped]))
+    text, diagrams, offset = await prepare_mermaid_attachments("\n\n".join([failed, *([valid] * 4), skipped]))
 
     assert failed in text
     assert skipped in text
+    assert text[:offset].strip() == failed
     assert "A --> B" not in text
     assert diagrams == (MermaidAttachment("flowchart LR; A --> B", b"png"),) * 4
     assert render.await_count == 5

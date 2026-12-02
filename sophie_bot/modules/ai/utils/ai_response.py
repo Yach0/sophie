@@ -231,22 +231,33 @@ def render_ai_response(
     max_columns: int | None = None,
     max_rows: int | None = None,
     card_threshold: int = -1,
+    inline_block: tuple[int, Element] | None = None,
 ) -> AIResponseDoc:
     """Render AI Markdown and compose its metadata and trailing blocks.
 
     This synchronous boundary owns Markdown conversion and header layout only.
     Callers own mentions, settings, debug output, and delivery. With no header,
     the Markdown keeps its leading block and no AI marker is added."""
-    rendered_body = _render_ai_markdown(
-        output_text,
-        strip_alien_html_tags=strip_alien_html_tags,
-        max_columns=max_columns,
-        max_rows=max_rows,
-        card_threshold=card_threshold,
-    )
+
+    def render(text: str) -> Element:
+        return _render_ai_markdown(
+            text,
+            strip_alien_html_tags=strip_alien_html_tags,
+            max_columns=max_columns,
+            max_rows=max_rows,
+            card_threshold=card_threshold,
+        )
+
+    if inline_block is None:
+        rendered_body = displayed_body = render(output_text)
+    else:
+        offset, block = inline_block
+        before, after = render(output_text[:offset]), render(output_text[offset:])
+        rendered_body = Doc(before, after)
+        displayed_body = Doc(before, block, after)
     doc = build_ai_message_doc(
         header,
-        rendered_body,
+        displayed_body,
         *body,
         tool_labels=tool_labels,
         emoji_id=AI_CHATBOT_CUSTOM_EMOJI_ID,
