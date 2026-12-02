@@ -20,7 +20,7 @@ import sentry_sdk
 from aiogram import Bot
 from aiogram.enums import ChatMemberStatus
 from aiogram.exceptions import TelegramAPIError
-from aiogram.types import Message, User
+from aiogram.types import Animation, Document, Message, User, Video, VideoNote
 from aiohttp import ClientError
 from beanie.operators import In
 from mistralai.client.errors import MistralError, NoResponseError
@@ -255,6 +255,76 @@ async def build_message_parts(
     return prompt
 
 
+async def _animation_parts(message: Message, media: Animation | Document, *, bot: Bot) -> list[UserContent]:
+    prompt: list[UserContent] = []
+    group = uuid4().hex
+    source = hashlib.sha256(f"{message.chat.id}:{message.message_id}".encode()).hexdigest()
+    # Only positive Telegram duration can authorize the short thumbnail path.
+    if message.animation and 0 < message.animation.duration < 5 and media.thumbnail:
+        try:
+            image = await download_media(media.thumbnail.file_id, media.thumbnail.file_size, bot=bot)
+        except (OSError, MediaLimitError, TelegramAPIError, ClientError):
+            image = b""
+        if image:
+            prompt.append(
+                f"[GIF/animation single still; group={group}; source_message={source}; "
+                "sample=1/1; Telegram thumbnail; image follows]"
+            )
+            prompt.append(BinaryContent(media_type="image/jpeg", data=image))
+            prompt.append(f"[End GIF/animation group={group}]")
+            return prompt
+    samples = await extract_animation_samples(media, bot=bot)
+    for ordinal, sample in enumerate(samples, 1):
+        mode = "sampled progression" if sample.progression else "single still"
+        prompt.append(
+            f"[GIF/animation {mode}; group={group}; source_message={source}; "
+            f"sample={ordinal}/{len(samples)}; "
+            f"frame_index={sample.index}; total_frames={sample.count}; image follows]"
+        )
+        prompt.append(BinaryContent(media_type="image/jpeg", data=sample.data))
+    if samples:
+        prompt.append(f"[End GIF/animation group={group}]")
+    return prompt
+
+
+async def _static_image_part(message: Message, *, bot: Bot) -> BinaryContent | None:
+    if message.photo:
+        file_id = message.photo[-1].file_id
+    elif message.sticker:
+        sticker = message.sticker
+        thumbnail = sticker.thumbnail if sticker.is_animated or sticker.is_video else None
+        file_id = thumbnail.file_id if thumbnail else sticker.file_id
+    else:
+        return None
+
+    downloaded: BinaryIO | None = await bot.download(file_id)
+    if not downloaded:
+        raise SophieException(_("Image is empty"))
+    return BinaryContent(media_type="image/jpeg", data=downloaded.read())
+
+
+async def _video_parts(
+    video: Video | VideoNote,
+    *,
+    bot: Bot,
+    redis: Redis,
+    on_activity: ActivityCallback | None,
+    transcribe_video: bool,
+) -> list[UserContent]:
+    prompt: list[UserContent] = []
+    if video.thumbnail:
+        thumbnail = await download_media(video.thumbnail.file_id, video.thumbnail.file_size, bot=bot)
+        if thumbnail:
+            prompt.append(BinaryContent(media_type="image/jpeg", data=thumbnail))
+    if transcribe_video:
+        if on_activity is not None:
+            await on_activity(_("Transcribing video audio..."))
+        transcription = await transform_video_to_text(video, bot=bot, redis=redis)
+        if transcription:
+            prompt.append(str(Template(_("[Video transcription: {text}]"), text=transcription)))
+    return prompt
+
+
 async def _build_media_parts(
     message: Message,
     *,
@@ -264,65 +334,16 @@ async def _build_media_parts(
     transcribe_video: bool,
 ) -> list[UserContent]:
     """Extract native media for direct input and cached references alike."""
-    prompt: list[UserContent] = []
     media = message.animation or (
         message.document if message.document and message.document.mime_type == "image/gif" else None
     )
     if media:
-        group = uuid4().hex
-        source = hashlib.sha256(f"{message.chat.id}:{message.message_id}".encode()).hexdigest()
-        # Only positive Telegram duration can authorize the short thumbnail path.
-        if message.animation and 0 < message.animation.duration < 5 and media.thumbnail:
-            try:
-                image = await download_media(media.thumbnail.file_id, media.thumbnail.file_size, bot=bot)
-            except (OSError, MediaLimitError, TelegramAPIError, ClientError):
-                image = b""
-            if image:
-                prompt.append(
-                    f"[GIF/animation single still; group={group}; source_message={source}; "
-                    "sample=1/1; Telegram thumbnail; image follows]"
-                )
-                prompt.append(BinaryContent(media_type="image/jpeg", data=image))
-                prompt.append(f"[End GIF/animation group={group}]")
-                return prompt
-        samples = await extract_animation_samples(media, bot=bot)
-        for ordinal, sample in enumerate(samples, 1):
-            mode = "sampled progression" if sample.progression else "single still"
-            prompt.append(
-                f"[GIF/animation {mode}; group={group}; source_message={source}; "
-                f"sample={ordinal}/{len(samples)}; "
-                f"frame_index={sample.index}; total_frames={sample.count}; image follows]"
-            )
-            prompt.append(BinaryContent(media_type="image/jpeg", data=sample.data))
-        if samples:
-            prompt.append(f"[End GIF/animation group={group}]")
-        return prompt
+        return await _animation_parts(message, media, bot=bot)
 
-    # Visual media
-    if message.photo or message.sticker:
-        # Determine a file_id to download irrespective of underlying Telegram type
-        if message.photo:
-            image_file_id = message.photo[-1].file_id
-        elif (
-            message.sticker and (message.sticker.is_animated or message.sticker.is_video) and message.sticker.thumbnail
-        ):
-            image_file_id = message.sticker.thumbnail.file_id
-        elif message.sticker:
-            image_file_id = message.sticker.file_id
+    prompt: list[UserContent] = []
+    if (image := await _static_image_part(message, bot=bot)) is not None:
+        prompt.append(image)
 
-        downloaded_image: BinaryIO | None = await bot.download(image_file_id)
-
-        if not downloaded_image:
-            raise SophieException(_("Image is empty"))
-
-        prompt.append(
-            BinaryContent(
-                media_type="image/jpeg",
-                data=downloaded_image.read(),
-            )
-        )
-
-    # Voice
     if audio := message.voice or message.audio:
         if on_activity is not None:
             await on_activity(_("Transcribing voice message..."))
@@ -337,34 +358,10 @@ async def _build_media_parts(
         if voice_text:
             prompt.append(voice_text)
 
-    # Video - extract thumbnail and transcribe audio
-    if message.video or message.video_note:
-        video = message.video or message.video_note
-
-        # Add video thumbnail if available
-        if video and video.thumbnail:
-            thumbnail_file_id = video.thumbnail.file_id
-            thumbnail = await download_media(thumbnail_file_id, video.thumbnail.file_size, bot=bot)
-            if thumbnail:
-                prompt.append(
-                    BinaryContent(
-                        media_type="image/jpeg",
-                        data=thumbnail,
-                    )
-                )
-
-        # Transcribe video audio
-        if video and transcribe_video:
-            if on_activity is not None:
-                await on_activity(_("Transcribing video audio..."))
-            video_transcription = await transform_video_to_text(
-                video,
-                bot=bot,
-                redis=redis,
-            )
-            if video_transcription:
-                prompt.append(str(Template(_("[Video transcription: {text}]"), text=video_transcription)))
-
+    if video := message.video or message.video_note:
+        prompt.extend(
+            await _video_parts(video, bot=bot, redis=redis, on_activity=on_activity, transcribe_video=transcribe_video)
+        )
     return prompt
 
 
@@ -478,6 +475,34 @@ class _Event(BaseModel):
 
     def messages(self) -> list[ModelRequest | ModelResponse]:
         return list(ModelMessagesTypeAdapter.validate_json(self.messages_json))
+
+
+def _replace_media_prompt(request: ModelRequest, prefix: str, content: list[UserContent]) -> ModelRequest:
+    return replace(
+        request,
+        parts=[
+            replace(part, content=content)
+            if isinstance(part, UserPromptPart) and (_user_prompt_text(part.content) or "").startswith(prefix)
+            else part
+            for part in request.parts
+        ],
+    )
+
+
+def _without_inline_images(content: Sequence[UserContent]) -> list[UserContent]:
+    return [item for item in content if not (isinstance(item, BinaryContent) and item.media_type.startswith("image/"))]
+
+
+def _request_without_inline_images(request: ModelRequest) -> ModelRequest:
+    return replace(
+        request,
+        parts=[
+            replace(part, content=_without_inline_images(part.content))
+            if isinstance(part, UserPromptPart) and not isinstance(part.content, str)
+            else part
+            for part in request.parts
+        ],
+    )
 
 
 class _Session(BaseModel):
@@ -1208,40 +1233,14 @@ class ModernContext:
             # Match the persisted message identity; speaker names can change between requests.
             message_prefix = f'<message id="{self._message_alias(row.message_id)}" '
             messages = [
-                replace(
-                    message,
-                    parts=[
-                        replace(part, content=content)
-                        if isinstance(part, UserPromptPart)
-                        and (_user_prompt_text(part.content) or "").startswith(message_prefix)
-                        else part
-                        for part in message.parts
-                    ],
-                )
+                _replace_media_prompt(message, message_prefix, content)
                 if isinstance(message, ModelRequest)
                 else message
                 for message in messages
             ]
         if not self._include_images:
             messages = [
-                replace(
-                    message,
-                    parts=[
-                        replace(
-                            part,
-                            content=[
-                                item
-                                for item in part.content
-                                if not (isinstance(item, BinaryContent) and item.media_type.startswith("image/"))
-                            ],
-                        )
-                        if isinstance(part, UserPromptPart) and not isinstance(part.content, str)
-                        else part
-                        for part in message.parts
-                    ],
-                )
-                if isinstance(message, ModelRequest)
-                else message
+                _request_without_inline_images(message) if isinstance(message, ModelRequest) else message
                 for message in messages
             ]
         return messages
@@ -1252,41 +1251,43 @@ class ModernContext:
         """Budget an isolated request; fallback attempts never shrink the primary session."""
         # pylint: disable=protected-access
         # deepsource: skip - PYL-W0212 - projection is an instance clone of the same ModernContext class
-        matching_budget = None
-        for candidate_budget in self._token_budgets:
-            if (
-                candidate_budget.counter.model_name == candidate.model.model_name
-                and candidate_budget.context_window_tokens in (None, candidate.context_window_tokens)
-            ):
-                matching_budget = candidate_budget
-                break
-        budget = matching_budget or ModelTokenBudget(TokenCounter(candidate.model.model_name), self._budget)
+        budget = self._candidate_token_budget(candidate)
         projection = copy(self)
         projection._state = self._state.model_copy(deep=True)
         projection._include_images = candidate.supports_images
-        projection.prompt = [
-            part
-            for part in self.prompt
-            if candidate.supports_images
-            or not (isinstance(part, BinaryContent) and part.media_type.startswith("image/"))
-        ]
+        projection.prompt = list(self.prompt) if candidate.supports_images else _without_inline_images(self.prompt)
         projection._token_budgets = (budget,)
         projection._budget = budget.input_tokens - budget.counter.count_messages(continuation)
         projection._prune()
-        # Keep direct callers safe when the runtime snapshot is not already in the current prompt.
-        if self._runtime_update and not any(
+        projection._restore_runtime_update()
+        messages = [message for event in projection._state.events for message in projection._event_messages(event)]
+        return projection.prompt, messages
+
+    def _candidate_token_budget(self, candidate: AIModelCandidate) -> ModelTokenBudget:
+        for budget in self._token_budgets:
+            if budget.counter.model_name == candidate.model.model_name and budget.context_window_tokens in (
+                None,
+                candidate.context_window_tokens,
+            ):
+                return budget
+        return ModelTokenBudget(TokenCounter(candidate.model.model_name), self._budget)
+
+    def _restore_runtime_update(self) -> None:
+        if not self._runtime_update:
+            return
+        # Direct callers may omit the current runtime snapshot from their prompt.
+        if any(
             self._runtime_update in (_user_prompt_text(part.content) or "")
             for message in [
-                *(message for event in projection._state.events for message in event.messages()),
-                ModelRequest(parts=[UserPromptPart(projection.prompt)]),
+                *(message for event in self._state.events for message in event.messages()),
+                ModelRequest(parts=[UserPromptPart(self.prompt)]),
             ]
             for part in message.parts
             if isinstance(part, UserPromptPart)
         ):
-            projection.prompt.insert(0, self._runtime_update)
-            projection._prune()
-        messages = [message for event in projection._state.events for message in projection._event_messages(event)]
-        return projection.prompt, messages
+            return
+        self.prompt.insert(0, self._runtime_update)
+        self._prune()
 
     def _prune(self, *, include_current: bool = True) -> None:
         budget = (
@@ -1462,6 +1463,36 @@ def _base_chatbot_instruction_doc(system_prompt: str, today: datetime) -> Doc:
     )
 
 
+async def _chat_summary_section(context: SophieAIToolContext) -> Section | None:
+    latest_summary = await AIChatSummaryModel.get_latest(context.chat_iid)
+    if not latest_summary or not latest_summary.lines:
+        return None
+    hide_message_ids = await is_enabled(
+        "ai_summary_improved_privacy", chat_tid=context.chat_tid, redis=context.services.redis
+    )
+    summary_template = (
+        _("{title} | users: {users} | excerpt: {excerpt}")
+        if hide_message_ids
+        else _("{title} | first message #{message_id} | users: {users} | excerpt: {excerpt}")
+    )
+    rendered_summaries = [
+        Template(
+            summary_template,
+            title=line.title,
+            message_id=line.first_message_id,
+            users=", ".join(line.usernames) if line.usernames else "-",
+            excerpt=line.source_excerpt or "-",
+        )
+        for line in latest_summary.lines
+    ]
+    return Section(
+        VList(*rendered_summaries),
+        title=Template(
+            _("Recent chat summaries ({summary_date})"), summary_date=latest_summary.summary_date.isoformat()
+        ),
+    )
+
+
 async def _build_chatbot_runtime_context(context: SophieAIToolContext, mode: AIMode) -> Doc:
     capabilities = get_capabilities(mode)
     context_doc = Doc(
@@ -1484,32 +1515,9 @@ async def _build_chatbot_runtime_context(context: SophieAIToolContext, mode: AIM
         context_doc += Template(
             _("This conversation is taking place in chat: {chat_name}"), chat_name=chat_model.first_name_or_title
         )
-    latest_summary = await AIChatSummaryModel.get_latest(context.chat_iid)
-    if latest_summary and latest_summary.lines:
-        hide_message_ids = await is_enabled(
-            "ai_summary_improved_privacy", chat_tid=context.chat_tid, redis=context.services.redis
-        )
-        summary_template = (
-            _("{title} | users: {users} | excerpt: {excerpt}")
-            if hide_message_ids
-            else _("{title} | first message #{message_id} | users: {users} | excerpt: {excerpt}")
-        )
-        rendered_summaries = [
-            Template(
-                summary_template,
-                title=line.title,
-                message_id=line.first_message_id,
-                users=", ".join(line.usernames) if line.usernames else "-",
-                excerpt=line.source_excerpt or "-",
-            )
-            for line in latest_summary.lines
-        ]
-        context_doc += Section(
-            VList(*rendered_summaries),
-            title=Template(
-                _("Recent chat summaries ({summary_date})"), summary_date=latest_summary.summary_date.isoformat()
-            ),
-        )
+    summary = await _chat_summary_section(context)
+    if summary is not None:
+        context_doc += summary
     if context.user_text:
         related_notes = await semantic_search_notes(
             context.chat_iid, context.user_text, limit=5, redis=context.services.redis

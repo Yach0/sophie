@@ -242,29 +242,21 @@ class OldContext:
 
     async def _add_cached_media(self, message: Message, *, on_activity: modern_context.ActivityCallback | None) -> None:
         reply = message.reply_to_message
+        reply_id = reply.message_id if reply else None
         selected = [
             row
             for row in self._cached_media
             if (row.message_thread_id or 0) == (message.message_thread_id or 0)
-            and row.message_id != message.message_id
-            and (reply is None or row.message_id != reply.message_id)
+            and row.message_id not in (message.message_id, reply_id)
         ][-4:]
-        if reply and (message.chat.id, reply.message_id) in self._cached_message_ids:
-            media = CachedMedia.from_message(reply)
-            if media and reply.from_user:
-                selected.append(
-                    MessageType(
-                        user_id=reply.from_user.id,
-                        message_id=reply.message_id,
-                        text=modern_context.extract_message_content(reply, None, False, False),
-                        media=media,
-                    )
-                )
+        if reply and (reply_row := self._cached_reply_row(message.chat.id, reply)) is not None:
+            selected.append(reply_row)
         references: list[UserContent] = []
         budget = modern_context.BackgroundMediaBudget()
         for row in selected:
             if row.media is None:
                 continue
+            is_reply = row.message_id == reply_id
             line = await self._format_context_line(message.chat.id, row)
             references.extend(
                 await modern_context.build_cached_message_parts(
@@ -273,12 +265,25 @@ class OldContext:
                     bot=self.services.bot,
                     redis=self.services.redis,
                     on_activity=on_activity,
-                    transcribe_video=reply is not None and row.message_id == reply.message_id,
-                    budget=None if reply is not None and row.message_id == reply.message_id else budget,
+                    transcribe_video=is_reply,
+                    budget=None if is_reply else budget,
                 )
             )
         self.prompt = [*references, *self.prompt]
         self._cached_media = []
+
+    def _cached_reply_row(self, chat_tid: int, reply: Message) -> MessageType | None:
+        if (chat_tid, reply.message_id) not in self._cached_message_ids:
+            return None
+        media = CachedMedia.from_message(reply)
+        if not media or not reply.from_user:
+            return None
+        return MessageType(
+            user_id=reply.from_user.id,
+            message_id=reply.message_id,
+            text=modern_context.extract_message_content(reply, None, False, False),
+            media=media,
+        )
 
     def add_system(self, content: str) -> None:
         """Add a system message to the message history."""
