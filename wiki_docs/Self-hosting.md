@@ -109,6 +109,10 @@ For source checkouts, run `make spam_model` before starting the bot. This downlo
 artifact to `sophie_bot/spam_model_data/`; it is independent of the working directory.
 Rebuild the runtime image to deploy changes to the pinned model.
 
+For CPU inference, the stable and beta deployment templates set
+`OMP_NUM_THREADS=1` before the bot starts. This limits the OpenMP threads used
+for inference. Set it in the bot process environment if you deploy without
+these templates.
 
 USSR currently ships a binary spam classifier. Sophie records its spam probability;
 NSFW probability is zero because this artifact has no NSFW output. This integration
