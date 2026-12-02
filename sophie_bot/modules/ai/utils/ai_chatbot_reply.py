@@ -169,6 +169,7 @@ async def _build_fitting_reply_doc(
     services: ApplicationServices,
     mention_policy: MentionPolicy = MentionPolicy.OPAQUE,
     speaker_names: Sequence[tuple[int, str]] = (),
+    rich_suffix: Sequence[Element] = (),
 ) -> tuple[Doc, str]:
     """Return the fitted document and its public Rich body, independently of native history.
 
@@ -200,9 +201,10 @@ async def _build_fitting_reply_doc(
             mention_policy=mention_policy,
             speaker_names=speaker_names,
         )
-        html_length = len(doc.to_html())
+        reply_doc = Doc(*doc, *rich_suffix) if rich_suffix else doc
+        html_length = len(reply_doc.to_rich() if rich_suffix else reply_doc.to_html())
         if html_length <= TELEGRAM_MESSAGE_SAFE_LIMIT:
-            return doc, doc.body.to_rich()
+            return reply_doc, doc.body.to_rich()
 
         overflow = html_length - TELEGRAM_MESSAGE_SAFE_LIMIT
         next_length = len(fitted_output_text) - overflow - 128
@@ -227,7 +229,7 @@ async def _build_fitting_reply_doc(
         mention_policy=mention_policy,
         speaker_names=speaker_names,
     )
-    return doc, doc.body.to_rich()
+    return (Doc(*doc, *rich_suffix) if rich_suffix else doc), doc.body.to_rich()
 
 
 async def _send_chatbot_ai_failure_reply(
@@ -456,30 +458,49 @@ async def ai_chatbot_reply(
         if mermaid_attachments:
             output_text, diagrams = await prepare_mermaid_attachments(output_text)
         output_text = truncate_output(header, output_text)
-        doc, fitted_output_text = await _build_fitting_reply_doc(
-            header,
-            output_text,
-            model,
-            result,
-            explicit_debug_mode=False,  # Provider diagnostics are delivered in the attachment.
-            chat_tid=message.chat.id,
-            services=services,
-            tool_labels=used_tool_labels(result.new_messages),
-            strip_alien_html_tags=strip_alien_html_tags,
-            mention_policy=mention_policy,
-            speaker_names=speaker_names,
-        )
+        tool_labels = used_tool_labels(result.new_messages)
+
+        async def fit_reply(*rich_suffix: Element) -> tuple[Doc, str]:
+            return await _build_fitting_reply_doc(
+                header,
+                output_text,
+                model,
+                result,
+                explicit_debug_mode=False,  # Provider diagnostics are delivered in the attachment.
+                chat_tid=message.chat.id,
+                services=services,
+                tool_labels=tool_labels,
+                strip_alien_html_tags=strip_alien_html_tags,
+                mention_policy=mention_policy,
+                speaker_names=speaker_names,
+                rich_suffix=rich_suffix,
+            )
+
+        doc, fitted_output_text = await fit_reply()
+        help_tip = None
         if await should_offer_help_mode(
             message,
             mode,
             result.new_messages,
             redis=services.redis,
         ):
-            doc += build_help_mode_tip()
+            help_tip = build_help_mode_tip()
+            doc += help_tip
             # A private AI session already carries its own reply keyboard, and a message can only
             # have one: there the tip is reachable from that keyboard instead.
             if not kwargs.get("reply_markup"):
                 kwargs["reply_markup"] = build_help_mode_keyboard(message)
+
+        inline_reply = None
+        if diagrams:
+            image_block, media = build_rich_mermaid_media(diagrams)
+            inline_doc = Doc(*doc, image_block)
+            inline_body = fitted_output_text
+            if len(inline_doc.to_rich()) > TELEGRAM_MESSAGE_SAFE_LIMIT:
+                rich_suffix = (help_tip, image_block) if help_tip is not None else (image_block,)
+                inline_doc, inline_body = await fit_reply(*rich_suffix)
+            if len(inline_doc.to_rich()) <= TELEGRAM_MESSAGE_SAFE_LIMIT:
+                inline_reply = (inline_doc, inline_body, media)
 
         await repair_pending_memory_context(connection.db_model, redis=services.redis)
         if int(await services.redis.get(get_context_epoch_key(message.chat.id)) or 0) != context_epoch:
@@ -496,13 +517,14 @@ async def ai_chatbot_reply(
             )
 
         final_message = None
-        if diagrams:
-            image_block, media = build_rich_mermaid_media(diagrams)
+        if inline_reply is not None:
+            inline_doc, inline_body, media = inline_reply
             try:
-                final_message = await send_final(Doc(*doc, image_block), rich_media=media)
+                final_message = await send_final(inline_doc, rich_media=media)
             except (TelegramBadRequest, TelegramForbiddenError) as error:
                 log.info("Telegram rejected inline Mermaid images", error_type=type(error).__name__)
             else:
+                fitted_output_text = inline_body
                 diagrams = ()
         if final_message is None:
             final_message = await send_final(doc)

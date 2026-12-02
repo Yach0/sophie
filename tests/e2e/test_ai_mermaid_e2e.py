@@ -16,6 +16,8 @@ from pydantic_ai.models.function import AgentInfo, FunctionModel
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, build_model_plan
+from sophie_bot.modules.ai.utils.cache_messages import get_cached_messages
+from sophie_bot.modules.ai.utils.chatbot_response import TELEGRAM_MESSAGE_SAFE_LIMIT
 from tests.e2e.helpers import create_test_user_and_group, set_feature
 from tests.e2e.test_ai_filter_reply_pipeline import _telegram_rich_response
 
@@ -27,18 +29,18 @@ _SUFFIX = "\n\nThe process has two steps."
 
 
 @pytest.mark.parametrize(
-    ("enabled", "diagram_count", "reject_inline", "streaming"),
+    ("enabled", "diagram_count", "reject_inline", "streaming", "near_limit"),
     [
-        (False, 1, False, True),
-        (True, 1, False, False),
-        (True, 5, False, True),
-        (True, 1, True, False),
-        (True, 1, True, True),
-        (True, 5, True, True),
+        (False, 1, False, True, False),
+        (True, 1, False, False, False),
+        (True, 5, False, True, True),
+        (True, 1, True, False, False),
+        (True, 1, True, True, False),
+        (True, 5, True, True, True),
     ],
 )
 async def test_chatbot_mermaid_delivery(
-    test_client: TestClient, enabled: bool, diagram_count: int, reject_inline: bool, streaming: bool
+    test_client: TestClient, enabled: bool, diagram_count: int, reject_inline: bool, streaming: bool, near_limit: bool
 ) -> None:
     user, group, _user_model = await create_test_user_and_group(test_client)
     chat = await ChatModel.get_by_tid(group.id)
@@ -48,16 +50,17 @@ async def test_chatbot_mermaid_delivery(
     if enabled:
         await set_feature(test_client, "ai_chatbot_mermaid_attachments", True, chat_tid=group.id)
     fences = "\n\n".join([_FENCE, *([_SEQUENCE] * (diagram_count - 1))])
+    explanation = ("Step continues. " * 228).strip() if near_limit else _EXPLANATION
 
     async def stream(_messages: list[ModelMessage], info: AgentInfo) -> AsyncIterator[str]:
         assert ("Sophie renders up to 5 Mermaid blocks" in (info.instructions or "")) is enabled
         yield _PREFIX
         yield fences
-        yield f"\n\n{_EXPLANATION}{_SUFFIX}"
+        yield f"\n\n{explanation}{_SUFFIX}"
 
     def respond(_messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
         assert ("Sophie renders up to 5 Mermaid blocks" in (info.instructions or "")) is enabled
-        return ModelResponse(parts=[TextPart(f"{_PREFIX}{fences}\n\n{_EXPLANATION}{_SUFFIX}")])
+        return ModelResponse(parts=[TextPart(f"{_PREFIX}{fences}\n\n{explanation}{_SUFFIX}")])
 
     photos: list[SendPhoto] = []
     albums: list[SendMediaGroup] = []
@@ -109,9 +112,10 @@ async def test_chatbot_mermaid_delivery(
     final = rich_replies[-1]
     payload = final.params["rich_message"]["html"]
     assert _PREFIX.strip() in payload
-    assert len(_EXPLANATION) > 1024
-    assert _EXPLANATION in payload
-    assert _SUFFIX.strip() in payload
+    assert len(explanation) > 1024
+    if not near_limit or reject_inline:
+        assert explanation in payload
+        assert _SUFFIX.strip() in payload
     if not enabled:
         assert "flowchart LR" in payload
         assert not photos and not albums and not inline_replies
@@ -122,6 +126,19 @@ async def test_chatbot_mermaid_delivery(
     assert len(inline_replies) == 1
     inline = inline_replies[0]
     assert inline.html is not None and inline.media is not None
+    assert len(inline.html) <= TELEGRAM_MESSAGE_SAFE_LIMIT
+    if near_limit:
+        assert explanation not in inline.html
+        assert "..." in inline.html
+        assert final.response is not None
+        redis = test_client.dispatcher.workflow_data["services"].redis
+        cached = await get_cached_messages(group.id, redis=redis)
+        body = next(item.text for item in cached if item.message_id == final.response.message_id)
+        assert body is not None and "<img" not in body
+        if reject_inline:
+            assert explanation in body
+        else:
+            assert explanation not in body and "..." in body
     assert len(inline.media) == diagram_count
     assert ("<tg-slideshow>" in inline.html) == (diagram_count > 1)
     for index, item in enumerate(inline.media, 1):
