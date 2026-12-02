@@ -30,7 +30,7 @@ class AIModelCandidate:
     inherits the purpose's feature-flag tier, while one that declares ``"none"`` overrides it.
     """
     context_window_tokens: int | None = None
-    """Authoritative registry capacity; legacy/non-budgeted candidates may leave it unset."""
+    """Authoritative registry capacity. Tasks without context budgeting may leave it unset."""
 
     def resolve_service_tier(self, default_tier: str | None) -> str | None:
         """The tier to send upstream for this candidate, given the purpose's flag-level default."""
@@ -39,12 +39,12 @@ class AIModelCandidate:
         return None if self.service_tier == "none" else self.service_tier
 
     def require_context_window_tokens(self) -> int:
-        """Require the registry capacity when modern context budgeting needs it."""
+        """Require the registry capacity for chatbot context budgeting."""
         capacity = self.context_window_tokens
         if not isinstance(capacity, int) or isinstance(capacity, bool) or capacity <= 0:
             raise ValueError(
                 f"AI catalog model {self.model_name!r} has no valid context_window_tokens; "
-                "configure a positive context size in the AI catalog before using modern context"
+                "configure a positive context size in the AI catalog before using chatbot context"
             )
         return capacity
 

@@ -530,11 +530,9 @@ async def test_translate_replied_video_includes_thumbnail_and_audio(test_client:
         )
 
     assert requests, "Bot should respond to /translate on a replied video"
-    ai_context = run_task.await_args.args[2]
-    assert any(
-        isinstance(content, BinaryContent) and content.data == b"thumbnail-bytes" for content in ai_context.prompt
-    )
-    assert any("spoken words" in content for content in ai_context.prompt if isinstance(content, str))
+    prompt = run_task.await_args.args[2]
+    assert any(isinstance(content, BinaryContent) and content.data == b"thumbnail-bytes" for content in prompt)
+    assert any("spoken words" in content for content in prompt if isinstance(content, str))
     edits = [request for request in requests if request.request_type == RequestType.EDIT_MESSAGE_TEXT]
     assert len(edits) == 4
     for edit, activity in zip(

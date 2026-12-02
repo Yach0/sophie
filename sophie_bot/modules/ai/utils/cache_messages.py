@@ -9,6 +9,8 @@ from redis.asyncio import Redis
 from redis.asyncio.client import Pipeline
 from redis.exceptions import WatchError
 
+from sophie_bot.config import CONFIG
+
 MESSAGE_CACHE_TTL = timedelta(hours=48)
 
 
@@ -72,9 +74,23 @@ class MessageType(BaseModel):
     speaker_name: str = ""
     memory_branch_id: int | None = None
 
-    @property
-    def reply_to_user_name(self) -> str | None:
-        return self.reply_to_username or (str(self.reply_to_user_id) if self.reply_to_user_id is not None else None)
+
+def build_cached_ai_reply(message: Message, reply: Message, body: str) -> MessageType:
+    sender = message.from_user
+    return MessageType(
+        text=body,
+        user_id=CONFIG.bot_id,
+        message_id=reply.message_id,
+        created_at=reply.date,
+        username="Sophie",
+        is_bot=True,
+        message_thread_id=reply.message_thread_id,
+        handled_by_ai=True,
+        eligible_for_proactive_ai=False,
+        reply_to_message_id=message.message_id,
+        reply_to_user_id=sender.id if sender else None,
+        reply_to_username=(sender.username or sender.full_name) if sender else None,
+    )
 
 
 def get_message_cache_key(chat_id: int) -> str:
@@ -216,9 +232,7 @@ async def reset_messages(chat_id: int, *, redis: Redis) -> None:
     await redis.delete(key)
 
 
-async def reset_modern_context(
-    chat_tid: int, *, redis: Redis, clear_messages: bool = True, additional_keys: tuple[str, ...] = ()
-) -> None:
+async def reset_modern_context(chat_tid: int, *, redis: Redis, clear_messages: bool = True) -> None:
     epoch_key = get_context_epoch_key(chat_tid)
     index_key = f"ai:modern_context:sessions:{chat_tid}"
     while True:
@@ -228,7 +242,8 @@ async def reset_modern_context(
                 session_keys = await pipe.smembers(index_key)
                 pipe.multi()
                 pipe.incr(epoch_key)
-                pipe.delete(index_key, *session_keys, *additional_keys)
+                # Clear tool results from pre-upgrade deployments as well.
+                pipe.delete(index_key, *session_keys, f"ai:tool_history:{chat_tid}")
                 if clear_messages:
                     pipe.delete(get_message_cache_key(chat_tid))
                 await pipe.execute()

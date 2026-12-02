@@ -57,9 +57,7 @@ async def test_explicit_transcription_billing_failure_is_concise(
                 budget=None,
             )
         else:
-            await build_message_parts(
-                _media_message(kind), "caption", "", None, True, bot=test_services.bot, redis=test_services.redis
-            )
+            await build_message_parts(_media_message(kind), "caption", bot=test_services.bot, redis=test_services.redis)
     assert raised.value.__cause__ is failure
     bot = _bot()
     await _send_chatbot_ai_failure_reply(_media_message(kind).as_(bot), None, raised.value)

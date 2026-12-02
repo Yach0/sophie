@@ -7,6 +7,7 @@ from aiogram.dispatcher.event.handler import CallbackType
 from aiogram.types import Message
 from aiogram.utils.text_decorations import HtmlDecoration
 from ass_tg.types import TextArg
+from pydantic_ai.messages import UserContent
 from redis.asyncio import Redis
 from stfu_tg import (
     BlockQuote,
@@ -44,8 +45,9 @@ from sophie_bot.modules.ai.utils.ai_quota import get_quota_info
 from sophie_bot.modules.ai.utils.ai_send import send_ai_rich_message
 from sophie_bot.modules.ai.utils.ai_tasks import AIStructuredTask, run_structured_task
 from sophie_bot.modules.ai.utils.chatbot_streaming import ChatbotMessageStreamer, chatbot_streaming_session
-from sophie_bot.modules.ai.utils.old_context import OldContext
+from sophie_bot.modules.ai.utils.modern_context import build_message_prompt
 from sophie_bot.modules.ai.utils.self_reply import cut_titlebar
+from sophie_bot.modules.ai.utils.transform_animation import ANIMATION_INSTRUCTION
 from sophie_bot.modules.ai.utils.transform_audio import transform_voice_to_text
 from sophie_bot.modules.notes.utils.extract_markdown_entities import extract_markdown_entities
 from sophie_bot.services.application import ApplicationServices
@@ -233,8 +235,8 @@ class AiTranslate(SophieMessageHandler):
             progress_streamer = await _start_translation_progress(self.event, redis=self.services.redis)
             await cleanup.enter_async_context(chatbot_streaming_session(progress_streamer))
 
-        # AI Context
-        ai_context = OldContext(services=self.services)
+        user_prompt: list[UserContent] = [to_translate]
+        instructions: list[str] = []
         if reply_to_message and (
             reply_to_message.photo
             or reply_to_message.sticker
@@ -243,25 +245,22 @@ class AiTranslate(SophieMessageHandler):
             or reply_to_message.video_note
             or (reply_to_message.document and reply_to_message.document.mime_type == "image/gif")
         ):
-            ai_context.add_system(
+            instructions.append(
                 Template(
                     _("If applicable, translate the photo to {language_name}"), language_name=language_name
                 ).to_html()
             )
-            await ai_context.add_from_message(
+            instructions.append(ANIMATION_INSTRUCTION)
+            user_prompt = await build_message_prompt(
                 reply_to_message,
-                disable_name=True,
+                services=self.services,
                 on_activity=(progress_streamer.update_processing_activity if progress_streamer else None),
             )
-
-        # User prompt — ensure content is always present
-        if not ai_context.prompt:
-            ai_context.prompt = [to_translate]
 
         translator_prompt = str(
             await get_value("ai_translate_system_prompt", chat_tid=self.event.chat.id, redis=self.services.redis)
         )
-        ai_context.add_system(
+        instructions.append(
             "\n".join(
                 (
                     translator_prompt,
@@ -273,8 +272,6 @@ class AiTranslate(SophieMessageHandler):
                 )
             )
         )
-
-        log.debug("AiTranslate", ai_context=ai_context.history_debug())
 
         model_plan = await get_chat_translations_model_plan(
             self.connection.db_model.iid,
@@ -299,7 +296,8 @@ class AiTranslate(SophieMessageHandler):
                     feature=AI_FEATURE_AUTO_TRANSLATE if is_autotranslate else AI_FEATURE_TRANSLATE,
                 ),
                 model_plan,
-                ai_context,
+                user_prompt,
+                instructions=instructions,
                 chat_iid=self.connection.db_model.iid,
                 chat_tid=self.event.chat.id,
                 service_tier=service_tier,

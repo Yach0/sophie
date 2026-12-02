@@ -19,7 +19,7 @@ from sophie_bot.modules.ai.utils.ai_chat_models import (
 from sophie_bot.modules.ai.utils.ai_help_mode import set_help_mode
 from sophie_bot.modules.ai.utils.ai_mode import get_capabilities, resolve_chat_mode
 from sophie_bot.modules.ai.utils.ai_model_factory import get_ai_model
-from sophie_bot.modules.ai.utils.modern_context import build_chatbot_instructions
+from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.modules.help.utils.wiki_pages import get_wiki_pages, read_wiki_page
 from sophie_bot.utils.feature_flags import set_chat_override
 
@@ -368,7 +368,8 @@ async def test_sophie_help_uses_its_own_system_prompt(
         services=test_services,
     )
 
-    instructions = await build_chatbot_instructions(context)
+    history = ModernContext(redis=test_services.redis, chat_tid=context.chat_tid, mode=context.mode)
+    instructions, _runtime = await history._default_context(context)
 
     assert "sophie help prompt" in instructions
     assert "general prompt" not in instructions

@@ -18,7 +18,6 @@ from sophie_bot.modules.ai.utils.ai_mode import resolve_chat_capabilities
 from sophie_bot.modules.ai.utils.ai_send import send_ai_rich_message_to_chat
 from sophie_bot.modules.ai.utils.ai_tasks import AIStructuredTask, run_structured_task
 from sophie_bot.modules.ai.utils.cache_messages import MessageType, get_cached_messages_between, get_context_epoch_key
-from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.modules.ai.utils.summary_transcript import SummaryTranscript, build_summary_transcript
 from sophie_bot.modules.utils_.scheduler.chat_language import UseChatLanguage
 from sophie_bot.modules.utils_.scheduler.for_chats import ForChats
@@ -211,16 +210,13 @@ class GenerateChatSummaries:
         chat_iid: PydanticObjectId,
         chat_tid: int,
     ) -> AIChatSummaryGroups:
-        history = OldContext(services=self.services)
-        instructions = str(
+        settings = str(
             await get_value(
                 "ai_chat_summaries_prompt",
                 chat_tid=chat_tid,
                 redis=self.services.redis,
             )
         )
-        history.add_system(_("You summarize Telegram group discussions into structured topic lines."))
-        history.add_custom(_build_summary_prompt(transcript, instructions), name="Transcript")
 
         model_plan = await get_chat_summary_model_plan(
             chat_iid,
@@ -235,7 +231,8 @@ class GenerateChatSummaries:
         result = await run_structured_task(
             AIStructuredTask(output_type=AIChatSummaryGroups, name="summary:chat", feature=AI_FEATURE_CHATBOT),
             model_plan,
-            history,
+            _build_summary_prompt(transcript, settings),
+            instructions=_("You summarize Telegram group discussions into structured topic lines."),
             chat_iid=chat_iid,
             chat_tid=chat_tid,
             service_tier=service_tier,

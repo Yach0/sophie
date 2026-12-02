@@ -129,7 +129,7 @@ async def test_decision_prompt_lists_only_allowed_choices(
     await proactive_replies._generate_decision(
         chat, -100, (), ProactiveReplySettings(), allowed_reactions=allowed, services=services
     )
-    prompt = "\n".join(run_task.await_args.args[2].prompt)
+    prompt = "\n".join(run_task.await_args.args[2])
     if allowed:
         choice_lines = [line for line in prompt.splitlines() if line.startswith("Allowed reaction emoji: ")]
         assert len(choice_lines) == 1

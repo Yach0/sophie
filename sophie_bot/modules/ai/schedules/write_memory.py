@@ -50,7 +50,6 @@ from sophie_bot.modules.ai.utils.memory_writer import (
     build_writer_prompt,
     deduplicate_batch,
 )
-from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.services.sentry_metrics import count_metric
 from sophie_bot.utils.ai_features import AI_FEATURE_MEMORY_WRITER
@@ -317,10 +316,6 @@ class WriteMemory:
     @ai_error_boundary(AIErrorContext(operation="memory:writer:single", origin="automatic"))
     async def _run_writer(self, chat: ChatModel, prompt: WriterPrompt) -> AIAgentResult[WriterOutput]:
         plan = single_model_plan("openai/gpt-6-luna")
-        history = OldContext(services=self.services)
-        history.add_system(WRITER_INSTRUCTIONS)
-        history.add_system(COMPACT_INSTRUCTIONS)
-        history.prompt = [prompt.text]
         responses = 0
         model_settings = None
         primary = plan.primary
@@ -356,7 +351,8 @@ class WriteMemory:
                     model_settings=model_settings,
                 ),
                 plan,
-                history,
+                prompt.text,
+                instructions=(WRITER_INSTRUCTIONS, COMPACT_INSTRUCTIONS),
                 chat_iid=chat.iid,
                 chat_tid=chat.tid,
                 redis=self.services.redis,

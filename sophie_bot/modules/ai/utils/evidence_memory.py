@@ -31,7 +31,6 @@ from sophie_bot.modules.ai.utils.cache_messages import (
     reset_modern_context,
     store_cached_message,
 )
-from sophie_bot.modules.ai.utils.chatbot_tool_history import tool_history_key
 from sophie_bot.utils.feature_flags import is_enabled
 
 MAX_FACTS = 1000
@@ -445,9 +444,7 @@ async def repair_pending_memory_context(chat: ChatModel, *, redis: Redis) -> Non
         )
         if document is None:
             return
-        await reset_modern_context(
-            chat.tid, redis=redis, clear_messages=False, additional_keys=(tool_history_key(chat.tid),)
-        )
+        await reset_modern_context(chat.tid, redis=redis, clear_messages=False)
         document.state.pending_context_reset = False
         try:
             await document.replace()

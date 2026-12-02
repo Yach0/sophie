@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
+from xml.etree import ElementTree
 
 import pytest
 from aiogram.exceptions import TelegramBadRequest
@@ -12,7 +13,7 @@ from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import MessageFactory
 from fakeredis._socket import _base as redis_socket
 from pydantic_ai.exceptions import ModelHTTPError
-from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCallPart
+from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCallPart, UserPromptPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from sophie_bot.db.models import ChatModel
@@ -34,7 +35,6 @@ async def test_terminal_proactive_decision_failure_lifecycle(
     assert chat is not None
     await AIModeModel.set_mode(chat, AIMode.entertainment)
     await set_feature(test_client, "ai_moderation", False, chat_tid=group.id)
-    await set_feature(test_client, "ai_chatbot_modern_context", False, chat_tid=group.id)
     attempts: list[str] = []
     failing = True
 
@@ -122,18 +122,29 @@ async def test_missing_proactive_answer_target_does_not_reach_error_handler(
     assert chat is not None
     await AIModeModel.set_mode(chat, AIMode.entertainment)
     await set_feature(test_client, "ai_moderation", False, chat_tid=group.id)
-    await set_feature(test_client, "ai_chatbot_modern_context", False, chat_tid=group.id)
-    target_id = 0
+    message_ids: dict[str, int] = {}
+    selected_text: str | None = None
     attempts: list[str] = []
 
     async def decide(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        nonlocal selected_text
         attempts.append("decision")
+        prompt = next(part.content for part in messages[-1].parts if isinstance(part, UserPromptPart))
+        parts = [prompt] if isinstance(prompt, str) else prompt
+        latest = next(
+            ElementTree.fromstring(line)
+            for part in reversed(parts)
+            if isinstance(part, str)
+            for line in reversed(part.splitlines())
+            if line.startswith("<message ")
+        )
+        selected_text = latest.text
         return ModelResponse(
             parts=[
                 ToolCallPart(
                     info.output_tools[0].name,
                     {
-                        "actions": [{"action": "answer", "message_id": target_id}],
+                        "actions": [{"action": "answer", "message_id": int(latest.attrib["id"])}],
                     },
                 )
             ]
@@ -159,7 +170,7 @@ async def test_missing_proactive_answer_target_does_not_reach_error_handler(
         "get_chat_default_model_plan",
         AsyncMock(
             return_value=AIModelPlan(
-                candidates=(AIModelCandidate(answer_model, "offline-answer"),),
+                candidates=(AIModelCandidate(answer_model, "offline-answer", context_window_tokens=32000),),
             )
         ),
     )
@@ -177,18 +188,20 @@ async def test_missing_proactive_answer_target_does_not_reach_error_handler(
     test_client.capture.clear()
 
     for message_number in range(16):
+        text = f"ordinary chatter {message_number}"
         message = MessageFactory.create(
-            text=f"ordinary chatter {message_number}",
+            text=text,
             from_user=user,
             chat=group,
             date=datetime.now(UTC) - timedelta(seconds=1),
         )
-        target_id = message.message_id
+        message_ids[text] = message.message_id
         await test_client.dispatcher.feed_update(test_client.bot, Update(update_id=next_message_id(), message=message))
 
     assert attempts == ["decision", "answer"]
     send.assert_awaited_once()
-    assert send.await_args.kwargs["reply_parameters"].message_id != 0
+    assert selected_text is not None
+    assert send.await_args.kwargs["reply_parameters"].message_id == message_ids[selected_text]
     report_error.assert_not_called()
     assert test_client.capture.all_requests == [], "No error card, fallback answer, or other Telegram write"
     assert not await test_services.redis.exists(lock_key(group.id))

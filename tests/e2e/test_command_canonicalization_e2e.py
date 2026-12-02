@@ -29,7 +29,6 @@ from tests.e2e.helpers import (
     grant_bot_admin,
     next_message_id,
     next_user_id,
-    set_feature,
 )
 
 
@@ -250,22 +249,20 @@ async def test_reset_text_without_matched_command_is_cached(test_client: TestCli
     assert await services.redis.zcard(get_message_cache_key(group.id)) == 1
     # aiogram rounds framework DateTime values to seconds and can place this update just ahead of the clock.
     cached = await get_cached_messages(
-        group.id, now=datetime.now(UTC) + timedelta(seconds=1), redis=services.redis,
+        group.id,
+        now=datetime.now(UTC) + timedelta(seconds=1),
+        redis=services.redis,
     )
     assert [message.text for message in cached] == [text]
 
 
 @pytest.mark.usefixtures("allow_ai_moderation")
-@pytest.mark.parametrize("legacy_modern_flag", [False, True])
-async def test_ai_reset_clears_native_history_with_legacy_feature_value(
-    test_client: TestClient, legacy_modern_flag: bool
-) -> None:
+async def test_ai_reset_clears_native_history(test_client: TestClient) -> None:
     admin, group, _admin_model = await create_test_user_and_group(test_client)
     await grant_admin(group.id, admin.id)
     chat = await ChatModel.get_by_tid(group.id)
     assert chat is not None
     await AIModeModel.set_mode(chat, AIMode.support)
-    await set_feature(test_client, "ai_chatbot_modern_context", legacy_modern_flag, chat_tid=group.id)
     services = test_client.dispatcher.workflow_data["services"]
     bot_user = await services.bot.me()
     context = SophieAIToolContext(
@@ -290,9 +287,7 @@ async def test_ai_reset_clears_native_history_with_legacy_feature_value(
             ModelRequest(parts=[UserPromptPart(content=native.prompt)], instructions=native.instructions),
             ModelResponse(parts=[TextPart(content="Native answer")]),
         ],
-        message.model_copy(
-            update={"message_id": next_message_id(), "from_user": bot_user, "text": "Native answer"}
-        ),
+        message.model_copy(update={"message_id": next_message_id(), "from_user": bot_user, "text": "Native answer"}),
     )
     await cache_message(
         message.text,
@@ -357,6 +352,8 @@ async def test_ai_reset_fences_incoming_message_dispatched_before_reset(
     assert await get_cached_messages(group.id, redis=services.redis) == ()
     await test_client.send_message(text="Input after reset", from_user=sender, chat=group)
     cached = await get_cached_messages(
-        group.id, now=datetime.now(UTC) + timedelta(seconds=1), redis=services.redis,
+        group.id,
+        now=datetime.now(UTC) + timedelta(seconds=1),
+        redis=services.redis,
     )
     assert [message.text for message in cached] == ["Input after reset"]

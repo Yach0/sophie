@@ -183,8 +183,9 @@ async def test_moderation_matrix_selection_keeps_native_categories_and_threshold
     await AIModeModel.set_mode(chat, mode)
     settings = await AIModeratorModel.set_state(chat, True)
     assert get_enabled(settings, mode)
-    history = SimpleNamespace(to_moderation=[{"role": "user", "content": "classify me"}], add_from_message=AsyncMock())
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.moderation.OldContext", lambda **kwargs: history)
+    monkeypatch.setattr(
+        "sophie_bot.modules.ai.utils.moderation.build_message_prompt", AsyncMock(return_value=["classify me"])
+    )
     result = await check_moderator(
         _media_message("voice"), settings=settings, chat_tid=chat.tid, services=test_services
     )
@@ -286,8 +287,9 @@ async def test_operator_priority_selects_native_endpoint(
     if purpose == "transcription":
         await transcription.transcribe_audio(b"audio", "audio.ogg", "audio/ogg", redis=test_services.redis)
     else:
-        history = SimpleNamespace(to_moderation=[{"role": "user", "content": "test"}], add_from_message=AsyncMock())
-        monkeypatch.setattr("sophie_bot.modules.ai.utils.moderation.OldContext", lambda **kwargs: history)
+        monkeypatch.setattr(
+            "sophie_bot.modules.ai.utils.moderation.build_message_prompt", AsyncMock(return_value=["test"])
+        )
         await check_moderator(_media_message("voice"), services=test_services)
     ((path, body),) = native_clients
     assert path == ("/v1/audio/transcriptions" if purpose == "transcription" else "/v1/moderations")
@@ -316,8 +318,7 @@ async def test_legacy_chat_provider_pin_keeps_native_policy_until_cleared(
         await set_chat_override("ai_moderation_provider", chat.tid, "openai", redis=test_services.redis)
     else:
         await set_rollout("ai_moderation_provider", 100, "openai", redis=test_services.redis)
-    history = SimpleNamespace(to_moderation=[{"role": "user", "content": "test"}], add_from_message=AsyncMock())
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.moderation.OldContext", lambda **kwargs: history)
+    monkeypatch.setattr("sophie_bot.modules.ai.utils.moderation.build_message_prompt", AsyncMock(return_value=["test"]))
     pinned = await check_moderator(_media_message("voice"), chat_tid=chat.tid, services=test_services)
     assert pinned.triggered_native == frozenset({"sexual/minors"})
     assert await get_chat_override("ai_moderation_provider", chat.tid, redis=test_services.redis) == "openai"

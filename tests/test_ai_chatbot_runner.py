@@ -5,6 +5,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
+from beanie import PydanticObjectId
 from pydantic_ai import Agent
 from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCallPart, ToolReturnPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
@@ -14,22 +15,26 @@ from redis.exceptions import RedisError
 from sophie_bot.modules.ai.utils import chatbot_agent
 from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.ai_run import AIRequestOptions
+from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.chatbot_agent import (
     ChatbotRunConfig,
     ChatbotRunRequest,
     run_chatbot,
 )
+from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT
 
 
 def _request() -> ChatbotRunRequest:
-    context = SimpleNamespace(
-        chat_iid="chat-iid",
-        services=SimpleNamespace(redis=object()),
+    services = SimpleNamespace(redis=object())
+    context = SophieAIToolContext(
+        connection=SimpleNamespace(), chat_tid=123, chat_iid=PydanticObjectId(), services=services
     )
+    history = ModernContext(redis=services.redis, chat_tid=context.chat_tid)
+    history.prompt = ["hello"]
     return ChatbotRunRequest(
         context=context,
-        history=SimpleNamespace(prompt=["hello"], message_history=[]),
+        history=history,
         model_plan=SimpleNamespace(primary=SimpleNamespace(model_name="model")),
     )
 

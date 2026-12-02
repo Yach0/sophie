@@ -71,7 +71,7 @@ Key points:
 - **Runtime Configuration**: Use the mode runtime's `config` when initializing its resources. Pass it to database initialization so a custom runtime does not inherit process-global index settings.
 - **Explicit Naming**: Use `chat_tid` for Telegram Chat IDs (int) and `chat_iid` for database IDs (ObjectId). **NEVER** confuse them.
 
-Each AI context render must build its own context session (`ModernContext` or `OldContext`).
+Each chatbot context build acquires its own `ModernContext` session lease.
 Lookup caching, message rendering, and tool state remain scoped to that builder rather than
 module globals.
 

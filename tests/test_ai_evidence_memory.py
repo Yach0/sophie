@@ -8,7 +8,6 @@ from xml.etree import ElementTree
 import pytest
 from beanie import PydanticObjectId
 from fakeredis import FakeAsyncRedis
-from pydantic_ai.messages import ModelRequest, ToolReturnPart
 from redis.exceptions import RedisError
 
 from sophie_bot.db.models.ai.ai_chat_summary import AIChatSummaryModel
@@ -28,7 +27,6 @@ from sophie_bot.modules.ai.utils.ai_mode import get_capabilities, set_chat_mode
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.cache_messages import cache_message, get_context_epoch_key
 from sophie_bot.modules.ai.utils.chatbot_agent import build_chatbot_usage_limits, get_chatbot_tools
-from sophie_bot.modules.ai.utils.chatbot_tool_history import get_tool_exchanges, store_tool_exchanges
 from sophie_bot.modules.ai.utils.evidence_memory import (
     MemoryQuery,
     apply_actions,
@@ -428,16 +426,6 @@ def test_reply_anchor_and_attribution_filters() -> None:
     assert not retrieve_memory(state, MemoryQuery(scope="group")).facts
 
 
-async def test_tool_history_cannot_restore_deleted_memory_context(
-    test_services: ApplicationServices,
-) -> None:
-    redis = test_services.redis
-    messages = [ModelRequest(parts=[ToolReturnPart(tool_name="search_memory", tool_call_id="read", content="secret")])]
-    await redis.set(get_context_epoch_key(-12345), 2)
-    await store_tool_exchanges(-12345, 1, messages, redis=redis, expected_epoch=1)
-    assert not await get_tool_exchanges(-12345, redis=redis)
-
-
 async def test_summary_discards_output_after_memory_reset(
     db_init: object,
     test_services: ApplicationServices,
@@ -489,9 +477,8 @@ async def test_retrying_a_delete_repairs_context_after_redis_failure(
 
     state = await mutate_memory(chat, seed, redis=redis)
     fact_id = state.facts[0].fact_id
-    await store_tool_exchanges(
-        chat.tid, 2, [ModelRequest(parts=[ToolReturnPart("search_memory", "stale")])], redis=redis
-    )
+    old_tool_history = f"ai:tool_history:{chat.tid}"
+    await redis.hset(old_tool_history, "2", "cached research result")
     with monkeypatch.context() as patch_context:
         patch_context.setattr(evidence_memory, "reset_modern_context", AsyncMock(side_effect=RedisError("unavailable")))
         with pytest.raises(RedisError):
@@ -499,12 +486,12 @@ async def test_retrying_a_delete_repairs_context_after_redis_failure(
 
     document = await AIEvidenceMemoryModel.find_one(AIEvidenceMemoryModel.chat.id == chat.iid)
     assert document and not document.state.facts and document.state.pending_context_reset
-    assert await get_tool_exchanges(chat.tid, redis=redis)
+    assert await redis.exists(old_tool_history)
     with pytest.raises(MemoryEditRejected, match="not found"):
         await delete_memory_facts(chat, [fact_id], 1, admin=False, redis=redis)
     document = await AIEvidenceMemoryModel.find_one(AIEvidenceMemoryModel.chat.id == chat.iid)
     assert document and not document.state.pending_context_reset
-    assert not await get_tool_exchanges(chat.tid, redis=redis)
+    assert not await redis.exists(old_tool_history)
 
 
 @pytest.mark.parametrize(

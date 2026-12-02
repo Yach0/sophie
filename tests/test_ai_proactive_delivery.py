@@ -58,7 +58,6 @@ class Delivery:
 async def delivery(
     monkeypatch: pytest.MonkeyPatch,
     test_services: ApplicationServices,
-    modern: bool,
 ) -> Delivery:
     telegram_chat = Chat(id=next_group_id(), type="supergroup", title="Group")
     chat = await ChatModel.upsert_group(telegram_chat)
@@ -103,7 +102,7 @@ async def delivery(
     monkeypatch.setattr(
         proactive_replies,
         "is_enabled",
-        AsyncMock(side_effect=lambda feature, **kwargs: modern and feature == "ai_chatbot_modern_context"),
+        AsyncMock(return_value=False),
     )
     # The only external catalog lookup is replaced; the production usage charge still runs.
     monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=1))
@@ -156,7 +155,6 @@ async def delivery(
     return Delivery(message, chat, test_services, request, decision, metric, ordering, histories)
 
 
-@pytest.mark.parametrize("modern", [False, True])
 async def test_proactive_delivery_preserves_rich_reply_and_commits_output(delivery: Delivery) -> None:
     await delivery.run()
     delivery.send.assert_awaited_once()
@@ -183,7 +181,6 @@ async def test_proactive_delivery_preserves_rich_reply_and_commits_output(delive
     delivery.metric.assert_any_call("answer_sent", proactive_replies._METRIC_ATTRIBUTES)
 
 
-@pytest.mark.parametrize("modern", [False, True])
 @pytest.mark.parametrize("reason", ["message to be replied not found", "REPLY_MESSAGE_ID_INVALID"])
 @pytest.mark.parametrize("prefix", ["", "Bad Request: "])
 async def test_missing_proactive_target_skips_and_continues(delivery: Delivery, reason: str, prefix: str) -> None:
@@ -223,7 +220,6 @@ async def test_missing_proactive_target_skips_and_continues(delivery: Delivery, 
     assert delivery.ordering == ["model", "tool", "model", "send"]
 
 
-@pytest.mark.parametrize("modern", [False, True])
 @pytest.mark.parametrize(
     "reason", ["chat not found", "not enough rights", "MESSAGE_ID_INVALID", "REPLY_MESSAGE_ID_INVALID_OTHER", "network"]
 )
@@ -270,7 +266,6 @@ async def test_explicit_reply_keeps_existing_fallback(
     assert fallback["message_thread_id"] == 9
 
 
-@pytest.mark.parametrize("modern", [True])
 @pytest.mark.parametrize("failure_kind", ["billing", "unrelated"])
 @pytest.mark.usefixtures("native_catalog")
 async def test_proactive_transcription_preparation_failure(
@@ -359,7 +354,6 @@ async def test_proactive_transcription_preparation_failure(
         assert bool(await delivery.services.redis.exists(history._session_key)) == (failure_kind == "billing")
 
 
-@pytest.mark.parametrize("modern", [False, True])
 async def test_quiet_proactive_decision_billing_failure_emits_sanitized_event(
     delivery: Delivery,
     runtime_sentry_events: list[dict[str, Any]],

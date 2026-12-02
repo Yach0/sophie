@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import cast
 
@@ -8,7 +8,7 @@ from beanie import PydanticObjectId
 from pydantic import BaseModel
 from pydantic_ai import Agent, RunContext
 from pydantic_ai.capabilities import Hooks
-from pydantic_ai.messages import ModelResponse
+from pydantic_ai.messages import ModelResponse, UserContent
 from pydantic_ai.models import Model, ModelRequestContext
 from pydantic_ai.usage import RunUsage, UsageLimits
 from redis.asyncio import Redis
@@ -17,7 +17,6 @@ from sophie_bot.modules.ai.utils.ai_errors import AIErrorContext, ai_error_scope
 from sophie_bot.modules.ai.utils.ai_model_plan import AIModelPlan
 from sophie_bot.modules.ai.utils.ai_run import AIAgentResult, AIRequestOptions, run_ai_structured
 from sophie_bot.modules.ai.utils.ai_usage_service import charge_ai_usage
-from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.utils.ai_features import AIFeature
 from sophie_bot.utils.feature_flags import FeatureType, get_service_tier
 
@@ -34,13 +33,14 @@ class AIStructuredTask[OutputT: BaseModel]:
 async def run_structured_task[OutputT: BaseModel](
     task: AIStructuredTask[OutputT],
     model_plan: AIModelPlan,
-    history: OldContext,
+    user_prompt: str | Sequence[UserContent],
     chat_iid: PydanticObjectId | None = None,
     chat_tid: int | None = None,
     session_id: str | None = None,
     service_tier: str | None = None,
     *,
     redis: Redis,
+    instructions: str | Sequence[str],
     single_model: bool = False,
     usage_limits: UsageLimits | None = None,
     on_response: Callable[[Model, ModelResponse], Awaitable[None]] | None = None,
@@ -67,7 +67,7 @@ async def run_structured_task[OutputT: BaseModel](
     )
     agent = cast(
         Agent[None, OutputT],
-        Agent(model_plan.primary, name=task.name, output_type=task.output_type),
+        Agent(model_plan.primary, name=task.name, system_prompt=instructions, output_type=task.output_type),
     )
 
     async def observe(
@@ -84,8 +84,7 @@ async def run_structured_task[OutputT: BaseModel](
     with ai_error_scope(AIErrorContext(operation=task.name, model_name=model_plan.primary.model_name)):
         result = await run_ai_structured(
             agent,
-            user_prompt=history.prompt,
-            message_history=history.message_history,
+            user_prompt=user_prompt,
             request_options=request_options,
             model_settings=task.model_settings,
             model_plan=model_plan,

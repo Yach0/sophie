@@ -9,7 +9,6 @@ from sophie_bot.modules.ai.utils.ai_chat_models import get_chat_default_model_pl
 from sophie_bot.modules.ai.utils.ai_errors import AIErrorContext, ai_error_boundary
 from sophie_bot.modules.ai.utils.ai_mode import resolve_chat_capabilities
 from sophie_bot.modules.ai.utils.ai_tasks import AIStructuredTask, run_structured_task
-from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.modules.utils_.scheduler.chat_language import UseChatLanguage
 from sophie_bot.modules.utils_.scheduler.for_chats import ForChats
 from sophie_bot.services.application import ApplicationServices
@@ -33,10 +32,6 @@ class GenerateAITitles:
             "You need to update the data of the chat notes. Generate the note data from the provided note text"
         )
 
-        messages = OldContext(services=self.services)
-        messages.add_custom(note.text or "", name=None)
-        messages.add_system(system_prompt)
-
         model_plan = await get_chat_default_model_plan(
             chat_iid,
             chat_tid=chat_tid,
@@ -45,7 +40,8 @@ class GenerateAITitles:
         result = await run_structured_task(
             AIStructuredTask(output_type=AIUpdateNoteData, name="notes:metadata"),
             model_plan,
-            messages,
+            note.text or "",
+            instructions=system_prompt,
             chat_iid=chat_iid,
             chat_tid=chat_tid,
             redis=self.services.redis,

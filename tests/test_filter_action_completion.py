@@ -105,10 +105,7 @@ async def test_ai_filter_stats_survive_history_cache_failure(streaming: bool, mo
     monkeypatch.setattr(dispatch_module, "record_filter_action", record)
     monkeypatch.setattr(ai_module.ChatModel, "get_by_tid", AsyncMock(return_value=data["context"].event_chat))
     monkeypatch.setattr(ai_module.AIQuotaFilter, "__call__", AsyncMock(return_value=True))
-    history = Mock(message_history=[], prompt="hello")
-    history.add_from_cache = AsyncMock()
-    history.add_from_message = AsyncMock()
-    monkeypatch.setattr(ai_module, "OldContext", Mock(return_value=history))
+    monkeypatch.setattr(ai_module, "_build_filter_reply_prompt", AsyncMock(return_value=["hello"]))
     monkeypatch.setattr(
         ai_module, "get_chat_default_model_plan", AsyncMock(return_value=SimpleNamespace(primary="test"))
     )
@@ -125,7 +122,7 @@ async def test_ai_filter_stats_survive_history_cache_failure(streaming: bool, mo
     monkeypatch.setattr(ai_module, "_build_fitting_reply_doc", AsyncMock(return_value=(Mock(), "hello")))
     monkeypatch.setattr(ai_module, "send_ai_rich_message", AsyncMock(return_value=message))
     cache_error = RedisConnectionError("history unavailable")
-    monkeypatch.setattr(ai_module, "_cache_chatbot_reply", AsyncMock(side_effect=cache_error))
+    monkeypatch.setattr(ai_module, "store_cached_message", AsyncMock(side_effect=cache_error))
     matched_filter = SimpleNamespace(id="filter_iid")
     with pytest.raises(RedisConnectionError) as raised:
         await handle_effective_filter_action(

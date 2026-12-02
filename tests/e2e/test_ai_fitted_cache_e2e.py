@@ -35,7 +35,7 @@ DELIVERED_TABLE = (
 @pytest.mark.parametrize(
     "answer", [LONG_ANSWER, ROW_ANSWER, COLUMN_ANSWER, RAGGED_ANSWER], ids=["length", "rows", "columns", "ragged"]
 )
-@pytest.mark.parametrize("reply_path", ["modern", "legacy", "filter"])
+@pytest.mark.parametrize("reply_path", ["modern", "filter"])
 @pytest.mark.parametrize("streaming", [False, True])
 async def test_fitted_public_cache_matches_delivered_body(
     test_client: TestClient, reply_path: str, streaming: bool, answer: str
@@ -46,7 +46,6 @@ async def test_fitted_public_cache_matches_delivered_body(
     assert chat is not None
     await AIModeModel.set_mode(chat, AIMode.support)
     await set_feature(test_client, "ai_moderation", False, chat_tid=group.id)
-    await set_feature(test_client, "ai_chatbot_modern_context", reply_path == "modern", chat_tid=group.id)
     if reply_path == "filter":
         await FiltersModel(
             chat=chat.iid, handler="long answer", action=None, actions={"ai_text": {"prompt": "Give a long answer"}}
@@ -156,7 +155,7 @@ async def test_fitted_public_cache_matches_delivered_body(
     )
     assert not any(request.request_type == RequestType.SEND_MESSAGE for request in requests)
     if reply_path != "modern":
-        assert len(native_responses) == (1 if reply_path == "filter" else 2)
+        assert len(native_responses) == 1
     payload = final.params["rich_message"]["html"]
     if answer == LONG_ANSWER:
         # Restore the body paragraph unwrapped by the header and exclude the UI footer.

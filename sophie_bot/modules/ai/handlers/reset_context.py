@@ -10,7 +10,6 @@ from sophie_bot.filters.cmd import CMDFilter
 from sophie_bot.modules.ai.callbacks import AIResetContext
 from sophie_bot.modules.ai.filters.ai_mode import AICapabilityFilter
 from sophie_bot.modules.ai.fsm.pm import AI_PM_RESET
-from sophie_bot.modules.ai.utils.chatbot_tool_history import reset_tool_exchanges
 from sophie_bot.modules.ai.utils.evidence_memory import clear_memory, mutate_memory
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.utils import flags
@@ -41,7 +40,6 @@ class AIContextReset(SophieMessageHandler):
 
     async def handle(self) -> Any:
         await ModernContext.reset(self.connection.tid, redis=self.services.redis)
-        await reset_tool_exchanges(self.connection.tid, redis=self.services.redis)
 
         if self.connection.db_model:
             await AIMemoryModel.clear(self.connection.db_model.iid)

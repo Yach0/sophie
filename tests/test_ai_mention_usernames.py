@@ -1,9 +1,4 @@
-"""Repair output-only name mentions for legacy replies and modern entertainment.
-
-The visible rendering boundary resolves a mention only when the selected context permits it and
-exactly one session participant matches. Known unresolved modern first names render without ``@``;
-unknown authored mentions and protected code/URLs stay literal. Alias-only modes never back-trace names.
-"""
+"""Resolve session first-name mentions in outgoing AI replies."""
 
 from __future__ import annotations
 
@@ -17,22 +12,19 @@ from aiogram.types import Message
 from stfu_tg import Doc
 from stfu_tg.doc import Element
 
+from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.modules.ai.utils import ai_chatbot_reply as chatbot_reply
 from sophie_bot.modules.ai.utils import mention_usernames, proactive_replies
-from sophie_bot.modules.ai.utils.cache_messages import MessageType
 from sophie_bot.modules.ai.utils.chatbot_response import build_reply_doc
 from sophie_bot.modules.ai.utils.chatbot_streaming import ChatbotMessageStreamer
 from sophie_bot.modules.ai.utils.mention_usernames import (
     MentionCandidate,
     MentionPolicy,
-    apply_mention_usernames,
     build_mention_index,
-    collect_mention_candidates,
     resolve_mentions,
 )
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
-from sophie_bot.modules.ai.utils.old_context import OldContext
 
 pytestmark = pytest.mark.usefixtures("db_init")
 
@@ -101,22 +93,6 @@ def test_non_mentions_are_left_untouched(text: str) -> None:
     assert resolve_mentions(text, _default_index()) == text
 
 
-def test_mention_that_is_already_a_real_username_is_kept() -> None:
-    index = _index(MentionCandidate(display_names=("john_s", "John"), username="john_s"))
-    # "john_s" is both a display name and a real username here: rewriting it would be a no-op at
-    # best and a misattribution at worst, so it stays exactly as written.
-    assert resolve_mentions("@john_s", index) == "@john_s"
-    assert resolve_mentions("@John", index) == "@john_s"
-
-
-def test_username_of_another_user_is_not_rewritten() -> None:
-    index = _index(
-        MentionCandidate(display_names=("Maria",), username="maria99"),
-        MentionCandidate(display_names=("maria99",), username="other_user"),
-    )
-    assert resolve_mentions("@maria99", index) == "@maria99"
-
-
 def test_empty_index_is_a_no_op() -> None:
     assert resolve_mentions("@John", _index()) == "@John"
 
@@ -129,7 +105,7 @@ def test_duplicate_display_names_are_ambiguous_and_skipped() -> None:
         MentionCandidate(display_names=("John",), username="john_one"),
         MentionCandidate(display_names=("John",), username="john_two"),
     )
-    assert resolve_mentions("@John", index) == "@John"
+    assert resolve_mentions("@John", index) == "John"
 
 
 def test_ambiguity_does_not_disable_unrelated_names() -> None:
@@ -137,7 +113,7 @@ def test_ambiguity_does_not_disable_unrelated_names() -> None:
         MentionCandidate(display_names=("John Smith", "John"), username="john_one"),
         MentionCandidate(display_names=("John Doe", "John"), username="john_two"),
     )
-    assert resolve_mentions("@John", index) == "@John"
+    assert resolve_mentions("@John", index) == "John"
     assert resolve_mentions("@John Smith", index) == "@john_one"
     assert resolve_mentions("@John Doe", index) == "@john_two"
 
@@ -151,7 +127,7 @@ def test_same_user_seen_twice_stays_resolvable() -> None:
 
 
 def test_candidate_without_username_is_dropped() -> None:
-    assert resolve_mentions("@John", _index(MentionCandidate(display_names=("John",), username=""))) == "@John"
+    assert resolve_mentions("@John", _index(MentionCandidate(display_names=("John",), username=""))) == "John"
 
 
 @pytest.mark.parametrize("display_name", ["A", "", "   ", "!!!"])
@@ -169,22 +145,13 @@ def test_regex_special_characters_in_display_names_are_literal() -> None:
 # ── Escaping and rendering ─────────────────────────────────────────────────────
 
 
-@pytest.fixture
-def _enabled_with(monkeypatch: pytest.MonkeyPatch) -> Any:
-    def _install(*candidates: MentionCandidate) -> None:
-        async def fake_collect(
-            chat_tid: int,
-            **kwargs: Any,
-        ) -> tuple[MentionCandidate, ...]:
-            assert chat_tid == CHAT_TID
-            return candidates
-
-        monkeypatch.setattr(mention_usernames, "collect_mention_candidates", fake_collect)
-
-    return _install
-
-
-async def _render(text: str, test_redis: object, *, strip_alien_html_tags: bool = True) -> str:
+async def _render(
+    text: str,
+    test_redis: object,
+    *,
+    strip_alien_html_tags: bool = True,
+    index: mention_usernames.MentionIndex | None = None,
+) -> str:
     doc = await build_reply_doc(
         HEADER,
         text,
@@ -194,30 +161,31 @@ async def _render(text: str, test_redis: object, *, strip_alien_html_tags: bool 
         chat_tid=CHAT_TID,
         redis=test_redis,
         strip_alien_html_tags=strip_alien_html_tags,
+        mention_index=index,
+        mention_policy=MentionPolicy.MODERN_FIRST_NAMES if index else MentionPolicy.OPAQUE,
     )
     return doc.to_html()
 
 
 @pytest.mark.asyncio
-async def test_rendered_reply_contains_the_resolved_username(
-    _enabled_with: Any, test_redis: object, test_services: object
-) -> None:
-    _enabled_with(MentionCandidate(display_names=("John Smith", "John"), username="john_s"))
-    html = await _render("Hey @John Smith, done!", test_redis)
+async def test_rendered_reply_contains_the_resolved_username(test_redis: object, test_services: object) -> None:
+    index = _index(MentionCandidate(display_names=("John Smith", "John"), username="john_s"))
+    html = await _render("Hey @John Smith, done!", test_redis, index=index)
     assert "@john_s" in html
     assert "@John Smith" not in html
 
 
 @pytest.mark.asyncio
 async def test_display_name_with_markup_characters_is_replaced_and_escaped(
-    _enabled_with: Any, test_redis: object, test_services: object
+    test_redis: object, test_services: object
 ) -> None:
     # A display name is attacker-controlled text; replacing it must not smuggle raw HTML through,
     # and the surrounding text must still be escaped by the renderer.
-    _enabled_with(MentionCandidate(display_names=("<b>Bold</b> & Co",), username="bold_co"))
+    index = _index(MentionCandidate(display_names=("<b>Bold</b> & Co",), username="bold_co"))
     html = await _render(
         "Hi @<b>Bold</b> & Co, see <i>this</i>",
         test_redis,
+        index=index,
     )
     assert "@bold_co" in html
     assert "<b>Bold</b>" not in html
@@ -243,90 +211,13 @@ async def test_disabled_alien_html_filter_escapes_all_raw_tags(test_redis: objec
 
 
 @pytest.mark.asyncio
-async def test_markdown_formatting_around_a_mention_survives(
-    _enabled_with: Any, test_redis: object, test_services: object
-) -> None:
-    _enabled_with(MentionCandidate(display_names=("Maria",), username="maria99"))
-    html = await _render("**bold** and @Maria and `@Maria`", test_redis)
+async def test_markdown_formatting_around_a_mention_survives(test_redis: object, test_services: object) -> None:
+    index = _index(MentionCandidate(display_names=("Maria",), username="maria99"))
+    html = await _render("**bold** and @Maria and `@Maria`", test_redis, index=index)
     assert "@maria99" in html
     assert "<b>bold</b>" in html
     # The mention inside the code span keeps the display name.
     assert "@Maria</code>" in html
-
-
-@pytest.mark.asyncio
-async def test_mentions_are_resolved(_enabled_with: Any, test_redis: object, test_services: object) -> None:
-    _enabled_with(MentionCandidate(display_names=("John",), username="john_s"))
-    assert await apply_mention_usernames("Hey @John", CHAT_TID, redis=test_redis) == "Hey @john_s"
-
-
-@pytest.mark.asyncio
-async def test_text_without_an_at_sign_never_touches_the_cache(
-    monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
-) -> None:
-    async def explode(*args: Any, **kwargs: Any) -> Any:
-        raise AssertionError("must not be reached")
-
-    monkeypatch.setattr(mention_usernames, "collect_mention_candidates", explode)
-
-    assert await apply_mention_usernames("no mentions here", CHAT_TID, redis=test_redis) == "no mentions here"
-    assert await apply_mention_usernames("@John", None, redis=test_redis) == "@John"
-    assert await apply_mention_usernames("", CHAT_TID, redis=test_redis) == ""
-
-
-# ── Candidate collection ───────────────────────────────────────────────────────
-
-
-def _cached(user_id: int) -> MessageType:
-    return MessageType(user_id=user_id, message_id=user_id, text="hi", created_at=datetime.now(UTC))
-
-
-class _FakeUser:
-    def __init__(self, first_name: str, last_name: str | None, username: str | None) -> None:
-        self.first_name_or_title = first_name
-        self.last_name = last_name
-        self.username = username
-
-
-@pytest.mark.asyncio
-async def test_collect_candidates_uses_the_message_cache(
-    monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
-) -> None:
-    users = {
-        11: _FakeUser("John", "Smith", "john_s"),
-        12: _FakeUser("Maria", None, "maria99"),
-        13: _FakeUser("NoHandle", None, None),
-    }
-
-    async def fake_cached_messages(chat_tid: int, **kwargs: Any) -> tuple[MessageType, ...]:
-        assert chat_tid == CHAT_TID
-        # 11 appears twice and the bot's own messages are in there too.
-        return (_cached(11), _cached(12), _cached(11), _cached(13), _cached(mention_usernames.CONFIG.bot_id))
-
-    async def fake_get_by_tid(user_tid: int) -> Any:
-        return users.get(user_tid)
-
-    monkeypatch.setattr(mention_usernames, "get_cached_messages", fake_cached_messages)
-    monkeypatch.setattr(mention_usernames.ChatModel, "get_by_tid", fake_get_by_tid)
-
-    candidates = await collect_mention_candidates(CHAT_TID, redis=test_redis)
-
-    assert candidates == (
-        MentionCandidate(display_names=("John Smith", "John"), username="john_s"),
-        MentionCandidate(display_names=("Maria",), username="maria99"),
-        MentionCandidate(display_names=("NoHandle",), username=""),
-    )
-
-
-@pytest.mark.asyncio
-async def test_collect_candidates_without_cached_messages(
-    monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
-) -> None:
-    async def fake_cached_messages(chat_tid: int, **kwargs: Any) -> tuple[MessageType, ...]:
-        return ()
-
-    monkeypatch.setattr(mention_usernames, "get_cached_messages", fake_cached_messages)
-    assert await collect_mention_candidates(CHAT_TID, redis=test_redis) == ()
 
 
 @pytest.mark.asyncio
@@ -336,8 +227,8 @@ async def test_alias_only_rendering_never_back_traces_names(
     test_redis: Any,
     preloaded_index: bool,
 ) -> None:
-    collect = AsyncMock(side_effect=AssertionError("Alias-only rendering must not collect participants"))
-    monkeypatch.setattr(mention_usernames, "collect_mention_candidates", collect)
+    find = Mock(side_effect=AssertionError("Alias-only rendering must not look up participants"))
+    monkeypatch.setattr(ChatModel, "find", find)
     doc = await build_reply_doc(
         None,
         "**Hi** @Alice",
@@ -346,9 +237,7 @@ async def test_alias_only_rendering_never_back_traces_names(
         False,
         CHAT_TID,
         mention_index=(
-            _index(MentionCandidate(display_names=("Alice",), username="alice_real"))
-            if preloaded_index
-            else None
+            _index(MentionCandidate(display_names=("Alice",), username="alice_real")) if preloaded_index else None
         ),
         redis=test_redis,
         mention_policy=MentionPolicy.OPAQUE,
@@ -356,7 +245,7 @@ async def test_alias_only_rendering_never_back_traces_names(
 
     assert "<b>Hi</b> @Alice" in doc.to_html()
     assert "@alice_real" not in doc.to_html()
-    collect.assert_not_awaited()
+    find.assert_not_called()
 
 
 @pytest.mark.asyncio
@@ -368,8 +257,6 @@ async def test_fitted_and_last_resort_replies_preserve_mention_policy(
     render_limit: int,
     mention_policy: MentionPolicy,
 ) -> None:
-    collect = AsyncMock(return_value=(MentionCandidate(display_names=("Alice",), username="alice_real"),))
-    monkeypatch.setattr(mention_usernames, "collect_mention_candidates", collect)
     speaker_names, _lookup = _modern_actor_lookup(
         monkeypatch, (MentionCandidate(display_names=("Alice",), username="alice_real"),)
     )
@@ -392,23 +279,17 @@ async def test_fitted_and_last_resort_replies_preserve_mention_policy(
 
 
 _REPLY_MODES = [
-    (True, AIMode.entertainment, False),
-    (True, AIMode.entertainment, True),
-    (True, AIMode.support, False),
-    (True, AIMode.moderation, False),
-    (True, AIMode.sophie_help, False),
-    (True, AIMode.sophie_pm, False),
-    (False, AIMode.support, False),
+    (AIMode.entertainment, False),
+    (AIMode.entertainment, True),
+    (AIMode.support, False),
+    (AIMode.moderation, False),
+    (AIMode.sophie_help, False),
+    (AIMode.sophie_pm, False),
 ]
 
 
-def _reply_history(
-    modern: bool, services: Any, speaker_names: tuple[tuple[int, str], ...] = ()
-) -> OldContext | ModernContext:
-    if not modern:
-        return OldContext(services=services)
-    history = ModernContext(redis=services.redis, chat_tid=CHAT_TID)
-    history._mode = AIMode.entertainment
+def _reply_history(mode: AIMode, services: Any, speaker_names: tuple[tuple[int, str], ...] = ()) -> ModernContext:
+    history = ModernContext(redis=services.redis, chat_tid=CHAT_TID, mode=mode)
     for user_tid, first_name in speaker_names:
         history.speaker_reference(user_tid)
         history._state.first_names[str(user_tid)] = first_name
@@ -436,30 +317,22 @@ def _modern_actor_lookup(
         for (user_tid, _name), candidate in zip(speaker_names, candidates, strict=True)
     ]
     lookup = AsyncMock(return_value=users)
-    monkeypatch.setattr(mention_usernames.ChatModel, "find", Mock(return_value=SimpleNamespace(to_list=lookup)))
+    monkeypatch.setattr(ChatModel, "find", Mock(return_value=SimpleNamespace(to_list=lookup)))
     return speaker_names, lookup
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(("modern", "mode", "ambiguous"), _REPLY_MODES)
+@pytest.mark.parametrize(("mode", "ambiguous"), _REPLY_MODES)
 @pytest.mark.parametrize("streaming", [False, True])
 async def test_chatbot_visible_mentions_follow_selected_history_through_model_fallback(
     monkeypatch: pytest.MonkeyPatch,
     test_services: Any,
-    modern: bool,
     mode: AIMode,
     ambiguous: bool,
     streaming: bool,
 ) -> None:
-    permitted = not modern or mode == AIMode.entertainment
-    collect = AsyncMock(
-        return_value=_reply_candidates(ambiguous, username_collision=modern),
-        side_effect=None if permitted else AssertionError("Alias-only mode must not back-trace names"),
-    )
-    monkeypatch.setattr(mention_usernames, "collect_mention_candidates", collect)
-    speaker_names, _lookup = _modern_actor_lookup(
-        monkeypatch, _reply_candidates(ambiguous, username_collision=modern)
-    )
+    permitted = mode == AIMode.entertainment
+    speaker_names, _lookup = _modern_actor_lookup(monkeypatch, _reply_candidates(ambiguous, username_collision=True))
     source = SimpleNamespace(
         chat=SimpleNamespace(id=CHAT_TID),
         message_id=7,
@@ -478,7 +351,7 @@ async def test_chatbot_visible_mentions_follow_selected_history_through_model_fa
     )
     if streamer:
         streamer.response_message = sent
-    history = _reply_history(modern, test_services, speaker_names)
+    history = _reply_history(mode, test_services, speaker_names)
     primary = SimpleNamespace(model_name="primary-model")
     fallback = SimpleNamespace(model_name="fallback-model")
     monkeypatch.setattr(chatbot_reply, "_resolve_model_plan", AsyncMock(return_value=SimpleNamespace(primary=primary)))
@@ -487,7 +360,6 @@ async def test_chatbot_visible_mentions_follow_selected_history_through_model_fa
     monkeypatch.setattr(chatbot_reply, "resolve_chat_service_tier", AsyncMock(return_value=None))
 
     async def enabled(feature: str, **kwargs: Any) -> bool:
-        assert feature != "ai_chatbot_modern_context", "Rendering must use the selected history, not another flag read"
         return feature in {"ai_chatbot", "ai_chatbot_show_model_name"}
 
     monkeypatch.setattr(chatbot_reply, "is_enabled", enabled)
@@ -508,21 +380,18 @@ async def test_chatbot_visible_mentions_follow_selected_history_through_model_fa
         chatbot_reply, "build_chatbot_header", AsyncMock(side_effect=lambda *args, **kwargs: Doc(kwargs["model_label"]))
     )
     monkeypatch.setattr(chatbot_reply, "should_offer_help_mode", AsyncMock(return_value=False))
-    monkeypatch.setattr(chatbot_reply, "remember_chatbot_tool_history", AsyncMock())
     send = AsyncMock(return_value=sent)
     monkeypatch.setattr(chatbot_reply, "send_ai_rich_message", send)
     connection = SimpleNamespace(db_model=SimpleNamespace(iid="chat", tid=CHAT_TID), tid=CHAT_TID)
 
-    await chatbot_reply.ai_chatbot_reply(
-        cast(Message, source), connection, mode=mode, services=test_services
-    )
+    await chatbot_reply.ai_chatbot_reply(cast(Message, source), connection, mode=mode, services=test_services)
 
-    expected = "@alice_real" if permitted and not ambiguous else "Alice" if modern and permitted else "@Alice"
+    expected = "@alice_real" if permitted and not ambiguous else "Alice" if permitted else "@Alice"
     if streaming:
         previews = [call.kwargs["rich_message"].html for call in edit.await_args_list[:-1]]
         assert len(previews) == 2
         assert all(expected in preview for preview in previews)
-        if modern and permitted and ambiguous:
+        if permitted and ambiguous:
             assert all("@Alice" not in preview for preview in previews)
         final_html = edit.await_args.kwargs["rich_message"].html
     else:
@@ -534,36 +403,26 @@ async def test_chatbot_visible_mentions_follow_selected_history_through_model_fa
     assert "Fallback Model" in final_html
     if not permitted or ambiguous:
         assert "@alice_real" not in final_html
-    if modern and permitted and ambiguous:
+    if permitted and ambiguous:
         assert "@Alice" not in final_html
     if not permitted:
-        collect.assert_not_awaited()
+        _lookup.assert_not_awaited()
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(("modern", "mode", "ambiguous"), _REPLY_MODES)
-@pytest.mark.parametrize("modern_flag", [False, True])
+@pytest.mark.parametrize(("mode", "ambiguous"), _REPLY_MODES)
 async def test_proactive_visible_mentions_follow_selected_history_through_model_fallback(
     monkeypatch: pytest.MonkeyPatch,
     test_services: Any,
-    modern: bool,
     mode: AIMode,
     ambiguous: bool,
-    modern_flag: bool,
 ) -> None:
-    # The mode is read only when the proactive trigger sees the flag enabled; the history
-    # returned afterward is still authoritative for whether legacy mention repair applies.
-    permitted = not modern or (modern_flag and mode == AIMode.entertainment)
-    collect = AsyncMock(
-        return_value=_reply_candidates(ambiguous, username_collision=modern),
-        side_effect=None if permitted else AssertionError("Alias-only proactive reply must not back-trace names"),
+    permitted = mode == AIMode.entertainment
+    speaker_names, _lookup = _modern_actor_lookup(monkeypatch, _reply_candidates(ambiguous, username_collision=True))
+    history = _reply_history(mode, test_services, speaker_names)
+    target = SimpleNamespace(
+        reply_to_message_id=None, message_id=7, message_thread_id=None, text="Say hello", username="user", user_id=1
     )
-    monkeypatch.setattr(mention_usernames, "collect_mention_candidates", collect)
-    speaker_names, _lookup = _modern_actor_lookup(
-        monkeypatch, _reply_candidates(ambiguous, username_collision=modern)
-    )
-    history = _reply_history(modern, test_services, speaker_names)
-    target = SimpleNamespace(reply_to_message_id=None, message_id=7, message_thread_id=None, text="Say hello", username="user", user_id=1)
     chat = SimpleNamespace(iid="chat", tid=CHAT_TID, type="group", first_name_or_title="Group")
     sent = SimpleNamespace(message_id=8, date=datetime.now(UTC), message_thread_id=None)
     monkeypatch.setattr(proactive_replies, "get_chat_mode", AsyncMock(return_value=mode))
@@ -576,10 +435,7 @@ async def test_proactive_visible_mentions_follow_selected_history_through_model_
     monkeypatch.setattr(
         proactive_replies,
         "is_enabled",
-        AsyncMock(
-            side_effect=lambda feature, **kwargs: feature == "ai_chatbot_show_model_name"
-            or (modern_flag and feature == "ai_chatbot_modern_context")
-        ),
+        AsyncMock(side_effect=lambda feature, **kwargs: feature == "ai_chatbot_show_model_name"),
     )
     monkeypatch.setattr(proactive_replies, "_build_answer_history", AsyncMock(return_value=history))
     monkeypatch.setattr(
@@ -605,23 +461,22 @@ async def test_proactive_visible_mentions_follow_selected_history_through_model_
     await proactive_replies._answer_message(CHAT_TID, chat, target, services=test_services)
 
     final_html = send.await_args.args[1].to_rich()
-    expected = "@alice_real" if permitted and not ambiguous else "Alice" if modern and permitted else "@Alice"
+    expected = "@alice_real" if permitted and not ambiguous else "Alice" if permitted else "@Alice"
     assert expected in final_html
     assert "@publichandle" in final_html
     assert "Fallback Model" in final_html
     if not permitted or ambiguous:
         assert "@alice_real" not in final_html
-    if modern and permitted and ambiguous:
+    if permitted and ambiguous:
         assert "@Alice" not in final_html
     if not permitted:
-        collect.assert_not_awaited()
+        _lookup.assert_not_awaited()
 
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("mention_policy", "expected"),
     [
-        (MentionPolicy.LEGACY_DISPLAY_NAMES, "@Alice"),
         (MentionPolicy.MODERN_FIRST_NAMES, "@alice_secret"),
         (MentionPolicy.OPAQUE, "@Alice"),
     ],
@@ -632,14 +487,13 @@ async def test_first_name_match_beats_another_users_username_only_in_modern_ente
     mention_policy: MentionPolicy,
     expected: str,
 ) -> None:
-    collect = AsyncMock(
-        return_value=(
-            MentionCandidate(display_names=("Alice Smith", "Alice"), username="alice_secret"),
-            MentionCandidate(display_names=("Bob Brown", "Bob"), username="Alice"),
-        )
+    speaker_names, _lookup = _modern_actor_lookup(
+        monkeypatch,
+        (
+            MentionCandidate(display_names=("Alice",), username="alice_secret"),
+            MentionCandidate(display_names=("Bob",), username="Alice"),
+        ),
     )
-    monkeypatch.setattr(mention_usernames, "collect_mention_candidates", collect)
-    speaker_names, _lookup = _modern_actor_lookup(monkeypatch, collect.return_value)
     doc = await build_reply_doc(
         None,
         "Hello @Alice",
@@ -661,7 +515,7 @@ def test_participant_without_username_blocks_same_name_target(blocker_first: boo
     blocker = MentionCandidate(display_names=("Alice",), username="")
     candidates = (blocker, target) if blocker_first else (target, blocker)
 
-    assert resolve_mentions("@Alice", build_mention_index(candidates)) == "@Alice"
+    assert resolve_mentions("@Alice", build_mention_index(candidates)) == "Alice"
 
 
 @pytest.mark.asyncio
@@ -673,15 +527,12 @@ async def test_session_known_speaker_outside_recent_cache_blocks_wrong_first_nam
     older_actor: str,
     streamed: bool,
 ) -> None:
-    # The recent cache contains only the newer Alice; the model still knows both session speakers.
-    collect = AsyncMock(return_value=(MentionCandidate(display_names=("Alice",), username="newer_alice"),))
-    monkeypatch.setattr(mention_usernames, "collect_mention_candidates", collect)
     users = [SimpleNamespace(tid=12, username="newer_alice")]
     if older_actor != "missing":
         users.append(SimpleNamespace(tid=11, username="older_alice" if older_actor == "known" else None))
     lookup = AsyncMock(return_value=users)
     find = Mock(return_value=SimpleNamespace(to_list=lookup))
-    monkeypatch.setattr(mention_usernames.ChatModel, "find", find)
+    monkeypatch.setattr(ChatModel, "find", find)
     speaker_names = ((11, "Alice"), (12, "Alice"))
     if streamed:
         source = SimpleNamespace(chat=SimpleNamespace(id=CHAT_TID))
@@ -712,7 +563,6 @@ async def test_session_known_speaker_outside_recent_cache_blocks_wrong_first_nam
     assert "@Alice" not in doc.to_html()
     assert "@newer_alice" not in doc.to_html()
     assert "@older_alice" not in doc.to_html()
-    collect.assert_not_awaited()
 
 
 @pytest.mark.asyncio
@@ -722,10 +572,12 @@ async def test_known_unresolved_modern_first_name_does_not_select_another_actor(
 ) -> None:
     candidates = [MentionCandidate(display_names=("Bob",), username="Alice")]
     if reason == "ambiguous":
-        candidates.extend((
-            MentionCandidate(display_names=("Alice",), username="alice_one"),
-            MentionCandidate(display_names=("Alice",), username="alice_two"),
-        ))
+        candidates.extend(
+            (
+                MentionCandidate(display_names=("Alice",), username="alice_one"),
+                MentionCandidate(display_names=("Alice",), username="alice_two"),
+            )
+        )
     elif reason == "unmentionable":
         candidates.append(MentionCandidate(display_names=("Alice",), username=""))
     speaker_names, _lookup = _modern_actor_lookup(monkeypatch, tuple(candidates))
@@ -792,7 +644,6 @@ async def test_blocked_multiword_first_name_does_not_resolve_a_shorter_first_nam
 def test_modern_unresolved_mentions_in_protected_regions_are_unchanged(text: str) -> None:
     index = build_mention_index(
         (MentionCandidate(display_names=("Unknown",), username="known_actor"),),
-        policy=MentionPolicy.MODERN_FIRST_NAMES,
     )
 
     assert resolve_mentions(text, index) == text

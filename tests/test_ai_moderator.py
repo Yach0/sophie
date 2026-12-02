@@ -62,26 +62,14 @@ def _mistral_returning(scores: dict[str, float] | None):
     )
 
 
-@pytest.fixture
-def mock_history() -> AsyncMock:
-    with patch("sophie_bot.modules.ai.utils.moderation.OldContext") as mock_cls:
-        instance = AsyncMock()
-        instance.add_from_message = AsyncMock()
-        instance.to_moderation = [{"role": "user", "content": "test message"}]
-        mock_cls.return_value = instance
-        yield instance
+@pytest.fixture(autouse=True)
+def mock_prompt(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "sophie_bot.modules.ai.utils.moderation.build_message_prompt", AsyncMock(return_value=["test message"])
+    )
 
 
-@pytest.fixture
-def mock_convert() -> AsyncMock:
-    with patch(
-        "sophie_bot.modules.ai.utils.moderation.providers.mistral.convert_to_moderation_format",
-        return_value=[{"role": "user", "content": "test message"}],
-    ) as mock_fn:
-        yield mock_fn
-
-
-pytestmark = pytest.mark.usefixtures("db_init", "native_catalog", "mock_history", "mock_convert")
+pytestmark = pytest.mark.usefixtures("db_init", "native_catalog")
 
 
 # --- check_moderator ---

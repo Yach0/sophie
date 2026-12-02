@@ -14,7 +14,6 @@ from sophie_bot.modules.ai.utils import ai_errors
 from sophie_bot.modules.ai.utils.moderation import ModerationCategory, check_moderator
 from sophie_bot.modules.ai.utils.moderation.providers.base import ModerationUnavailable
 from sophie_bot.modules.ai.utils.moderation.providers.openai import OpenAIModerationProvider
-from sophie_bot.modules.ai.utils.old_context import convert_to_openai_moderation_format
 from sophie_bot.utils.feature_flags import set_value
 from tests.utils.native_catalog import select_native_models
 
@@ -43,14 +42,11 @@ def _openai_returning(scores: dict[str, float | None] | None):
     )
 
 
-@pytest.fixture
-def mock_history() -> AsyncMock:
-    with patch("sophie_bot.modules.ai.utils.moderation.OldContext") as mock_cls:
-        instance = AsyncMock()
-        instance.add_from_message = AsyncMock()
-        instance.to_moderation = [{"role": "user", "content": "test message"}]
-        mock_cls.return_value = instance
-        yield instance
+@pytest.fixture(autouse=True)
+def mock_prompt(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
+    prompt = AsyncMock(return_value=["test message"])
+    monkeypatch.setattr("sophie_bot.modules.ai.utils.moderation.build_message_prompt", prompt)
+    return prompt
 
 
 @pytest.fixture
@@ -58,7 +54,7 @@ async def openai_provider(native_catalog: None, test_redis: object) -> None:
     await select_native_models("openai", redis=test_redis)
 
 
-pytestmark = pytest.mark.usefixtures("db_init", "mock_history", "openai_provider")
+pytestmark = pytest.mark.usefixtures("db_init", "openai_provider")
 
 
 def test_native_keys_match_the_openai_sdk() -> None:
@@ -67,19 +63,6 @@ def test_native_keys_match_the_openai_sdk() -> None:
     sdk_keys = {field.alias or name for name, field in category_scores_cls.model_fields.items()}
 
     assert {native.key for native in OpenAIModerationProvider.native_categories} == sdk_keys
-
-
-def test_convert_to_openai_moderation_format_drops_roles_and_empties() -> None:
-    messages = [
-        {"role": "user", "content": "first"},
-        {"role": "assistant", "content": ""},
-        {"role": "system", "content": "second"},
-    ]
-
-    assert convert_to_openai_moderation_format(messages) == [
-        {"type": "text", "text": "first"},
-        {"type": "text", "text": "second"},
-    ]
 
 
 async def test_native_categories_fold_into_sophie_categories(
@@ -190,11 +173,11 @@ async def test_openai_moderation_retries_transient_503(
 @pytest.mark.parametrize("transport_error", [httpx2.ConnectError, httpx2.ReadTimeout], ids=["connection", "timeout"])
 async def test_openai_transport_outage_is_unavailable_after_sdk_retries(
     transport_error: type[httpx2.RequestError],
-    mock_history: AsyncMock,
+    mock_prompt: AsyncMock,
     test_redis: object,
 ) -> None:
     private_input = "private classifier input"
-    mock_history.to_moderation = [{"role": "user", "content": private_input}]
+    mock_prompt.return_value = [private_input]
     requests: list[httpx2.Request] = []
 
     def fail_request(request: httpx2.Request) -> httpx2.Response:

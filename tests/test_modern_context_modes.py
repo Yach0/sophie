@@ -385,7 +385,6 @@ async def test_native_memory_preserves_the_named_person_when_a_new_session_reord
     # Keep even the last-resort catalog lookup on this native deterministic model, with known capacity.
     monkeypatch.setattr(ai_run, "get_ai_model", lambda _name: model)
     monkeypatch.setattr(chatbot_agent, "charge_ai_usage", AsyncMock())
-    await set_chat_override("ai_chatbot_modern_context", world.chat.id, True, redis=world.services.redis)
     first_reply = world.message(bob, "Ask Sophie to remember your name association.")
     first_message = world.message(alice, "Remember what my first name makes me think of.", reply=first_reply)
     first_context = world.context(AIMode.entertainment, alice)
@@ -528,7 +527,6 @@ async def test_supported_response_limits_admit_or_reject_whole_current_requests(
     response_limit: str | int,
 ) -> None:
     world = mode_world
-    await set_chat_override("ai_chatbot_modern_context", world.chat.id, True, redis=world.services.redis)
     await set_chat_override(
         "ai_chatbot_response_tokens_limit", world.chat.id, response_limit, redis=world.services.redis
     )

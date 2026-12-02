@@ -283,9 +283,8 @@ async def test_delete_memory_by_id_is_atomic_and_forgets_all_versions(
     assert not state.facts
 
 
-@pytest.mark.parametrize("modern", [False, True])
 async def test_chatbot_memory_edits_use_the_authenticated_requester(
-    test_client: TestClient, test_services: ApplicationServices, modern: bool
+    test_client: TestClient, test_services: ApplicationServices
 ) -> None:
     owner, group, _user_model = await create_test_user_and_group(test_client)
     editor = test_client.create_user(first_name="Editor").user
@@ -296,7 +295,6 @@ async def test_chatbot_memory_edits_use_the_authenticated_requester(
     for feature in ("ai_memory_controls", "ai_memory_retrieval"):
         await set_feature(test_client, feature, True, chat_tid=chat.tid)
     await set_feature(test_client, "ai_moderation", False, chat_tid=chat.tid)
-    await set_feature(test_client, "ai_chatbot_modern_context", modern, chat_tid=chat.tid)
     arguments: dict[str, str | list[str]] = {"action": "add", "text": "I prefer tea", "event": "drinks"}
     invalidate_preview = False
 

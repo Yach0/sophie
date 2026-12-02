@@ -133,7 +133,6 @@ async def test_missing_context_capacity_sends_reported_failure_before_model_requ
     )
     monkeypatch.setattr(chatbot_reply, "_resolve_model_plan", AsyncMock(return_value=plan))
     monkeypatch.setattr(chatbot_reply, "is_enabled", AsyncMock(return_value=True))
-    monkeypatch.setattr(chatbot_context, "is_enabled", AsyncMock(return_value=True))
     monkeypatch.setattr(chatbot_context, "get_value", AsyncMock(return_value=8192))
     monkeypatch.setattr(ai_run, "get_ai_model", lambda model_name: TestModel(model_name="fallback"))
     monkeypatch.setattr(
@@ -145,8 +144,6 @@ async def test_missing_context_capacity_sends_reported_failure_before_model_requ
     monkeypatch.setattr(ai_errors, "capture_ai_error", capture)
     build = AsyncMock()
     monkeypatch.setattr(chatbot_context.ModernContext, "build", build)
-    legacy = MagicMock()
-    monkeypatch.setattr(chatbot_context, "OldContext", legacy)
     run = AsyncMock()
     monkeypatch.setattr(chatbot_reply, "run_chatbot", run)
 
@@ -163,5 +160,4 @@ async def test_missing_context_capacity_sends_reported_failure_before_model_requ
     assert (primary.model_name if missing_model == "primary" else ai_run.AI_FALLBACK_MODEL_NAME) in str(error)
     assert attribution.operation == "context"
     build.assert_not_awaited()
-    legacy.assert_not_called()
     run.assert_not_awaited()

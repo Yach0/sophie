@@ -21,10 +21,10 @@ from sophie_bot.db.models.chat import ChatType
 from sophie_bot.middlewares.connections import ChatConnection
 from sophie_bot.modules.ai.utils import proactive_replies
 from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
+from sophie_bot.modules.ai.utils.ai_model_plan import AIModelPlan
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.cache_messages import MessageType, cache_message
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
-from sophie_bot.modules.ai.utils.old_context import OldContext
 from sophie_bot.modules.ai.utils.proactive_replies import (
     ProactiveAction,
     ProactiveDecision,
@@ -99,31 +99,6 @@ def test_limit_actions_respects_answer_and_reaction_caps() -> None:
     ]
 
 
-@pytest.mark.asyncio
-async def test_proactive_answer_history_keeps_reply_title(
-    monkeypatch: pytest.MonkeyPatch,
-    test_redis: object,
-) -> None:
-    monkeypatch.setattr(proactive_replies, "is_enabled", AsyncMock(return_value=False))
-    monkeypatch.setattr(OldContext, "add_from_cache", AsyncMock())
-    target = MessageType(
-        user_id=1,
-        message_id=2,
-        text="hello",
-        username="Alice",
-        reply_to_user_id=3,
-        reply_to_username="Bob",
-    )
-
-    history = await _build_answer_history(
-        -100,
-        target,
-        services=type("Services", (), {"redis": test_redis})(),
-    )
-
-    assert history.prompt == ["Alice (reply to Bob): hello"]
-
-
 @pytest.mark.parametrize("reply_topic", [7, 8, None])
 @pytest.mark.parametrize("mode", [AIMode.support, AIMode.entertainment])
 async def test_modern_proactive_yes_retains_its_question_reference(
@@ -195,7 +170,7 @@ async def test_modern_proactive_yes_retains_its_question_reference(
                 redis=test_services.redis,
                 message_thread_id=reply_topic,
             )
-        history = await _build_answer_history(chat_tid, target, services=test_services, context=context)
+        history = await _build_answer_history(target, context, AIModelPlan())
         assert isinstance(history, ModernContext)
         message = reconstructed[0]
         assert message.chat.type == "group"

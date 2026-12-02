@@ -58,7 +58,7 @@ class ChatbotMessageStreamer:
         *,
         redis: Redis,
         strip_alien_html_tags: bool = False,
-        mention_policy: MentionPolicy = MentionPolicy.LEGACY_DISPLAY_NAMES,
+        mention_policy: MentionPolicy = MentionPolicy.OPAQUE,
         speaker_names: Sequence[tuple[int, str]] = (),
     ) -> None:
         self.source_message = source_message
@@ -231,7 +231,6 @@ class ChatbotMessageStreamer:
         if self.mention_policy != MentionPolicy.OPAQUE and not self._mention_index_resolved and "@" in text:
             self.mention_index = await resolve_reply_mention_index(
                 self.source_message.chat.id,
-                redis=self.redis,
                 mention_policy=self.mention_policy,
                 speaker_names=self.speaker_names,
             )

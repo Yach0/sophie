@@ -1,7 +1,7 @@
 from contextlib import ExitStack
 from datetime import UTC, datetime
-from typing import Any
 from unittest.mock import AsyncMock, patch
+from xml.etree import ElementTree
 
 import pytest
 from aiogram.types import MessageEntity, RichBlockParagraph, RichMessage, RichTextCustomEmoji, Update
@@ -90,7 +90,7 @@ async def test_group_bot_mention_routing(
                 "caption_entities": message.entities,
             }
         )
-    prompts: list[list[Any]] = []
+    prompts: list[ElementTree.Element] = []
     calls: dict[str, AsyncMock] = {}
     with ExitStack() as stack:
         for module in ("mention", "ai_cmd", "reply"):
@@ -110,7 +110,7 @@ async def test_group_bot_mention_routing(
         expected_route = "ai_cmd" if route == "command" else "reply" if route == "reply" else "mention"
         assert calls[expected_route].await_count == 1
         if route in {"mention", "caption"}:
-            assert f"{member.full_name}: help" in prompts[0]
+            assert prompts[0].findtext("./message[@context='current']/text") == "help"
         cached = await get_cached_messages(group.id, redis=test_services.redis)
         current_rows = [row for row in cached if row.message_id == message.message_id]
         assert len(current_rows) == 1
@@ -151,7 +151,7 @@ async def test_disabled_ai_command_does_not_fall_back_to_mention(
             "caption_entities": entities if caption else None,
         }
     )
-    prompts: list[list[Any]] = []
+    prompts: list[ElementTree.Element] = []
     command_reply = AsyncMock(side_effect=_history_capture(prompts, test_services))
     mention_reply = AsyncMock(side_effect=_history_capture(prompts, test_services))
     with (
