@@ -224,6 +224,12 @@ async def test_bundled_ussr_model_mutes_spam_and_passes_recovery_text(
     match = await SpamMatchModel.find_one(SpamMatchModel.chat_tid == group.id)
     assert match is not None
     assert match.text == text and match.spam_probability > 0.5
+    collection = SpamMatchModel.get_pymongo_collection()
+    stored = await collection.find_one({"_id": match.id})
+    assert stored is not None and "nsfw_probability" not in stored
+
+    await collection.update_one({"_id": match.id}, {"$set": {"nsfw_probability": 0.0}})
+    assert await SpamMatchModel.get(match.id) == match
 
 
 async def test_normal_mode_mutes_ussr_match_and_undo_excludes_with_training_text(

@@ -46,13 +46,11 @@ class UssrProvider:
             "Spam detection match",
             text=text,
             spam_probability=spam_probability,
-            nsfw_probability=0.0,
         )
         try:
             await SpamMatchModel(
                 text=text,
                 spam_probability=spam_probability,
-                nsfw_probability=0.0,
                 chat_tid=chat_tid,
             ).insert()
         except PyMongoError as error:
@@ -63,10 +61,7 @@ class UssrProvider:
             True,
             (ThreatCategory.SPAM,),
             risk_score=spam_probability,
-            raw_metadata={
-                "spam_probability": spam_probability,
-                "nsfw_probability": 0.0,
-            },
+            raw_metadata={"spam_probability": spam_probability},
         )
 
     async def sync_bulk(self) -> None:

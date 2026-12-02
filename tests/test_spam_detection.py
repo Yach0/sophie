@@ -29,9 +29,8 @@ async def test_ussr_provider_persists_matches_and_returns_verdict(
     assert verdict.risk_score == probability
     if expected_match:
         assert verdict.categories == (ThreatCategory.SPAM,)
-        model.assert_called_once_with(
-            text="buy now", spam_probability=probability, nsfw_probability=0.0, chat_tid=-100123
-        )
+        assert verdict.raw_metadata == {"spam_probability": probability}
+        model.assert_called_once_with(text="buy now", spam_probability=probability, chat_tid=-100123)
         match_doc.insert.assert_awaited_once()
     else:
         assert verdict.categories == ()
