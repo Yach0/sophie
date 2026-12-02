@@ -20,6 +20,7 @@ from sophie_bot.modules.ai.utils.ai_send import editable_reply_markup, send_ai_r
 from sophie_bot.modules.ai.utils.ai_tool import AI_TOOLS_BY_NAME
 from sophie_bot.modules.ai.utils.chatbot_response import build_reply_doc, resolve_reply_mention_index
 from sophie_bot.modules.ai.utils.mention_usernames import MentionIndex, MentionPolicy
+from sophie_bot.modules.ai.utils.mermaid_attachments import mermaid_preview_text
 from sophie_bot.modules.ai.utils.research import (
     ResearchProgressStage,
     random_research_progress_text,
@@ -58,6 +59,7 @@ class ChatbotMessageStreamer:
         *,
         redis: Redis,
         strip_alien_html_tags: bool = False,
+        mermaid_attachments: bool = False,
         mention_policy: MentionPolicy = MentionPolicy.OPAQUE,
         speaker_names: Sequence[tuple[int, str]] = (),
     ) -> None:
@@ -73,6 +75,7 @@ class ChatbotMessageStreamer:
         self.reasoning_seen = False
         self.throttle_seconds = throttle_seconds
         self.strip_alien_html_tags = strip_alien_html_tags
+        self.mermaid_attachments = mermaid_attachments
         self.mention_policy = mention_policy
         self.speaker_names = speaker_names
         self.response_message: Message | None = None
@@ -95,6 +98,8 @@ class ChatbotMessageStreamer:
         self._last_sent_reply_markup = None
 
     async def stream(self, text: str) -> None:
+        if self.mermaid_attachments:
+            text = mermaid_preview_text(text)
         if not text.strip():
             return
 
@@ -361,6 +366,7 @@ async def build_message_streamer(
     *,
     redis: Redis,
     strip_alien_html_tags: bool = False,
+    mermaid_attachments: bool = False,
 ) -> ChatbotMessageStreamer | None:
     if explicit_debug_mode:
         return None
@@ -372,6 +378,7 @@ async def build_message_streamer(
         throttle_seconds=_coerce_stream_backoff_seconds(backoff),
         redis=redis,
         strip_alien_html_tags=strip_alien_html_tags,
+        mermaid_attachments=mermaid_attachments,
     )
     await streamer.send_thinking_message()
     return streamer

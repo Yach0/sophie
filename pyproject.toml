@@ -48,6 +48,9 @@ dependencies = [
     "ussr @ git+https://gitlab.com/SophieBot/ussr.git@8b619fcb826ea10d60cb9806d5f4f72a4ea72c7f",
     "torch>=2.13.0,<3",
     "torchvision>=0.29,<0.30",
+    "mmdr>=0.4.1,<0.5",
+    "novasvg>=0.11.5,<0.12",
+    "markdown-it-py>=4.3,<5",
 ]
 
 [dependency-groups]

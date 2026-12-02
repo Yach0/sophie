@@ -1243,6 +1243,22 @@ wheels = [
 ]
 
 [[package]]
+name = "mmdr"
+version = "0.4.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "novasvg" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/10/45/50e7f2d325884254f837ecc9f2761709e9940d2be16ec3db41e1caba6ea6/mmdr-0.4.1.tar.gz", hash = "sha256:23645c3138df6b3a0a5be02775097d0c1de938e62c3aa3f99a116e6e9935f04f", size = 44983, upload-time = "2026-11-08T07:26:24.065Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/97/66/2134c5ef5e8f066c0d6b1e9e676985fc3b7f0ee251cc8625d6ed8fa4b98d/mmdr-0.4.1-cp39-abi3-macosx_10_12_x86_64.whl", hash = "sha256:be8d73dc083ccd1c6ee5a8727c6063ab02ba3cb8c9a73c64b7a9853b0ef7d059", size = 10161309, upload-time = "2026-11-08T07:26:14.462Z" },
+    { url = "https://files.pythonhosted.org/packages/41/a3/4bc762053649492ef6ea93409fc991644824f189723c21d65b20cfb6bf25/mmdr-0.4.1-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:421ca62ce4e9401b9d49b29dad01b802b414f5cc9f1d66fb80153e748487f906", size = 9155559, upload-time = "2026-11-08T07:26:16.493Z" },
+    { url = "https://files.pythonhosted.org/packages/51/b3/6de1b0bffe5a02928448e7264eb7fdccf859e0729e4cccdeb3c843300fbe/mmdr-0.4.1-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:b5a258e24bfe897cc6dd2d818aca53b6e006833b7b1bf4fb33fbc58cd651acaa", size = 9730880, upload-time = "2026-11-08T07:26:18.172Z" },
+    { url = "https://files.pythonhosted.org/packages/61/16/4f618542dae315d52a77163c04ca95e7b0a60b9231b884922529157e9925/mmdr-0.4.1-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:f72ac0778b91d7151b475241e88ce2503ee3925785da1ec2f9e906df984fb5a1", size = 10671965, upload-time = "2026-11-08T07:26:20.385Z" },
+    { url = "https://files.pythonhosted.org/packages/9c/b1/4aa72fc398047d548603da3bef0e044a6fa49d854c32fc7321f360eb29ac/mmdr-0.4.1-cp39-abi3-win_amd64.whl", hash = "sha256:1426f5ea3e6e117335e70bb558fb58286630c04c3a0dcfccf360356edaaa41e7", size = 10171241, upload-time = "2026-11-08T07:26:22.275Z" },
+]
+
+[[package]]
 name = "mongomock"
 version = "4.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1407,6 +1423,21 @@ dependencies = [
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/76/e3/6da3194df038e2476cf9384f807c8f0c486b579f54799458f238c2d2d8da/normality-3.1.0-py3-none-any.whl", hash = "sha256:850419eb8cbc43c79afe005b93155cf41c5dd26c7d6e2a0aa6452f3210c0b338", size = 18483, upload-time = "2026-03-08T12:02:51.529Z" },
+]
+
+[[package]]
+name = "novasvg"
+version = "0.11.5"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/44/42/f05b19c68b3667999707a508e314ff898eb4dbe1fac38333fd609d78e3c9/novasvg-0.11.5.tar.gz", hash = "sha256:374e2d88054b1a9f599670063ab93b95dd4e4ad06d03044300e3455de66240ad", size = 8942964, upload-time = "2026-11-05T19:32:13.996Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ea/d2/46223d7334d86ae58773bafe612b5147a399b796c22a822ad736a895d8f3/novasvg-0.11.5-cp312-abi3-macosx_10_15_universal2.whl", hash = "sha256:b7944cf04abcd0c03307e80272678f2272f51510a9ee5e82537d50e109f325c7", size = 2005553, upload-time = "2026-11-05T19:31:54.226Z" },
+    { url = "https://files.pythonhosted.org/packages/cb/fd/a02b5d91a9a2ab0118876994a9a22652a4eb571c2aca1b9b3127447830d7/novasvg-0.11.5-cp312-abi3-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:d39564d0564aef8b72181f5b071366491c67c76221ef66d658e70846991ab2bd", size = 1177884, upload-time = "2026-11-05T19:31:55.462Z" },
+    { url = "https://files.pythonhosted.org/packages/16/90/1bd85e95aa9d39892074cc797230623c15eea4e4639214d78d0b9ba16216/novasvg-0.11.5-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:dded78e54b1d9035b334871e78c97914f58a376ea7bc0f23f07e61cb8cfea7d3", size = 1299053, upload-time = "2026-11-05T19:31:56.845Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/08/c5220424d446c20f65734f5ddb57420219df0ec3e6262e642b8c548542de/novasvg-0.11.5-cp312-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:e6459e84c73fb042913609f9f7511c4afe1c9affb8e17e99492c7d2be5c20367", size = 2593381, upload-time = "2026-11-05T19:31:58.312Z" },
+    { url = "https://files.pythonhosted.org/packages/dc/db/3ad98a82f34fbaf426b119c4d0237c7e48dd560fa83aa670a39d25aa834b/novasvg-0.11.5-cp312-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:f310ca39c46d02ad55b1bc48ee294c4a6570695a1983997d4d4ca10a2569111d", size = 2771699, upload-time = "2026-11-05T19:32:00.165Z" },
+    { url = "https://files.pythonhosted.org/packages/5d/0f/daee67dbeaac5e923e76687c29f7006713354688ffabbc36c79b6bfd8882/novasvg-0.11.5-cp312-abi3-win32.whl", hash = "sha256:478a3f5ef81bd263fcb055fd180314bf006adfa986797bf752b4613909c25be8", size = 1015654, upload-time = "2026-11-05T19:32:01.495Z" },
+    { url = "https://files.pythonhosted.org/packages/6a/e2/cfd25f549ad69df9c15515628ac25b2e03e960a240333d27827f951f8089/novasvg-0.11.5-cp312-abi3-win_amd64.whl", hash = "sha256:35a3fac68b22a5de78170296633b46e0f9208db6bdcb4742a311ca20b3a2ca02", size = 1116245, upload-time = "2026-11-05T19:32:02.673Z" },
 ]
 
 [[package]]
@@ -2458,9 +2489,12 @@ dependencies = [
     { name = "huggingface-hub" },
     { name = "init-data-py" },
     { name = "lingua-language-detector" },
+    { name = "markdown-it-py" },
     { name = "mem-top" },
     { name = "mistralai" },
+    { name = "mmdr" },
     { name = "normality" },
+    { name = "novasvg" },
     { name = "numpy" },
     { name = "openai" },
     { name = "openapi-client" },
@@ -2527,9 +2561,12 @@ requires-dist = [
     { name = "huggingface-hub", specifier = ">=2.2,<3" },
     { name = "init-data-py", specifier = ">=1,<1.1" },
     { name = "lingua-language-detector", specifier = ">=2.2.0,<3" },
+    { name = "markdown-it-py", specifier = ">=4.3,<5" },
     { name = "mem-top", specifier = ">=0.2.1,<0.3" },
     { name = "mistralai", specifier = ">=3,<4" },
+    { name = "mmdr", specifier = ">=0.4.1,<0.5" },
     { name = "normality", specifier = ">=3.1.0" },
+    { name = "novasvg", specifier = ">=0.11.5,<0.12" },
     { name = "numpy", specifier = ">=2.5.3,<3" },
     { name = "openai", specifier = ">=3.16.2,<4" },
     { name = "openapi-client", git = "https://github.com/kagisearch/kagi-openapi-python.git" },
