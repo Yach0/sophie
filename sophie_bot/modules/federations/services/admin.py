@@ -22,10 +22,9 @@ class FederationAdminService:
 
     @staticmethod
     async def demote_admin(federation: Federation, user_iid: PydanticObjectId) -> None:
-        admin_count = len(federation.admins)
-        federation.admins = [admin for admin in federation.admins if admin.to_ref().id != user_iid]
-        if len(federation.admins) == admin_count:
+        if not any(admin.to_ref().id == user_iid for admin in federation.admins):
             raise ValueError("User is not an admin")
+        federation.admins = [admin for admin in federation.admins if admin.to_ref().id != user_iid]
         await federation.save()
 
     @staticmethod
