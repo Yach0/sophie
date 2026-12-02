@@ -7,9 +7,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from aiogram.exceptions import TelegramAPIError, TelegramBadRequest
-from aiogram.types import BufferedInputFile, InputMediaDocument, InputMediaPhoto, Message
+from aiogram.types import BufferedInputFile, InputMediaDocument, InputMediaPhoto, InputRichMessageMedia, Message
 from markdown_it import MarkdownIt
-from stfu_tg import Pre
+from stfu_tg import Image, Pre, Slideshow
 
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.logger import log
@@ -105,6 +105,20 @@ async def prepare_mermaid_attachments(text: str) -> tuple[str, tuple[MermaidAtta
     parts.extend(lines[cursor:])
     body = "\n".join(parts)
     return (body if body.strip() else _("Mermaid diagram")), tuple(diagrams)
+
+
+def build_rich_mermaid_media(
+    diagrams: tuple[MermaidAttachment, ...],
+) -> tuple[Image | Slideshow, list[InputRichMessageMedia]]:
+    media = [
+        InputRichMessageMedia(
+            id=f"mermaid-{index}",
+            media=InputMediaPhoto(media=BufferedInputFile(diagram.png, filename=f"diagram-{index}.png")),
+        )
+        for index, diagram in enumerate(diagrams, 1)
+    ]
+    images = [Image(f"tg://photo?id={item.id}", alt=_("Mermaid diagram")) for item in media]
+    return (images[0] if len(images) == 1 else Slideshow(*images)), media
 
 
 async def send_mermaid_attachments(message: Message, diagrams: tuple[MermaidAttachment, ...]) -> None:

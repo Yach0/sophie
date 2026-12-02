@@ -5,8 +5,9 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 from aiogram import Bot
-from aiogram.methods import SendMediaGroup, SendPhoto, TelegramMethod
-from aiogram.types import BufferedInputFile, InputMediaPhoto
+from aiogram.exceptions import TelegramBadRequest
+from aiogram.methods import EditMessageText, SendMediaGroup, SendPhoto, SendRichMessage, TelegramMethod
+from aiogram.types import BufferedInputFile, InputMediaPhoto, InputRichMessage
 from aiogram_test_framework import TestClient
 from PIL import Image, ImageColor
 from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart
@@ -25,8 +26,20 @@ _EXPLANATION = ("Each stage needs an explicit confirmation before the process ca
 _SUFFIX = "\n\nThe process has two steps."
 
 
-@pytest.mark.parametrize(("enabled", "diagram_count"), [(False, 1), (True, 1), (True, 2)])
-async def test_chatbot_mermaid_png_attachment(test_client: TestClient, enabled: bool, diagram_count: int) -> None:
+@pytest.mark.parametrize(
+    ("enabled", "diagram_count", "reject_inline", "streaming"),
+    [
+        (False, 1, False, True),
+        (True, 1, False, False),
+        (True, 2, False, True),
+        (True, 1, True, False),
+        (True, 1, True, True),
+        (True, 2, True, True),
+    ],
+)
+async def test_chatbot_mermaid_delivery(
+    test_client: TestClient, enabled: bool, diagram_count: int, reject_inline: bool, streaming: bool
+) -> None:
     user, group, _user_model = await create_test_user_and_group(test_client)
     chat = await ChatModel.get_by_tid(group.id)
     assert chat is not None
@@ -42,11 +55,13 @@ async def test_chatbot_mermaid_png_attachment(test_client: TestClient, enabled: 
         yield fences
         yield f"\n\n{_EXPLANATION}{_SUFFIX}"
 
-    def respond(_messages: list[ModelMessage], _info: AgentInfo) -> ModelResponse:
+    def respond(_messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        assert ("Sophie renders up to two blocks" in (info.instructions or "")) is enabled
         return ModelResponse(parts=[TextPart(f"{_PREFIX}{fences}\n\n{_EXPLANATION}{_SUFFIX}")])
 
     photos: list[SendPhoto] = []
     albums: list[SendMediaGroup] = []
+    inline_replies: list[InputRichMessage] = []
 
     async def capture[Result](
         make_request: Callable[[Bot, TelegramMethod[Result]], Awaitable[Result]],
@@ -57,6 +72,12 @@ async def test_chatbot_mermaid_png_attachment(test_client: TestClient, enabled: 
             photos.append(method)
         elif isinstance(method, SendMediaGroup):
             albums.append(method)
+        elif (
+            isinstance(method, (SendRichMessage, EditMessageText)) and method.rich_message and method.rich_message.media
+        ):
+            inline_replies.append(method.rich_message)
+            if reject_inline:
+                raise TelegramBadRequest(method, "RICH_MESSAGE_PHOTO_URL_INVALID")
         return await make_request(bot, method)
 
     model = FunctionModel(respond, stream_function=stream, model_name="gpt-4o")
@@ -73,7 +94,15 @@ async def test_chatbot_mermaid_png_attachment(test_client: TestClient, enabled: 
             patch("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
         )
         stack.enter_context(patch.object(test_client.bot, "send_chat_action", AsyncMock(return_value=True)))
-        test_client.bot.session.middleware(capture)
+        if not streaming:
+            stack.enter_context(
+                patch(
+                    "sophie_bot.modules.ai.utils.ai_chatbot_reply.build_message_streamer", AsyncMock(return_value=None)
+                )
+            )
+        middleware = test_client.bot.session.middleware
+        middleware.register(capture)
+        stack.callback(middleware.unregister, capture)
         requests = await test_client.send_command(command="ai", args="Draw a diagram", from_user=user, chat=group)
 
     rich_replies = [request for request in requests if "rich_message" in request.params]
@@ -85,11 +114,28 @@ async def test_chatbot_mermaid_png_attachment(test_client: TestClient, enabled: 
     assert _SUFFIX.strip() in payload
     if not enabled:
         assert "flowchart LR" in payload
-        assert not photos and not albums
+        assert not photos and not albums and not inline_replies
         return
 
     assert all("flowchart LR" not in request.params["rich_message"]["html"] for request in rich_replies)
     assert "sequenceDiagram" not in payload
+    assert len(inline_replies) == 1
+    inline = inline_replies[0]
+    assert inline.html is not None and inline.media is not None
+    assert len(inline.media) == diagram_count
+    assert ("<tg-slideshow>" in inline.html) == (diagram_count > 1)
+    for index, item in enumerate(inline.media, 1):
+        assert item.id == f"mermaid-{index}"
+        assert f'tg://photo?id={item.id}"' in inline.html
+        assert isinstance(item.media, InputMediaPhoto) and isinstance(item.media.media, BufferedInputFile)
+        with Image.open(BytesIO(item.media.media.data)) as rendered:
+            assert rendered.format == "PNG"
+
+    if not reject_inline:
+        assert "<img" in payload
+        assert not photos and not albums
+        return
+
     assert "<img" not in payload
     if diagram_count == 1:
         assert len(photos) == 1 and not albums

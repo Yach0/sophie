@@ -5,7 +5,7 @@ from typing import Any
 
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
-from aiogram.types import InlineKeyboardMarkup, InputRichMessage, Message, ReplyParameters
+from aiogram.types import InlineKeyboardMarkup, InputRichMessage, InputRichMessageMedia, Message, ReplyParameters
 from stfu_tg import Doc
 
 from sophie_bot.modules.ai.utils.rich_delivery import with_photo_url_fallback
@@ -22,6 +22,7 @@ async def send_ai_rich_message(
     doc: Doc,
     *,
     on_delivered: Callable[[str], None] | None = None,
+    rich_media: list[InputRichMessageMedia] | None = None,
     **reply_kwargs: Any,
 ) -> Message:
     """Send a rich AI reply, falling back to a plain message if its source was deleted."""
@@ -49,7 +50,7 @@ async def send_ai_rich_message(
                 **reply_kwargs,
             )
 
-    return await with_photo_url_fallback(doc.to_rich(), send, on_delivered=on_delivered)
+    return await with_photo_url_fallback(doc.to_rich(), send, on_delivered=on_delivered, media=rich_media)
 
 
 async def send_ai_rich_message_to_chat(
