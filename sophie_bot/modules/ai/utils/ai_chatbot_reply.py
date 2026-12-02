@@ -74,6 +74,10 @@ from sophie_bot.modules.ai.utils.memory_edits import (
 )
 from sophie_bot.modules.ai.utils.memory_view import memory_edit_confirmation
 from sophie_bot.modules.ai.utils.mention_usernames import MentionPolicy
+from sophie_bot.modules.ai.utils.mermaid_attachments import (
+    prepare_mermaid_attachments,
+    send_mermaid_attachments,
+)
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.modules.ai.utils.research import build_research_markdown_file, retrieve_latest_research_response
 from sophie_bot.services.application import ApplicationServices
@@ -325,11 +329,15 @@ async def ai_chatbot_reply(
             chat_tid=message.chat.id,
             redis=services.redis,
         )
+        mermaid_attachments = await is_enabled(
+            "ai_chatbot_mermaid_attachments", chat_tid=message.chat.id, redis=services.redis
+        )
         message_streamer = await build_message_streamer(
             message,
             explicit_debug_mode,
             redis=services.redis,
             strip_alien_html_tags=strip_alien_html_tags,
+            mermaid_attachments=mermaid_attachments,
         )
         await cleanup.enter_async_context(chatbot_streaming_session(message_streamer))
         cleanup.enter_context(ai_retry_status(message_streamer.update_retrying if message_streamer else None))
@@ -379,6 +387,7 @@ async def ai_chatbot_reply(
                     history=history,
                     model_plan=model_plan,
                     service_tier=service_tier,
+                    mermaid_attachments=mermaid_attachments,
                     callbacks=ChatbotRunCallbacks(
                         on_text_stream=(message_streamer.stream if message_streamer and not evidence_enabled else None),
                         on_tool_call=on_tool_call,
@@ -441,7 +450,11 @@ async def ai_chatbot_reply(
             )
             else None
         )
-        output_text = truncate_output(header, str(result.output))
+        output_text = str(result.output)
+        diagrams = ()
+        if mermaid_attachments:
+            output_text, diagrams = await prepare_mermaid_attachments(output_text)
+        output_text = truncate_output(header, output_text)
         doc, fitted_output_text = await _build_fitting_reply_doc(
             header,
             output_text,
@@ -483,6 +496,7 @@ async def ai_chatbot_reply(
             final_message,
             cached_message=build_cached_ai_reply(message, final_message, fitted_output_text),
         )
+        await send_mermaid_attachments(final_message, diagrams)
         if research_response is not None:
             await final_message.reply_document(build_research_markdown_file(research_response), caption=_("Research"))
         return final_message
