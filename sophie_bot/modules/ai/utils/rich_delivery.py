@@ -4,9 +4,20 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit
 
 from aiogram.exceptions import TelegramBadRequest
-from aiogram.types import InputRichMessage, InputRichMessageMedia
+from aiogram.types import BufferedInputFile, InputMediaPhoto, InputRichMessage, InputRichMessageMedia
+from stfu_tg import RichPayload
 
 from sophie_bot.utils.logger import log
+
+
+def rich_photo_uploads(payload: RichPayload) -> list[InputRichMessageMedia] | None:
+    return [
+        InputRichMessageMedia(
+            id=photo.id,
+            media=InputMediaPhoto(media=BufferedInputFile(photo.data, filename=photo.filename)),
+        )
+        for photo in payload.photos
+    ] or None
 
 
 class _PhotoLinkParser(HTMLParser):

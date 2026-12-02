@@ -142,6 +142,7 @@ async def build_reply_doc(
     speaker_names: Sequence[tuple[int, str]] = (),
     tool_labels: Sequence[AITool] = (),
     strip_alien_html_tags: bool | None = None,
+    inline_block: tuple[int, Element] | None = None,
 ) -> AIResponseDoc:
     # Modern alias-only modes must not back-trace names, even with a preloaded index.
     # Allowed mentions are resolved before Markdown so escaping remains STFU's job.
@@ -154,7 +155,13 @@ async def build_reply_doc(
                 speaker_names=speaker_names,
             )
         if mention_index is not None:
-            resolved_text = resolve_mentions(output_text, mention_index)
+            if inline_block is None:
+                resolved_text = resolve_mentions(output_text, mention_index)
+            else:
+                offset, block = inline_block
+                before = resolve_mentions(output_text[:offset], mention_index)
+                resolved_text = before + resolve_mentions(output_text[offset:], mention_index)
+                inline_block = len(before), block
     if strip_alien_html_tags is None:
         strip_alien_html_tags = await is_enabled(
             "ai_chatbot_strip_alien_html_tags",
@@ -172,6 +179,7 @@ async def build_reply_doc(
         max_columns=max_columns,
         max_rows=max_rows,
         card_threshold=card_threshold,
+        inline_block=inline_block,
     )
     if explicit_debug_mode and model is not None and result is not None:
         doc += " "
