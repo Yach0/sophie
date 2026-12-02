@@ -1,17 +1,23 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 from functools import partial
 from typing import Literal
 from unittest.mock import AsyncMock
 
+import httpx2
 import pytest
-from aiogram.types import InlineQuery, PollAnswer, Update, User
+from aiogram import Dispatcher
+from aiogram.types import CallbackQuery, Chat, InaccessibleMessage, InlineQuery, Message, PollAnswer, Update, User
 
+from sophie_bot.config import CONFIG
 from sophie_bot.db.models import BetaModeModel, ChatModel
 from sophie_bot.db.models.beta import CurrentMode
+from sophie_bot.middlewares import enable_middlewares
 from sophie_bot.middlewares.beta import BetaMiddleware
 from sophie_bot.middlewares.save_chats import SaveChatsMiddleware
+from sophie_bot.services.application import ApplicationServices
 
 RICH_MESSAGE_UPDATE: dict = {
     "update_id": 1,
@@ -90,9 +96,97 @@ def test_forwarded_payload_keeps_dates_as_unix_timestamps() -> None:
     assert payload["callback_query"]["message"]["date"] == 1784942750
 
 
-@pytest.mark.parametrize("event_type", ("inline_query", "poll_answer"))
+async def test_forwarding_posts_serialized_update_and_closes_client(
+    monkeypatch: pytest.MonkeyPatch, test_services: ApplicationServices
+) -> None:
+    received: list[httpx2.Request] = []
+
+    def respond(request: httpx2.Request) -> httpx2.Response:
+        received.append(request)
+        if request.url.path == "/redirect":
+            return httpx2.Response(307, headers={"Location": "/webhook"})
+        return httpx2.Response(200)
+
+    monkeypatch.setattr(httpx2, "AsyncClient", partial(httpx2.AsyncClient, transport=httpx2.MockTransport(respond)))
+    monkeypatch.setattr(CONFIG, "proxy_enable", True)
+    dispatcher = Dispatcher()
+    enable_middlewares(dispatcher, test_services)
+    (beta,) = (middleware for middleware in dispatcher.update.middleware if isinstance(middleware, BetaMiddleware))
+    payload = beta.get_data(Update.model_validate(RICH_MESSAGE_UPDATE))
+    client = beta.get_session()
+    try:
+        await beta.send_request(payload, "https://beta.example/redirect")
+        assert beta.get_session() is client
+    finally:
+        await dispatcher.emit_shutdown()
+
+    assert client.is_closed
+    assert [request.url.path for request in received] == ["/redirect", "/webhook"]
+    for request in received:
+        assert request.method == "POST"
+        assert request.content == payload.encode()
+        assert request.headers["Content-Type"] == "text/plain; charset=utf-8"
+
+
+@pytest.mark.parametrize("chat_mode", (CurrentMode.beta, CurrentMode.stable, None))
+async def test_callback_routes_by_its_message_chat(
+    chat_mode: CurrentMode | None,
+    db_init: object,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    user = User(id=7_650_321_002, is_bot=False, first_name="User")
+    chat = Chat(id=-1007650321002, type="supergroup", title="Group")
+    actor = await ChatModel.upsert_user(user)
+    actor_mode = CurrentMode.stable if chat_mode is CurrentMode.beta else CurrentMode.beta
+    await BetaModeModel.set_mode(actor.iid, actor_mode)
+    if chat_mode is not None:
+        group = await ChatModel.upsert_group(chat)
+        await BetaModeModel.set_mode(group.iid, chat_mode)
+    else:
+        monkeypatch.setattr("sophie_bot.middlewares.beta.GlobalSettings.get_by_key", AsyncMock(return_value=None))
+
+    message = (
+        InaccessibleMessage(chat=chat, message_id=1)
+        if chat_mode is CurrentMode.stable
+        else Message(chat=chat, message_id=1, date=datetime.now(UTC))
+    )
+    update = Update(
+        update_id=1,
+        callback_query=CallbackQuery(
+            id="callback",
+            chat_instance="instance",
+            from_user=user,
+            message=message,
+            data="group-button",
+        ),
+    )
+    beta = BetaMiddleware()
+    forward = AsyncMock()
+    stable = AsyncMock()
+    monkeypatch.setattr(beta, "send_request", forward)
+    data: dict[str, object] = {"event_from_user": user}
+    if chat_mode is None:
+        data["event_chat"] = chat
+    try:
+        await SaveChatsMiddleware()(partial(beta, stable), update, data)
+
+        if chat_mode is CurrentMode.beta:
+            forward.assert_awaited_once()
+            stable.assert_not_awaited()
+        else:
+            forward.assert_not_awaited()
+            stable.assert_awaited_once()
+    finally:
+        if (group := await ChatModel.get_by_tid(chat.id)) is not None:
+            await BetaModeModel.find(BetaModeModel.chat.id == group.iid).delete()
+            await group.delete()
+        await BetaModeModel.find(BetaModeModel.chat.id == actor.iid).delete()
+        await actor.delete()
+
+
+@pytest.mark.parametrize("event_type", ("inline_query", "inline_callback", "poll_answer"))
 async def test_chatless_updates_follow_the_actors_beta_assignment(
-    event_type: Literal["inline_query", "poll_answer"],
+    event_type: Literal["inline_query", "inline_callback", "poll_answer"],
     db_init: object,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -104,6 +198,13 @@ async def test_chatless_updates_follow_the_actors_beta_assignment(
             update = Update(
                 update_id=1,
                 inline_query=InlineQuery(id="query", from_user=user, query="notes", offset=""),
+            )
+        elif event_type == "inline_callback":
+            update = Update(
+                update_id=1,
+                callback_query=CallbackQuery(
+                    id="callback", chat_instance="instance", from_user=user, inline_message_id="inline-message"
+                ),
             )
         else:
             update = Update(

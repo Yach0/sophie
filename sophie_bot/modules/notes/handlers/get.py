@@ -8,6 +8,7 @@ from ass_tg.types import OneOf, OptionalArg, WordArg
 from stfu_tg import Bold, HList, Italic, Template, Title
 from stfu_tg.doc import Element
 
+from sophie_bot.config import CONFIG
 from sophie_bot.db.models import NoteModel
 from sophie_bot.filters.cmd import CMDFilter
 from sophie_bot.metrics.notes import track_note_retrieved
@@ -91,7 +92,10 @@ class HashtagGetNote(SophieMessageHandler):
 
     @staticmethod
     def filters() -> tuple[CallbackType, ...]:
-        return (F.text.regexp(HashtagGetNote.hashtag_filter_pattern),)
+        return (
+            ~F.text.startswith(tuple(CONFIG.commands_prefix)),
+            F.text.regexp(HashtagGetNote.hashtag_filter_pattern),
+        )
 
     async def _fine_note(self, note_name: str) -> NoteModel | None:
         chat: ChatConnection = self.connection

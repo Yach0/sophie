@@ -82,8 +82,12 @@ While using some AI-enabled features such as AI Chatbot, AI Translator or AI Mod
 we may share the context of the conversation, which can
 include up to 40 of the most recent messages (including bot responses).
 
-The AI Moderator sends message text to a moderation classifier run by either Mistral or OpenAI,
-depending on which backend the instance is configured to use.
+The AI Moderator sends the message text and conversation input needed for classification directly to
+one selected native provider, either Mistral or OpenAI.
+AI transcription sends the audio file from voice or audio messages, or audio extracted locally from
+videos or video notes, directly to one selected native provider, either Mistral or OpenAI.
+Selection depends on the operators' model catalog configuration and, for moderation, applicable chat
+configuration. Each moderation or transcription request contacts only its selected provider, not both.
 
 ### AI modes and message history
 
@@ -96,7 +100,9 @@ What Sophie's AI does in a chat, and what it is given, depends on the mode chose
   checked and discarded, never cached. Switching a chat into this mode deletes any history cached
   by a previous mode.
 * **Support** — the chatbot answers questions using the chat's notes, and the AI moderator runs.
-  Recent messages are cached to provide conversation context.
+  Recent messages are cached to provide conversation context. If proactive support is enabled for the
+  group, Sophie can send conversation context and relevant notes to the AI provider to decide whether
+  to offer an answer.
 
 Cached message history is held for at most 48 hours and can be cleared at any time with /ai_reset.
 
@@ -105,7 +111,7 @@ may be shared with our AI service providers: OpenRouter, Tavily, and other selec
 
 ### AI data routing
 
-When you use Sophie's AI features, your data is initially sent to OpenRouter, which acts as a routing service to direct
+For AI models served through OpenRouter, your data is sent to OpenRouter, which acts as a routing service to direct
 requests to various AI providers based on the model your chat's AI mode uses. OpenRouter then forwards these
 requests to the appropriate AI provider (such as Mistral AI, OpenAI, or others). Some models may instead be served
 by an AI provider Sophie's operators have configured directly, without OpenRouter in between. Additionally, if the AI model

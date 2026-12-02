@@ -28,6 +28,7 @@ _VERSION_KEY = "sophie:ai:catalog_version"
 MODE_PURPOSES: dict[AIMode, frozenset[AIModelPurpose]] = {
     AIMode.entertainment: frozenset(
         {
+            AIModelPurpose.moderation,
             AIModelPurpose.chatbot,
             AIModelPurpose.translation,
             AIModelPurpose.filters,
@@ -39,6 +40,7 @@ MODE_PURPOSES: dict[AIMode, frozenset[AIModelPurpose]] = {
     ),
     AIMode.moderation: frozenset(
         {
+            AIModelPurpose.moderation,
             AIModelPurpose.chatbot,
             AIModelPurpose.translation,
             AIModelPurpose.filters,
@@ -48,6 +50,10 @@ MODE_PURPOSES: dict[AIMode, frozenset[AIModelPurpose]] = {
     ),
     AIMode.support: frozenset(
         {
+            # Transcription is a shared service for audio and video in every chat mode.
+            # Its operator selection lives in this single matrix cell.
+            AIModelPurpose.transcription,
+            AIModelPurpose.moderation,
             AIModelPurpose.chatbot,
             AIModelPurpose.translation,
             AIModelPurpose.filters,
@@ -130,12 +136,17 @@ class AICatalog:
         return tuple(role.model_name for role in self.roles_for(mode, purpose))
 
 
-_catalog = AICatalog()
+@dataclass(slots=True)
+class _CatalogCache:
+    snapshot: AICatalog = field(default_factory=AICatalog)
+
+
+_cache = _CatalogCache()
 
 
 def catalog() -> AICatalog:
     """The last loaded snapshot, for synchronous model building. Await ``get_catalog`` to refresh."""
-    return _catalog
+    return _cache.snapshot
 
 
 def mask_api_key(api_key: str) -> str:
@@ -168,8 +179,9 @@ async def load_documents[DocumentT: Document](
 
 
 async def load_catalog(*, redis: Redis) -> AICatalog:
-    global _catalog  # deepsource: skip - PYL-W0603 - catalog snapshot is a singleton reloaded on change
-
+    # Read the version before fetching Mongo rows. A concurrent mutation
+    # then invalidates this snapshot rather than tagging stale rows with its newer version.
+    version = await _current_version(redis=redis)
     providers = {
         provider.name: CatalogProvider(
             name=provider.name,
@@ -227,24 +239,25 @@ async def load_catalog(*, redis: Redis) -> AICatalog:
         for key, role_candidates in candidates.items()
     }
 
-    _catalog = AICatalog(
-        version=await _current_version(redis=redis),
+    snapshot = AICatalog(
+        version=version,
         providers=providers,
         models=models,
         roles=roles,
     )
 
+    _cache.snapshot = snapshot
     log.info("AI catalog loaded", providers=len(providers), models=len(models), roles=len(roles))
-    return _catalog
+    return snapshot
 
 
 async def get_catalog(*, redis: Redis) -> AICatalog:
-    with sentry_sdk.start_span(op="ai.cache", name="Look up AI catalog") as span:
-        changed = _catalog.version != await _current_version(redis=redis)
-        span.set_data("ai.cache.hit", not changed)
-        current_catalog = await load_catalog(redis=redis) if changed else _catalog
-        span.set_data("ai.catalog.provider_count", len(current_catalog.providers))
-        span.set_data("ai.catalog.model_count", len(current_catalog.models))
+    with sentry_sdk.start_span(name="Look up AI catalog", attributes={"sentry.op": "ai.cache"}) as span:
+        changed = _cache.snapshot.version != await _current_version(redis=redis)
+        span.set_attribute("ai.cache.hit", not changed)
+        current_catalog = await load_catalog(redis=redis) if changed else _cache.snapshot
+        span.set_attribute("ai.catalog.provider_count", len(current_catalog.providers))
+        span.set_attribute("ai.catalog.model_count", len(current_catalog.models))
         return current_catalog
 
 
@@ -274,3 +287,32 @@ async def resolve_role(mode: AIMode, purpose: AIModelPurpose, *, redis: Redis) -
 async def resolve_model_name(mode: AIMode, purpose: AIModelPurpose, *, redis: Redis) -> str:
     """The model name serving a (mode, purpose) (see ``resolve_role`` for the per-role settings)."""
     return (await resolve_role(mode, purpose, redis=redis)).model_name
+
+
+async def resolve_native_model(
+    mode: AIMode, purpose: AIModelPurpose, *, redis: Redis, provider_name: str | None = None
+) -> CatalogModel:
+    """Resolve one native endpoint from the same ordered roles the operator matrix displays.
+
+    Native services keep their SDK retries and never fail over into a chat model or another
+    classifier taxonomy. The highest-priority role is the operator's endpoint selection;
+    a legacy per-chat provider pin restricts selection to that provider's catalog candidates.
+    """
+    current = await get_catalog(redis=redis)
+    role = next(
+        (
+            candidate
+            for candidate in current.roles_for(mode, purpose)
+            if provider_name is None or current.models[candidate.model_name].provider.name == provider_name
+        ),
+        None,
+    )
+    if role is None:
+        raise ValueError(
+            f"No AI model in the catalog serves {mode.value}:{purpose.value}"
+            + (f" on native provider {provider_name!r}" if provider_name is not None else "")
+        )
+    model = current.models[role.model_name]
+    if model.provider.kind is not AIProviderKind.moderation or model.provider.name not in {"mistral", "openai"}:
+        raise ValueError(f"AI catalog model {model.name!r} requires a native mistral or openai provider")
+    return model

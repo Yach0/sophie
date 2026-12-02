@@ -38,6 +38,18 @@ def frames(source: Path) -> Iterator[av.VideoFrame]:
                 yield frame
 
 
+def _estimate_duration(source: Path, first_time: float | None, end_time: float | None) -> float | None:
+    with av.open(str(source)) as container:
+        stream = container.streams.video[0]
+        if stream.duration is not None and stream.time_base is not None:
+            return float(stream.duration * stream.time_base)
+        if container.duration is not None:
+            return container.duration / av.time_base
+    if first_time is not None and end_time is not None:
+        return end_time - first_time
+    return None
+
+
 def decode_samples(source: Path, destination: Path, duration: float | None) -> None:
     # Scan to EOF before emitting anything: truncated/budget-limited input must never
     # pass off an intermediate frame as the final frame. Retain no decoded frames.
@@ -55,14 +67,7 @@ def decode_samples(source: Path, destination: Path, duration: float | None) -> N
     if not count:
         raise ValueError("Animation has no usable frame")
     if duration is None:
-        with av.open(str(source)) as container:
-            stream = container.streams.video[0]
-            if stream.duration is not None and stream.time_base is not None:
-                duration = float(stream.duration * stream.time_base)
-            elif container.duration is not None:
-                duration = container.duration / av.time_base
-            elif first_time is not None and end_time is not None:
-                duration = end_time - first_time
+        duration = _estimate_duration(source, first_time, end_time)
     if duration is None or not math.isfinite(duration) or duration <= 0:
         raise ValueError("Animation duration is unknown")
     indices = sorted({min(1, count - 1), count // 2, count - 1}) if duration >= 5 else [0]

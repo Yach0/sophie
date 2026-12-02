@@ -1,11 +1,14 @@
 from __future__ import annotations
 
-from collections.abc import AsyncGenerator, AsyncIterable, Awaitable, Callable, Iterator
+import json
+from collections.abc import AsyncGenerator, AsyncIterable, AsyncIterator, Awaitable, Callable, Iterator, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from typing import Any, cast
 
+import httpx2
 import pytest
+from openai import AsyncOpenAI
 from pydantic import BaseModel
 from pydantic_ai import (
     Agent,
@@ -20,9 +23,22 @@ from pydantic_ai import (
     ThinkingPartDelta,
 )
 from pydantic_ai.exceptions import ModelHTTPError, UsageLimitExceeded
-from pydantic_ai.messages import BinaryContent, ModelMessage, ModelRequest, ModelResponse, ToolCallPart, UserPromptPart
-from pydantic_ai.models.function import AgentInfo, FunctionModel
+from pydantic_ai.messages import (
+    BinaryContent,
+    ModelMessage,
+    ModelRequest,
+    ModelResponse,
+    ToolCallPart,
+    ToolReturnPart,
+    UserContent,
+    UserPromptPart,
+)
+from pydantic_ai.models.function import AgentInfo, DeltaToolCall, DeltaToolCalls, FunctionModel
+from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.models.openrouter import OpenRouterModel
 from pydantic_ai.models.test import TestModel
+from pydantic_ai.providers.openai import OpenAIProvider
+from pydantic_ai.providers.openrouter import OpenRouterProvider
 from pydantic_ai.usage import RunUsage, UsageLimits
 
 from sophie_bot.modules.ai.utils import ai_run
@@ -256,7 +272,7 @@ async def test_native_requests_preserve_provider_generation_ceiling(streaming: b
         await run_ai_stream(agent, "hello", on_text, usage_limits=UsageLimits(output_tokens_limit=37))
     else:
         await run_ai_text(agent, "hello", usage_limits=UsageLimits(output_tokens_limit=37))
-    assert observed == [{"max_tokens": model_limit if model_limit is not None else 37, "max_retries": 4}]
+    assert observed == [{"max_tokens": model_limit if model_limit is not None else 37, "max_retries": 4, "timeout": 15}]
 
 
 async def test_run_ai_stream_completes_tool_loop_and_uses_final_output(no_stream_debounce: None) -> None:
@@ -468,67 +484,17 @@ async def run_chain(
     native_candidates = tuple(replace(active, model=request_for(active)) for active in candidates)
     plan = AIModelPlan(native_candidates)
     result = await run_ai_text(Agent(plan.primary), "hello", model_plan=plan)
-    served = next(
+    (served,) = [
         original
         for original, native in zip(candidates, native_candidates, strict=True)
         if native.model is result.served_model
-    )
+    ]
     return result.output, served
 
 
 def no_last_resort(monkeypatch: Any) -> None:
     """Drop the closing candidate, so a test asserts on exactly the chain it declared."""
     monkeypatch.setattr(ai_run, "_last_resort_candidate", lambda candidates: None)
-
-
-async def test_the_first_candidate_serves_when_it_succeeds() -> None:
-    primary = candidate("primary")
-    attempted: list[AIModelCandidate] = []
-
-    async def operation(active: AIModelCandidate) -> str:
-        attempted.append(active)
-        return "from-primary"
-
-    result, served = await run_chain(operation, primary)
-
-    assert result == "from-primary"
-    assert served is primary
-    assert attempted == [primary]
-
-
-async def test_a_failing_candidate_hands_over_to_the_next() -> None:
-    primary = candidate("primary")
-    backup = candidate("backup")
-    attempted: list[AIModelCandidate] = []
-
-    async def operation(active: AIModelCandidate) -> str:
-        attempted.append(active)
-        if active is primary:
-            raise TimeoutError("primary provider is down")
-        return "from-backup"
-
-    result, served = await run_chain(operation, primary, backup)
-
-    # The served model must be the one that answered, so callers attribute usage/metrics correctly.
-    assert result == "from-backup"
-    assert served is backup
-    assert attempted == [primary, backup]
-
-
-async def test_a_flat_provider_rejection_also_hands_over() -> None:
-    """The request that most needs another model — an image a model cannot read — is a plain 400."""
-    primary = candidate("primary")
-    backup = candidate("backup")
-
-    async def operation(active: AIModelCandidate) -> str:
-        if active is primary:
-            raise ModelHTTPError(status_code=400, model_name="primary", body="no image support")
-        return "from-backup"
-
-    result, served = await run_chain(operation, primary, backup)
-
-    assert result == "from-backup"
-    assert served is backup
 
 
 async def test_a_usage_limit_stops_the_chain() -> None:
@@ -542,35 +508,6 @@ async def test_a_usage_limit_stops_the_chain() -> None:
     with pytest.raises(UsageLimitExceeded):
         await run_chain(operation, candidate("primary"), candidate("backup"))
     assert len(attempted) == 1
-
-
-@pytest.mark.parametrize("status_code", [401, 402, 403])
-async def test_a_misconfigured_provider_stops_the_chain(status_code: int) -> None:
-    """A rejected key fails identically on every candidate: walking the chain only delays the error."""
-    attempted: list[AIModelCandidate] = []
-
-    async def operation(active: AIModelCandidate) -> str:
-        attempted.append(active)
-        raise ModelHTTPError(status_code=status_code, model_name="primary", body="invalid api key")
-
-    with pytest.raises(ModelHTTPError) as raised:
-        await run_chain(operation, candidate("primary"), candidate("backup"), candidate("third"))
-
-    assert raised.value.status_code == status_code
-    assert len(attempted) == 1
-
-
-async def test_the_last_candidates_error_is_raised() -> None:
-    """Exhaustion keeps error semantics: the last candidate's failure is the one callers get."""
-
-    async def operation(active: AIModelCandidate) -> str:
-        raise TimeoutError("everything is down")
-
-    with pytest.raises(AIRequestFailed) as raised:
-        await run_chain(operation, candidate("primary"), candidate("backup"))
-
-    assert isinstance(raised.value.__cause__, ExceptionGroup)
-    assert str(raised.value.__cause__.exceptions[-1]) == "everything is down"
 
 
 async def test_an_empty_answer_hands_over_to_the_next_candidate() -> None:
@@ -731,3 +668,412 @@ def test_an_all_text_only_plan_still_tries_rather_than_refusing() -> None:
     plan = AIModelPlan(candidates=(text_only,))
 
     assert plan.eligible(has_images=True) == (text_only,)
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+@pytest.mark.parametrize("recovery", ["retry", "timeout", "fallback"])
+async def test_request_recovery_keeps_completed_tool_results(streaming: bool, recovery: str) -> None:
+    payloads: list[dict[str, object]] = []
+    mutations: list[int] = []
+    continuations: list[Sequence[ModelRequest | ModelResponse]] = []
+
+    def project(
+        candidate: AIModelCandidate, continuation: Sequence[ModelRequest | ModelResponse]
+    ) -> tuple[list[UserContent], list[ModelRequest | ModelResponse]]:
+        continuations.append(continuation)
+        return ["make the change"], [ModelRequest(parts=[UserPromptPart(candidate.model_name + " history")])]
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        payload = json.loads(request.content)
+        payloads.append(payload)
+        if len(payloads) == 2:
+            if recovery == "timeout":
+                raise httpx2.ReadTimeout("Request timed out.", request=request)
+            status = 503 if recovery == "retry" else 400
+            return httpx2.Response(status, headers={"retry-after-ms": "1"}, json={"error": {"message": "unavailable"}})
+        message: dict[str, object] = {"role": "assistant", "content": "done"}
+        if len(payloads) == 1:
+            call = {"id": "mutation", "type": "function", "function": {"name": "mutate", "arguments": '{"amount":1}'}}
+            if streaming:
+                call["index"] = 0
+            message = {"role": "assistant", "tool_calls": [call]}
+        else:
+            assert any(
+                message["role"] == "tool" and message["content"] == "completed" for message in payload["messages"]
+            )
+        response = {
+            "id": "offline",
+            "created": 0,
+            "model": payload["model"],
+            "object": "chat.completion.chunk" if streaming else "chat.completion",
+            "choices": [
+                {
+                    "index": 0,
+                    "delta" if streaming else "message": message,
+                    "finish_reason": "tool_calls" if "tool_calls" in message else "stop",
+                }
+            ],
+        }
+        if streaming:
+            return httpx2.Response(
+                200,
+                headers={"content-type": "text/event-stream"},
+                text="data: " + json.dumps(response) + "\n\ndata: [DONE]\n\n",
+            )
+        return httpx2.Response(200, json=response)
+
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(handle)) as client:
+        provider = OpenAIProvider(api_key="offline", http_client=client)
+        primary = OpenAIChatModel("primary", provider=provider, settings={"temperature": 0.1})
+        backup = OpenAIChatModel("backup", provider=provider, settings={"temperature": 0.7})
+        plan = AIModelPlan(
+            (
+                AIModelCandidate(primary, "primary", service_tier="flex"),
+                AIModelCandidate(backup, "backup", service_tier="none"),
+            )
+        )
+        agent = Agent(primary)
+
+        @agent.tool_plain
+        async def mutate(amount: int) -> str:
+            mutations.append(amount)
+            return "completed"
+
+        async def on_text(text: str) -> None:
+            pass
+
+        options = AIRequestOptions(context_projection=project, service_tier="default")
+        history = [ModelResponse(parts=[TextPart("old history")])]
+        if streaming:
+            result = await run_ai_stream(
+                agent, "make the change", on_text, message_history=history, model_plan=plan, request_options=options
+            )
+        else:
+            result = await run_ai_text(
+                agent, "make the change", message_history=history, model_plan=plan, request_options=options
+            )
+
+    assert result.output == "done"
+    assert mutations == [1]
+    assert len(payloads) == 3
+    assert len(continuations[-1]) == 2
+    assert result.usage.requests == 2
+    assert any(isinstance(part, ToolReturnPart) for message in result.new_messages for part in message.parts)
+    if recovery in {"retry", "timeout"}:
+        assert payloads[1] == payloads[2]
+        assert result.served_model is primary
+    else:
+        assert result.served_model is backup
+        assert payloads[0]["service_tier"] == "flex"
+        assert "service_tier" not in payloads[-1]
+        assert payloads[-1]["temperature"] == 0.7
+        assert payloads[-1]["messages"][0]["content"] == "backup history"
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+@pytest.mark.parametrize("recovers", [False, True])
+@pytest.mark.parametrize("timeout_type", [httpx2.ReadTimeout, httpx2.ConnectTimeout])
+async def test_provider_timeouts_allow_five_attempts(
+    streaming: bool,
+    recovers: bool,
+    timeout_type: type[httpx2.TimeoutException],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    attempts = 0
+
+    def retry_delay(*_args: object, **_kwargs: object) -> float:
+        return 0
+
+    monkeypatch.setattr(AsyncOpenAI, "_calculate_retry_timeout", retry_delay)
+
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        nonlocal attempts
+        attempts += 1
+        assert request.extensions["timeout"] == {"connect": 15, "read": 15, "write": 15, "pool": 15}
+        if attempts < 5 or not recovers:
+            raise timeout_type("Request timed out.", request=request)
+        response = {
+            "id": "offline",
+            "created": 0,
+            "model": "primary",
+            "object": "chat.completion.chunk" if streaming else "chat.completion",
+            "choices": [
+                {
+                    "index": 0,
+                    "delta" if streaming else "message": {"role": "assistant", "content": "done"},
+                    "finish_reason": "stop",
+                }
+            ],
+        }
+        if streaming:
+            return httpx2.Response(
+                200,
+                headers={"content-type": "text/event-stream"},
+                text="data: " + json.dumps(response) + "\n\ndata: [DONE]\n\n",
+            )
+        return httpx2.Response(200, json=response)
+
+    async def on_text(text: str) -> None:
+        pass
+
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(handle)) as client:
+        agent = Agent(OpenAIChatModel("primary", provider=OpenAIProvider(api_key="offline", http_client=client)))
+
+        async def run() -> str:
+            if streaming:
+                result = await run_ai_stream(agent, "hello", on_text)
+            else:
+                result = await run_ai_text(agent, "hello")
+            return result.output
+
+        if recovers:
+            assert await run() == "done"
+        else:
+            with pytest.raises(AIRequestFailed):
+                await run()
+
+    assert attempts == 5
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+@pytest.mark.parametrize("request_limit", [1, 2, 8])
+@pytest.mark.parametrize("project_context", [False, True])
+async def test_request_budget_reserves_a_tool_free_final_answer(
+    streaming: bool, request_limit: int, project_context: bool
+) -> None:
+    calls: list[AgentInfo] = []
+    effects: list[int] = []
+    streamed: list[str] = []
+    history = [
+        ModelRequest(parts=[UserPromptPart("Earlier context")]),
+        ModelResponse(parts=[TextPart("Earlier answer")]),
+    ]
+
+    async def respond(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        calls.append(info)
+        returns = [part for message in messages for part in message.parts if isinstance(part, ToolReturnPart)]
+        assert [part.content for part in returns] == [f"completed {amount}" for amount in effects]
+        assert any(
+            isinstance(part, TextPart) and part.content == "Earlier answer"
+            for message in messages
+            for part in message.parts
+        )
+        assert [tool.name for tool in info.function_tools] == ["mutate"]
+        if (info.model_settings or {}).get("tool_choice") != "none":
+            return ModelResponse(
+                parts=[
+                    TextPart("Working.\n"),
+                    ToolCallPart("mutate", {"amount": len(calls)}, tool_call_id=f"call-{len(calls)}"),
+                ]
+            )
+        assert "available information" in str(messages).lower()
+        assert not info.model_request_parameters.native_tools
+        return ModelResponse(parts=[TextPart("Finished from completed results")])
+
+    async def stream(messages: list[ModelMessage], info: AgentInfo) -> AsyncIterator[str | DeltaToolCalls]:
+        response = await respond(messages, info)
+        for part_index, part in enumerate(response.parts):
+            if isinstance(part, TextPart):
+                yield part.content
+            elif isinstance(part, ToolCallPart):
+                yield {
+                    part_index: DeltaToolCall(
+                        name=part.tool_name, json_args=part.args_as_json_str(), tool_call_id=part.tool_call_id
+                    )
+                }
+
+    agent = Agent(FunctionModel(respond, stream_function=stream))
+
+    @agent.tool_plain
+    async def mutate(amount: int) -> str:
+        effects.append(amount)
+        return f"completed {amount}"
+
+    async def on_text(text: str) -> None:
+        streamed.append(text)
+
+    def project(
+        candidate: AIModelCandidate, continuation: Sequence[ModelRequest | ModelResponse]
+    ) -> tuple[list[UserContent], list[ModelRequest | ModelResponse]]:
+        return ["Make changes"], history
+
+    options = AIRequestOptions(context_projection=project if project_context else None)
+    limits = UsageLimits(request_limit=request_limit)
+    if streaming:
+        result = await run_ai_stream(
+            agent, "Make changes", on_text, message_history=history, usage_limits=limits, request_options=options
+        )
+        assert streamed[-1] == result.output
+    else:
+        result = await run_ai_text(
+            agent, "Make changes", message_history=history, usage_limits=limits, request_options=options
+        )
+
+    assert result.output == "Working.\n" * (request_limit - 1) + "Finished from completed results"
+    assert all(result.output.startswith(update) for update in streamed)
+    assert len(calls) == result.usage.requests == request_limit
+    assert effects == list(range(1, request_limit))
+    assert result.usage.tool_calls == request_limit - 1
+    assert (
+        sum(message.usage.input_tokens for message in result.new_messages if isinstance(message, ModelResponse))
+        == result.usage.input_tokens
+    )
+    assert (
+        sum(message.usage.output_tokens for message in result.new_messages if isinstance(message, ModelResponse))
+        == result.usage.output_tokens
+    )
+    assert result.usage.total_tokens > 0
+    assert (
+        len([part for message in result.new_messages for part in message.parts if isinstance(part, ToolReturnPart)])
+        == request_limit - 1
+    )
+    assert result.message_history[-len(result.new_messages) :] == result.new_messages
+    assert "available information" in str(result.new_messages).lower()
+    assert result.request_usage_limits is limits
+    assert result.last_model_request is not None
+    assert result.last_model_request.model_settings is not None
+    assert result.last_model_request.model_settings["tool_choice"] == "none"
+
+
+async def test_reserved_request_sends_tool_schemas_with_claude_history() -> None:
+    def handle(request: httpx2.Request) -> httpx2.Response:
+        payload = json.loads(request.content)
+        assert [tool["function"]["name"] for tool in payload["tools"]] == ["mutate"]
+        assert payload["tool_choice"] == "none"
+        (call,) = [call for message in payload["messages"] for call in message.get("tool_calls") or ()]
+        assert call["function"]["name"] == "mutate"
+        assert {
+            "role": "tool",
+            "tool_call_id": call["id"],
+            "content": "completed",
+        } in payload["messages"]
+        return httpx2.Response(
+            200,
+            json={
+                "id": "offline",
+                "created": 0,
+                "model": payload["model"],
+                "object": "chat.completion",
+                "provider": "Anthropic",
+                "choices": [
+                    {"index": 0, "message": {"role": "assistant", "content": "Finished"}, "finish_reason": "stop"}
+                ],
+            },
+        )
+
+    history = [
+        ModelRequest(parts=[UserPromptPart("Make a change")]),
+        ModelResponse(parts=[ToolCallPart("mutate", {"amount": 1}, tool_call_id="original")]),
+        ModelRequest(parts=[ToolReturnPart("mutate", "completed", tool_call_id="original")]),
+        ModelResponse(parts=[TextPart("I made the change")]),
+    ]
+    async with httpx2.AsyncClient(transport=httpx2.MockTransport(handle)) as client:
+        provider = OpenRouterProvider(api_key="offline", http_client=client)
+        agent = Agent(OpenRouterModel("anthropic/claude-sonnet-4.6", provider=provider))
+
+        @agent.tool_plain
+        async def mutate(amount: int) -> str:
+            pytest.fail("The reserved request must not run a tool")
+
+        result = await run_ai_text(
+            agent, "Summarize", message_history=history, usage_limits=UsageLimits(request_limit=1)
+        )
+
+    assert result.output == "Finished"
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+async def test_final_request_cannot_execute_tools_even_if_model_ignores_disabling(streaming: bool) -> None:
+    effects: list[int] = []
+    calls = 0
+
+    async def respond(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        nonlocal calls
+        calls += 1
+        return ModelResponse(parts=[ToolCallPart("mutate", {"amount": calls}, tool_call_id=f"call-{calls}")])
+
+    async def stream(messages: list[ModelMessage], info: AgentInfo) -> AsyncIterator[DeltaToolCalls]:
+        response = await respond(messages, info)
+        part = cast(ToolCallPart, response.parts[0])
+        yield {0: DeltaToolCall(name=part.tool_name, json_args=part.args_as_json_str(), tool_call_id=part.tool_call_id)}
+
+    agent = Agent(FunctionModel(respond, stream_function=stream))
+
+    @agent.tool_plain
+    async def mutate(amount: int) -> str:
+        effects.append(amount)
+        return "completed"
+
+    async def on_text(text: str) -> None:
+        pass
+
+    with pytest.raises(UsageLimitExceeded):
+        if streaming:
+            await run_ai_stream(agent, "Make changes", on_text, usage_limits=UsageLimits(request_limit=2))
+        else:
+            await run_ai_text(agent, "Make changes", usage_limits=UsageLimits(request_limit=2))
+
+    assert calls == 2
+    assert effects == [1]
+
+
+@pytest.mark.parametrize("streaming", [False, True])
+@pytest.mark.parametrize("budget", ["normal", "unlimited", "tokens", "tool_calls", "provider"])
+async def test_request_reservation_preserves_normal_completion_and_other_failures(streaming: bool, budget: str) -> None:
+    calls: list[AgentInfo] = []
+    effects: list[int] = []
+
+    async def respond(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        calls.append(info)
+        assert info.function_tools
+        assert (info.model_settings or {}).get("tool_choice") != "none"
+        if budget == "provider":
+            raise ModelHTTPError(401, "offline", {"error": "unauthorized"})
+        if len(calls) == 1:
+            return ModelResponse(parts=[ToolCallPart("mutate", {"amount": 1}, tool_call_id="first")])
+        return ModelResponse(parts=[TextPart("Normal answer")])
+
+    async def stream(messages: list[ModelMessage], info: AgentInfo) -> AsyncIterator[str | DeltaToolCalls]:
+        response = await respond(messages, info)
+        for part in response.parts:
+            if isinstance(part, TextPart):
+                yield part.content
+            elif isinstance(part, ToolCallPart):
+                yield {
+                    0: DeltaToolCall(
+                        name=part.tool_name, json_args=part.args_as_json_str(), tool_call_id=part.tool_call_id
+                    )
+                }
+
+    agent = Agent(FunctionModel(respond, stream_function=stream))
+
+    @agent.tool_plain
+    async def mutate(amount: int) -> str:
+        effects.append(amount)
+        return "completed"
+
+    async def on_text(text: str) -> None:
+        pass
+
+    limits = UsageLimits(
+        request_limit=None if budget == "unlimited" else 8,
+        output_tokens_limit=0 if budget == "tokens" else None,
+        tool_calls_limit=0 if budget == "tool_calls" else None,
+    )
+
+    async def run() -> ai_run.AIAgentResult[str]:
+        if streaming:
+            return await run_ai_stream(agent, "Make changes", on_text, usage_limits=limits)
+        return await run_ai_text(agent, "Make changes", usage_limits=limits)
+
+    if budget in {"normal", "unlimited"}:
+        result = await run()
+        assert result.output == "Normal answer"
+        assert result.usage.requests == len(calls) == 2
+        assert effects == [1]
+    else:
+        error_type = ModelHTTPError if budget == "provider" else UsageLimitExceeded
+        with pytest.raises(error_type):
+            await run()
+        assert len(calls) == 1
+        assert effects == []

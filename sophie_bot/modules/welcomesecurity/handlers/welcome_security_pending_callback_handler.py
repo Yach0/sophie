@@ -4,6 +4,7 @@ from typing import Any
 
 from aiogram import F
 from aiogram.dispatcher.event.handler import CallbackType
+from beanie.operators import Eq
 from stfu_tg import Doc, KeyValue, UserLink
 
 from sophie_bot.db.models import ChatModel, WSUserModel
@@ -32,7 +33,7 @@ class WelcomeSecurityPendingCallbackHandler(SophieCallbackQueryHandler):
         chat, _settings, _message = context
         pending = WSUserModel.find(WSUserModel.group.id == chat.iid)
         total = await pending.count()
-        verified = await WSUserModel.find(WSUserModel.group.id == chat.iid, WSUserModel.passed == True).count()
+        verified = await WSUserModel.find(WSUserModel.group.id == chat.iid, Eq(WSUserModel.passed, True)).count()
         entries: list[KeyValue] = []
         async for record in WSUserModel.find(WSUserModel.group.id == chat.iid).sort("-added_at").limit(10):
             user = await ChatModel.get_by_iid(record.user.ref.id)

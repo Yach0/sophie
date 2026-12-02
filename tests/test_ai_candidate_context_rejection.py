@@ -82,17 +82,10 @@ async def test_candidate_budget_rejection_preserves_fallback_chain(
             AIModelCandidate(model=later, model_name="later", context_window_tokens=200000 if later_accepts else 7000),
         )
         history = ModernContext(redis=MagicMock(), chat_tid=1)
-        # deepsource: skip - PYL-R1728 - async comprehension with await cannot be a generator for tuple()
+        counters = [await load_token_counter(candidate.model.model_name) for candidate in candidates]
         history._token_budgets = tuple(
-            [
-                ModelTokenBudget.for_model(
-                    await load_token_counter(candidate.model.model_name),
-                    candidate.require_context_window_tokens(),
-                    0,
-                    2048,
-                )
-                for candidate in candidates
-            ]
+            ModelTokenBudget.for_model(counter, candidate.require_context_window_tokens(), 0, 2048)
+            for candidate, counter in zip(candidates, counters, strict=True)
         )
         history._budget = history._token_budgets[0].input_tokens
         history.prompt = ["current request " * 2000]

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from aiogram import Bot
@@ -16,12 +17,22 @@ def editable_reply_markup(reply_markup: Any) -> InlineKeyboardMarkup | None:
     return reply_markup if isinstance(reply_markup, InlineKeyboardMarkup) else None
 
 
-async def send_ai_rich_message(message: Message, doc: Doc, **reply_kwargs: Any) -> Message:
+async def send_ai_rich_message(
+    message: Message,
+    doc: Doc,
+    *,
+    on_delivered: Callable[[str], None] | None = None,
+    **reply_kwargs: Any,
+) -> Message:
     """Send a rich AI reply, falling back to a plain message if its source was deleted."""
+
+    bot = message.bot
+    if bot is None:
+        raise RuntimeError("AI replies require a message bound to a bot")
 
     async def send(rich_message: InputRichMessage) -> Message:
         try:
-            return await message.bot.send_rich_message(  # ty: ignore[unresolved-attribute]
+            return await bot.send_rich_message(
                 chat_id=message.chat.id,
                 rich_message=rich_message,
                 reply_parameters=ReplyParameters(message_id=message.message_id),
@@ -31,14 +42,14 @@ async def send_ai_rich_message(message: Message, doc: Doc, **reply_kwargs: Any) 
         except TelegramBadRequest as error:
             if not any(error_text in error.message for error_text in (REPLIED_NOT_FOUND, REPLY_MESSAGE_INVALID)):
                 raise
-            return await message.bot.send_rich_message(  # ty: ignore[unresolved-attribute]
+            return await bot.send_rich_message(
                 chat_id=message.chat.id,
                 rich_message=rich_message,
                 message_thread_id=message.message_thread_id,
                 **reply_kwargs,
             )
 
-    return await with_photo_url_fallback(doc.to_rich(), send)
+    return await with_photo_url_fallback(doc.to_rich(), send, on_delivered=on_delivered)
 
 
 async def send_ai_rich_message_to_chat(

@@ -29,6 +29,7 @@ from pydantic_ai.models.openai import OpenAIChatModel, OpenAIResponsesModel
 from pydantic_ai.models.openrouter import OpenRouterModel
 from pydantic_ai.usage import RunUsage, UsageLimits
 
+from sophie_bot.config import CONFIG
 from sophie_bot.metrics import (
     count_retries_from_messages,
     track_ai_agent_result,
@@ -42,8 +43,10 @@ from sophie_bot.modules.ai.utils.ai_errors import (
     AI_REQUEST_RETRY_ATTEMPTS,
     AIErrorContext,
     AIRetryCallback,
+    ai_error_scope,
     ai_request_failed_from_error,
     capture_ai_error,
+    is_ai_provider_failure,
     is_provider_configuration_error,
     is_retryable_ai_provider_error,
 )
@@ -54,9 +57,14 @@ from sophie_bot.modules.ai.utils.ai_model_plan import (
     request_has_images,
 )
 from sophie_bot.modules.ai.utils.ai_refusal import is_refusal_output
+from sophie_bot.modules.ai.utils.ai_retry_status import ai_retry_status
 
 TextStreamCallback = Callable[[str], Awaitable[None]]
 ToolCallCallback = Callable[[str], Awaitable[None]]
+ContextProjection = Callable[
+    [AIModelCandidate, Sequence[ModelRequest | ModelResponse]],
+    tuple[list[UserContent], list[ModelRequest | ModelResponse]],
+]
 
 # Cheap, broadly-capable model used as a last resort once every candidate the catalog offers has
 # failed. Better a degraded answer than none. It closes every chain, so a purpose the operator gave
@@ -180,13 +188,8 @@ class AIRequestOptions:
     session_id: str | None = None
     service_tier: str | None = None
     prompt_cache: bool = False
-    context_projection: (
-        Callable[
-            [AIModelCandidate, Sequence[ModelRequest | ModelResponse]],
-            tuple[list[UserContent], list[ModelRequest | ModelResponse]],
-        ]
-        | None
-    ) = None
+    single_model: bool = False
+    context_projection: ContextProjection | None = None
 
     @property
     def has_extra_body(self) -> bool:
@@ -304,6 +307,22 @@ def _current_run_messages(
     return list(messages[start:])
 
 
+def _omitted_system_prompts(
+    messages: Sequence[ModelRequest | ModelResponse],
+    retained: Sequence[ModelRequest | ModelResponse],
+) -> list[ModelRequest]:
+    # Moving a request-scoped prompt out of its answered request would make it applicable again.
+    parts = [
+        part
+        for message in messages
+        for part in message.parts
+        if isinstance(part, SystemPromptPart)
+        and part.scope == "conversation"
+        and not any(part in message.parts for message in retained)
+    ]
+    return [ModelRequest(parts=parts)] if parts else []
+
+
 def _accumulated_public_text(terminal_output: str, new_messages: Sequence[ModelRequest | ModelResponse]) -> str:
     """Prepend public text from earlier responses to the native terminal output.
 
@@ -417,6 +436,7 @@ def _candidate_model_settings(
         usage_limits,
     )
     settings = dict(resolved_model_settings or {})
+    settings.setdefault("timeout", CONFIG.ai_request_timeout_seconds)
     settings.setdefault("max_retries", AI_REQUEST_RETRY_ATTEMPTS - 1)
     return settings
 
@@ -474,6 +494,7 @@ class _ModelRequests:
     active: AIModelCandidate
     attempt_started: float | None = None
     last_model_request: ModelRequestContext | None = None
+    final_request: bool = False
 
     @classmethod
     def create(
@@ -487,10 +508,14 @@ class _ModelRequests:
         operation_label: str,
     ) -> _ModelRequests:
         agent_model = _get_agent_model(agent)
-        candidates = resolve_candidates(
-            agent_model,
-            model_plan,
-            request_has_images(run_kwargs.get("user_prompt"), run_kwargs.get("message_history")),
+        candidates = (
+            [_agent_candidate(agent_model, model_plan)]
+            if request_options and request_options.single_model
+            else resolve_candidates(
+                agent_model,
+                model_plan,
+                request_has_images(run_kwargs.get("user_prompt"), run_kwargs.get("message_history")),
+            )
         )
         return cls(
             candidates=candidates,
@@ -513,6 +538,7 @@ class _ModelRequests:
 
     def run_kwargs(self, run_kwargs: Mapping[str, Any]) -> dict[str, Any]:
         hooks = Hooks(
+            before_model_request=self.reserve_final_request,
             prepare_model_request=self.prepare,
             after_model_request=self.accept_response,
             model_request=self.track_request,
@@ -537,44 +563,67 @@ class _ModelRequests:
             kwargs["model"] = self.candidates[0].model
         return kwargs
 
-    def prepare(self, _ctx: RunContext[object], request_context: ModelRequestContext) -> ModelRequestContext:
-        self.active = next(candidate for candidate in self.candidates if candidate.model is request_context.model)
+    def reserve_final_request(
+        self, ctx: RunContext[object], request_context: ModelRequestContext
+    ) -> ModelRequestContext:
+        """Finish in the same run, after completed tools and within the original budget."""
+        limits = ctx.usage_limits
+        parameters = request_context.model_request_parameters
+        if (
+            self.operation_label in {"text", "stream"}
+            and limits is not None
+            and limits.request_limit is not None
+            and ctx.usage.requests == limits.request_limit - 1
+            and (parameters.function_tools or parameters.native_tools)
+        ):
+            self.final_request = True
+            # The before hook records this instruction in history, including when a candidate
+            # projects its context. Never restart the run: earlier tools may have side effects.
+            ctx.enqueue(
+                "The request budget is ending. Finish your answer now using the available information "
+                "and completed tool results. Do not call any more tools. If information is missing, "
+                "explain the limitation."
+            )
+        return request_context
+
+    def _project_messages(
+        self,
+        ctx: RunContext[object],
+        messages: list[ModelRequest | ModelResponse],
+        project: ContextProjection,
+    ) -> list[ModelRequest | ModelResponse]:
+        current = _current_run_messages(ctx, messages)
+        try:
+            prompt, history = project(self.active, current[1:])
+        except ValueError as error:
+            index = self.candidates.index(self.active)
+            if index + 1 < len(self.candidates):
+                raise RetryModelRequest(self.candidates[index + 1].model) from error
+            raise ai_request_failed_from_error(error, self.error_context()) from error
+
+        if not current or not isinstance(first_request := current[0], ModelRequest):
+            raise RuntimeError("The current AI run is missing its initial request")
+        # The SDK puts the run's prompt first, before hooks append extra user parts.
+        # Earlier hooks may rewrite it, so its content need not still match ctx.prompt.
+        prompt_part = next((part for part in first_request.parts if isinstance(part, UserPromptPart)), None)
+        if prompt_part is None:
+            raise RuntimeError("The initial AI request is missing its user prompt")
+        first_request = replace(
+            first_request,
+            parts=[replace(part, content=prompt) if part is prompt_part else part for part in first_request.parts],
+        )
+        standing = _omitted_system_prompts(messages, [*history, *current])
+        return [*standing, *history, first_request, *current[1:]]
+
+    def prepare(self, ctx: RunContext[object], request_context: ModelRequestContext) -> ModelRequestContext:
+        active = next((candidate for candidate in self.candidates if candidate.model is request_context.model), None)
+        if active is None:
+            raise RuntimeError("The model request does not match an AI plan candidate")
+        self.active = active
         messages = request_context.messages
         options = self.request_options
         if options is not None and options.context_projection is not None:
-            current = _current_run_messages(_ctx, messages)
-            try:
-                prompt, history = options.context_projection(self.active, current[1:])
-            except ValueError as error:
-                index = self.candidates.index(self.active)
-                if index + 1 < len(self.candidates):
-                    raise RetryModelRequest(self.candidates[index + 1].model) from error
-                raise ai_request_failed_from_error(error, self.error_context()) from error
-            first_request = cast(ModelRequest, current[0])
-            # The SDK puts the run's prompt first, before hooks append extra user parts.
-            # Earlier hooks may rewrite it, so its content need not still match ctx.prompt.
-            prompt_part = next(part for part in first_request.parts if isinstance(part, UserPromptPart))
-            first_request = replace(
-                first_request,
-                parts=[replace(part, content=prompt) if part is prompt_part else part for part in first_request.parts],
-            )
-            # Carry only standing prompts from omitted history. Moving a request-scoped
-            # prompt out of its answered request would make it applicable again.
-            # Avoid copying prompts already retained by the projection or the current request.
-            system_parts = [
-                part
-                for message in messages
-                for part in message.parts
-                if isinstance(part, SystemPromptPart)
-                and part.scope == "conversation"
-                and not any(part in retained.parts for retained in [*history, *current])
-            ]
-            messages = [
-                *([ModelRequest(parts=system_parts)] if system_parts else []),
-                *history,
-                first_request,
-                *current[1:],
-            ]
+            messages = self._project_messages(ctx, messages, options.context_projection)
         settings = _candidate_model_settings(
             {**(request_context.model_settings or {}), **(self.model_settings or {})},
             options,
@@ -583,18 +632,26 @@ class _ModelRequests:
         )
         self.attempt_started = time.perf_counter()
         prepared = replace(request_context, messages=messages, model_settings=settings)
+        if self.final_request:
+            # Claude needs tool schemas alongside tool history. The SDK's tool_choice setting
+            # disables function calls, but does not reliably disable provider-executed native tools.
+            prepared = replace(
+                prepared,
+                model_settings={**settings, "tool_choice": "none"},
+                model_request_parameters=replace(prepared.model_request_parameters, native_tools=[]),
+            )
         self.last_model_request = prepared
         return prepared
 
     async def falls_back(self, error: Exception) -> bool:
         self.finish_attempt(type(error).__name__)
-        if not isinstance(error, AI_PROVIDER_EXCEPTIONS):
+        if not is_ai_provider_failure(error):
             return False
         allowed = _should_try_next_model(error) if self.allow_plan_failover else is_retryable_ai_provider_error(error)
         if allowed and self.active is not self.candidates[-1]:
             capture_ai_error(error, self.error_context(), level="warning")
             if self.on_retry is not None:
-                await self.on_retry(self.candidates.index(self.active) + 1, len(self.candidates))
+                await self.on_retry(1, AI_REQUEST_RETRY_ATTEMPTS)
         return allowed
 
     def reject_response(self, response: ModelResponse) -> bool:
@@ -616,13 +673,18 @@ class _ModelRequests:
         self, _ctx: RunContext[object], *, request_context: ModelRequestContext, response: ModelResponse
     ) -> ModelResponse:
         self.finish_attempt()
+        if self.final_request and response.tool_calls:
+            # A provider can ignore tool_choice. Stop before the graph dispatches any calls;
+            # the reserved request cannot safely be retried with another tool round.
+            raise UsageLimitExceeded("The final request returned tool calls with tools disabled")
         return response
 
     async def track_request(
         self, _ctx: RunContext[object], *, request_context: ModelRequestContext, handler: WrapModelRequestHandler
     ) -> ModelResponse:
         try:
-            return await handler(request_context)
+            with ai_error_scope(self.error_context()):
+                return await handler(request_context)
         except AI_PROVIDER_EXCEPTIONS as error:
             self.finish_attempt(type(error).__name__)
             raise
@@ -668,7 +730,8 @@ async def _run_with_metrics[DepsT, OutputT](
         agent, run_kwargs, request_options, model_settings, model_plan, on_retry, operation_label
     )
     try:
-        result = await agent.run(**requests.run_kwargs(run_kwargs))
+        with ai_error_scope(requests.error_context()), ai_retry_status(on_retry):
+            result = await agent.run(**requests.run_kwargs(run_kwargs))
     except AI_PROVIDER_EXCEPTIONS as error:
         requests.raise_failure(error)
 
@@ -915,16 +978,17 @@ async def run_ai_stream[DepsT](
     run_kwargs.update(extra_run_kwargs)
     requests = _ModelRequests.create(agent, run_kwargs, request_options, model_settings, model_plan, on_retry, "stream")
     try:
-        outcome = await _stream_via_events(
-            agent,
-            requests.run_kwargs(run_kwargs),
-            requests,
-            on_text_stream,
-            on_reasoning_stream,
-            on_before_tool_call,
-            on_tool_call,
-            set(),
-        )
+        with ai_error_scope(requests.error_context()), ai_retry_status(on_retry):
+            outcome = await _stream_via_events(
+                agent,
+                requests.run_kwargs(run_kwargs),
+                requests,
+                on_text_stream,
+                on_reasoning_stream,
+                on_before_tool_call,
+                on_tool_call,
+                set(),
+            )
     except AI_PROVIDER_EXCEPTIONS as error:
         requests.raise_failure(error)
     served_model = requests.active.model

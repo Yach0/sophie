@@ -15,8 +15,14 @@ from sophie_bot.db.models.ai import (
     AIQuotaModel,
     AIUsageModel,
 )
-from sophie_bot.db.models.ai.ai_evidence_memory import AIEvidenceMemoryModel
+from sophie_bot.db.models.ai.ai_evidence_memory import AIEvidenceMemoryModel, AIMemoryRetentionPolicy
 from sophie_bot.db.models.antiflood import AntifloodModel
+from sophie_bot.db.models.antispam import (
+    AntispamConfirmedSpamModel,
+    AntispamExclusionModel,
+    AntispamIncidentModel,
+    AntispamSettingsModel,
+)
 from sophie_bot.db.models.api_token import ApiTokenModel
 from sophie_bot.db.models.beta import BetaModeModel
 from sophie_bot.db.models.chat import ChatModel, ChatTopicModel, UserInGroupModel
@@ -79,6 +85,7 @@ models: list[type[Document]] = [
     AIModeratorModel,
     AIMemoryModel,
     AIEvidenceMemoryModel,
+    AIMemoryRetentionPolicy,
     AIChatSummaryModel,
     DisablingModel,
     PrivateNotesModel,
@@ -92,6 +99,10 @@ models: list[type[Document]] = [
     LocksModel,
     AIQuotaModel,
     AntifloodModel,
+    AntispamSettingsModel,
+    AntispamIncidentModel,
+    AntispamExclusionModel,
+    AntispamConfirmedSpamModel,
     ApiTokenModel,
     Federation,
     FederationBan,
@@ -114,12 +125,17 @@ __all__ = [
     "AIChatSummaryModel",
     "AIEvidenceMemoryModel",
     "AIMemoryModel",
+    "AIMemoryRetentionPolicy",
     "AIMode",
     "AIModeModel",
     "AIModeratorModel",
     "AIQuotaModel",
     "AIUsageModel",
     "AntifloodModel",
+    "AntispamConfirmedSpamModel",
+    "AntispamExclusionModel",
+    "AntispamIncidentModel",
+    "AntispamSettingsModel",
     "ApiTokenModel",
     "BetaModeModel",
     "ChatAdminModel",

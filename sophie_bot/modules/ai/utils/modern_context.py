@@ -11,7 +11,7 @@ from datetime import UTC, datetime
 from html import unescape
 from typing import BinaryIO, Literal
 from uuid import uuid4
-from xml.etree import ElementTree  # deepsource: skip - BAN-B405 - only serializing XML, no parsing
+from xml.etree import ElementTree
 
 import av
 import httpx
@@ -47,6 +47,7 @@ from sophie_bot.config import CONFIG
 from sophie_bot.db.models import AIChatSummaryModel, AIMemoryModel, ChatModel, NoteModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatType
+from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
 from sophie_bot.modules.ai.utils.ai_mode import get_capabilities
 from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate
 from sophie_bot.modules.ai.utils.ai_tokens import ModelTokenBudget, TokenCounter
@@ -59,7 +60,7 @@ from sophie_bot.modules.ai.utils.cache_messages import (
     get_context_epoch_key,
     reset_modern_context,
 )
-from sophie_bot.modules.ai.utils.evidence_memory import MemoryQuery, memory_context
+from sophie_bot.modules.ai.utils.evidence_memory import MemoryQuery, memory_context, memory_context_xml
 from sophie_bot.modules.ai.utils.feature_settings import ProactiveReplySettings
 from sophie_bot.modules.ai.utils.media_download import MediaLimitError, download_media
 from sophie_bot.modules.ai.utils.self_reply import cut_titlebar, is_ai_message
@@ -234,19 +235,47 @@ async def build_message_parts(
         )
     ]
 
+    # Direct input owns visual processing progress; cached references share extraction
+    # below, including transcription activities, without announcing background visual work.
+    if on_activity is not None:
+        if (
+            message.animation
+            or (message.document and message.document.mime_type == "image/gif")
+            or message.photo
+            or message.sticker
+        ):
+            await on_activity(_("Processing image..."))
+        elif message.video or message.video_note:
+            await on_activity(_("Processing video..."))
+    prompt.extend(
+        await _build_media_parts(
+            message, bot=bot, redis=redis, on_activity=on_activity, transcribe_video=transcribe_video
+        )
+    )
+    return prompt
+
+
+async def _build_media_parts(
+    message: Message,
+    *,
+    bot: Bot,
+    redis: Redis,
+    on_activity: ActivityCallback | None,
+    transcribe_video: bool,
+) -> list[UserContent]:
+    """Extract native media for direct input and cached references alike."""
+    prompt: list[UserContent] = []
     media = message.animation or (
         message.document if message.document and message.document.mime_type == "image/gif" else None
     )
     if media:
-        if on_activity is not None:
-            await on_activity(_("Processing image..."))
         group = uuid4().hex
         source = hashlib.sha256(f"{message.chat.id}:{message.message_id}".encode()).hexdigest()
         # Only positive Telegram duration can authorize the short thumbnail path.
         if message.animation and 0 < message.animation.duration < 5 and media.thumbnail:
             try:
                 image = await download_media(media.thumbnail.file_id, media.thumbnail.file_size, bot=bot)
-            except (OSError, TimeoutError, MediaLimitError, TelegramAPIError, ClientError):
+            except (OSError, MediaLimitError, TelegramAPIError, ClientError):
                 image = b""
             if image:
                 prompt.append(
@@ -281,8 +310,6 @@ async def build_message_parts(
         elif message.sticker:
             image_file_id = message.sticker.file_id
 
-        if on_activity is not None:
-            await on_activity(_("Processing image..."))
         downloaded_image: BinaryIO | None = await bot.download(image_file_id)
 
         if not downloaded_image:
@@ -314,8 +341,6 @@ async def build_message_parts(
     if message.video or message.video_note:
         video = message.video or message.video_note
 
-        if on_activity is not None:
-            await on_activity(_("Processing video..."))
         # Add video thumbnail if available
         if video and video.thumbnail:
             thumbnail_file_id = video.thumbnail.file_id
@@ -373,6 +398,7 @@ async def build_cached_message_parts(
     """Resolve optional cached media, retaining text when its processing budget expires.
 
     Explicit cached replies use no budget to preserve current-request media behavior.
+    Reused references omit image/video processing activities but retain transcription activities.
     Background video decoding remains disabled by default.
     """
     timeout = budget.remaining_timeout() if budget is not None else None
@@ -380,17 +406,19 @@ async def build_cached_message_parts(
         return [content_text]
     try:
         async with asyncio.timeout(timeout):
-            return await build_message_parts(
+            media_parts = await _build_media_parts(
                 message,
-                content_text,
-                "",
-                None,
-                True,
                 bot=bot,
                 redis=redis,
                 on_activity=on_activity,
                 transcribe_video=transcribe_video,
             )
+            return [content_text, *media_parts]
+    except AIRequestFailed as error:
+        if budget is None:
+            raise
+        log.debug("Skipping unavailable cached media", message_id=message.message_id, error_type=type(error).__name__)
+        return [content_text]
     except (
         TelegramAPIError,
         ClientError,
@@ -403,7 +431,6 @@ async def build_cached_message_parts(
         EmptyAudioError,
         av.FFmpegError,
         OSError,
-        TimeoutError,
     ) as error:
         log.debug("Skipping unavailable cached media", message_id=message.message_id, error_type=type(error).__name__)
         return [content_text]
@@ -619,7 +646,8 @@ class ModernContext:
                     "Entertainment: first_name is the permitted first name of a speaker. "
                     "Use it for natural dialogue and name-related jokes; "
                     "prefix a first-name mention with @ for output-only resolution. Never use surnames, "
-                    "real usernames or Telegram IDs. Use speaker identity anchors in memory even when a fact concerns a first name."
+                    "real usernames or Telegram IDs. Use speaker identity anchors in memory "
+                    "even when a fact concerns a first name."
                 )
                 if context.mode == AIMode.entertainment
                 else (
@@ -731,7 +759,8 @@ class ModernContext:
             _("You can use the web search tool to search for information. Include information sources as links."),
             (
                 _(
-                    "Evidence memory is written independently from source messages. Use search_memory for earlier evidence, "
+                    "Evidence memory is written independently from source messages. "
+                    "Use search_memory for earlier evidence, "
                     "person and event queries, and historical states."
                 )
                 if evidence_enabled
@@ -777,20 +806,23 @@ class ModernContext:
             else []
         )
 
-        replace_legacy = evidence_enabled and await is_enabled(
-            "ai_memory_replace_legacy", chat_tid=context.chat_tid, redis=self._redis
+        memories = (
+            await AIMemoryModel.get_lines(context.chat_iid) if capabilities.memory and not evidence_enabled else []
         )
-        memories = await AIMemoryModel.get_lines(context.chat_iid) if capabilities.memory and not replace_legacy else []
         if evidence_enabled and chat:
-            evidence_text = await memory_context(
+            evidence = await memory_context_xml(
                 chat,
                 MemoryQuery(
-                    text=context.user_text or "", topic_id=context.topic_id, anchor_id=context.reply_to_message_id
+                    text=context.user_text or "",
+                    topic_id=context.topic_id,
+                    anchor_id=context.reply_to_message_id,
+                    purpose="automatic",
                 ),
                 redis=self._redis,
                 speaker=self.speaker_reference,
             )
-            ElementTree.SubElement(runtime, "memory_evidence").text = evidence_text
+            if evidence is not None:
+                runtime.append(evidence)
         runtime_speakers = self._current_speaker_ids.copy()
         for memory in memories:
             for reference in self._USER_LINK.finditer(memory):
@@ -805,10 +837,11 @@ class ModernContext:
                         speakers, "speaker", id=self._state.speakers[identity], first_name=first_name
                     )
         runtime.append(_chat_notes_xml(notes))
-        memory_lines = [
-            self._USER_LINK.sub(lambda match: self.speaker_reference(int(match[1])), memory) for memory in memories
-        ]
-        runtime.append(_memory_xml(memory_lines))
+        if not evidence_enabled:
+            memory_lines = [
+                self._USER_LINK.sub(lambda match: self.speaker_reference(int(match[1])), memory) for memory in memories
+            ]
+            runtime.append(_memory_xml(memory_lines))
         return stable.to_md(), ElementTree.tostring(runtime, encoding="unicode")
 
     async def _acquire(self, topic: int, mode: str) -> None:
@@ -882,10 +915,9 @@ class ModernContext:
             history._register_cached(row)
         return await memory_context(
             chat,
-            MemoryQuery(text=" ".join(row.text for row in messages), social=True),
+            MemoryQuery(text=" ".join(row.text for row in messages), purpose="automatic"),
             redis=services.redis,
             speaker=history.speaker_reference,
-            feature="ai_memory_participation",
         )
 
     def _speaker(self, user_tid: int) -> str:
@@ -1485,9 +1517,10 @@ async def _build_chatbot_runtime_context(context: SophieAIToolContext, mode: AIM
         if related_notes:
             context_doc += render_chat_notes_for_prompt(related_notes)
     if capabilities.memory:
-        if chat_model and await is_enabled(
+        evidence_enabled = await is_enabled(
             "ai_memory_retrieval", chat_tid=context.chat_tid, redis=context.services.redis
-        ):
+        )
+        if chat_model and evidence_enabled:
             context_doc += _(
                 "Evidence memory is written independently from source messages. Use search_memory to retrieve evidence "
                 "by person, event, and time."
@@ -1495,13 +1528,14 @@ async def _build_chatbot_runtime_context(context: SophieAIToolContext, mode: AIM
             context_doc += await memory_context(
                 chat_model,
                 MemoryQuery(
-                    text=context.user_text or "", topic_id=context.topic_id, anchor_id=context.reply_to_message_id
+                    text=context.user_text or "",
+                    topic_id=context.topic_id,
+                    anchor_id=context.reply_to_message_id,
+                    purpose="automatic",
                 ),
                 redis=context.services.redis,
             )
-        if not await is_enabled(
-            "ai_memory_replace_legacy", chat_tid=context.chat_tid, redis=context.services.redis
-        ) or not await is_enabled("ai_memory_retrieval", chat_tid=context.chat_tid, redis=context.services.redis):
+        if not evidence_enabled:
             context_doc += render_memory_for_prompt(await AIMemoryModel.get_lines(context.chat_iid))
     return context_doc
 
@@ -1510,7 +1544,7 @@ _SYSTEM_PROMPT_FLAG_BY_MODE: Mapping[AIMode, FeatureType] = {AIMode.sophie_help:
 
 
 async def build_chatbot_instructions(context: SophieAIToolContext) -> str:
-    with sentry_sdk.start_span(op="ai.context", name="Build chatbot instructions") as span:
+    with sentry_sdk.start_span(name="Build chatbot instructions", attributes={"sentry.op": "ai.context"}) as span:
         mode = context.mode
         prompt_flag = _SYSTEM_PROMPT_FLAG_BY_MODE.get(mode, "ai_chatbot_system_prompt")
         system_prompt = str(await get_value(prompt_flag, chat_tid=context.chat_tid, redis=context.services.redis))
@@ -1520,8 +1554,8 @@ async def build_chatbot_instructions(context: SophieAIToolContext) -> str:
                 "Represent people only with plain @Display Name text; Sophie resolves mentions to usernames afterward."
             )
         instruction_doc += await _build_chatbot_runtime_context(context, mode)
-        span.set_data("ai.mode", mode.value)
-        span.set_data("ai.has_user_text", bool(context.user_text))
+        span.set_attribute("ai.mode", mode.value)
+        span.set_attribute("ai.has_user_text", bool(context.user_text))
         return instruction_doc.to_md()
 
 

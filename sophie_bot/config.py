@@ -2,8 +2,36 @@ from ipaddress import IPv4Network
 from typing import Annotated, Literal
 
 from aiogram.webhook.security import DEFAULT_TELEGRAM_NETWORKS
-from pydantic import AnyHttpUrl, Field, FilePath, ValidationInfo, computed_field, field_validator, model_validator
+from pydantic import (
+    AnyHttpUrl,
+    BaseModel,
+    Field,
+    FilePath,
+    SecretStr,
+    ValidationInfo,
+    computed_field,
+    field_validator,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class OfdServerConfig(BaseModel):
+    id: str = Field(pattern=r"^[a-z0-9_-]{1,36}$")
+    name: str = Field(min_length=1, max_length=80)
+    url: AnyHttpUrl
+    access_token: SecretStr | None = None
+    entity_host: str = Field(default="telegram.org", pattern=r"^[a-zA-Z0-9.-]+$")
+    web_url: AnyHttpUrl | None = None
+
+    @field_validator("access_token")
+    @classmethod
+    def validate_token(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None:
+            token = value.get_secret_value()
+            if not token or any(map(str.isspace, token)):
+                raise ValueError("OFD access token must be non-empty and contain no whitespace")
+        return value
 
 
 class Config(BaseSettings):
@@ -40,6 +68,17 @@ class Config(BaseSettings):
     redis_db_fsm: int = 1
     redis_db_states: int = 2
     redis_db_schedule: int = 3
+
+    antispam_cas_api_key: SecretStr | None = None
+    antispam_cas_export_url: AnyHttpUrl | None = None
+    antispam_cas_lookup_fallback: bool = True
+    antispam_ofd_url: AnyHttpUrl | None = None
+    antispam_ofd_api_key: SecretStr | None = None
+    antispam_ofd_name: str = "Open Federation"
+    antispam_ofd_id: str = "default"
+    antispam_ofd_web_url: AnyHttpUrl | None = None
+    antispam_ofd_entity_host: str = "telegram.org"
+    antispam_ofd_servers: list[OfdServerConfig] = Field(default_factory=list)
 
     botapi_server: AnyHttpUrl | None = None
 
@@ -120,7 +159,7 @@ class Config(BaseSettings):
     gitlab_project_id: str | None = None  # GitLab project ID or URL-encoded path
 
     ai_autotrans_lowmem: bool = False
-    ai_timeout_seconds: int = 120  # Timeout for AI handler execution (seconds)
+    ai_request_timeout_seconds: float = Field(default=15, gt=0)
 
     # Metrics configuration
     metrics_enable: bool = True
@@ -157,6 +196,44 @@ class Config(BaseSettings):
     # what happened during development. Truncated on every (re)start, including
     # dev hot-reloads, so it always reflects only the current run.
     runtime_log_file: str = "data/runtime.logs"
+
+    @field_validator(
+        "antispam_cas_api_key",
+        "antispam_cas_export_url",
+        "antispam_ofd_url",
+        "antispam_ofd_api_key",
+        "antispam_ofd_web_url",
+        mode="before",
+    )
+    @classmethod
+    def empty_antispam_str_as_none(cls, value: object) -> object:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @property
+    def resolved_antispam_ofd_servers(self) -> tuple[OfdServerConfig, ...]:
+        servers = list(self.antispam_ofd_servers)
+        if self.antispam_ofd_url is not None:
+            servers.insert(
+                0,
+                OfdServerConfig(
+                    id=self.antispam_ofd_id,
+                    name=self.antispam_ofd_name,
+                    url=self.antispam_ofd_url,
+                    access_token=self.antispam_ofd_api_key,
+                    entity_host=self.antispam_ofd_entity_host,
+                    web_url=self.antispam_ofd_web_url,
+                ),
+            )
+        return tuple(servers)
+
+    @model_validator(mode="after")
+    def validate_antispam_ofd_servers(self) -> "Config":
+        servers = self.resolved_antispam_ofd_servers
+        if len({server.id for server in servers}) != len(servers):
+            raise ValueError("OFD server IDs must be unique")
+        return self
 
     @field_validator("redis_username")
     @classmethod

@@ -27,7 +27,10 @@ from sophie_bot.middlewares.connections import ChatConnection
 from sophie_bot.modules.ai.utils.ai_chat_models import get_chat_default_model_plan, resolve_chat_service_tier
 from sophie_bot.modules.ai.utils.ai_errors import (
     AI_PROVIDER_EXCEPTIONS,
+    AIErrorContext,
     AIRequestFailed,
+    ai_error_boundary,
+    capture_ai_error,
     is_provider_configuration_error,
 )
 from sophie_bot.modules.ai.utils.ai_mode import get_chat_mode
@@ -56,7 +59,7 @@ from sophie_bot.modules.ai.utils.chatbot_response import (
     truncate_output,
     used_tool_labels,
 )
-from sophie_bot.modules.ai.utils.evidence_memory import MemoryQuery, memory_context
+from sophie_bot.modules.ai.utils.evidence_memory import MemoryQuery, memory_context, repair_pending_memory_context
 from sophie_bot.modules.ai.utils.feature_settings import ProactiveReplySettings, get_proactive_reply_settings
 from sophie_bot.modules.ai.utils.modern_context import (
     DecisionMessage,
@@ -86,6 +89,7 @@ from sophie_bot.modules.ai.utils.proactive_tracking import (
 from sophie_bot.modules.ai.utils.proactive_tracking import (
     track_eligible_message as _track_eligible_message,
 )
+from sophie_bot.modules.utils_.telegram_exceptions import REPLIED_NOT_FOUND, REPLY_MESSAGE_INVALID
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT
 from sophie_bot.utils.feature_flags import get_service_tier, is_enabled
@@ -295,18 +299,18 @@ async def _generate_decision(
         )
     history = OldContext(services=services)
     history.add_system(build_proactive_decision_instructions())
-    if await is_enabled("ai_memory_participation", chat_tid=chat_tid, redis=services.redis):
+    if await is_enabled("ai_memory_retrieval", chat_tid=chat_tid, redis=services.redis):
         evidence = (
             await ModernContext.memory_for_batch(chat, messages, services=services)
             if modern
             else await memory_context(
                 chat,
-                MemoryQuery(text=" ".join(row.text for row in messages), social=True),
+                MemoryQuery(text=" ".join(row.text for row in messages), purpose="automatic"),
                 redis=services.redis,
-                feature="ai_memory_participation",
             )
         )
-        history.add_custom(evidence, name="Social memory evidence")
+        if evidence:
+            history.add_custom(evidence, name="Social memory evidence")
         history.add_system(
             "Use relevant group norms, personal preferences, open questions and recent bot interventions "
             "when choosing reply, react or silence. Stay silent if someone already answered. "
@@ -429,6 +433,44 @@ async def _react_to_message(
     )
 
 
+async def _cached_reply_message(
+    target_message: MessageType, chat: Chat, created_at: datetime, *, services: ApplicationServices
+) -> Message | None:
+    if target_message.reply_to_message_id is None:
+        return None
+    cached = await get_cached_messages(
+        chat.id,
+        now=max(datetime.now(UTC), created_at),
+        redis=services.redis,
+    )
+    reply_row = next(
+        (
+            row
+            for row in cached
+            if row.message_id == target_message.reply_to_message_id
+            and (row.message_thread_id or 0) == (target_message.message_thread_id or 0)
+        ),
+        None,
+    )
+    reply_user_id = reply_row.user_id if reply_row else target_message.reply_to_user_id
+    return Message(
+        message_id=target_message.reply_to_message_id,
+        date=reply_row.created_at if reply_row and reply_row.created_at else created_at,
+        chat=chat,
+        from_user=(
+            User(
+                id=reply_user_id,
+                is_bot=reply_row.is_bot if reply_row else reply_user_id == CONFIG.bot_id,
+                first_name="",
+            )
+            if reply_user_id is not None
+            else None
+        ),
+        text=reply_row.text if reply_row else None,
+        message_thread_id=target_message.message_thread_id,
+    )
+
+
 async def _build_answer_history(
     chat_tid: int,
     target_message: MessageType,
@@ -443,39 +485,7 @@ async def _build_answer_history(
             raise ValueError("Modern proactive history requires a chatbot context")
         created_at = target_message.created_at or datetime.now(UTC)
         chat = Chat(id=chat_tid, type=context.connection.type.value)
-        reply = None
-        if target_message.reply_to_message_id is not None:
-            cached = await get_cached_messages(
-                chat_tid,
-                now=max(datetime.now(UTC), created_at),
-                redis=services.redis,
-            )
-            reply_row = next(
-                (
-                    row
-                    for row in cached
-                    if row.message_id == target_message.reply_to_message_id
-                    and (row.message_thread_id or 0) == (target_message.message_thread_id or 0)
-                ),
-                None,
-            )
-            reply_user_id = reply_row.user_id if reply_row else target_message.reply_to_user_id
-            reply = Message(
-                message_id=target_message.reply_to_message_id,
-                date=reply_row.created_at if reply_row and reply_row.created_at else created_at,
-                chat=chat,
-                from_user=(
-                    User(
-                        id=reply_user_id,
-                        is_bot=reply_row.is_bot if reply_row else reply_user_id == CONFIG.bot_id,
-                        first_name="",
-                    )
-                    if reply_user_id is not None
-                    else None
-                ),
-                text=reply_row.text if reply_row else None,
-                message_thread_id=target_message.message_thread_id,
-            )
+        reply = await _cached_reply_message(target_message, chat, created_at, services=services)
         message = Message(
             message_id=target_message.message_id,
             date=created_at,
@@ -495,6 +505,7 @@ async def _build_answer_history(
     return history
 
 
+@ai_error_boundary(AIErrorContext(operation="response", origin="automatic"))
 async def _answer_message(
     chat_tid: int,
     chat: ChatModel,
@@ -502,12 +513,8 @@ async def _answer_message(
     *,
     services: ApplicationServices,
 ) -> None:
-    evidence_enabled = (
-        await is_enabled("ai_memory_participation", chat_tid=chat_tid, redis=services.redis)
-        or await is_enabled("ai_memory_retrieval", chat_tid=chat_tid, redis=services.redis)
-        or await is_enabled("ai_memory_controls", chat_tid=chat_tid, redis=services.redis)
-    )
-    context_epoch = int(await services.redis.get(get_context_epoch_key(chat_tid)) or 0) if evidence_enabled else None
+    await repair_pending_memory_context(chat, redis=services.redis)
+    context_epoch = int(await services.redis.get(get_context_epoch_key(chat_tid)) or 0)
     async with AsyncExitStack() as cleanup:
         connection = ChatConnection(
             type=chat.type,
@@ -540,9 +547,22 @@ async def _answer_message(
             user_tid=None,
             services=services,
         )
-        history = await _build_answer_history(
-            chat_tid, target_message, services=services, context=context, model_plan=model_plan
-        )
+        try:
+            history = await _build_answer_history(
+                chat_tid, target_message, services=services, context=context, model_plan=model_plan
+            )
+        except AIRequestFailed as error:
+            await services.redis.set(
+                decision_failure_key(services.bot.id, chat_tid), "1", ex=DECISION_FAILURE_COOLDOWN_SECONDS
+            )
+            _log_proactive_info(
+                "Proactive AI history preparation failed; skipping response",
+                bot_id=services.bot.id,
+                chat_id=chat_tid,
+                error_type=type(error).__name__,
+                cooldown_seconds=DECISION_FAILURE_COOLDOWN_SECONDS,
+            )
+            return
         if isinstance(history, ModernContext):
             cleanup.push_async_callback(history.abort)
         previous_history = list(history.message_history)
@@ -605,25 +625,35 @@ async def _answer_message(
             message_id=target_message.message_id,
             output_length=len(doc.to_html()),
         )
-        if (
-            context_epoch is not None
-            and int(await services.redis.get(get_context_epoch_key(chat_tid)) or 0) != context_epoch
-        ):
+        await repair_pending_memory_context(chat, redis=services.redis)
+        if int(await services.redis.get(get_context_epoch_key(chat_tid)) or 0) != context_epoch:
             return
-        if await is_enabled("ai_memory_recheck_answers", chat_tid=chat_tid, redis=services.redis):
+        if await is_enabled("ai_memory_retrieval", chat_tid=chat_tid, redis=services.redis):
             latest = await get_cached_messages(chat_tid, limit=100, redis=services.redis)
             if any(
                 row.message_id > target_message.message_id and row.reply_to_message_id == target_message.message_id
                 for row in latest
             ):
                 return
-        sent_message = await send_ai_rich_message_to_chat(
-            chat_tid,
-            doc,
-            reply_to_message_id=target_message.message_id,
-            message_thread_id=target_message.message_thread_id,
-            bot=services.bot,
-        )
+        try:
+            sent_message = await send_ai_rich_message_to_chat(
+                chat_tid,
+                doc,
+                reply_to_message_id=target_message.message_id,
+                message_thread_id=target_message.message_thread_id,
+                bot=services.bot,
+            )
+        except TelegramBadRequest as error:
+            if error.message.removeprefix("Bad Request: ") not in (REPLIED_NOT_FOUND, REPLY_MESSAGE_INVALID):
+                raise
+            # Unsolicited answers need their reply context; never retry as a standalone message.
+            track_ai_proactive_event("answer_skipped", {**_METRIC_ATTRIBUTES, "reason": "target_missing"})
+            _log_proactive_info(
+                "Proactive AI answer skipped because target message is unavailable",
+                chat_id=chat_tid,
+                message_id=target_message.message_id,
+            )
+            return
 
         track_ai_proactive_event("answer_sent", _METRIC_ATTRIBUTES)
         _log_proactive_info(
@@ -714,6 +744,7 @@ async def _execute_actions(
             await _answer_message(chat_tid, chat, target_message, services=services)
 
 
+@ai_error_boundary(AIErrorContext(operation="response", origin="automatic"))
 async def maybe_run_proactive_reply(
     message: Message,
     chat: ChatModel,
@@ -783,6 +814,8 @@ async def maybe_run_proactive_reply(
                 error
             ):
                 raise
+            if not isinstance(error, AIRequestFailed):
+                capture_ai_error(error, AIErrorContext(operation="decision", origin="automatic"))
             await services.redis.set(failure_key, "1", ex=DECISION_FAILURE_COOLDOWN_SECONDS)
             _log_proactive_info(
                 "Proactive AI decision failed; skipping response",

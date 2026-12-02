@@ -20,6 +20,7 @@ from sophie_bot.utils.i18n import lazy_gettext as l_
 
 
 @flags.handler_help(description=l_("Reset the chat's AI context and AI memory."))
+@flags.ai_cache(exclude_user_command=True)
 class AIContextReset(SophieMessageHandler):
     @staticmethod
     def filters() -> tuple[CallbackType, ...]:
@@ -45,7 +46,7 @@ class AIContextReset(SophieMessageHandler):
         if self.connection.db_model:
             await AIMemoryModel.clear(self.connection.db_model.iid)
             if await AIEvidenceMemoryModel.find_one(AIEvidenceMemoryModel.chat.id == self.connection.db_model.iid):
-                await mutate_memory(self.connection.db_model, clear_memory)
+                await mutate_memory(self.connection.db_model, clear_memory, redis=self.services.redis)
 
         return await self.event.reply(
             _("🔄 AI context and AI memory were successfully reset. AI will now operate in a clean state.")

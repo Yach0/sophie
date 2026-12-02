@@ -2,10 +2,12 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from contextlib import AsyncExitStack
+from secrets import token_urlsafe
 from typing import Any
 
 from aiogram.exceptions import TelegramAPIError
 from aiogram.types import Message
+from aiogram.utils.keyboard import InlineKeyboardBuilder
 from pydantic_ai.models import Model
 from redis.exceptions import RedisError, WatchError
 from sentry_sdk.ai import set_conversation_id
@@ -15,13 +17,22 @@ from stfu_tg.doc import Element
 from sophie_bot.config import CONFIG
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_mode import AIMode
+from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.metrics import track_ai_conversation
 from sophie_bot.middlewares.connections import ChatConnection
+from sophie_bot.modules.ai.callbacks import AIMemoryEditCallback
 from sophie_bot.modules.ai.utils.ai_chat_models import get_chat_default_model_plan, resolve_chat_service_tier
-from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed, ai_request_failed_message
+from sophie_bot.modules.ai.utils.ai_errors import (
+    AIErrorContext,
+    AIRequestFailed,
+    ai_error_boundary,
+    ai_request_failed_message,
+    is_silent_ai_error,
+)
 from sophie_bot.modules.ai.utils.ai_mode import get_capabilities
 from sophie_bot.modules.ai.utils.ai_model_factory import registered_context_window_tokens
 from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, AIModelPlan, build_model_plan
+from sophie_bot.modules.ai.utils.ai_retry_status import ai_retry_status
 from sophie_bot.modules.ai.utils.ai_run import AIAgentResult
 from sophie_bot.modules.ai.utils.ai_send import editable_reply_markup, send_ai_rich_message
 from sophie_bot.modules.ai.utils.ai_tool import AITool
@@ -54,11 +65,19 @@ from sophie_bot.modules.ai.utils.chatbot_tool_history import (
     collect_tool_call_ids,
     remember_chatbot_tool_history,
 )
+from sophie_bot.modules.ai.utils.evidence_memory import repair_pending_memory_context
 from sophie_bot.modules.ai.utils.help_tip import (
     build_help_mode_keyboard,
     build_help_mode_tip,
     should_offer_help_mode,
 )
+from sophie_bot.modules.ai.utils.memory_edits import (
+    CONFIRM_MEMORY_EDIT_TTL,
+    MemoryEditPreview,
+    MemoryEditRequest,
+    memory_edit_key,
+)
+from sophie_bot.modules.ai.utils.memory_view import memory_edit_confirmation
 from sophie_bot.modules.ai.utils.mention_usernames import MentionPolicy
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.modules.ai.utils.old_context import OldContext
@@ -218,7 +237,12 @@ async def _send_chatbot_ai_failure_reply(
     message_streamer: ChatbotMessageStreamer | None,
     error: AIRequestFailed,
     **reply_kwargs: Any,
-) -> Message:
+) -> Message | None:
+    if is_silent_ai_error(error):
+        if message_streamer is not None:
+            await message_streamer.stop()
+            await message_streamer.delete_progress()
+        return None
     failure_message = ai_request_failed_message(error=error)
     if message_streamer and message_streamer.response_message is not None:
         await message_streamer.stop()
@@ -285,6 +309,44 @@ async def _cache_chatbot_reply(
         )
 
 
+async def _send_memory_edit_confirmation(
+    message: Message,
+    streamer: ChatbotMessageStreamer | None,
+    preview: MemoryEditPreview,
+    *,
+    chat: ChatModel,
+    services: ApplicationServices,
+    **kwargs: Any,
+) -> None:
+    proposal = preview.proposal
+    await repair_pending_memory_context(chat, redis=services.redis)
+    if int(await services.redis.get(get_context_epoch_key(chat.tid)) or 0) != proposal.epoch:
+        document = Doc(_("Memory changed while processing. Please ask again."))
+        if streamer:
+            await streamer.send_final(document, **kwargs)
+        else:
+            await send_ai_rich_message(message, document, reply_markup=kwargs.get("reply_markup"))
+        return
+
+    token = token_urlsafe(12)
+    await services.redis.set(
+        memory_edit_key(message.chat.id, token),
+        proposal.model_dump_json(),
+        ex=CONFIRM_MEMORY_EDIT_TTL,
+    )
+    builder = InlineKeyboardBuilder()
+    builder.button(text=_("Confirm memory change"), callback_data=AIMemoryEditCallback(token=token, action="confirm"))
+    builder.button(text=_("Cancel"), callback_data=AIMemoryEditCallback(token=token, action="cancel"))
+    buttons = builder.adjust(1).as_markup()
+    document = memory_edit_confirmation(preview)
+    kwargs["reply_markup"] = buttons
+    if streamer:
+        await streamer.send_final(document, **kwargs)
+    else:
+        await send_ai_rich_message(message, document, reply_markup=buttons)
+
+
+@ai_error_boundary(AIErrorContext(operation="response", origin="explicit"))
 async def ai_chatbot_reply(
     message: Message,
     connection: ChatConnection,
@@ -305,13 +367,12 @@ async def ai_chatbot_reply(
     if not connection.db_model:
         return None
 
-    evidence_enabled = get_capabilities(mode).memory and (
-        await is_enabled("ai_memory_retrieval", chat_tid=message.chat.id, redis=services.redis)
-        or await is_enabled("ai_memory_controls", chat_tid=message.chat.id, redis=services.redis)
-    )
-    context_epoch = (
-        int(await services.redis.get(get_context_epoch_key(message.chat.id)) or 0) if evidence_enabled else None
-    )
+    memory_capable = get_capabilities(mode).memory
+    await repair_pending_memory_context(connection.db_model, redis=services.redis)
+    evidence_enabled = await is_enabled(
+        "ai_memory_retrieval", chat_tid=message.chat.id, redis=services.redis
+    ) or await is_enabled("ai_memory_controls", chat_tid=message.chat.id, redis=services.redis)
+    context_epoch = int(await services.redis.get(get_context_epoch_key(message.chat.id)) or 0)
     async with track_ai_conversation(), AsyncExitStack() as cleanup:
         set_conversation_id(str(connection.db_model.iid))
         explicit_debug_mode = _is_explicit_debug_mode(message, user_text, debug_mode)
@@ -329,6 +390,7 @@ async def ai_chatbot_reply(
             strip_alien_html_tags=strip_alien_html_tags,
         )
         await cleanup.enter_async_context(chatbot_streaming_session(message_streamer))
+        cleanup.enter_context(ai_retry_status(message_streamer.update_retrying if message_streamer else None))
         context = SophieAIToolContext(
             connection=connection,
             chat_tid=connection.tid,
@@ -338,6 +400,11 @@ async def ai_chatbot_reply(
             topic_id=message.message_thread_id,
             reply_to_message_id=message.reply_to_message.message_id if message.reply_to_message else None,
             user_tid=message.from_user.id if message.from_user else None,
+            memory_edit=(
+                MemoryEditRequest.from_message(message, context_epoch)
+                if evidence_enabled and memory_capable and message.chat.id == connection.tid
+                else None
+            ),
             research_progress_callback=(message_streamer.update_research_progress if message_streamer else None),
             services=services,
         )
@@ -388,11 +455,32 @@ async def ai_chatbot_reply(
                 )
             )
         except AIRequestFailed as err:
+            if context.memory_edit and context.memory_edit.preview:
+                await _send_memory_edit_confirmation(
+                    message,
+                    message_streamer,
+                    context.memory_edit.preview,
+                    chat=connection.db_model,
+                    services=services,
+                    **kwargs,
+                )
+                return None
             if explicit_debug_mode:
                 await _send_chatbot_debug_document(
                     message, history, None, model_plan, context, service_tier=service_tier
                 )
             return await _send_chatbot_ai_failure_reply(message, message_streamer, err, **kwargs)
+
+        if context.memory_edit and context.memory_edit.preview:
+            await _send_memory_edit_confirmation(
+                message,
+                message_streamer,
+                context.memory_edit.preview,
+                chat=connection.db_model,
+                services=services,
+                **kwargs,
+            )
+            return None
 
         # Failover may have moved the reply off the model the streamer opened with, so the charge and
         # the header both follow the model that actually answered.
@@ -455,10 +543,8 @@ async def ai_chatbot_reply(
             if not kwargs.get("reply_markup"):
                 kwargs["reply_markup"] = build_help_mode_keyboard(message)
 
-        if (
-            context_epoch is not None
-            and int(await services.redis.get(get_context_epoch_key(message.chat.id)) or 0) != context_epoch
-        ):
+        await repair_pending_memory_context(connection.db_model, redis=services.redis)
+        if int(await services.redis.get(get_context_epoch_key(message.chat.id)) or 0) != context_epoch:
             changed = Doc(_("Memory changed while processing. Please ask again."))
             if message_streamer:
                 return await message_streamer.send_final(changed, **kwargs)

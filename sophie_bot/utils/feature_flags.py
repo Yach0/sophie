@@ -5,34 +5,26 @@ import hashlib
 import json
 from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
+from enum import StrEnum
 from typing import Any, Final, Literal, TypeAlias, TypedDict, cast, get_args
 
 from redis.asyncio import Redis
 from sentry_sdk import feature_flags as sentry_feature_flags
 
+from sophie_bot.config import CONFIG
 from sophie_bot.constants import AI_MODERATION_NOTICE_DELETE_DELAY_SECONDS
 from sophie_bot.db.models.feature_flag import FeatureFlagOverride, FeatureFlagOverrideSource
 
-# Public types
+
+class FeatureRole(StrEnum):
+    BETA = "beta"
+    STABLE = "stable"
+
+
 FeatureType: TypeAlias = Literal[  # noqa: UP040
-    "ai_memory_capture",
     "ai_memory_writer",
-    "ai_memory_writer_model",
-    "ai_memory_personal",
-    "ai_memory_group",
-    "ai_memory_updates",
-    "ai_memory_shared_decisions",
     "ai_memory_retrieval",
-    "ai_memory_branches",
-    "ai_memory_member_coverage",
-    "ai_memory_history",
-    "ai_memory_participation",
-    "ai_memory_recheck_answers",
     "ai_memory_controls",
-    "ai_memory_replace_legacy",
-    "ai_memory_request_limit",
-    "ai_memory_tool_calls_limit",
-    "ai_memory_retention_days",
     "ai_summary_model",
     "ai_filter_handler_model",
     "ai_filter_daily_chat_limit",
@@ -64,6 +56,12 @@ FeatureType: TypeAlias = Literal[  # noqa: UP040
     "ai_chatbot_history_max_age_minutes",
     "ai_chatbot_tool_history_max_chars",
     "ai_translations",
+    "antispam",
+    "antispam_ussr",
+    "antispam_cas",
+    "antispam_ofd",
+    "antispam_ofd_content_scan",
+    "antispam_notice_delete_after_seconds",
     "ai_moderation",
     "ai_moderation_reasons",
     "ai_moderation_provider",
@@ -112,6 +110,7 @@ FeatureType: TypeAlias = Literal[  # noqa: UP040
     "welcomecaptcha",
     "welcomecaptcha_autokick",
     "ai_translations_service_tier",
+    "ai_proactive_support",
     "ai_proactive_replies_model",
     "ai_proactive_replies_prompt",
     "ai_proactive_replies_service_tier",
@@ -237,24 +236,9 @@ def _feature(default: FeatureValue, value_kind: FeatureValueKind = _PLAIN_FEATUR
 
 
 _FEATURE_DEFINITIONS: Final[dict[FeatureType, FeatureDefinition]] = {
-    "ai_memory_capture": _feature(False),
     "ai_memory_writer": _feature(False),
-    "ai_memory_writer_model": _feature("gpt-6.1-terra", _AI_MODEL_FEATURE),
-    "ai_memory_personal": _feature(False),
-    "ai_memory_group": _feature(False),
-    "ai_memory_updates": _feature(False),
-    "ai_memory_shared_decisions": _feature(False),
     "ai_memory_retrieval": _feature(False),
-    "ai_memory_branches": _feature(False),
-    "ai_memory_member_coverage": _feature(False),
-    "ai_memory_history": _feature(False),
-    "ai_memory_participation": _feature(False),
-    "ai_memory_recheck_answers": _feature(False),
     "ai_memory_controls": _feature(False),
-    "ai_memory_replace_legacy": _feature(False),
-    "ai_memory_request_limit": _feature(8),
-    "ai_memory_tool_calls_limit": _feature(12),
-    "ai_memory_retention_days": _feature(30),
     "ai_summary_model": _feature("", _AI_MODEL_FEATURE),
     "ai_filter_handler_model": _feature("", _AI_MODEL_FEATURE),
     "ai_filter_daily_chat_limit": _feature(1000),
@@ -323,6 +307,12 @@ _FEATURE_DEFINITIONS: Final[dict[FeatureType, FeatureDefinition]] = {
     "ai_chatbot_history_max_age_minutes": _feature(30),
     "ai_chatbot_tool_history_max_chars": _feature(4000),
     "ai_translations": _feature(True),
+    "antispam": _feature(False),
+    "antispam_ussr": _feature(True),
+    "antispam_cas": _feature(True),
+    "antispam_ofd": _feature(True),
+    "antispam_ofd_content_scan": _feature(True),
+    "antispam_notice_delete_after_seconds": _feature(600),
     "ai_moderation": _feature(True),
     "ai_moderation_reasons": _feature(True),
     "ai_moderation_provider": _feature("mistral", _MODERATION_PROVIDER_FEATURE),
@@ -379,6 +369,7 @@ _FEATURE_DEFINITIONS: Final[dict[FeatureType, FeatureDefinition]] = {
     "welcomecaptcha": _feature(True),
     "welcomecaptcha_autokick": _feature(True),
     "ai_translations_service_tier": _feature("flex", _SERVICE_TIER_FEATURE),
+    "ai_proactive_support": _feature(False),
     "ai_proactive_replies_model": _feature("openai/gpt-5-nano", _AI_MODEL_FEATURE),
     "ai_proactive_replies_prompt": _feature(
         "Use balanced judgment about whether Sophie should join the conversation. "
@@ -429,6 +420,7 @@ _REDIS_KEY: Final[str] = "sophie:kill_switch"
 _REDIS_CHAT_KEY_PREFIX: Final[str] = "sophie:kill_switch_chat"
 _REDIS_ROLLOUT_KEY: Final[str] = "sophie:kill_switch_rollout"
 _ROLLOUT_FEATURE_PREFIX: Final[str] = "__rollout__:"
+_ROLE_CACHE_TTL: Final[int] = 60
 _TRUE_VALUE: Final[str] = "1"
 _FALSE_VALUE: Final[str] = "0"
 
@@ -439,6 +431,20 @@ def _chat_redis_key(chat_tid: int) -> str:
 
 def _rollout_storage_feature(feature: FeatureType) -> str:
     return f"{_ROLLOUT_FEATURE_PREFIX}{feature}"
+
+
+def _instance_role() -> FeatureRole | None:
+    if CONFIG.mode == "bot" and CONFIG.instance_name in FeatureRole:
+        return FeatureRole(CONFIG.instance_name)
+    return None
+
+
+def _role_storage_prefix(role: FeatureRole) -> str:
+    return f"__role__:{role}:"
+
+
+def _role_storage_feature(feature: FeatureType, role: FeatureRole) -> str:
+    return f"{_role_storage_prefix(role)}{feature}"
 
 
 def serialize_feature_value(value: FeatureValue) -> str:
@@ -572,7 +578,7 @@ def get_rollout_percentage(rollout: FeatureRollout, now: datetime | None = None)
     return int(percentage)
 
 
-def _chat_rollout_bucket(feature: FeatureType, chat_tid: int) -> int:
+def _chat_rollout_bucket(feature: str, chat_tid: int) -> int:
     digest = hashlib.sha256(f"{feature}:{chat_tid}".encode()).digest()
     return int.from_bytes(digest[:8], byteorder="big") % 100
 
@@ -611,6 +617,48 @@ async def _get_override(feature: FeatureType, *, redis: Redis) -> FeatureValue |
 async def _set_override(feature: FeatureType, value: FeatureValue, *, redis: Redis) -> None:
     await FeatureFlagOverride.set_override(feature, value)
     await redis.hset(_REDIS_KEY, feature, serialize_feature_value(value))
+
+
+async def get_global_value(feature: FeatureType, *, redis: Redis) -> FeatureValue:
+    override = await _get_override(feature, redis=redis)
+    return _DEFAULT_STATES[feature] if override is None else override
+
+
+async def get_role_override(feature: FeatureType, role: FeatureRole, *, redis: Redis) -> FeatureValue | None:
+    storage_feature = _role_storage_feature(feature, role)
+    cache_key = f"{_REDIS_KEY}:{storage_feature}"
+    cached = await redis.get(cache_key)
+    if cached is not None:
+        return _coerce_db_value(json.loads(cached))
+
+    override = await FeatureFlagOverride.get_override(storage_feature)
+    value = _coerce_db_value(override.value) if override is not None else None
+    # Cache misses too, so flags with no role override do not query MongoDB on every read.
+    await redis.set(cache_key, json.dumps(value), ex=_ROLE_CACHE_TTL, nx=True)
+    return value
+
+
+async def set_role_override(feature: FeatureType, role: FeatureRole, value: FeatureValue, *, redis: Redis) -> None:
+    storage_feature = _role_storage_feature(feature, role)
+    await FeatureFlagOverride.set_override(storage_feature, value)
+    await redis.set(f"{_REDIS_KEY}:{storage_feature}", json.dumps(value), ex=_ROLE_CACHE_TTL)
+
+
+async def delete_role_override(feature: FeatureType, role: FeatureRole, *, redis: Redis) -> None:
+    storage_feature = _role_storage_feature(feature, role)
+    await FeatureFlagOverride.delete_override(storage_feature)
+    await redis.set(f"{_REDIS_KEY}:{storage_feature}", "null", ex=_ROLE_CACHE_TTL)
+
+
+async def list_role_overrides(role: FeatureRole) -> dict[FeatureType, FeatureValue]:
+    prefix = _role_storage_prefix(role)
+    overrides: dict[FeatureType, FeatureValue] = {}
+    async for override in FeatureFlagOverride.find({"feature": {"$regex": f"^{prefix}"}, "chat_tid": None}):
+        feature = override.feature.removeprefix(prefix)
+        value = _coerce_db_value(override.value)
+        if feature in FEATURE_FLAGS and value is not None:
+            overrides[cast(FeatureType, feature)] = value
+    return overrides
 
 
 async def get_all_overrides(*, redis: Redis) -> dict[FeatureType, FeatureValue]:
@@ -832,6 +880,7 @@ async def list_chat_override_details(chat_tid: int | None = None) -> list[ChatFe
 async def get_value(feature: FeatureType, chat_tid: int | None = None, *, redis: Redis) -> FeatureValue:
     """Return the effective feature value.
 
+    Chat overrides take precedence over the instance role, then global overrides.
     If a chat qualifies for an active rollout, the rollout value is persisted
     as a rollout-sourced chat override on first access. This freezes rollout
     membership for that chat until the per-chat override is explicitly deleted.
@@ -840,6 +889,11 @@ async def get_value(feature: FeatureType, chat_tid: int | None = None, *, redis:
         chat_override = await get_chat_override(feature, chat_tid, redis=redis)
         if chat_override is not None:
             return chat_override
+    role = _instance_role()
+    if role is not None:
+        role_override = await get_role_override(feature, role, redis=redis)
+        if role_override is not None:
+            return role_override
     override = await _get_override(feature, redis=redis)
     if override is not None:
         return override
@@ -876,7 +930,10 @@ async def get_service_tier(feature: FeatureType, chat_tid: int | None = None, *,
     return value
 
 
-async def list_all(*, redis: Redis) -> dict[FeatureType, FeatureValue]:
+async def list_all(*, redis: Redis, include_role: bool = True) -> dict[FeatureType, FeatureValue]:
     merged = _DEFAULT_STATES.copy()
     merged.update(await get_all_overrides(redis=redis))
+    role = _instance_role() if include_role else None
+    if role is not None:
+        merged.update(await list_role_overrides(role))
     return merged

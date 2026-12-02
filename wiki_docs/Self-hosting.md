@@ -44,17 +44,18 @@ Copy `data/config.example.env` to `data/config.env` and fill in the required val
 ### AI telemetry with Sentry
 
 Set `SENTRY_URL` to a Sentry DSN to enable error reporting and performance traces. With
-a DSN, Sophie traces every transaction by default (`SENTRY_TRACES_SAMPLE_RATE=1.0`);
+a DSN, Sophie traces every Telegram update by default (`SENTRY_TRACES_SAMPLE_RATE=1.0`);
 lower this rate to reduce volume, or set it to `0` to disable traces while keeping
-error reporting. Sampling is at the parent transaction level, so the same rate also
-applies to non-AI requests. The Pydantic AI integration records agent/model/tool spans,
+error reporting. Sampling is at the root span level and
+applies to both AI and non-AI updates. The Pydantic AI integration records agent/model/tool spans,
 token usage, prompts, replies, and tool inputs/outputs in captured traces. These can
 contain personal data and produce high Sentry volume; set an appropriate retention policy.
 For Ansible deployments, set `SENTRY_TRACES_SAMPLE_RATE` in the operator environment to
 override the default in all bot, scheduler, and REST processes.
 
-Sophie also adds spans for its own AI caches and state transitions. AI request metrics
-still use the existing `METRICS_ENABLE` and `SENTRY_ENABLE_METRICS` settings.
+Sophie uses Sentry SDK 3 streamed spans, including spans for its own AI caches and state
+transitions. Check existing dashboards for legacy transaction or integration span filters
+when upgrading. AI request metrics still use the existing `METRICS_ENABLE` and `SENTRY_ENABLE_METRICS` settings.
 
 
 ### 2. Run the Playbook
@@ -103,27 +104,97 @@ Telegram accepts at most five ephemeral messages per user.
 
 ## USSR spam classifier
 
-The runtime image bundles a checksum-verified text model from a pinned USSR revision.
-Classification runs locally without network access and loads the model once per process.
-For source checkouts, run `make spam_model` before starting the bot. This downloads the
-artifact to `sophie_bot/spam_model_data/`; it is independent of the working directory.
-Rebuild the runtime image to deploy changes to the pinned model.
+The runtime image bundles the pinned USSR precision classifier and its encoder
+files. The build verifies each download against its SHA-256. For source checkouts,
+run `make spam_model` to prepare `sophie_bot/spam_model_data/`. Set `SSL_CERT_FILE`
+for the build if you use a custom CA bundle.
 
-For CPU inference, the stable and beta deployment templates set
-`OMP_NUM_THREADS=1` before the bot starts. This limits the OpenMP threads used
-for inference. Set it in the bot process environment if you deploy without
-these templates.
+Scoring runs locally on CPU and includes embedded Telegram link destinations.
+Sophie records spam matches from group message text and captions. Administrators
+and group-whitelisted users are exempt.
 
-USSR currently ships a binary spam classifier. Sophie records its spam probability;
-NSFW probability is zero because this artifact has no NSFW output. This integration
-collects matches for group message text and captions; it does not delete messages or
-run image classification. Administrators and group-whitelisted users are exempt.
-Link-aware artifacts also receive embedded link destinations from Telegram message
-and caption entities. Classification treats URLs as text and runs locally.
+## Anti-spam
 
-The artifact was trained with scikit-learn 1.8; the current dependency uses 1.9 and
-emits a version warning when loading it. The build and CI smoke checks exercise
-prediction with the installed version so an incompatible artifact fails before deployment.
+Enable the `antispam` feature flag for the groups you want to protect. Anti-spam
+defaults to `normal` mode with third-party sources enabled. Group admins can
+manage settings with:
+
+- `/antispam` to view the current mode and active services (built-in USSR model,
+  CAS, and configured OFD servers).
+- `/antispam <off|normal|strict>` to set the protection mode:
+  - `off` disables anti-spam in the chat.
+  - `normal` mutes flagged users and posts a notice with **Unmute** and **Ban**
+    buttons.
+  - `strict` bans flagged users (and declines + bans flagged join requests) and
+    posts a notice with an **Unban** button.
+- `/antispam_3party on|off` to toggle third-party sources while keeping the
+  built-in USSR classifier active.
+- `/antispam_trust <3d|30d|off>` to exempt long-standing chat members from
+  anti-spam checks after the given membership age (default: `30d`).
+- `/info` to check third-party anti-spam lookup verdicts alongside user details.
+
+Tapping **Unmute** or **Unban** reverses the restriction, records the user in
+`antispam_exclusions` (including the original message text when triggered by
+USSR for post-training), and preserves the user's message. Otherwise, both
+Sophie's notice and the flagged user message are tracked in `antispam_incidents`
+and deleted by the scheduler after about 10 minutes
+(`antispam_notice_delete_after_seconds`). Tapping **Ban** on a `normal`-mode
+notice bans the user, removes the flagged message immediately, and saves the
+message text and timestamps to `antispam_confirmed_spam` for post-training.
+
+- Set `ANTISPAM_CAS_API_KEY` to the Combot API key for online lookup and
+  enrichment. Combot has retired its public CSV export, so
+  `ANTISPAM_CAS_EXPORT_URL` defaults to unset (API-only). Optionally set
+  `ANTISPAM_CAS_EXPORT_URL` to a trusted, compatible CSV mirror with the
+  Telegram user ID in the first column; the scheduler refreshes that mirror
+  every six hours. [CAS API documentation](https://cas.chat/api.html)
+- Set `ANTISPAM_OFD_URL` (and optionally `ANTISPAM_OFD_API_KEY`,
+  `ANTISPAM_OFD_NAME`, `ANTISPAM_OFD_WEB_URL`, and `ANTISPAM_OFD_ENTITY_HOST`,
+  default `telegram.org`) to connect a single Open Federated Database server
+  using plain CI/environment variables.
+- For multiple OFD servers, set `ANTISPAM_OFD_SERVERS` to a JSON array of
+  server objects (`id`, `name`, `url`, plus optional `access_token`, `web_url`,
+  and `entity_host`). Keep each `id` stable because logs reference `ofd:<id>`.
+
+This configuration uses the CAS API and one OFD server (and matches the Ansible
+deployment templates in `deploy/templates/`):
+
+```ini
+ANTISPAM_CAS_API_KEY=your-cas-api-key
+ANTISPAM_OFD_URL=https://ofd.example.org
+ANTISPAM_OFD_API_KEY=your-ofd-token
+ANTISPAM_OFD_NAME=Open Federation
+```
+
+When third-party sources are enabled, user lookup sends a Telegram user ID to
+the selected service when it needs a remote verdict, and OFD content scanning
+sends eligible message text or captions and the author's ID to that server
+(capped to the first five observed messages per member by default, and gated by
+the `antispam_ofd_content_scan` feature flag). The built-in USSR classifier runs
+locally with no external network requests. Review providers' terms and privacy
+practices before enabling third-party sources.
+
+## Role-specific feature flags
+
+Use `/op_ff ^role=beta <feature> <value>` to set an override on beta bot
+instances. Use `^role=stable` for stable bot instances. Sophie matches the role
+against the bot's `INSTANCE_NAME`. The deployment templates already set these names.
+
+- `/op_ff ^role=beta` lists beta overrides.
+- `/op_ff ^role=beta <feature>` shows the beta override for one flag.
+- `/op_ff ^role=beta <feature> unset` removes that override.
+
+The operator REST API exposes the same overrides under `/op/feature-flags`.
+Use `GET /op/feature-flags/role-overrides` to list both roles, or add
+`?role=beta` or `?role=stable` to filter the list. Use
+`GET`, `PUT`, or `DELETE /op/feature-flags/{feature}/role/{role}` to read,
+set, or remove one override. Send `{"value": true}` to set a boolean flag.
+These endpoints require an operator bearer token.
+
+Sophie checks per-chat overrides first, then the instance role, then the global
+override, then the percentage rollout and built-in default. Per-chat overrides
+include entries already saved by percentage rollouts. To enable a boolean flag
+only on beta, keep its global value off and set its beta override to `true`.
 
 ## AI models and providers
 
@@ -135,7 +206,10 @@ adding a model or rotating a key never needs a redeploy.
 
 The `seed_ai_catalog` migration creates catalog models and the `openrouter` provider; the
 `seed_vendor_sdk_provider_keys` migration creates `mistral` and `openai` providers for
-moderation and transcription. All three start without keys. Configure credentials in the
+moderation and transcription. `seed_native_ai_services` adds native model entries and missing
+vendor providers without overwriting existing rows. It keeps Mistral transcription selected and
+uses the legacy global moderation-provider choice (Mistral by default) to seed moderation roles.
+Provider keys start empty. Configure credentials in the
 database before enabling AI, using `/op_ai_provider <name> ^key=<your-key>` in a private chat
 with the bot or updating the provider through the operator API.
 
@@ -152,16 +226,67 @@ No AI provider credentials are read from environment variables.
 | `/op_ai_models` | List models and what each one is used for. |
 | `/op_ai_model <name> ^provider= ^api_name= ^role= ^unrole= ^reasoning= ^context_window_tokens= ^enabled=` | Create or update a model. |
 
-`kind` is `openrouter`, `openai_compatible`, or `moderation` (a key for a vendor SDK rather than a
-chat-completions endpoint — do not point models at one). A role is `<mode>:<purpose>` — for example
-`^role=support:chatbot` — or just `<purpose>` for the purposes that are not per-chat (`summary`,
-`moderation_reason`). Purposes are `chatbot`, `translation`, `filters`, `summary` and
-`moderation_reason`, `sophie_inspect`; modes are `entertainment`, `moderation`, `support`, `sophie_pm` and
-`sophie_help`.
+`kind` is `openrouter`, `openai_compatible`, or `moderation`. The last kind holds credentials
+for native Mistral/OpenAI SDK services, including both transcription and moderation.
+Chat models use the first two kinds. A role is `<mode>:<purpose>`, for example
+`^role=support:chatbot`. The operator model matrix lists the purposes available in each mode.
+Resolution is exact; an unconfigured cell fails instead of silently choosing another mode.
+Changes invalidate the process catalog caches without a restart.
 
-A mode with no model for a purpose falls back to the `support` tier, so you only need to define the
-roles you want to differ. Changes take effect on every process within a few seconds without a
-restart.
+### Native transcription and moderation selection
+
+Native services use catalog roles and vendor SDK endpoints. They do not use chat prompts or
+Pydantic AI agents. The seed entries are:
+
+| Catalog model | Provider | Initially assigned roles |
+| --- | --- | --- |
+| `mistral/voxtral-mini-latest` | `mistral` | `support:transcription` |
+| `openai/gpt-transcribe` | `openai` | None |
+| `mistral/mistral-moderation-latest` | `mistral` | All three moderation roles, preferred by default |
+| `openai/omni-moderation-latest` | `openai` | All three moderation roles, preferred if the legacy global choice was OpenAI |
+
+`support:transcription` is the shared selection for voice, audio, video and video notes in every
+mode, including private chats. Moderation uses its chat's mode: `support:moderation`,
+`moderation:moderation`, or `entertainment:moderation` when explicitly enabled there.
+Select an endpoint through the existing model matrix, operator API or
+commands. For example, prefer OpenAI for transcription and support-mode moderation:
+
+```
+/op_ai_provider openai ^key=<your-key>
+/op_ai_model openai/gpt-transcribe ^role=support:transcription ^priority=-1
+/op_ai_model openai/omni-moderation-latest ^role=support:moderation ^priority=-1
+```
+
+Configure keys in a private chat. To switch moderation mode too, assign
+`^role=moderation:moderation`; for entertainment mode, assign `^role=entertainment:moderation`.
+Lower priority numbers win, with catalog model name breaking ties.
+Native services use only the first selected model and keep their existing SDK/error behavior;
+they do not use chat-model fallback chains or switch classifier taxonomies after a failure.
+`api_name` is sent upstream. Chat service tiers, reasoning settings and extra model parameters
+are not forwarded to these endpoints. Native entries do not require chat context capacities.
+
+The legacy global `ai_moderation_provider` choice is used only when seeding matrix priorities.
+Existing per-chat and rollout provider overrides remain compatibility pins: a pinned chat uses
+the first candidate belonging to that provider in its mode's moderation cell. Both seeded
+classifiers carry these roles, with the alternate at priority 10. Clear a chat's legacy override
+to let matrix priority select its provider. A pin with no matching enabled candidate fails
+instead of silently changing that chat's policy. Moderation enablement, chat detection levels,
+threshold overrides and level multipliers remain unchanged.
+The migration never enables moderation. Rollback removes only unchanged seed-created rows and
+keeps operator edits and configured keys. Stop catalog consumers and writers for this migration
+or rollback, then restart them. Startup loads the catalog after migrations commit; this seed
+does not invalidate Redis snapshots from inside the Mongo transaction.
+
+Voice/audio download limits, the 600-second voice/audio duration limit, video extraction and
+media budgets still apply before transcription. Both adapters return the native transcript,
+removing one trailing newline. Provider failures retain the selected upstream model and request
+origin in the existing AI error reporting. Native services retain their existing accounting;
+this change does not synthesize chat-token usage or prices.
+
+API references: [OpenAI file transcription](https://developers.openai.com/api/reference/resources/audio/subresources/transcriptions/methods/create/),
+[Mistral file transcription](https://docs.mistral.ai/api/endpoint/audio/transcriptions),
+[OpenAI moderation](https://developers.openai.com/api/docs/guides/moderation), and
+[Mistral classifiers](https://docs.mistral.ai/api/endpoint/classifiers).
 
 `context_window_tokens` is the model's authoritative positive integer context capacity.
 The `add_ai_model_context_sizes` migration fetches the public OpenRouter models API once,
@@ -377,28 +502,10 @@ previously decorated cache entries remain.
 
 ## AI moderation
 
-The AI moderator classifies messages against nine categories and deletes anything that crosses a
-threshold. It does **not** go through the AI catalog above — it calls a dedicated moderation
-classifier, chosen with the `ai_moderation_provider` feature flag:
-
-| Value | Model | Catalog provider holding the key |
-| --- | --- | --- |
-| `mistral` (default) | `mistral-moderation-latest` | `mistral` |
-| `openai` | `omni-moderation-latest` | `openai` |
-
-Switching backend is two steps: put the key in the catalog, then flip the flag. Neither needs a
-restart — the client is rebuilt as soon as the catalog version changes.
-
-```
-/op_ai_provider openai ^key=sk-...
-/op_ff ai_moderation_provider openai
-```
-
-> **Warning:** the `openrouter` provider's key cannot serve the OpenAI backend. OpenRouter proxies
-> chat completions, not `/moderations`, so selecting `openai` without a real OpenAI key makes every
-> moderation request fail — which silently leaves messages unmoderated. Check `/op_ai_providers`
-> shows a key against `openai`.
-> {.is-warning}
+The AI moderator uses the native classifier selected in the model matrix above. The `mistral`
+and `openai` catalog providers hold the respective vendor keys; an OpenRouter key cannot serve
+these native endpoints. Moderation enablement still depends on the existing chat mode, feature
+flag and chat settings.
 
 The two providers report different categories, and Sophie normalises them onto its own nine.
 `health`, `financial`, `law` and `pii` have no OpenAI equivalent and never trigger on that backend.
@@ -424,7 +531,6 @@ Off skips the category entirely rather than scaling it to zero.
 Every threshold is a feature flag, so it can be changed per chat with no redeploy:
 
 ```
-/op_ff ai_moderation_provider openai
 /op_ff ai_moderation_threshold_openai_sexual_minors 0.1
 /op_ff ai_moderation_threshold_mistral_sexual unset
 ```
@@ -509,6 +615,8 @@ Sophie implements a unique proxying system where the Stable instance can redirec
 - `PROXY_BETA_INSTANCE_URL`: URL of the beta instance.
 
 When enabled, the bot can route requests between instances based on configuration, allowing for "canary" style deployments or easy beta testing for specific users/chats.
+Button clicks on group messages follow the group's beta or stable assignment. Callbacks from inline messages that provide no chat follow the user's assignment.
+For an HTTPS beta endpoint, install its issuing CA in the stable instance's system trust store.
 
 ## Environment Variables Reference
 
@@ -518,6 +626,7 @@ When enabled, the bot can route requests between instances based on configuratio
 | `MONGO_DB` | MongoDB Database Name |
 | `REDIS_DB_FSM` | Redis Database index for FSM |
 | `OWNER_ID` | Telegram User ID of the bot owner |
+| `GITLAB_PROJECT_ID` | Numeric project ID or current URL-encoded project path for `/op_task`. GitLab redirects are rejected to protect the API token. |
 | `ENVIRONMENT` | Name of the environment (e.g., `production-stable`) |
 | `MODE` | Set to `scheduler` for the scheduler service |
 

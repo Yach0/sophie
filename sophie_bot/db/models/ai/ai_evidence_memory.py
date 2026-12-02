@@ -49,6 +49,7 @@ class MemoryFact(BaseModel):
     recorded_at: datetime
     occurred_at: datetime
     previous_id: str | None = None
+    editor_tid: int | None = None
 
     @field_validator("recorded_at", "occurred_at")
     @classmethod
@@ -56,11 +57,19 @@ class MemoryFact(BaseModel):
         return value.replace(tzinfo=UTC) if value.tzinfo is None else value.astimezone(UTC)
 
 
-class MemoryState(BaseModel):
-    sources: list[MemorySource] = Field(default_factory=list)
+class StoredMemoryState(BaseModel):
     facts: list[MemoryFact] = Field(default_factory=list)
     excluded_users: list[int] = Field(default_factory=list)
     generation: str = Field(default_factory=lambda: uuid4().hex)
+    processed_ids: list[int] = Field(default_factory=list)
+    writer_attempts: dict[str, int] = Field(default_factory=dict)
+    pending_context_reset: bool = False
+
+
+class MemoryState(StoredMemoryState):
+    """Working view: original messages are hydrated from Redis, never stored in MongoDB."""
+
+    sources: list[MemorySource] = Field(default_factory=list)
 
 
 class MemoryAction(BaseModel):
@@ -79,14 +88,23 @@ class MemoryAction(BaseModel):
 
 
 class MemoryActions(BaseModel):
-    actions: list[MemoryAction] = Field(default_factory=list, max_length=40)
+    actions: list[MemoryAction] = Field(default_factory=list, max_length=60)
 
 
 class AIEvidenceMemoryModel(Document):
     chat: Link[ChatModel]
-    state: MemoryState = Field(default_factory=MemoryState)
+    state: StoredMemoryState = Field(default_factory=StoredMemoryState)
 
     class Settings:
         name = "ai_evidence_memory"
         use_revision = True
         indexes: ClassVar[list[IndexModel]] = [IndexModel([("chat.$id", 1)], unique=True)]
+
+
+class AIMemoryRetentionPolicy(Document):
+    chat_tid: int
+    days: int = Field(ge=1, le=365)
+
+    class Settings:
+        name = "ai_memory_retention_policy"
+        indexes: ClassVar[list[IndexModel]] = [IndexModel("chat_tid", unique=True)]

@@ -25,7 +25,7 @@ from sophie_bot.utils.logger import log
 
 async def expire_warns(chat: ChatModel, *, redis: Redis) -> None:
     """Lazily remove dated warnings; legacy records without a BSON date stay active."""
-    settings = await WarnSettingsModel._find_by_chat_iid(chat.iid)
+    settings = await WarnSettingsModel.find_by_chat_iid(chat.iid)
     if settings is None or settings.expiration_seconds is None:
         return
     if not await is_enabled("warn_expiration", chat_tid=chat.tid, redis=redis):

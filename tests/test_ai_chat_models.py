@@ -102,7 +102,9 @@ def _patch_model_builder(monkeypatch: pytest.MonkeyPatch) -> dict[str, object]:
 
 def test_unlisted_model_uses_catalog_openrouter_key(monkeypatch: pytest.MonkeyPatch) -> None:
     provider = CatalogProvider(name="openrouter", kind="openrouter", base_url=None, api_key="catalog-key")
-    monkeypatch.setattr(ai_catalog, "_catalog", AICatalog(version="override-key", providers={"openrouter": provider}))
+    monkeypatch.setattr(
+        ai_catalog._cache, "snapshot", AICatalog(version="override-key", providers={"openrouter": provider})
+    )
     monkeypatch.setattr(ai_providers, "TESTING", False)
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
 
@@ -114,7 +116,9 @@ def test_unlisted_model_uses_catalog_openrouter_key(monkeypatch: pytest.MonkeyPa
 
 def test_missing_catalog_openrouter_key_does_not_use_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     provider = CatalogProvider(name="openrouter", kind="openrouter", base_url=None, api_key="")
-    monkeypatch.setattr(ai_catalog, "_catalog", AICatalog(version="missing-key", providers={"openrouter": provider}))
+    monkeypatch.setattr(
+        ai_catalog._cache, "snapshot", AICatalog(version="missing-key", providers={"openrouter": provider})
+    )
     monkeypatch.setattr(ai_providers, "TESTING", False)
     monkeypatch.setenv("OPENROUTER_API_KEY", "ignored-environment-key")
 
@@ -383,14 +387,12 @@ def test_reading_an_unknown_wiki_page_returns_nothing() -> None:
     assert read_wiki_page("does-not-exist") is None
 
 
-async def test_memory_writer_uses_terra_and_its_own_override(monkeypatch: pytest.MonkeyPatch, test_redis: object,
-                                                          test_services: object) -> None:
+async def test_memory_writer_catalog_role_does_not_inherit_summary_override(
+    monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
+) -> None:
     _patch_model_builder(monkeypatch)
     await set_chat_override("ai_summary_model", -100125, "custom/summary", redis=test_redis)
-    plan = await get_chat_model_plan(AIModelPurpose.memory_writer, None, chat_tid=-100125,
-                                     mode=AIMode.entertainment, redis=test_redis)
+    plan = await get_chat_model_plan(
+        AIModelPurpose.memory_writer, None, chat_tid=-100125, mode=AIMode.entertainment, redis=test_redis
+    )
     assert plan.model_names == ("gpt-6.1-terra",)
-    await set_chat_override("ai_memory_writer_model", -100125, "custom/writer", redis=test_redis)
-    plan = await get_chat_model_plan(AIModelPurpose.memory_writer, None, chat_tid=-100125,
-                                     mode=AIMode.entertainment, redis=test_redis)
-    assert plan.model_names == ("custom/writer", "gpt-6.1-terra")

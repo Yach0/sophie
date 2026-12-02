@@ -282,7 +282,7 @@ async def test_projection_uses_normalized_run_boundary(
         assert wire.count(expected) == 1
     for removed in ("old question", "old context", "old answer", "orphan result", "current prompt"):
         assert removed not in wire
-    tool_index = next(index for index, message in enumerate(payloads[0]["messages"]) if message["role"] == "tool")
+    (tool_index,) = [index for index, message in enumerate(payloads[0]["messages"]) if message["role"] == "tool"]
     assert payloads[0]["messages"][tool_index - 1]["tool_calls"][0]["id"] == "historical-call"
 
 
