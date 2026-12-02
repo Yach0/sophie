@@ -31,10 +31,10 @@ _SUFFIX = "\n\nThe process has two steps."
     [
         (False, 1, False, True),
         (True, 1, False, False),
-        (True, 2, False, True),
+        (True, 5, False, True),
         (True, 1, True, False),
         (True, 1, True, True),
-        (True, 2, True, True),
+        (True, 5, True, True),
     ],
 )
 async def test_chatbot_mermaid_delivery(
@@ -47,16 +47,16 @@ async def test_chatbot_mermaid_delivery(
     await set_feature(test_client, "ai_moderation", False, chat_tid=group.id)
     if enabled:
         await set_feature(test_client, "ai_chatbot_mermaid_attachments", True, chat_tid=group.id)
-    fences = f"{_FENCE}\n\n{_SEQUENCE}" if diagram_count == 2 else _FENCE
+    fences = "\n\n".join([_FENCE, *([_SEQUENCE] * (diagram_count - 1))])
 
     async def stream(_messages: list[ModelMessage], info: AgentInfo) -> AsyncIterator[str]:
-        assert ("Sophie renders up to two blocks" in (info.instructions or "")) is enabled
+        assert ("Sophie renders up to 5 Mermaid blocks" in (info.instructions or "")) is enabled
         yield _PREFIX
         yield fences
         yield f"\n\n{_EXPLANATION}{_SUFFIX}"
 
     def respond(_messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
-        assert ("Sophie renders up to two blocks" in (info.instructions or "")) is enabled
+        assert ("Sophie renders up to 5 Mermaid blocks" in (info.instructions or "")) is enabled
         return ModelResponse(parts=[TextPart(f"{_PREFIX}{fences}\n\n{_EXPLANATION}{_SUFFIX}")])
 
     photos: list[SendPhoto] = []
@@ -145,14 +145,13 @@ async def test_chatbot_mermaid_delivery(
     else:
         assert len(albums) == 1 and not photos
         delivery = albums[0]
-        assert len(delivery.media) == 2
-        flowchart, sequence = delivery.media
-        assert isinstance(flowchart, InputMediaPhoto) and isinstance(sequence, InputMediaPhoto)
-        assert flowchart.caption is None and sequence.caption is None
-        photo = flowchart.media
-        assert isinstance(sequence.media, BufferedInputFile)
-        with Image.open(BytesIO(sequence.media.data)) as rendered:
-            assert rendered.format == "PNG"
+        assert len(delivery.media) == diagram_count
+        for item in delivery.media:
+            assert isinstance(item, InputMediaPhoto) and item.caption is None
+            assert isinstance(item.media, BufferedInputFile)
+            with Image.open(BytesIO(item.media.data)) as rendered:
+                assert rendered.format == "PNG"
+        photo = delivery.media[0].media
     assert final.response is not None
     assert delivery.reply_parameters is not None
     assert delivery.reply_parameters.message_id == final.response.message_id

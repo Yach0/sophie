@@ -15,7 +15,7 @@ from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.logger import log
 
 _MARKDOWN = MarkdownIt("commonmark", {"html": False})
-_MAX_DIAGRAMS = 2
+MAX_MERMAID_DIAGRAMS = 5
 _MAX_SOURCE_BYTES = 3600
 _RENDER_TIMEOUT_SECONDS = 5
 _RENDER_SLOTS = asyncio.Semaphore(2)
@@ -97,7 +97,7 @@ async def prepare_mermaid_attachments(text: str) -> tuple[str, tuple[MermaidAtta
             parts.extend(lines[cursor:start])
             parts.append("")
             cursor = end
-        if attempts >= _MAX_DIAGRAMS:
+        if attempts >= MAX_MERMAID_DIAGRAMS:
             break
 
     if not diagrams:
