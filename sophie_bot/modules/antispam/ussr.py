@@ -14,9 +14,7 @@ from sophie_bot.modules.antispam.provider import (
 )
 from sophie_bot.utils.feature_flags import FeatureType
 from sophie_bot.utils.logger import log
-from sophie_bot.utils.spam_classifier import predict_message
-
-SPAM_THRESHOLD = 0.5
+from sophie_bot.utils.spam_classifier import match_spam
 
 
 class UssrProvider:
@@ -36,39 +34,38 @@ class UssrProvider:
         self, text: str, user_tid: int, *, chat_tid: int, links: tuple[str, ...] = ()
     ) -> ProtectionVerdict:
         try:
-            result = await asyncio.to_thread(predict_message, text, links)
+            spam_probability = await asyncio.to_thread(match_spam, text, links)
         except (OSError, ValueError) as error:
             log.debug("USSR classifier unavailable", error=str(error))
             raise ProtectionUnavailable from None
 
-        spam_probability = result["spam_probability"]
-        nsfw_probability = result["nsfw_probability"]
-        matched = spam_probability > SPAM_THRESHOLD or nsfw_probability > SPAM_THRESHOLD
-        if matched:
-            log.info(
-                "Spam detection match",
+        if spam_probability is None:
+            return ProtectionVerdict(self.source_id, False)
+
+        log.info(
+            "Spam detection match",
+            text=text,
+            spam_probability=spam_probability,
+            nsfw_probability=0.0,
+        )
+        try:
+            await SpamMatchModel(
                 text=text,
                 spam_probability=spam_probability,
-                nsfw_probability=nsfw_probability,
-            )
-            try:
-                await SpamMatchModel(
-                    text=text,
-                    spam_probability=spam_probability,
-                    nsfw_probability=nsfw_probability,
-                    chat_tid=chat_tid,
-                ).insert()
-            except PyMongoError as error:
-                log.warning("Could not persist USSR spam match", error=str(error))
+                nsfw_probability=0.0,
+                chat_tid=chat_tid,
+            ).insert()
+        except PyMongoError as error:
+            log.warning("Could not persist USSR spam match", error=str(error))
 
         return ProtectionVerdict(
             self.source_id,
-            matched,
-            (ThreatCategory.SPAM,) if matched else (),
-            risk_score=max(spam_probability, nsfw_probability),
+            True,
+            (ThreatCategory.SPAM,),
+            risk_score=spam_probability,
             raw_metadata={
                 "spam_probability": spam_probability,
-                "nsfw_probability": nsfw_probability,
+                "nsfw_probability": 0.0,
             },
         )
 

@@ -8,16 +8,16 @@ from sophie_bot.modules.antispam import ussr
 from sophie_bot.modules.antispam.provider import ProtectionUnavailable, ThreatCategory
 
 
-@pytest.mark.parametrize("probability,expected_match", [(0.9, True), (0.2, False)])
+@pytest.mark.parametrize("probability,expected_match", [(0.9, True), (None, False)])
 async def test_ussr_provider_persists_matches_and_returns_verdict(
     monkeypatch: pytest.MonkeyPatch,
-    probability: float,
+    probability: float | None,
     expected_match: bool,
 ) -> None:
-    predictor = MagicMock(return_value={"spam_probability": probability, "nsfw_probability": 0.0})
+    predictor = MagicMock(return_value=probability)
     match_doc = MagicMock(insert=AsyncMock())
     model = MagicMock(return_value=match_doc)
-    monkeypatch.setattr(ussr, "predict_message", predictor)
+    monkeypatch.setattr(ussr, "match_spam", predictor)
     monkeypatch.setattr(ussr, "SpamMatchModel", model)
 
     links = ("https://example.test/offer",)
@@ -39,6 +39,6 @@ async def test_ussr_provider_persists_matches_and_returns_verdict(
 
 
 async def test_ussr_provider_fails_open_when_model_missing(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(ussr, "predict_message", MagicMock(side_effect=FileNotFoundError("missing")))
+    monkeypatch.setattr(ussr, "match_spam", MagicMock(side_effect=FileNotFoundError("missing")))
     with pytest.raises(ProtectionUnavailable):
         await ussr.UssrProvider().scan_content("buy now", 123, chat_tid=-100123)

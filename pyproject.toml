@@ -45,7 +45,7 @@ dependencies = [
     "av>=19,<20",
     "openapi-client",
     "psutil>=7.2.2,<8",
-    "ussr[precision] @ git+https://gitlab.com/SophieBot/ussr.git@02617181afce0cb7aab8b8642ad3b81c35acd8db",
+    "ussr @ git+https://gitlab.com/SophieBot/ussr.git@8b619fcb826ea10d60cb9806d5f4f72a4ea72c7f",
     "torch>=2.13.0,<3",
     "torchvision>=0.29,<0.30",
 ]

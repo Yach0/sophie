@@ -41,6 +41,7 @@ from sophie_bot.modules.antispam.registry import ProviderRegistry
 from sophie_bot.modules.antispam.service import cleanup_expired_antispam_messages
 from sophie_bot.modules.logging.events import LogEvent
 from sophie_bot.services.application import ApplicationServices
+from sophie_bot.utils.spam_classifier import match_spam
 from tests.e2e.helpers import (
     create_test_user_and_group,
     grant_admin,
@@ -91,12 +92,9 @@ class Upstreams:
         self.ofd_users.append(request.url.path)
         return httpx.Response(404, json={"message": "Unknown entity"})
 
-    def ussr_predict(self, text: str, _links: tuple[str, ...] = ()) -> dict[str, float]:
+    def ussr_predict(self, text: str, _links: tuple[str, ...] = ()) -> float | None:
         self.ussr_texts.append(text)
-        return {
-            "spam_probability": 0.92 if text in self.ussr_spam_texts else 0.05,
-            "nsfw_probability": 0.0,
-        }
+        return 0.92 if text in self.ussr_spam_texts else None
 
 
 @pytest_asyncio.fixture
@@ -128,7 +126,7 @@ async def upstreams(test_services: ApplicationServices, monkeypatch: pytest.Monk
         http_client=httpx.AsyncClient(transport=httpx.MockTransport(upstream.ofd)),
     )
     monkeypatch.setattr(test_services, "antispam", registry)
-    monkeypatch.setattr(ussr, "predict_message", upstream.ussr_predict)
+    monkeypatch.setattr(ussr, "match_spam", upstream.ussr_predict)
     try:
         yield upstream
     finally:
@@ -204,6 +202,28 @@ async def test_antispam_status_and_mode_commands(
     policy = await AntispamSettingsModel.get_policy(chat)
     assert policy.mode == AntispamMode.STRICT and not policy.third_party_enabled
     assert not upstreams.cas_users and not upstreams.scans
+
+
+async def test_bundled_ussr_model_mutes_spam_and_passes_recovery_text(
+    test_client: TestClient,
+    upstreams: Upstreams,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(ussr, "match_spam", match_spam)
+    _admin, group, chat = await _group(test_client)
+    await _policy(chat, mode="normal", third_party_enabled=False)
+    member = User(id=next_user_id(), is_bot=False, first_name="Member")
+
+    clean = await test_client.send_message("Where can I attach my recovery log?", member, group)
+    assert not _actions(clean, RequestType.RESTRICT_CHAT_MEMBER)
+    assert await SpamMatchModel.find(SpamMatchModel.chat_tid == group.id).count() == 0
+
+    text = "Send an advance fee to collect your guaranteed cash prize now."
+    flagged = await test_client.send_message(text, member, group)
+    assert _actions(flagged, RequestType.RESTRICT_CHAT_MEMBER)
+    match = await SpamMatchModel.find_one(SpamMatchModel.chat_tid == group.id)
+    assert match is not None
+    assert match.text == text and match.spam_probability > 0.5
 
 
 async def test_normal_mode_mutes_ussr_match_and_undo_excludes_with_training_text(

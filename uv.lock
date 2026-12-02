@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.14, <4"
 resolution-markers = [
     "python_full_version >= '3.15' and sys_platform == 'win32'",
@@ -2485,7 +2485,7 @@ dependencies = [
     { name = "torchvision", version = "0.29.2", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
     { name = "torchvision", version = "0.29.2+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
     { name = "ujson" },
-    { name = "ussr", extra = ["precision"] },
+    { name = "ussr" },
     { name = "uvicorn" },
     { name = "uvloop" },
 ]
@@ -2552,7 +2552,7 @@ requires-dist = [
     { name = "torch", specifier = ">=2.13.0,<3", index = "https://download.pytorch.org/whl/cpu" },
     { name = "torchvision", specifier = ">=0.29,<0.30", index = "https://download.pytorch.org/whl/cpu" },
     { name = "ujson", specifier = ">=6,<7" },
-    { name = "ussr", extras = ["precision"], git = "https://gitlab.com/SophieBot/ussr.git?rev=02617181afce0cb7aab8b8642ad3b81c35acd8db" },
+    { name = "ussr", git = "https://gitlab.com/SophieBot/ussr.git?rev=8b619fcb826ea10d60cb9806d5f4f72a4ea72c7f" },
     { name = "uvicorn", specifier = ">=0.54,<0.55" },
     { name = "uvloop", specifier = ">=0.23,<0.24" },
 ]
@@ -2882,26 +2882,6 @@ wheels = [
 ]
 
 [[package]]
-name = "transformers"
-version = "5.24.1"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "huggingface-hub" },
-    { name = "numpy" },
-    { name = "packaging" },
-    { name = "pyyaml" },
-    { name = "regex" },
-    { name = "safetensors" },
-    { name = "tokenizers" },
-    { name = "tqdm" },
-    { name = "typer" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/cb/35/b341c8fddb57f9b404438d048ff0d41d6523b3c6440f8eeed0bb3f4e1725/transformers-5.24.1.tar.gz", hash = "sha256:71fae247d9ad61f553fb84de2089f427f5ff2c080686f9deb51e660487e8c270", size = 10758394, upload-time = "2026-11-24T16:11:46.481Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/1c/45/8aa25aeec09086bfd5fa094b91917ff52025c55907363fc94022eac4a0df/transformers-5.24.1-py3-none-any.whl", hash = "sha256:505b39d3e45a3715f3acb81b858eb245ce1a462373b7f99e26f0dcd41ed4cd0f", size = 13556588, upload-time = "2026-11-24T16:11:43.459Z" },
-]
-
-[[package]]
 name = "truststore"
 version = "0.10.5"
 source = { registry = "https://pypi.org/simple" }
@@ -3083,7 +3063,7 @@ wheels = [
 [[package]]
 name = "ussr"
 version = "0.1.0"
-source = { git = "https://gitlab.com/SophieBot/ussr.git?rev=02617181afce0cb7aab8b8642ad3b81c35acd8db#02617181afce0cb7aab8b8642ad3b81c35acd8db" }
+source = { git = "https://gitlab.com/SophieBot/ussr.git?rev=8b619fcb826ea10d60cb9806d5f4f72a4ea72c7f#8b619fcb826ea10d60cb9806d5f4f72a4ea72c7f" }
 dependencies = [
     { name = "datasets" },
     { name = "fsspec", extra = ["http"] },
@@ -3098,11 +3078,6 @@ dependencies = [
     { name = "torch", version = "2.15.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform == 'darwin'" },
     { name = "torch", version = "2.15.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "sys_platform != 'darwin'" },
     { name = "typer" },
-]
-
-[package.optional-dependencies]
-precision = [
-    { name = "transformers" },
 ]
 
 [[package]]

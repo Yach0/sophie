@@ -104,14 +104,14 @@ Telegram accepts at most five ephemeral messages per user.
 
 ## USSR spam classifier
 
-The runtime image bundles the pinned USSR precision classifier and its encoder
-files. The build verifies each download against its SHA-256. For source checkouts,
-run `make spam_model` to prepare `sophie_bot/spam_model_data/`. Set `SSL_CERT_FILE`
-for the build if you use a custom CA bundle.
+The pinned USSR package includes the compact spam model. Sophie verifies its
+SHA-256 before loading it. After installing the project dependencies, run
+`make spam_model` to check the packaged model locally. The runtime image
+build and CI run the same check.
 
-Scoring runs locally on CPU and includes embedded Telegram link destinations.
-Sophie records spam matches from group message text and captions. Administrators
-and group-whitelisted users are exempt.
+The compact model scores text and captions locally on CPU, including embedded
+Telegram link destinations. Sophie records spam matches and applies the chat's
+anti-spam mode. Administrators and group-whitelisted users are exempt.
 
 ## Anti-spam
 
