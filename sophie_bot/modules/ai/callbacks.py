@@ -5,20 +5,17 @@ from aiogram.filters.callback_data import CallbackData
 from sophie_bot.filters.command_start import CmdStart
 
 
-class AIResetContext(CallbackData, prefix="ai_reset_context"):
-    pass
+class AIResetContext(CallbackData, prefix="ai_reset_context"): ...
 
 
 class AIModeCallback(CallbackData, prefix="ai_mode"):
     mode: str
 
 
-class AIChatCallback(CallbackData, prefix="ai_chat"):
-    pass
+class AIChatCallback(CallbackData, prefix="ai_chat"): ...
 
 
-class AIModeratorEnabledCallback(CallbackData, prefix="ai_mod_enabled"):
-    pass
+class AIModeratorEnabledCallback(CallbackData, prefix="ai_mod_enabled"): ...
 
 
 class AIModeratorCategoryCallback(CallbackData, prefix="ai_mod_cat"):
