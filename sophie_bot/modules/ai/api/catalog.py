@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from httpx2 import HTTPError
 
 from sophie_bot.db.models.ai.ai_catalog import (
     AICatalogModelModel,
@@ -28,6 +29,7 @@ from sophie_bot.services.application import ApplicationServices
 from sophie_bot.services.rest import get_services
 from sophie_bot.utils.api.auth import get_current_operator
 from sophie_bot.utils.feature_flags import SERVICE_TIER_VALUES
+from sophie_bot.utils.logger import log
 
 from .catalog_schemas import (
     CatalogExport,
@@ -344,6 +346,7 @@ async def import_catalog(
 # ── Model picker ───────────────────────────────────────────────────────────
 
 _OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models"
+_OPENROUTER_IMAGE_MODELS_URL = "https://openrouter.ai/api/v1/images/models"
 
 
 def _parse_models(items: list[dict]) -> list[OpenRouterModelInfo]:
@@ -376,12 +379,24 @@ async def _fetch_models(url: str, headers: dict[str, str]) -> list[OpenRouterMod
     return _parse_models(response.json().get("data", []))
 
 
+async def _fetch_openrouter_models(headers: dict[str, str]) -> list[OpenRouterModelInfo]:
+    models = await _fetch_models(_OPENROUTER_MODELS_URL, headers)
+    seen = {model.id for model in models}
+    try:
+        image_models = await _fetch_models(_OPENROUTER_IMAGE_MODELS_URL, headers)
+    except HTTPError as error:
+        log.warning("Failed to fetch OpenRouter image models list", error_type=type(error).__name__)
+        return models
+    models.extend(model for model in image_models if model.id not in seen)
+    return models
+
+
 @router.get("/openrouter/models", response_model=list[OpenRouterModelInfo])
 async def list_openrouter_models(
     services: Annotated[ApplicationServices, Depends(get_services)],
 ) -> list[OpenRouterModelInfo]:
     """Proxy OpenRouter's model list using the configured catalog provider."""
-    return await _fetch_models(_OPENROUTER_MODELS_URL, await openrouter_headers(redis=services.redis))
+    return await _fetch_openrouter_models(await openrouter_headers(redis=services.redis))
 
 
 @router.get("/providers/{name:path}/models", response_model=list[OpenRouterModelInfo])
@@ -397,7 +412,7 @@ async def list_provider_models(name: str) -> list[OpenRouterModelInfo]:
 
     if provider.kind is AIProviderKind.openrouter:
         headers = {"Authorization": f"Bearer {provider.api_key}"} if provider.api_key else {}
-        return await _fetch_models(_OPENROUTER_MODELS_URL, headers)
+        return await _fetch_openrouter_models(headers)
 
     if not provider.base_url:
         raise HTTPException(status_code=400, detail="This provider has no base_url to query")

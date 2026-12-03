@@ -6,7 +6,7 @@ from base64 import b64encode
 from dataclasses import replace
 from io import BytesIO
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, MagicMock
 
 import httpx
 import pytest
@@ -649,3 +649,52 @@ async def test_sophie_help_mode_never_exposes_or_runs_image_tools(monkeypatch: p
     assert "not available in this chat mode" in img_result
     assert isinstance(pfp_result, str) and "not available in this chat mode" in pfp_result
     provider.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"data": [{"b64_json": b64encode(b"\x89PNG\r\n\x1a\nok").decode(), "media_type": None}]},
+        {"data": [{"b64_json": f"data:image/png;base64,{b64encode(b'ok').decode()}\n"}]},
+    ],
+)
+async def test_generate_image_handles_nullable_media_type_and_data_url_b64(
+    monkeypatch: pytest.MonkeyPatch, payload: dict[str, object]
+) -> None:
+    client = httpx.AsyncClient(transport=httpx.MockTransport(lambda _req: httpx.Response(200, json=payload)))
+    monkeypatch.setattr(image_generation.httpx, "AsyncClient", lambda **kwargs: client)
+    monkeypatch.setattr(image_generation, "get_catalog", AsyncMock(return_value=_catalog()))
+    result = await image_generation.generate_image("a cat", AIMode.support, redis=object())
+    assert result.endswith(b"ok")
+
+
+async def test_generate_image_rejects_svg_bytes_even_when_media_type_omitted(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    payload = {"data": [{"b64_json": b64encode(b"<svg></svg>").decode()}]}
+    client = httpx.AsyncClient(transport=httpx.MockTransport(lambda _req: httpx.Response(200, json=payload)))
+    monkeypatch.setattr(image_generation.httpx, "AsyncClient", lambda **kwargs: client)
+    monkeypatch.setattr(image_generation, "get_catalog", AsyncMock(return_value=_catalog()))
+    with pytest.raises(ValueError, match="Unsupported generated image format"):
+        await image_generation.generate_image("a cat", AIMode.support, redis=object())
+
+
+async def test_image_tool_logs_http_status_and_provider_error_detail(monkeypatch: pytest.MonkeyPatch) -> None:
+    context = _context()
+    request = httpx.Request("POST", "https://openrouter.ai/api/v1/images")
+    response = httpx.Response(400, request=request, json={"error": {"message": "Unknown image model"}})
+    monkeypatch.setattr(image_tool, "is_enabled", AsyncMock(return_value=True))
+    monkeypatch.setattr(AIUsageModel, "is_pro", AsyncMock(return_value=True))
+    monkeypatch.setattr(
+        image_tool,
+        "generate_image",
+        AsyncMock(side_effect=httpx.HTTPStatusError("400", request=request, response=response)),
+    )
+    warning = MagicMock()
+    monkeypatch.setattr(image_tool.log, "warning", warning)
+    result = await image_tool.generate_image_for_user(SimpleNamespace(deps=context), "a cat")
+    assert "failed" in result
+    warning.assert_called_once()
+    kwargs = warning.call_args.kwargs
+    assert kwargs["status_code"] == 400
+    assert kwargs["detail"] == "Unknown image model"

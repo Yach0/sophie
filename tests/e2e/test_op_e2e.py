@@ -156,3 +156,23 @@ async def test_op_ai_model_capacity_cannot_be_changed_by_nonoperator(
     )
     stored = await AICatalogModelModel.find_one(AICatalogModelModel.name == "custom/model")
     assert stored is not None and stored.context_window_tokens == 32768
+
+
+@pytest.mark.asyncio
+async def test_op_ai_model_missing_provider_escapes_html_placeholder(
+    test_client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    user, group, _ = await create_test_user_and_group(test_client)
+    monkeypatch.setattr(CONFIG, "operators", [user.id])
+
+    requests = await test_client.send_command(
+        command="op_ai_model",
+        args="google/gemini-2.5-flash-image",
+        from_user=user,
+        chat=group,
+    )
+    sends = [request for request in requests if request.request_type == RequestType.SEND_MESSAGE]
+    assert sends
+    reply_text = sends[-1].text or ""
+    assert "<code>^provider=&lt;name&gt;</code>" in reply_text
+    assert "<name>" not in reply_text
