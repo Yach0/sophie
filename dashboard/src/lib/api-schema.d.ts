@@ -1175,7 +1175,7 @@ export interface components {
          * AIModelPurpose
          * @enum {string}
          */
-        AIModelPurpose: "chatbot" | "translation" | "filters" | "summary" | "memory_writer" | "moderation_reason" | "sophie_inspect" | "research" | "transcription" | "moderation";
+        AIModelPurpose: "chatbot" | "image_generation" | "translation" | "filters" | "summary" | "memory_writer" | "moderation_reason" | "sophie_inspect" | "research" | "transcription" | "moderation";
         /**
          * AIModelRole
          * @description What a model is used for: a specific chat mode paired with a purpose.
