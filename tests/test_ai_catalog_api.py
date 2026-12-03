@@ -420,7 +420,7 @@ async def test_meta_scopes_purposes_to_each_mode(_no_version_bump, test_services
     assert set(meta.modes) == set(meta.mode_purposes)
     assert "summary" not in meta.mode_purposes["sophie_pm"]
     assert "filters" not in meta.mode_purposes["sophie_pm"]
-    assert meta.mode_purposes["sophie_help"] == ["chatbot", "image_generation", "sophie_inspect"]
+    assert meta.mode_purposes["sophie_help"] == ["chatbot", "sophie_inspect"]
     assert "sophie_inspect" not in meta.mode_purposes["support"]
 
 

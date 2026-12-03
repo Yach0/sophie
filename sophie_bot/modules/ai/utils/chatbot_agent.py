@@ -8,6 +8,7 @@ from pydantic_ai.common_tools.tavily import tavily_search_tool
 from pydantic_ai.models import Model
 
 from sophie_bot.config import CONFIG
+from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.ai.ai_usage import AIUsageModel
 from sophie_bot.modules.ai.agent_tools.image_generation import generate_image_tool
@@ -24,6 +25,7 @@ from sophie_bot.modules.ai.agent_tools.research import research_topic_tool
 from sophie_bot.modules.ai.agent_tools.sophie_help import sophie_help_tool
 from sophie_bot.modules.ai.agent_tools.sophie_inspect import sophie_inspect_tool
 from sophie_bot.modules.ai.agent_tools.tinyfish_search import tinyfish_search_tool
+from sophie_bot.modules.ai.utils.ai_catalog import mode_allows
 from sophie_bot.modules.ai.utils.ai_errors import AIRetryCallback
 from sophie_bot.modules.ai.utils.ai_mode import ModeCapabilities, get_capabilities
 from sophie_bot.modules.ai.utils.ai_model_plan import AIModelPlan
@@ -234,6 +236,7 @@ async def _build_chatbot_run_config(
         context.image_generation is not None
         and context.user_tid is not None
         and context.user_text
+        and mode_allows(context.mode, AIModelPurpose.image_generation)
         and await is_enabled("ai_chatbot_image_generation", chat_tid=context.chat_tid, redis=context.services.redis)
         and await AIUsageModel.is_pro(context.chat_iid)
     ):

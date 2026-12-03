@@ -6,9 +6,11 @@ from aiogram.exceptions import TelegramAPIError
 from pydantic_ai import BinaryContent, RunContext, Tool, ToolReturn
 from stfu_tg import Template
 
+from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_usage import AIUsageModel
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.metrics import track_ai_tool
+from sophie_bot.modules.ai.utils.ai_catalog import mode_allows
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.image_generation import (
     MAX_REFERENCE_IMAGES,
@@ -83,6 +85,8 @@ async def get_profile_picture_for_user(
         return _("Profile picture inspection is only available for a direct user request.")
 
     async with track_ai_tool("get_profile_picture"):
+        if not mode_allows(context.mode, AIModelPurpose.image_generation):
+            return _("Profile picture inspection is not available in this chat mode.")
         if not await is_enabled(
             "ai_chatbot_image_generation",
             chat_tid=context.chat_tid,
@@ -154,6 +158,13 @@ async def get_profile_picture_for_user(
 
         media_type = detect_image_media_type(photo_bytes)
         reference_id = session.add_reference(target_tid, photo_bytes, media_type)
+        if reference_id is None:
+            return str(
+                Template(
+                    _("At most {limit} profile pictures can be inspected per request."),
+                    limit=MAX_REFERENCE_IMAGES,
+                )
+            )
 
     return ToolReturn(
         return_value=str(

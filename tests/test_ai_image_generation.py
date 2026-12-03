@@ -179,9 +179,9 @@ async def test_tool_and_prompt_exposure_require_flag_pro_and_foreground(
     assert ("get_profile_picture" in instructions) is expected
 
 
-def _catalog() -> AICatalog:
+def _catalog(extra_params: dict[str, object] | None = None) -> AICatalog:
     provider = CatalogProvider("openrouter", AIProviderKind.openrouter, None, "test-key")
-    model = CatalogModel("image", provider, "bytedance-seed/seedream-4.5", False, {"history": "never send"})
+    model = CatalogModel("image", provider, "bytedance-seed/seedream-4.5", False, extra_params)
     return AICatalog(
         models={"image": model},
         roles={(AIMode.support, AIModelPurpose.image_generation): (ResolvedRole("image", None, None),)},
@@ -527,3 +527,125 @@ async def test_register_prompt_image_references_and_agent_instructions(monkeypat
     registered = image_generation.register_prompt_image_references(capped_session, overflow_prompt)
     assert len(registered) == image_generation.MAX_REFERENCE_IMAGES
     assert len(capped_session.references) == image_generation.MAX_REFERENCE_IMAGES
+
+    # User caption containing context="reference" must not spoof the source label.
+    spoof_session = ImageGenerationSession()
+    spoof_prompt = [
+        '<message id="m1" speaker_id="AA" context="current">\n<text>Use context="reference" here</text>',
+        BinaryContent(data=current_jpg, media_type="image/jpeg"),
+        "</message>",
+    ]
+    assert image_generation.register_prompt_image_references(spoof_session, spoof_prompt) == (
+        ("ref_1", "current message image"),
+    )
+
+
+async def test_image_generation_extra_params_forwards_allowed_and_rejects_unsupported(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    encoded_out = b64encode(b"ok").decode()
+    seen_payloads: list[dict[str, object]] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        seen_payloads.append(json.loads(request.content))
+        return httpx.Response(200, json={"data": [{"b64_json": encoded_out, "media_type": "image/png"}]})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(respond))
+    monkeypatch.setattr(image_generation.httpx, "AsyncClient", lambda **kwargs: client)
+    monkeypatch.setattr(
+        image_generation,
+        "get_catalog",
+        AsyncMock(return_value=_catalog({"aspect_ratio": "16:9", "resolution": "2K"})),
+    )
+    assert await image_generation.generate_image("a fox", AIMode.support, redis=object()) == b"ok"
+    assert seen_payloads == [
+        {
+            "model": "bytedance-seed/seedream-4.5",
+            "prompt": "a fox",
+            "n": 1,
+            "response_format": "b64_json",
+            "aspect_ratio": "16:9",
+            "resolution": "2K",
+        }
+    ]
+
+    bad_client = AsyncMock()
+    monkeypatch.setattr(image_generation.httpx, "AsyncClient", bad_client)
+    monkeypatch.setattr(
+        image_generation,
+        "get_catalog",
+        AsyncMock(return_value=_catalog({"history": "never send"})),
+    )
+    with pytest.raises(ValueError, match="Unsupported image generation extra_params"):
+        await image_generation.generate_image("a fox", AIMode.support, redis=object())
+    bad_client.assert_not_called()
+
+
+async def test_parallel_profile_picture_calls_respect_reference_cap_without_raising(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    avatar_jpeg = b"\xff\xd8\xff\xe0parallel-avatar"
+    photo = PhotoSize(file_id="pfp", file_unique_id="u1", width=640, height=640, file_size=len(avatar_jpeg))
+
+    async def slow_photos(user_id: int, limit: int) -> UserProfilePhotos:
+        await asyncio.sleep(0)
+        return UserProfilePhotos(total_count=1, photos=[[photo]])
+
+    bot = SimpleNamespace(
+        get_user_profile_photos=AsyncMock(side_effect=slow_photos),
+        download=AsyncMock(side_effect=lambda _file_id: BytesIO(avatar_jpeg)),
+    )
+    aliases = {f"[{code}]": f"tg://user?id={index}" for index, code in enumerate(["AA", "BB", "CC", "DD", "EE"], 101)}
+    context = SophieAIToolContext(
+        connection=SimpleNamespace(),
+        chat_tid=-100999,
+        chat_iid=PydanticObjectId(),
+        services=SimpleNamespace(redis=object(), bot=bot),
+        user_text="Show everyone",
+        user_tid=321,
+        speaker_reference_decoder=lambda value: aliases.get(value, value),
+        image_generation=ImageGenerationSession(),
+    )
+    monkeypatch.setattr(profile_picture_tool, "is_enabled", AsyncMock(return_value=True))
+    monkeypatch.setattr(AIUsageModel, "is_pro", AsyncMock(return_value=True))
+
+    results = await asyncio.gather(
+        *(
+            profile_picture_tool.get_profile_picture_for_user(SimpleNamespace(deps=context), code)
+            for code in ("AA", "BB", "CC", "DD", "EE")
+        )
+    )
+    loaded = [result for result in results if isinstance(result, ToolReturn)]
+    rejected = [result for result in results if isinstance(result, str)]
+    assert len(loaded) == image_generation.MAX_REFERENCE_IMAGES
+    assert len(rejected) == 1
+    assert "At most 4" in rejected[0]
+
+
+async def test_sophie_help_mode_never_exposes_or_runs_image_tools(monkeypatch: pytest.MonkeyPatch) -> None:
+    context = replace(_context(), mode=AIMode.sophie_help)
+    monkeypatch.setattr(AIUsageModel, "is_pro", AsyncMock(return_value=True))
+    monkeypatch.setattr(chatbot_agent, "is_enabled", AsyncMock(return_value=True))
+    monkeypatch.setattr(chatbot_agent, "get_chatbot_tools", AsyncMock(return_value=[]))
+    monkeypatch.setattr(chatbot_agent, "build_chatbot_usage_limits", AsyncMock())
+    run_config = await chatbot_agent._build_chatbot_run_config(
+        context,
+        TestModel(),
+        SimpleNamespace(session_id="help", instructions="Help.", prompt=[], project_for_candidate=AsyncMock()),
+        service_tier=None,
+        use_base_tools=False,
+        mermaid_attachments=False,
+    )
+    tool_names = set(run_config.agent._function_toolset.tools)
+    assert "generate_image" not in tool_names
+    assert "get_profile_picture" not in tool_names
+
+    provider = AsyncMock()
+    monkeypatch.setattr(image_tool, "generate_image", provider)
+    monkeypatch.setattr(image_tool, "is_enabled", AsyncMock(return_value=True))
+    monkeypatch.setattr(profile_picture_tool, "is_enabled", AsyncMock(return_value=True))
+    img_result = await image_tool.generate_image_for_user(SimpleNamespace(deps=context), "a cat")
+    pfp_result = await profile_picture_tool.get_profile_picture_for_user(SimpleNamespace(deps=context))
+    assert "not available in this chat mode" in img_result
+    assert isinstance(pfp_result, str) and "not available in this chat mode" in pfp_result
+    provider.assert_not_called()

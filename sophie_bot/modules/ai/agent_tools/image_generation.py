@@ -3,8 +3,10 @@ from __future__ import annotations
 import httpx
 from pydantic_ai import RunContext, Tool
 
+from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_usage import AIUsageModel
 from sophie_bot.metrics import track_ai_tool
+from sophie_bot.modules.ai.utils.ai_catalog import mode_allows
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.image_generation import (
     MAX_REFERENCE_IMAGES,
@@ -49,7 +51,9 @@ async def generate_image_for_user(
     session.attempted = True
     async with track_ai_tool("generate_image"):
         try:
-            # Re-read rollout gating and Pro entitlement immediately before the provider call.
+            # Re-read mode policy, rollout gating, and Pro entitlement immediately before the provider call.
+            if not mode_allows(context.mode, AIModelPurpose.image_generation):
+                return _("Image generation is not available in this chat mode.")
             if not await is_enabled(
                 "ai_chatbot_image_generation",
                 chat_tid=context.chat_tid,

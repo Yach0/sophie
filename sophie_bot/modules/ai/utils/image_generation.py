@@ -44,12 +44,12 @@ class ImageGenerationSession:
         self.references[reference_id] = ReferenceImage(data=data, media_type=media_type)
         return reference_id
 
-    def add_reference(self, user_tid: int, data: bytes, media_type: str) -> str:
+    def add_reference(self, user_tid: int, data: bytes, media_type: str) -> str | None:
         if existing := self.reference_ids_by_user.get(user_tid):
             return existing
         reference_id = self.add_image_reference(data, media_type)
         if reference_id is None:
-            raise ValueError("Reference image limit reached")
+            return None
         self.reference_ids_by_user[user_tid] = reference_id
         return reference_id
 
@@ -63,10 +63,12 @@ def register_prompt_image_references(
     source_label = "attached image"
     for item in prompt:
         if isinstance(item, str):
-            if 'context="reference"' in item:
-                source_label = "replied-to message image"
-            elif 'context="current"' in item:
-                source_label = "current message image"
+            header_line = item.partition("\n")[0]
+            if header_line.startswith("<message "):
+                if 'context="reference"' in header_line:
+                    source_label = "replied-to message image"
+                elif 'context="current"' in header_line:
+                    source_label = "current message image"
             continue
         if isinstance(item, BinaryContent) and item.media_type.startswith("image/"):
             reference_id = session.add_image_reference(item.data, detect_image_media_type(item.data))
@@ -107,6 +109,11 @@ def build_generated_upload_photo(image_bytes: bytes) -> UploadPhoto:
     return UploadPhoto("generated-image", image_bytes, _image_filename(image_bytes), alt=_("Generated image"))
 
 
+_ALLOWED_IMAGE_EXTRA_PARAMS = frozenset(
+    {"aspect_ratio", "resolution", "size", "quality", "background", "style", "seed", "provider"}
+)
+
+
 async def generate_image(
     prompt: str,
     mode: AIMode,
@@ -128,11 +135,16 @@ async def generate_image(
         "n": 1,
         "response_format": "b64_json",
     }
+    if model.extra_params:
+        unsupported = sorted(set(model.extra_params) - _ALLOWED_IMAGE_EXTRA_PARAMS)
+        if unsupported:
+            raise ValueError(f"Unsupported image generation extra_params: {', '.join(unsupported)}")
+        payload.update(model.extra_params)
     if references:
         payload["input_references"] = [
             {"type": "image_url", "image_url": {"url": reference.to_data_url()}} for reference in references
         ]
-    # Dedicated image endpoint: no chat history, model extra_params or SDK retries.
+    # Dedicated image endpoint: no chat history or SDK retries.
     async with httpx.AsyncClient(timeout=180) as client:
         response = await client.post(
             "https://openrouter.ai/api/v1/images",
