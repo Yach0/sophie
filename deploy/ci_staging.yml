@@ -7,16 +7,13 @@ deploy_staging_all:
   interruptible: false
   needs:
     - job: test
-    # Optional: the branch rules for the build are narrower than the deploy rules
-    # (e.g. test_ci), so the build job may not exist in this pipeline.
     - job: build_runtime_container
-      optional: true
   image: willhallonline/ansible:2.18.6-alpine-3.18
   before_script:
     - cp $SSHKEY /tmp/sshkey
     - chmod 600 /tmp/sshkey
   script:
-    - DEPLOY_TAG="main-runtime" ansible-playbook -i "$ANSIBLE_INV" deploy/staging.yml --limit sstaging
+    - DEPLOY_TAG="${CI_COMMIT_SHORT_SHA:?missing commit SHA}-runtime" ansible-playbook -i "$ANSIBLE_INV" deploy/staging.yml --limit sstaging
   environment:
     name: staging
   rules:
@@ -24,3 +21,4 @@ deploy_staging_all:
       when: never
     - if: $CI_COMMIT_BRANCH == "main"
       when: on_success
+
