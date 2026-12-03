@@ -1,6 +1,6 @@
 import { Editor } from '@tiptap/core'
 import StarterKit from '@tiptap/starter-kit'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 
 import { Spoiler } from '../spoiler-extension'
 import { ensureDom } from './test-dom'
@@ -19,6 +19,7 @@ function createSpoilerEditor(content = '<p>Secret</p>') {
 describe('Spoiler extension commands', () => {
   it('toggles spoiler mark across selection', () => {
     const editor = createSpoilerEditor()
+    onTestFinished(() => editor.destroy())
 
     editor.commands.selectAll()
     editor.commands.toggleSpoiler()

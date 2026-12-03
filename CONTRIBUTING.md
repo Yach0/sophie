@@ -115,7 +115,7 @@ make commit
 
 This command automatically:
 - Formats Python code and runs lint and type checks.
-- Runs the Python test suite and dashboard checks.
+- Runs the Python test suite, builds the dashboard, and runs its checks.
 - Regenerates the wiki, OpenAPI schema and TypeScript API types.
 - Reports the database migration status.
 

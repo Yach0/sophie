@@ -27,6 +27,7 @@ LOCALES_DIR := $(CURDIR)/locales
 all: fix_code_style locale test_all dashboard_build
 commit: fix_code_style test_code_style test_codeanalysis run_tests gen_wiki
 	$(MAKE) api
+	$(MAKE) dashboard_build
 	$(MAKE) dashboard_check migrate_status
 test_all: test_code_style test_codeanalysis run_tests dashboard_check
 locale: extract_lang update_lang compile_lang

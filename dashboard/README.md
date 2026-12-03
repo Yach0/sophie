@@ -52,7 +52,8 @@ From the repository root:
 
 - `make dashboard_check` runs ESLint, Prettier, TypeScript and Vitest.
 - `make dashboard_build` builds the client and TanStack Start server.
-- `make commit` runs the monorepo checks and refreshes the API contract.
+- `make commit` refreshes the API contract, builds the dashboard to regenerate
+  the route tree, and runs the monorepo checks.
 
 Run `bun run start` inside `dashboard/` to serve an existing production build.
 The production server serves the application and its static assets. Route

@@ -205,4 +205,5 @@ Translation quotations become expandable only when the rendered text is estimate
 
 ## ⚖️ License
 
-Sophie is licensed under the **GNU AGPLv3**. See [LICENSE](LICENSE) for more details.
+The Sophie bot, REST API and scheduler use the [GNU AGPLv3](LICENSE).
+SophieHub retains its original [GNU GPLv3](dashboard/LICENSE).
