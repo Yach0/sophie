@@ -67,3 +67,47 @@ replacement, write another key to the old Redis, and confirm a retry retains it.
 Also remove the container after a successful SAVE to durable storage and verify
 provisioning recreates it with the saved key. Missing or empty durable snapshots
 must block recreation when the container is absent.
+
+## Sophie dashboard
+
+GitLab checks the dashboard and its API contract, then publishes two dashboard
+images from the default branch. The image tags are
+`<commit-sha>-dashboard-staging` and `<commit-sha>-dashboard-production`.
+Both use the same registry as the bot runtime.
+
+Dashboard deployments use the existing `SSHKEY` and `ANSIBLE_INV` variables
+and the rootless Podman account. Set `DASHBOARD_BOT_NAME` separately for the
+`dashboard/staging` and `dashboard/production` GitLab environment scopes.
+Use the public Telegram username of the bot used by that environment's REST
+API, without the leading `@`. GitLab embeds this value at build time.
+
+Configure the dashboard's HTTPS virtual host on the Sophie host before enabling
+deployment. For Caddy running with host networking, substitute the actual
+dashboard hostname in this example:
+
+```caddyfile
+dashboard.example.com {
+    handle_path /api/* {
+        reverse_proxy 127.0.0.1:8075
+    }
+    handle {
+        reverse_proxy 127.0.0.1:8076
+    }
+}
+```
+
+Register the domain for the matching Telegram login widget in BotFather. Verify
+that `/login` serves the dashboard and `/api/health` reaches Sophie REST.
+
+Set the project-level CI variables to enable rollout:
+
+- `DASHBOARD_STAGING_ENABLED=true` enables automatic deployment to `sstaging`
+  once the matching REST deployment and dashboard image build pass.
+- `DASHBOARD_PRODUCTION_ENABLED=true` enables the manual production dashboard
+  job on the default branch. For API changes, deploy the matching stable REST
+  image before running that job.
+
+To roll back the dashboard, rerun the previous successful deploy job or run
+`deploy/dashboard.yml` with `DASHBOARD_IMAGE` set to the previous dashboard image
+and the appropriate inventory limit. The playbook checks the login route after
+restarting the service.

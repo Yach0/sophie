@@ -1,0 +1,13 @@
+[Unit]
+Description=Sophie Dashboard
+
+[Service]
+Restart=always
+
+[Container]
+ContainerName=sophie-dashboard
+Image={{ dashboard_image }}
+PublishPort=127.0.0.1:8076:3000
+
+[Install]
+WantedBy=default.target

@@ -52,9 +52,13 @@ When you're ready to submit changes, please:
 
 ## Development Setup
 
-The runtime container runs `python -m sophie_bot` directly. `make all` prepares translations and runs code checks and tests; it does not produce a compiled executable.
+The bot runtime container runs `python -m sophie_bot` directly. `make all` prepares translations, runs both projects' checks and builds the dashboard.
 
 Please refer to the [README.md](README.md#1-installation) for detailed installation and setup instructions. We use `uv` as our package manager and `make` for common development tasks.
+
+Use the [dashboard guide](dashboard/README.md) to set up Bun and run the REST API
+and dashboard together. After a REST contract change, run `make api` and
+include both generated files in the same commit.
 
 ---
 
@@ -110,11 +114,10 @@ make commit
 ```
 
 This command automatically:
-- Fixes code style.
-- Extracts translatable strings.
-- Runs type checks (`ty`).
-- Executes the full test suite.
-- Generates updated documentation (Wiki and OpenAPI).
+- Formats Python code and runs lint and type checks.
+- Runs the Python test suite and dashboard checks.
+- Regenerates the wiki, OpenAPI schema and TypeScript API types.
+- Reports the database migration status.
 
 Only submit your PR if `make commit` passes successfully.
 

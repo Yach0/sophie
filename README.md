@@ -1,4 +1,4 @@
-# 🤖 Sophie Telegram Bot
+# Sophie
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
 [![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
@@ -6,6 +6,9 @@
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
 Sophie is a modern, fast, and feature-rich Telegram chat manager bot built with [aiogram 3](https://github.com/aiogram/aiogram). It's designed to be modular, scalable, and easy to extend.
+
+This repository contains the bot, REST API and scheduler in `sophie_bot/` and
+the SophieHub web dashboard in [dashboard/](dashboard/README.md).
 
 ## ✨ Features
 
@@ -52,12 +55,9 @@ uv sync
 
 ### 2. Configuration
 
-Copy the example environment file and edit it:
-
-```bash
-cp data/config.example.env data/config.env
-# Edit data/config.env with your credentials (TOKEN, USERNAME, etc.)
-```
+Create `data/config.env` with your development bot's `TOKEN` and `USERNAME`.
+See the [self-hosting guide](wiki_docs/Self-hosting.md) for MongoDB, Redis and
+REST API settings.
 
 ### 3. Running Sophie
 
@@ -87,11 +87,18 @@ MODE=scheduler uv run python -m sophie_bot
 make dev_scheduler
 ```
 
+### SophieHub dashboard
+
+Install Node.js 24 and Bun 1.3.14, then run `make setup` from the repository root.
+Start `make dev_rest` and `make dev_dashboard` in separate terminals. The
+dashboard runs on <http://localhost:3000>. See the [dashboard guide](dashboard/README.md)
+for local login, API generation and deployment.
+
 ## 🛠️ Development
 
 We use `make` for common development tasks. Please read our **[CONTRIBUTING.md](CONTRIBUTING.md)** for detailed guidelines.
 
-- **Check everything:** `make commit` (runs formatters, linters, tests, and generates docs)
+- **Check everything:** `make commit` (runs Python and dashboard checks and regenerates docs and API types)
 - **Format code:** `make fix_code_style`
 - **Local ASS/STFU development:** `make dev-libs`
 - **Run tests:** `make run_tests`

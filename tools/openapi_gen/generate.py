@@ -10,15 +10,15 @@ from sophie_bot.utils.logger import log
 def generate_openapi() -> None:
     """Generate the API schema from import-only module metadata."""
     log.info("Starting OpenAPI generation task...")
-    registry = discover_modules(["*"], CONFIG.modules_not_load)
+    registry = discover_modules(["*"])
     app = create_app(CONFIG)
     assemble_api_modules(app, registry)
     openapi_data = app.openapi()
 
-    output_path = Path("openapi.json")
-    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path = Path(__file__).resolve().parents[2] / "dashboard" / "openapi.json"
     with output_path.open("w", encoding="utf-8") as output_file:
-        json.dump(openapi_data, output_file, indent=2)
+        json.dump(openapi_data, output_file, indent=2, sort_keys=True)
+        output_file.write("\n")
 
     log.info(f"OpenAPI documentation generated to {output_path}")
 
