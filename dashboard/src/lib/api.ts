@@ -9,6 +9,7 @@ const baseUrl = settings.apiBaseUrl
 
 export const api = createFetchClient<paths>({
   baseUrl,
+  fetch: fetchWithAuthRetry,
 })
 
 export const $api = createClient(api)
@@ -37,6 +38,29 @@ export const refreshToken = (): Promise<string | null> => {
   return AuthService.refreshToken()
 }
 
+async function fetchWithAuthRetry(request: Request): Promise<Response> {
+  if (new URL(request.url).pathname.endsWith('/auth/refresh')) {
+    return fetch(request)
+  }
+
+  const retryRequest = request.clone()
+  try {
+    const response = await fetch(request)
+    if (response.status !== 401) return response
+
+    const newToken = await refreshToken()
+    if (!newToken) return response
+
+    retryRequest.headers.set('Authorization', `Bearer ${newToken}`)
+    return await fetch(retryRequest)
+  } finally {
+    if (!retryRequest.bodyUsed) {
+      // An aborted request can also error the unused stream branch.
+      void retryRequest.body?.cancel().catch(() => undefined)
+    }
+  }
+}
+
 api.use({
   onRequest: ({ request }) => {
     const token = getAuthToken()
@@ -46,16 +70,5 @@ api.use({
     // CSRF mitigation: custom headers cannot be set by simple cross-origin requests
     request.headers.set('X-Requested-With', 'SophieHub')
     return request
-  },
-  onResponse: async ({ response, request }) => {
-    if (response.status === 401 && !request.url.includes('/auth/refresh')) {
-      const newToken = await refreshToken()
-      if (newToken) {
-        const newRequest = new Request(request.url, request)
-        newRequest.headers.set('Authorization', `Bearer ${newToken}`)
-        return apiFetch(newRequest)
-      }
-    }
-    return response
   },
 })
