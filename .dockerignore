@@ -1,4 +1,5 @@
 .git
+dashboard
 .gitignore
 .venv
 __pycache__
