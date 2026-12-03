@@ -41,7 +41,8 @@ describe('BubbleContent', () => {
     const image = findElementByType(element, 'img')
 
     const imageProps = image?.props as
-      { src?: string; alt?: string } | undefined
+      | { src?: string; alt?: string }
+      | undefined
 
     expect(imageProps?.src).toBe('https://example.com/live-photo.jpg')
     expect(imageProps?.alt).toBe('Attachment')

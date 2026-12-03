@@ -1,5 +1,4 @@
 'use client'
-/* eslint react-hooks/static-components: "off" */
 
 import * as React from 'react'
 import { isMotionComponent, m } from 'motion/react'

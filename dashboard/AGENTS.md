@@ -20,7 +20,8 @@ Welcome to the **SophieHub** project. This document provides essential informati
 ├── package.json          # Project metadata, dependencies, and scripts
 ├── tsconfig.json         # TypeScript configuration
 ├── vite.config.ts        # Vite configuration
-└── eslint.config.js      # ESLint configuration
+├── .oxlintrc.json        # Oxlint configuration
+└── .oxfmtrc.json         # Oxfmt configuration
 ```
 
 ## 🛠️ Technology Stack
@@ -35,7 +36,7 @@ Welcome to the **SophieHub** project. This document provides essential informati
 - **Rich Text Editor:** [Tiptap](https://tiptap.dev/)
 - **Icons:** [@tabler/icons-react](https://tabler-icons.io/)
 - **Testing:** [Vitest](https://vitest.dev/)
-- **Linting & Formatting:** ESLint and Prettier
+- **Linting & Formatting:** Oxlint and Oxfmt
 
 ## 🔍 Research Tools
 
