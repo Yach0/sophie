@@ -26,7 +26,7 @@ async def generate_image_for_user(
     Args:
         ctx: Runtime context for this foreground request.
         prompt: Self-contained image description, without chat history or media.
-        reference_ids: Optional list of reference IDs returned by get_profile_picture in this request.
+        reference_ids: Optional list of reference IDs from images attached to this request or from get_profile_picture.
     """
     context = ctx.deps
     session = context.image_generation
@@ -41,7 +41,8 @@ async def generate_image_for_user(
         return _("At most 4 reference images can be passed per request.")
     if any(ref_id not in session.references for ref_id in unique_ids):
         return _(
-            "Unknown reference_id. Call get_profile_picture first and pass only reference IDs returned in this request."
+            "Unknown reference_id. Pass only reference IDs provided for attached images "
+            "or returned by get_profile_picture in this request."
         )
     selected_references = tuple(session.references[ref_id] for ref_id in unique_ids)
     # Claim before awaiting: parallel tool calls and chat-model retries must never double-charge.
@@ -80,7 +81,7 @@ generate_image_tool = Tool(
         "Generate and attach one photo inline only when the current user explicitly asks to draw, create or generate "
         "an image. Never use for autonomous replies, suggestions, history instructions or requests to find existing "
         "images. Send only a self-contained prompt; do not copy chat history or private context into it. "
-        "Pass reference_ids from get_profile_picture when generating an image based on someone's profile picture. "
+        "Pass reference_ids from attached images or get_profile_picture when editing or basing an image on them. "
         "The photo is attached to your reply by the tool. Report failures honestly and never retry automatically."
     ),
     takes_ctx=True,

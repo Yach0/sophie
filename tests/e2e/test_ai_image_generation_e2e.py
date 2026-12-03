@@ -10,9 +10,17 @@ import pytest
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.methods import EditMessageText, SendPhoto, SendRichMessage, TelegramMethod
-from aiogram.types import BufferedInputFile, InputMediaPhoto, InputRichMessage, PhotoSize, UserProfilePhotos
+from aiogram.types import (
+    BufferedInputFile,
+    InputMediaPhoto,
+    InputRichMessage,
+    MessageEntity,
+    PhotoSize,
+    Update,
+    UserProfilePhotos,
+)
 from aiogram_test_framework import TestClient
-from aiogram_test_framework.factories import ChatFactory
+from aiogram_test_framework.factories import ChatFactory, MessageFactory
 from pydantic_ai.messages import (
     BinaryContent,
     ModelMessage,
@@ -359,6 +367,182 @@ async def test_profile_picture_inspected_and_passed_to_image_generation(test_cli
     inline = inline_replies[0]
     assert inline.html is not None and inline.media is not None
     assert len(inline.media) == 1
+    assert inline.media[0].id == "generated-image"
+    assert isinstance(inline.media[0].media, InputMediaPhoto)
+    assert isinstance(inline.media[0].media.media, BufferedInputFile)
+    assert inline.media[0].media.media.data == generated_bytes
+
+
+@pytest.mark.parametrize("scenario", ["current_photo", "replied_photo", "both_and_profile_picture"])
+async def test_attached_and_replied_photos_forwarded_as_image_references(
+    test_client: TestClient, scenario: str
+) -> None:
+    user, group, _user_model = await create_test_user_and_group(test_client)
+    chat = await ChatModel.get_by_tid(group.id)
+    assert chat is not None
+    await AIModeModel.set_mode(chat, AIMode.support)
+    await set_feature(test_client, "ai_moderation", False, chat_tid=group.id)
+    await set_feature(test_client, "ai_chatbot_image_generation", True, chat_tid=group.id)
+    await AIUsageModel(chat=chat, pro=True).insert()
+
+    current_photo_bytes = b"\xff\xd8\xff\xe0current-attached-photo"
+    replied_photo_bytes = b"\x89PNG\r\n\x1a\nreplied-attached-photo"
+    avatar_bytes = b"\xff\xd8\xff\xe0avatar-photo"
+    generated_bytes = b"\x89PNG\r\n\x1a\nedited-result"
+    provider = AsyncMock(return_value=generated_bytes)
+
+    file_bytes = {
+        "current_file": current_photo_bytes,
+        "replied_file": replied_photo_bytes,
+        "avatar_file": avatar_bytes,
+    }
+
+    async def respond(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        instructions = info.instructions or ""
+        for part in messages[-1].parts:
+            if isinstance(part, ToolReturnPart) and part.tool_name == "generate_image":
+                return ModelResponse(parts=[TextPart("Edited image ready.")])
+            if isinstance(part, ToolReturnPart) and part.tool_name == "get_profile_picture":
+                assert "ref_3" in str(part.content)
+                return ModelResponse(
+                    parts=[
+                        ToolCallPart(
+                            "generate_image",
+                            {"prompt": "Combine all three", "reference_ids": ["ref_1", "ref_2", "ref_3"]},
+                            tool_call_id="gen",
+                        )
+                    ]
+                )
+        if scenario == "current_photo":
+            assert "ref_1 (current message image)" in instructions
+            return ModelResponse(
+                parts=[
+                    ToolCallPart(
+                        "generate_image",
+                        {"prompt": "Watercolor style", "reference_ids": ["ref_1"]},
+                        tool_call_id="gen",
+                    )
+                ]
+            )
+        if scenario == "replied_photo":
+            assert "ref_1 (replied-to message image)" in instructions
+            return ModelResponse(
+                parts=[
+                    ToolCallPart(
+                        "generate_image",
+                        {"prompt": "Add sunglasses", "reference_ids": ["ref_1"]},
+                        tool_call_id="gen",
+                    )
+                ]
+            )
+        assert "ref_1 (replied-to message image), ref_2 (current message image)" in instructions
+        return ModelResponse(parts=[ToolCallPart("get_profile_picture", {}, tool_call_id="pfp")])
+
+    inline_replies: list[InputRichMessage] = []
+
+    async def capture[Result](
+        make_request: Callable[[Bot, TelegramMethod[Result]], Awaitable[Result]],
+        bot: Bot,
+        method: TelegramMethod[Result],
+    ) -> Result:
+        if isinstance(method, (SendRichMessage, EditMessageText)) and method.rich_message and method.rich_message.media:
+            inline_replies.append(method.rich_message)
+        return await make_request(bot, method)
+
+    replied_photo = PhotoSize(
+        file_id="replied_file", file_unique_id="u_rep", width=512, height=512, file_size=len(replied_photo_bytes)
+    )
+    current_photo = PhotoSize(
+        file_id="current_file", file_unique_id="u_cur", width=512, height=512, file_size=len(current_photo_bytes)
+    )
+    avatar_photo = PhotoSize(
+        file_id="avatar_file", file_unique_id="u_ava", width=512, height=512, file_size=len(avatar_bytes)
+    )
+    reply_message = MessageFactory.create(
+        message_id=901,
+        from_user=user,
+        chat=group,
+        text="Original photo",
+    ).model_copy(update={"text": None, "caption": "Original photo", "photo": [replied_photo]})
+    bot_command = [MessageEntity(type="bot_command", offset=0, length=3)]
+    base_incoming = MessageFactory.create(message_id=902, from_user=user, chat=group, text="/ai")
+    if scenario == "current_photo":
+        incoming = base_incoming.model_copy(
+            update={
+                "text": None,
+                "caption": "/ai Watercolor style",
+                "caption_entities": bot_command,
+                "photo": [current_photo],
+            }
+        )
+    elif scenario == "replied_photo":
+        incoming = base_incoming.model_copy(
+            update={
+                "text": "/ai Add sunglasses",
+                "entities": bot_command,
+                "reply_to_message": reply_message,
+            }
+        )
+    else:
+        incoming = base_incoming.model_copy(
+            update={
+                "text": None,
+                "caption": "/ai Combine these with my profile pic",
+                "caption_entities": bot_command,
+                "photo": [current_photo],
+                "reply_to_message": reply_message,
+            }
+        )
+    model = FunctionModel(respond, model_name="gpt-4o")
+    plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=32000)])
+    with ExitStack() as stack:
+        _telegram_rich_response(test_client, stack, bind_bot=True)
+        stack.enter_context(patch("sophie_bot.modules.ai.agent_tools.image_generation.generate_image", provider))
+        stack.enter_context(
+            patch.object(
+                test_client.bot,
+                "get_user_profile_photos",
+                AsyncMock(return_value=UserProfilePhotos(total_count=1, photos=[[avatar_photo]])),
+            )
+        )
+        stack.enter_context(
+            patch.object(
+                test_client.bot,
+                "download",
+                AsyncMock(side_effect=lambda file_id: BytesIO(file_bytes[file_id])),
+            )
+        )
+        stack.enter_context(patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model))
+        stack.enter_context(
+            patch(
+                "sophie_bot.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
+            )
+        )
+        stack.enter_context(
+            patch("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
+        )
+        stack.enter_context(
+            patch("sophie_bot.modules.ai.utils.ai_chatbot_reply.build_message_streamer", AsyncMock(return_value=None))
+        )
+        middleware = test_client.bot.session.middleware
+        middleware.register(capture)
+        stack.callback(middleware.unregister, capture)
+        await test_client.dispatcher.feed_update(bot=test_client.bot, update=Update(update_id=902, message=incoming))
+
+    expected_refs = {
+        "current_photo": (ReferenceImage(data=current_photo_bytes, media_type="image/jpeg"),),
+        "replied_photo": (ReferenceImage(data=replied_photo_bytes, media_type="image/png"),),
+        "both_and_profile_picture": (
+            ReferenceImage(data=replied_photo_bytes, media_type="image/png"),
+            ReferenceImage(data=current_photo_bytes, media_type="image/jpeg"),
+            ReferenceImage(data=avatar_bytes, media_type="image/jpeg"),
+        ),
+    }[scenario]
+    assert provider.await_count == 1
+    assert provider.await_args.kwargs["references"] == expected_refs
+    assert len(inline_replies) == 1
+    inline = inline_replies[0]
+    assert inline.media is not None and len(inline.media) == 1
     assert inline.media[0].id == "generated-image"
     assert isinstance(inline.media[0].media, InputMediaPhoto)
     assert isinstance(inline.media[0].media.media, BufferedInputFile)

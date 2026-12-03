@@ -37,6 +37,7 @@ from sophie_bot.modules.ai.utils.ai_run import (
 )
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.ai_usage_service import charge_ai_usage
+from sophie_bot.modules.ai.utils.image_generation import register_prompt_image_references
 from sophie_bot.modules.ai.utils.mermaid_attachments import MAX_MERMAID_DIAGRAMS
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.modules.ai.utils.sophie_inspect import is_sophie_inspect_chat
@@ -87,6 +88,7 @@ def build_chatbot_agent(
     *,
     modern_context: ModernContext,
     mermaid_attachments: bool = False,
+    image_references: tuple[tuple[str, str], ...] = (),
 ) -> Agent[SophieAIToolContext, str]:
     instructions = modern_context.instructions
     if generate_image_tool in tools:
@@ -97,6 +99,12 @@ def build_chatbot_agent(
             "then pass its reference_id in generate_image's reference_ids when generating an image based on it. "
             "Only say a photo is included when the tool reports it was generated."
         )
+        if image_references:
+            available_refs = ", ".join(f"{ref_id} ({label})" for ref_id, label in image_references)
+            instructions += (
+                f"\nAvailable image references from this request: {available_refs}. "
+                "Pass their IDs in generate_image's reference_ids when editing or basing the generated image on them."
+            )
     if manage_memory_tool in tools:
         instructions += (
             "\nUse manage_memory for the current user's explicit request to remember, correct, or forget a fact. "
@@ -221,6 +229,7 @@ async def _build_chatbot_run_config(
             tools.append(search_memory_tool)
     else:
         tools = await get_chatbot_tools(context, capabilities)
+    image_references: tuple[tuple[str, str], ...] = ()
     if (
         context.image_generation is not None
         and context.user_tid is not None
@@ -229,6 +238,7 @@ async def _build_chatbot_run_config(
         and await AIUsageModel.is_pro(context.chat_iid)
     ):
         tools.extend((get_profile_picture_tool, generate_image_tool))
+        image_references = register_prompt_image_references(context.image_generation, history.prompt)
     return ChatbotRunConfig(
         agent=build_chatbot_agent(
             model,
@@ -236,6 +246,7 @@ async def _build_chatbot_run_config(
             context.mode,
             modern_context=history,
             mermaid_attachments=mermaid_attachments,
+            image_references=image_references,
         ),
         usage_limits=await build_chatbot_usage_limits(context),
         request_options=AIRequestOptions(

@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 
 import httpx
 from pydantic import BaseModel, Field
+from pydantic_ai.messages import BinaryContent, UserContent
 from redis.asyncio import Redis
 from stfu_tg import UploadPhoto
 
@@ -36,15 +37,43 @@ class ImageGenerationSession:
     references: dict[str, ReferenceImage] = field(default_factory=dict)
     reference_ids_by_user: dict[int, str] = field(default_factory=dict)
 
+    def add_image_reference(self, data: bytes, media_type: str) -> str | None:
+        if not data or len(data) > MAX_IMAGE_BYTES or len(self.references) >= MAX_REFERENCE_IMAGES:
+            return None
+        reference_id = f"ref_{len(self.references) + 1}"
+        self.references[reference_id] = ReferenceImage(data=data, media_type=media_type)
+        return reference_id
+
     def add_reference(self, user_tid: int, data: bytes, media_type: str) -> str:
         if existing := self.reference_ids_by_user.get(user_tid):
             return existing
-        if len(self.references) >= MAX_REFERENCE_IMAGES:
+        reference_id = self.add_image_reference(data, media_type)
+        if reference_id is None:
             raise ValueError("Reference image limit reached")
-        reference_id = f"ref_{len(self.references) + 1}"
-        self.references[reference_id] = ReferenceImage(data=data, media_type=media_type)
         self.reference_ids_by_user[user_tid] = reference_id
         return reference_id
+
+
+def register_prompt_image_references(
+    session: ImageGenerationSession,
+    prompt: Sequence[UserContent],
+) -> tuple[tuple[str, str], ...]:
+    """Register images attached to the current or replied-to message as image generation references."""
+    registered: list[tuple[str, str]] = []
+    source_label = "attached image"
+    for item in prompt:
+        if isinstance(item, str):
+            if 'context="reference"' in item:
+                source_label = "replied-to message image"
+            elif 'context="current"' in item:
+                source_label = "current message image"
+            continue
+        if isinstance(item, BinaryContent) and item.media_type.startswith("image/"):
+            reference_id = session.add_image_reference(item.data, detect_image_media_type(item.data))
+            if reference_id is None:
+                break
+            registered.append((reference_id, source_label))
+    return tuple(registered)
 
 
 class _Image(BaseModel):

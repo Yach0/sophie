@@ -163,6 +163,7 @@ async def test_tool_and_prompt_exposure_require_flag_pro_and_foreground(
         SimpleNamespace(
             session_id="test",
             instructions="Base instructions.",
+            prompt=[],
             project_for_candidate=project,
         ),
         service_tier=None,
@@ -459,3 +460,70 @@ async def test_profile_picture_tool_resolves_self_speaker_and_group_member(
     pm_context = replace(context, chat_tid=321)
     pm_lookup = await profile_picture_tool.get_profile_picture_for_user(SimpleNamespace(deps=pm_context), "@alice_dev")
     assert isinstance(pm_lookup, str) and "member of this chat" in pm_lookup
+
+
+async def test_register_prompt_image_references_and_agent_instructions(monkeypatch: pytest.MonkeyPatch) -> None:
+    reply_png = b"\x89PNG\r\n\x1a\nreply-image"
+    current_jpg = b"\xff\xd8\xff\xe0current-image"
+    prompt = [
+        '<message id="m1" speaker_id="AB" context="reference">',
+        BinaryContent(data=reply_png, media_type="image/jpeg"),
+        "</message>",
+        '<message id="m2" speaker_id="AA" context="current">',
+        BinaryContent(data=current_jpg, media_type="image/jpeg"),
+        BinaryContent(data=b"audio-bytes", media_type="audio/ogg"),
+        "</message>",
+    ]
+
+    # Non-Pro chat: neither references nor instructions are added.
+    free_context = _context()
+    monkeypatch.setattr(AIUsageModel, "is_pro", AsyncMock(return_value=False))
+    monkeypatch.setattr(chatbot_agent, "is_enabled", AsyncMock(return_value=True))
+    monkeypatch.setattr(chatbot_agent, "get_chatbot_tools", AsyncMock(return_value=[]))
+    monkeypatch.setattr(chatbot_agent, "build_chatbot_usage_limits", AsyncMock())
+    free_config = await chatbot_agent._build_chatbot_run_config(
+        free_context,
+        TestModel(),
+        SimpleNamespace(
+            session_id="free",
+            instructions="Base.",
+            prompt=prompt,
+            project_for_candidate=AsyncMock(),
+        ),
+        service_tier=None,
+        use_base_tools=False,
+        mermaid_attachments=False,
+    )
+    assert free_context.image_generation is not None and not free_context.image_generation.references
+    assert "Available image references" not in "\n".join(str(item.instruction) for item in free_config.agent._instructions)
+
+    # Pro + flag enabled: both images registered with detected media types and listed in instructions.
+    pro_context = _context()
+    monkeypatch.setattr(AIUsageModel, "is_pro", AsyncMock(return_value=True))
+    pro_config = await chatbot_agent._build_chatbot_run_config(
+        pro_context,
+        TestModel(),
+        SimpleNamespace(
+            session_id="pro",
+            instructions="Base.",
+            prompt=prompt,
+            project_for_candidate=AsyncMock(),
+        ),
+        service_tier=None,
+        use_base_tools=False,
+        mermaid_attachments=False,
+    )
+    assert pro_context.image_generation is not None
+    assert pro_context.image_generation.references == {
+        "ref_1": ReferenceImage(data=reply_png, media_type="image/png"),
+        "ref_2": ReferenceImage(data=current_jpg, media_type="image/jpeg"),
+    }
+    instructions = "\n".join(str(item.instruction) for item in pro_config.agent._instructions)
+    assert "ref_1 (replied-to message image), ref_2 (current message image)" in instructions
+
+    # Cap at MAX_REFERENCE_IMAGES without raising.
+    capped_session = ImageGenerationSession()
+    overflow_prompt = [BinaryContent(data=current_jpg, media_type="image/jpeg") for _ in range(6)]
+    registered = image_generation.register_prompt_image_references(capped_session, overflow_prompt)
+    assert len(registered) == image_generation.MAX_REFERENCE_IMAGES
+    assert len(capped_session.references) == image_generation.MAX_REFERENCE_IMAGES
