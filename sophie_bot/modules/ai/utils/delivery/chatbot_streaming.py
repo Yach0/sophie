@@ -16,16 +16,16 @@ from stfu_tg.doc import Element
 
 from sophie_bot.modules.ai.utils.ai_header import build_ai_progress_doc
 from sophie_bot.modules.ai.utils.ai_progress import random_ai_thinking_text
-from sophie_bot.modules.ai.utils.ai_send import editable_reply_markup, send_ai_rich_message
 from sophie_bot.modules.ai.utils.ai_tool import AI_TOOLS_BY_NAME
 from sophie_bot.modules.ai.utils.chatbot_response import build_reply_doc, resolve_reply_mention_index
+from sophie_bot.modules.ai.utils.delivery.ai_send import editable_reply_markup, send_ai_rich_message
+from sophie_bot.modules.ai.utils.delivery.mermaid_attachments import mermaid_preview_text
+from sophie_bot.modules.ai.utils.delivery.rich_delivery import rich_photo_uploads, with_photo_url_fallback
 from sophie_bot.modules.ai.utils.mention_usernames import MentionIndex, MentionPolicy
-from sophie_bot.modules.ai.utils.mermaid_attachments import mermaid_preview_text
 from sophie_bot.modules.ai.utils.research import (
     ResearchProgressStage,
     random_research_progress_text,
 )
-from sophie_bot.modules.ai.utils.rich_delivery import rich_photo_uploads, with_photo_url_fallback
 from sophie_bot.utils.feature_flags import get_value
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.logger import log

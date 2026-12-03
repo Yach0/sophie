@@ -36,11 +36,11 @@ from sophie_bot.middlewares.connections import ChatConnection
 from sophie_bot.modules.ai.utils import ai_chatbot_reply as chatbot_reply
 from sophie_bot.modules.ai.utils import ai_run, chatbot_agent, chatbot_debug
 from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.ai_run import AIAgentResult, AIRequestOptions
 from sophie_bot.modules.ai.utils.ai_tokens import ModelTokenBudget, TokenCounter
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.chatbot_agent import ChatbotRunConfig
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.services.application import ApplicationServices
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401

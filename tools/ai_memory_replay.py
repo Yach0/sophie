@@ -27,8 +27,8 @@ from sophie_bot.modules.ai.schedules.write_memory import (
 from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
 from sophie_bot.modules.ai.utils.ai_run import AIRequestOptions, run_ai_structured
 from sophie_bot.modules.ai.utils.ai_tokens import TokenCounter, load_token_counter
-from sophie_bot.modules.ai.utils.evidence_memory import apply_actions
-from sophie_bot.modules.ai.utils.memory_writer import (
+from sophie_bot.modules.ai.utils.memory.evidence_memory import apply_actions
+from sophie_bot.modules.ai.utils.memory.memory_writer import (
     RoutineMemoryOutput,
     WriterOutput,
     WriterPrompt,

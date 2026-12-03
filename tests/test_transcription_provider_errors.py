@@ -11,9 +11,9 @@ import httpx
 import pytest
 from mistralai.client.errors import NoResponseError, SDKError
 
-from sophie_bot.modules.ai.utils import transcription, transform_video
 from sophie_bot.modules.ai.utils.ai_chatbot_reply import _send_chatbot_ai_failure_reply
 from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
+from sophie_bot.modules.ai.utils.media import transcription, transform_video
 from sophie_bot.modules.ai.utils.modern_context import build_cached_message_parts, build_message_parts
 from sophie_bot.modules.error.handlers.error import SophieErrorHandler
 from sophie_bot.services.application import ApplicationServices

@@ -1,10 +1,11 @@
 import asyncio
 from enum import Enum
-from typing import ClassVar, Optional
+from typing import ClassVar, Optional, cast
 
 from beanie import Document, PydanticObjectId, UpdateResponse
 from beanie.odm.operators.find.comparison import NE
 from beanie.odm.operators.update.general import Set, Unset
+from beanie.odm.queries.update import UpdateMany
 
 from sophie_bot.db.models._link_type import Link
 from sophie_bot.db.models.chat import ChatModel
@@ -34,7 +35,8 @@ class BetaModeModel(Document):
 
     @staticmethod
     async def all_chats_reset_current_mode():
-        await BetaModeModel.find(NE(BetaModeModel.mode, None)).update(Set({BetaModeModel.mode: None}))
+        query = BetaModeModel.find(NE(BetaModeModel.mode, None)).update(Set({BetaModeModel.mode: None}))
+        await cast(UpdateMany, query)
 
     @staticmethod
     async def beta_mode_chats_count():

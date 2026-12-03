@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from aiogram.dispatcher.event.handler import CallbackType
+from aiogram.types import Message
 from ass_tg.types import IntArg, OptionalArg
+from ass_tg.types.base_abc import ArgFabric
 from stfu_tg import Code, Template
 
 from sophie_bot.db.models.antiflood import AntifloodModel
@@ -28,7 +30,7 @@ class AntifloodSetCountHandler(SophieMessageHandler):
         )
 
     @classmethod
-    async def handler_args(cls, message, data):
+    async def handler_args(cls, message: Message | None, data: dict) -> dict[str, ArgFabric]:
         return {
             "count": OptionalArg(IntArg(l_("Number of messages allowed in 30 seconds"))),
         }

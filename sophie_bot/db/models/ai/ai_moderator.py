@@ -59,7 +59,7 @@ class AIModeratorModel(Document):
         query = AIModeratorModel.find_one(AIModeratorModel.chat.id == chat.iid)
         set_values = {field: value for field, value in values.items() if value is not None}
         unset_values = {field: "" for field, value in values.items() if value is None}
-        operators = []
+        operators: list[Set | Unset] = []
         if set_values:
             operators.append(Set(set_values))
         if unset_values:

@@ -3,6 +3,7 @@ from __future__ import annotations
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.types import Message
 from ass_tg.types import EqualsArg, OptionalArg
+from ass_tg.types.base_abc import ArgFabric
 
 from sophie_bot.filters.admin_rights import BotHasPermissions, UserRestricting
 from sophie_bot.filters.cmd import CMDFilter
@@ -24,7 +25,7 @@ class PinHandler(SophieMessageHandler):
         )
 
     @classmethod
-    async def handler_args(cls, message: Message | None, data: dict):
+    async def handler_args(cls, message: Message | None, data: dict) -> dict[str, ArgFabric]:
         return {
             "loud": OptionalArg(EqualsArg("loud", l_("loud"))),
             "notify": OptionalArg(EqualsArg("notify", l_("notify"))),

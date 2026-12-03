@@ -28,12 +28,12 @@ from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.middlewares.connections import ChatConnection
 from sophie_bot.modules.ai.utils import ai_run, chatbot_agent
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.cache_messages import MESSAGE_CACHE_TTL, cache_message, reset_messages
 from sophie_bot.modules.ai.utils.chatbot_agent import ChatbotRunRequest, run_chatbot
 from sophie_bot.modules.ai.utils.chatbot_context import prepare_chatbot_history
-from sophie_bot.modules.ai.utils.evidence_memory import apply_actions, capture_source, mutate_memory
+from sophie_bot.modules.ai.utils.memory.evidence_memory import apply_actions, capture_source, mutate_memory
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.feature_flags import delete_chat_override, list_chat_overrides, set_chat_override

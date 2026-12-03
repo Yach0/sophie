@@ -11,7 +11,6 @@ from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.ai.ai_quota import AIQuotaModel
 from sophie_bot.modules.ai.handlers.op_prices import op_ai_prices_handler
 from sophie_bot.modules.ai.handlers.usage import AiUsage
-from sophie_bot.modules.ai.utils.ai_catalog import AICatalog, CatalogModel, CatalogProvider
 from sophie_bot.modules.ai.utils.ai_header import ai_credit_header
 from sophie_bot.modules.ai.utils.ai_quota import AIQuotaState, get_period_end, get_quota_info
 from sophie_bot.modules.ai.utils.ai_quota_docs import (
@@ -19,6 +18,7 @@ from sophie_bot.modules.ai.utils.ai_quota_docs import (
     build_feature_quota_exhausted_doc,
 )
 from sophie_bot.modules.ai.utils.ai_usage_service import ChatUsageBreakdownItem, ChatUsageView
+from sophie_bot.modules.ai.utils.models.ai_catalog import AICatalog, CatalogModel, CatalogProvider
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT
 

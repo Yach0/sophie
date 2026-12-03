@@ -13,7 +13,6 @@ from pydantic_ai.providers.openai import OpenAIProvider
 from tokenizers import Tokenizer
 
 from sophie_bot.modules.ai.utils import ai_run
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.ai_run import AIRequestOptions
 from sophie_bot.modules.ai.utils.ai_tokens import (
     TOOL_SCHEMA_TOKEN_RESERVE,
@@ -23,6 +22,7 @@ from sophie_bot.modules.ai.utils.ai_tokens import (
     TokenCounter,
     load_token_counter,
 )
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.utils.ai_tokenizer_assets import load_encoding
 from sophie_bot.utils.feature_flags import get_default_value

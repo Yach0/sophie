@@ -11,7 +11,7 @@ from sophie_bot.modules.ai.handlers import translate
 from sophie_bot.modules.ai.handlers.translate import _resolve_translation_input
 from sophie_bot.modules.ai.json_schemas.translate import AITranslateResponseSchema
 from sophie_bot.modules.ai.utils.ai_header import AI_BATTERY_CUSTOM_EMOJI_IDS, AI_CUSTOM_EMOJI_ID
-from sophie_bot.modules.ai.utils.transform_animation import AnimationSample
+from sophie_bot.modules.ai.utils.media.transform_animation import AnimationSample
 from sophie_bot.services.application import ApplicationServices
 
 

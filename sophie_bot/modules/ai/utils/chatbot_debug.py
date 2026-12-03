@@ -14,11 +14,11 @@ from pydantic_ai.models.openrouter import OpenRouterModel
 from pydantic_ai.usage import RunUsage, UsageLimits
 
 from sophie_bot.config import CONFIG
-from sophie_bot.modules.ai.utils.ai_catalog import catalog
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelPlan
 from sophie_bot.modules.ai.utils.ai_run import AIAgentResult
 from sophie_bot.modules.ai.utils.ai_tokens import TOOL_SCHEMA_TOKEN_RESERVE
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
+from sophie_bot.modules.ai.utils.models.ai_catalog import catalog
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelPlan
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.utils.feature_flags import FeatureType, get_value
 

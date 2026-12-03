@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from typing import Annotated
+from typing import Annotated, cast
 
+from beanie.odm.fields import ExpressionField
 from fastapi import APIRouter, Depends, HTTPException, status
 
 from sophie_bot.db.models.chat import ChatModel
@@ -53,9 +54,7 @@ async def list_federations(
     # `admins` holds DBRefs, so the filter must address `admins.$id`; comparing the field to a bare
     # ObjectId renders `{"admins": ...}` and never matches. The `Link[T] = T` alias hides the
     # class-level ExpressionField from the checker, which sees a plain list here.
-    admin_federations = await Federation.find(
-        Federation.admins.id == user.iid  # ty: ignore[missing-attribute]
-    ).to_list()
+    admin_federations = await Federation.find(cast(ExpressionField, Federation.admins).id == user.iid).to_list()
 
     unique_federations: dict[str, Federation] = {federation.fed_id: federation for federation in owned_federations}
     for federation in admin_federations:

@@ -27,6 +27,7 @@ from pydantic_ai.models import Model, ModelRequestContext
 from pydantic_ai.models.fallback import FallbackOn
 from pydantic_ai.models.openai import OpenAIChatModel, OpenAIResponsesModel
 from pydantic_ai.models.openrouter import OpenRouterModel
+from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import RunUsage, UsageLimits
 
 from sophie_bot.config import CONFIG
@@ -50,14 +51,14 @@ from sophie_bot.modules.ai.utils.ai_errors import (
     is_provider_configuration_error,
     is_retryable_ai_provider_error,
 )
-from sophie_bot.modules.ai.utils.ai_model_factory import get_ai_model, registered_context_window_tokens
-from sophie_bot.modules.ai.utils.ai_model_plan import (
+from sophie_bot.modules.ai.utils.ai_refusal import is_refusal_output
+from sophie_bot.modules.ai.utils.ai_retry_status import ai_retry_status
+from sophie_bot.modules.ai.utils.models.ai_model_factory import get_ai_model, registered_context_window_tokens
+from sophie_bot.modules.ai.utils.models.ai_model_plan import (
     AIModelCandidate,
     AIModelPlan,
     request_has_images,
 )
-from sophie_bot.modules.ai.utils.ai_refusal import is_refusal_output
-from sophie_bot.modules.ai.utils.ai_retry_status import ai_retry_status
 
 TextStreamCallback = Callable[[str], Awaitable[None]]
 ToolCallCallback = Callable[[str], Awaitable[None]]
@@ -624,11 +625,14 @@ class _ModelRequests:
         options = self.request_options
         if options is not None and options.context_projection is not None:
             messages = self._project_messages(ctx, messages, options.context_projection)
-        settings = _candidate_model_settings(
-            {**(request_context.model_settings or {}), **(self.model_settings or {})},
-            options,
-            self.active,
-            self.usage_limits,
+        settings = cast(
+            ModelSettings,
+            _candidate_model_settings(
+                {**(request_context.model_settings or {}), **(self.model_settings or {})},
+                options,
+                self.active,
+                self.usage_limits,
+            ),
         )
         self.attempt_started = time.perf_counter()
         prepared = replace(request_context, messages=messages, model_settings=settings)
@@ -731,7 +735,7 @@ async def _run_with_metrics[DepsT, OutputT](
     )
     try:
         with ai_error_scope(requests.error_context()), ai_retry_status(on_retry):
-            result = await agent.run(**requests.run_kwargs(run_kwargs))
+            result = await agent.run(**requests.run_kwargs(run_kwargs))  # pyrefly: ignore[no-matching-overload]
     except AI_PROVIDER_EXCEPTIONS as error:
         requests.raise_failure(error)
 
@@ -943,7 +947,7 @@ async def _stream_via_events[DepsT](
                         await on_before_tool_call(event.part.tool_name)
                     await notify_tool_call(event.part.tool_name)
 
-    result = await agent.run(**run_kwargs, event_stream_handler=event_stream_handler)
+    result = await agent.run(**run_kwargs, event_stream_handler=event_stream_handler)  # pyrefly: ignore[no-matching-overload]
     new_messages = result.new_messages()
     output_text = _accumulated_public_text(result.output, new_messages)
     text.replace(output_text)

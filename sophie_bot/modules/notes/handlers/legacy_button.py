@@ -1,9 +1,10 @@
 from re import search
-from typing import Any
+from typing import Any, cast
 
 from aiogram import F
 from aiogram.dispatcher.event.handler import CallbackType
 from aiogram.filters import CommandStart
+from aiogram.types import User
 from stfu_tg import Bold, HList, Title
 
 from sophie_bot.db.models import ChatModel, NoteModel, UserInGroupModel
@@ -23,13 +24,13 @@ class LegacyStartNoteButton(SophieMessageHandler):
     async def handle(self) -> Any:
         message = self.event
 
-        regex = search(LEGACY_NOTE_BUTTON_PATTERN, message.text)
+        regex = search(LEGACY_NOTE_BUTTON_PATTERN, cast(str, message.text))
 
         if not regex:
             return
 
         chat_tid = int(regex.group(2))
-        user_id = message.from_user.id
+        user_id = cast(User, message.from_user).id
         note_name = regex.group(1)
 
         chat = await ChatModel.get_by_tid(chat_tid)

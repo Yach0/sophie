@@ -20,8 +20,8 @@ from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel, FiltersModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.modules.ai.utils.ai_header import AI_CHATBOT_CUSTOM_EMOJI_ID, AI_GENERATING_EMOJI_ID
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, build_model_plan
 from sophie_bot.modules.ai.utils.cache_messages import cache_message, get_cached_messages
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
 from sophie_bot.modules.error.handlers.error import SophieErrorHandler
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, set_feature
 

@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 from datetime import UTC, date, datetime
-from typing import ClassVar
+from typing import ClassVar, cast
 
 from beanie import Document, PydanticObjectId, UpdateResponse
 from beanie.operators import Inc, Set
 from pydantic import Field
 from pymongo import ASCENDING, IndexModel
 from pymongo.errors import DuplicateKeyError
+from pymongo.results import UpdateResult
 
 from sophie_bot.db.models._link_type import Link
 from sophie_bot.db.models.chat import ChatModel
@@ -67,9 +68,7 @@ class AIUsageModel(Document):
         return usage.daily_requests.get(datetime.now(UTC).date(), 0) if usage else 0
 
     @staticmethod
-    async def get_monthly_feature_requests(
-        chat_iid: PydanticObjectId, month_key: str | None = None
-    ) -> dict[AIFeature, int]:
+    async def get_monthly_feature_requests(chat_iid: PydanticObjectId, month_key: str | None = None) -> dict[str, int]:
         month_key = month_key if month_key is not None else datetime.now(UTC).date().strftime("%Y-%m")
 
         usage = await AIUsageModel.find_one(AIUsageModel.chat.id == chat_iid)
@@ -91,7 +90,7 @@ class AIUsageModel(Document):
             }
         )
         query = AIUsageModel.find_one(AIUsageModel.chat.id == chat_iid)
-        update_result = await query.update(increments)
+        update_result = cast(UpdateResult, await query.update(increments))
         if update_result.matched_count > 0:
             return
 
@@ -111,9 +110,7 @@ class AIUsageModel(Document):
             await query.update(increments)
 
     @staticmethod
-    async def get_monthly_feature_credits(
-        chat_iid: PydanticObjectId, month_key: str | None = None
-    ) -> dict[AIFeature, int]:
+    async def get_monthly_feature_credits(chat_iid: PydanticObjectId, month_key: str | None = None) -> dict[str, int]:
         month_key = month_key if month_key is not None else datetime.now(UTC).date().strftime("%Y-%m")
 
         usage = await AIUsageModel.find_one(AIUsageModel.chat.id == chat_iid)

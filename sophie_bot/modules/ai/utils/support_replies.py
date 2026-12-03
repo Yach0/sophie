@@ -25,15 +25,15 @@ from sophie_bot.modules.ai.utils.ai_errors import (
     is_ai_provider_failure,
 )
 from sophie_bot.modules.ai.utils.ai_mode import get_chat_mode
-from sophie_bot.modules.ai.utils.ai_model_factory import get_proactive_replies_model_plan
 from sophie_bot.modules.ai.utils.ai_quota import check_quota
-from sophie_bot.modules.ai.utils.ai_send import send_ai_rich_message_to_chat
 from sophie_bot.modules.ai.utils.ai_tasks import AIStructuredTask, run_structured_task
 from sophie_bot.modules.ai.utils.cache_messages import MessageType, cache_message, get_cached_messages
 from sophie_bot.modules.ai.utils.chatbot_response import build_chatbot_header, build_reply_doc
+from sophie_bot.modules.ai.utils.delivery.ai_send import send_ai_rich_message_to_chat
 from sophie_bot.modules.ai.utils.mention_usernames import MentionPolicy
+from sophie_bot.modules.ai.utils.models.ai_model_factory import get_proactive_replies_model_plan
 from sophie_bot.modules.ai.utils.modern_context import render_chat_notes_for_prompt
-from sophie_bot.modules.ai.utils.proactive_tracking import (
+from sophie_bot.modules.ai.utils.proactive.proactive_tracking import (
     DECISION_FAILURE_COOLDOWN_SECONDS,
     acquire_lock,
     decision_failure_key,

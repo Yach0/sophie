@@ -25,10 +25,8 @@ from sophie_bot.modules.ai.agent_tools.research import research_topic_tool
 from sophie_bot.modules.ai.agent_tools.sophie_help import sophie_help_tool
 from sophie_bot.modules.ai.agent_tools.sophie_inspect import sophie_inspect_tool
 from sophie_bot.modules.ai.agent_tools.tinyfish_search import tinyfish_search_tool
-from sophie_bot.modules.ai.utils.ai_catalog import mode_allows
 from sophie_bot.modules.ai.utils.ai_errors import AIRetryCallback
 from sophie_bot.modules.ai.utils.ai_mode import ModeCapabilities, get_capabilities
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelPlan
 from sophie_bot.modules.ai.utils.ai_run import (
     AIAgentResult,
     AIRequestOptions,
@@ -39,8 +37,10 @@ from sophie_bot.modules.ai.utils.ai_run import (
 )
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.ai_usage_service import charge_ai_usage
-from sophie_bot.modules.ai.utils.image_generation import register_prompt_image_references
-from sophie_bot.modules.ai.utils.mermaid_attachments import MAX_MERMAID_DIAGRAMS
+from sophie_bot.modules.ai.utils.delivery.mermaid_attachments import MAX_MERMAID_DIAGRAMS
+from sophie_bot.modules.ai.utils.media.image_generation import register_prompt_image_references
+from sophie_bot.modules.ai.utils.models.ai_catalog import mode_allows
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelPlan
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.modules.ai.utils.sophie_inspect import is_sophie_inspect_chat
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT

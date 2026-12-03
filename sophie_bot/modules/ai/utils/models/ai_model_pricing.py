@@ -7,7 +7,7 @@ from httpx2 import AsyncClient
 from redis.asyncio import Redis
 
 from sophie_bot.constants import AI_BASE_INPUT_PRICE_PER_MILLION, AI_BASE_OUTPUT_PRICE_PER_MILLION, AI_CREDITS_PER_TOKEN
-from sophie_bot.modules.ai.utils.ai_catalog import get_openrouter_api_key
+from sophie_bot.modules.ai.utils.models.ai_catalog import get_openrouter_api_key
 
 ai_http_client = AsyncClient(timeout=30)
 _pricing_cache_ttl_seconds = 3600.0

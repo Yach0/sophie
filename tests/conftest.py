@@ -35,7 +35,7 @@ from sophie_bot.db.cache.locale import LocaleStore
 from sophie_bot.db.models.ai.ai_catalog import AICatalogModelModel, AICatalogProviderModel
 from sophie_bot.db.models.feature_flag import FeatureFlagOverride
 from sophie_bot.modules import LoadedModuleRegistry
-from sophie_bot.modules.ai.utils import ai_catalog
+from sophie_bot.modules.ai.utils.models import ai_catalog
 from sophie_bot.modules.utils_.delayed_delete import DelayedDeletionService
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.services.db import DatabaseResources

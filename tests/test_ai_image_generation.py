@@ -24,10 +24,11 @@ from sophie_bot.db.models.ai.ai_usage import AIUsageModel
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.modules.ai.agent_tools import image_generation as image_tool
 from sophie_bot.modules.ai.agent_tools import profile_picture as profile_picture_tool
-from sophie_bot.modules.ai.utils import chatbot_agent, image_generation
-from sophie_bot.modules.ai.utils.ai_catalog import AICatalog, CatalogModel, CatalogProvider, ResolvedRole
+from sophie_bot.modules.ai.utils import chatbot_agent
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
-from sophie_bot.modules.ai.utils.image_generation import ImageGenerationSession, ReferenceImage
+from sophie_bot.modules.ai.utils.media import image_generation
+from sophie_bot.modules.ai.utils.media.image_generation import ImageGenerationSession, ReferenceImage
+from sophie_bot.modules.ai.utils.models.ai_catalog import AICatalog, CatalogModel, CatalogProvider, ResolvedRole
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT
 from tests.test_ai_quota_usage import _create_chat
 

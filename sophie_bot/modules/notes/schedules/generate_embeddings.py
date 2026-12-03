@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from typing import cast
+
+from beanie import PydanticObjectId
+
 from sophie_bot.db.models import ChatModel, NoteModel
 from sophie_bot.modules.ai.utils.ai_mode import resolve_chat_capabilities
 from sophie_bot.modules.utils_.scheduler.chat_language import UseChatLanguage
@@ -25,5 +29,5 @@ class GenerateNoteEmbeddings:
             if not (await resolve_chat_capabilities(chat)).ai_enabled:
                 log.debug("notes_rag: AI features are not enabled, skipping", chat=chat.tid)
                 continue
-            async with UseChatLanguage(chat.id, locales=self.services.locales):
+            async with UseChatLanguage(cast(PydanticObjectId, chat.id), locales=self.services.locales):
                 await self.process_chat(chat)

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
+from io import BytesIO
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
@@ -8,9 +9,17 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from aiogram.types import Message
 from beanie import PydanticObjectId
+from PIL import Image
 
 from sophie_bot.modules.welcomesecurity.utils_.db_time_convert import convert_timedelta_or_str
-from sophie_bot.modules.welcomesecurity.utils_.emoji_captcha import EmojiCaptchaData
+from sophie_bot.modules.welcomesecurity.utils_.emoji_captcha import EmojiCaptcha, EmojiCaptchaData
+
+
+def test_emoji_captcha_renders_at_expected_size() -> None:
+    captcha = EmojiCaptcha()
+    with Image.open(BytesIO(captcha.image)) as image:
+        assert image.size == (700, 250)
+        assert image.format == "JPEG"
 
 # ─── db_time_convert tests ────────────────────────────────────────────────────
 

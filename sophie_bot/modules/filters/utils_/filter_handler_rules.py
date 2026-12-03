@@ -3,9 +3,9 @@ from __future__ import annotations
 from random import choice
 from string import printable
 
+import regex
 from babel.support import LazyProxy as BabelLazyProxy
 from bson import ObjectId
-from regex import regex
 from stfu_tg import Code, Doc, Template
 from stfu_tg.doc import Element
 

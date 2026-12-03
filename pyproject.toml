@@ -51,6 +51,7 @@ dependencies = [
     "torchvision>=0.29,<0.30",
     "mmdr>=0.4.1,<0.5",
     "novasvg>=0.11.5,<0.12",
+    "pyrefly>=0.60.0",
 ]
 
 [dependency-groups]
@@ -128,3 +129,9 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 include = ["sophie_bot*"]
+
+[tool.pyrefly]
+project-includes = [
+    "sophie_bot/*.py*",
+    "sophie_bot/*.ipynb",
+]

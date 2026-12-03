@@ -28,9 +28,9 @@ from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.usage import RequestUsage
 
 from sophie_bot.modules.ai.utils import ai_run
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.ai_run import AIRequestOptions
 from sophie_bot.modules.ai.utils.ai_tokens import ModelTokenBudget, TokenCounter
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
 

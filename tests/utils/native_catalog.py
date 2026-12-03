@@ -4,7 +4,7 @@ from redis.asyncio import Redis
 
 from sophie_bot.db.models.ai.ai_catalog import AICatalogModelModel, AICatalogProviderModel, AIModelRole
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.modules.ai.utils.ai_catalog import bump_version, load_catalog
+from sophie_bot.modules.ai.utils.models.ai_catalog import bump_version, load_catalog
 
 
 async def select_native_models(provider: str, *, redis: Redis, mode: AIMode = AIMode.support) -> None:

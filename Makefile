@@ -80,6 +80,7 @@ test_code_style:
 
 test_codeanalysis:
 	uv run ty check
+	uv run pyrefly check
 
 run_tests:
 	uv run python -m pytest tests/ -v --alluredir=allure_results -n auto

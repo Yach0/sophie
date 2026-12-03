@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import cast
+
 from beanie import PydanticObjectId
 
 from sophie_bot.db.models import BetaModeModel, ChatModel, NoteModel
@@ -77,7 +79,8 @@ class GenerateAITitles:
 
     async def handle(self) -> None:
         async for chat in ForChats():
-            status = await BetaModeModel.get_by_chat_iid(chat.id)
+            chat_iid = cast(PydanticObjectId, chat.id)
+            status = await BetaModeModel.get_by_chat_iid(chat_iid)
             if not status:
                 log.debug("generate_ai_titles: no mode found, skipping...", chat=chat.tid)
                 continue
@@ -98,5 +101,5 @@ class GenerateAITitles:
                 log.debug("generate_ai_titles: AI features are not enabled, skipping...", chat=chat.tid)
                 continue
 
-            async with UseChatLanguage(chat.id, locales=self.services.locales):
+            async with UseChatLanguage(chat_iid, locales=self.services.locales):
                 await self.process_chat(chat)

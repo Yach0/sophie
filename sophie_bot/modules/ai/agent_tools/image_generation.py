@@ -6,13 +6,13 @@ from pydantic_ai import RunContext, Tool
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_usage import AIUsageModel
 from sophie_bot.metrics import track_ai_tool
-from sophie_bot.modules.ai.utils.ai_catalog import mode_allows
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
-from sophie_bot.modules.ai.utils.image_generation import (
+from sophie_bot.modules.ai.utils.media.image_generation import (
     MAX_REFERENCE_IMAGES,
     build_generated_upload_photo,
     generate_image,
 )
+from sophie_bot.modules.ai.utils.models.ai_catalog import mode_allows
 from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.logger import log

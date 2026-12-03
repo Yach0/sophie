@@ -4,8 +4,8 @@ from aiogram import Bot
 from aiogram.types import Audio, Voice
 from redis.asyncio import Redis
 
-from sophie_bot.modules.ai.utils.media_download import MediaLimitError, download_media
-from sophie_bot.modules.ai.utils.transcription import transcribe_audio
+from sophie_bot.modules.ai.utils.media.media_download import MediaLimitError, download_media
+from sophie_bot.modules.ai.utils.media.transcription import transcribe_audio
 
 MAX_AUDIO_DURATION = 600
 

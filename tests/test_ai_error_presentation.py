@@ -19,7 +19,7 @@ from sophie_bot.modules.ai.utils.ai_errors import (
     get_ai_error_context,
     is_silent_ai_error,
 )
-from sophie_bot.modules.ai.utils.chatbot_streaming import ChatbotMessageStreamer
+from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer
 from sophie_bot.modules.error.utils.error_message import generic_error_message
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.exception import SophieException

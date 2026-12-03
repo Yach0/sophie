@@ -38,11 +38,11 @@ from sophie_bot.db.models.chat import ChatType
 from sophie_bot.middlewares.connections import ChatConnection
 from sophie_bot.modules.ai.agent_tools import memory as memory_tools
 from sophie_bot.modules.ai.utils import ai_run, ai_tokens, chatbot_context, modern_context
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.ai_tokens import ModelTokenBudget, TokenCounter
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.cache_messages import CachedMedia, MessageType, cache_message, get_cached_messages
 from sophie_bot.modules.ai.utils.feature_settings import ProactiveReplySettings
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.modern_context import (
     DecisionMessage,
     ModernContext,

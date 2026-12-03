@@ -39,7 +39,7 @@ from sophie_bot.modules.ai.utils.ai_usage_service import (
     ChatUsageView,
 )
 from sophie_bot.modules.ai.utils.cache_messages import cache_message, get_cached_messages
-from sophie_bot.modules.ai.utils.proactive_tracking import decision_failure_key
+from sophie_bot.modules.ai.utils.proactive.proactive_tracking import decision_failure_key
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT, AI_FEATURE_TRANSLATE
 from sophie_bot.utils.feature_flags import is_enabled

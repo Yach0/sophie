@@ -12,9 +12,9 @@ from pydantic_ai.usage import RunUsage
 from sophie_bot.db.models import AIQuotaModel, AIUsageModel
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.modules.ai.filters.quota import AIQuotaFilter
-from sophie_bot.modules.ai.utils.ai_model_pricing import estimate_model_credit_cost
 from sophie_bot.modules.ai.utils.ai_quota import _ensure_period, get_period_end
 from sophie_bot.modules.ai.utils.ai_usage_service import charge_ai_usage
+from sophie_bot.modules.ai.utils.models.ai_model_pricing import estimate_model_credit_cost
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT, AI_FEATURE_TRANSLATE
 
@@ -42,7 +42,7 @@ async def test_charge_ai_usage_weights_credits_by_model_price(db_init: object, t
 
     with pytest.MonkeyPatch.context() as monkeypatch:
         monkeypatch.setattr(
-            "sophie_bot.modules.ai.utils.ai_model_pricing.get_model_pricing",
+            "sophie_bot.modules.ai.utils.models.ai_model_pricing.get_model_pricing",
             AsyncMock(side_effect=[(0.15, 0.60), (0.40, 4.00)]),
         )
 
@@ -65,7 +65,7 @@ async def test_estimate_model_credit_cost_uses_openrouter_fallback(monkeypatch: 
         return {"custom/test-model": (0.30, 1.20)}
 
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.ai_model_pricing._load_openrouter_pricing_cache",
+        "sophie_bot.modules.ai.utils.models.ai_model_pricing._load_openrouter_pricing_cache",
         fake_pricing_cache,
     )
 
@@ -184,7 +184,7 @@ async def test_charge_ai_usage_records_requests_and_credits(db_init: object, tes
 
     with pytest.MonkeyPatch.context() as monkeypatch:
         monkeypatch.setattr(
-            "sophie_bot.modules.ai.utils.ai_model_pricing.get_model_pricing",
+            "sophie_bot.modules.ai.utils.models.ai_model_pricing.get_model_pricing",
             AsyncMock(return_value=(0.15, 0.60)),
         )
         await charge_ai_usage(
@@ -221,7 +221,7 @@ async def test_charge_ai_usage_bills_input_only_and_output_only_runs(
     chat = await _create_chat(-1001006, "Zero token counts")
     usage = RunUsage(input_tokens=input_tokens, output_tokens=output_tokens)
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.ai_model_pricing.get_model_pricing",
+        "sophie_bot.modules.ai.utils.models.ai_model_pricing.get_model_pricing",
         AsyncMock(return_value=(0.30, 6.00)),
     )
 

@@ -5,13 +5,13 @@ from random import choice
 from string import printable
 from typing import Any
 
+import regex
 from beanie import PydanticObjectId
 from fastapi import HTTPException, status
-from regex import regex
 
 from sophie_bot.constants import AI_FILTER_LIMIT_PER_CHAT, FILTER_MAX_ACTIONS
 from sophie_bot.db.models.chat import ChatModel
-from sophie_bot.db.models.filters import FiltersModel
+from sophie_bot.db.models.filters import ACTION_DATA_DUMPED, FiltersModel
 from sophie_bot.db.models.notes import CURRENT_SAVEABLE_VERSION, Saveable
 from sophie_bot.modules.filters.utils_.handle_action import get_effective_filter_actions
 from sophie_bot.modules.locks.utils.conflicts import get_lock_type_owner
@@ -74,7 +74,7 @@ def _normalize_action_data(
 def validate_filter_actions(
     action_payloads: list[FilterActionPayload],
     actions: Mapping[str, ActionDefinition[Any]],
-) -> dict[str, dict[str, Any]]:
+) -> dict[str, ACTION_DATA_DUMPED]:
     if not action_payloads:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Filter actions cannot be empty")
     if len(action_payloads) > FILTER_MAX_ACTIONS:
@@ -83,7 +83,7 @@ def validate_filter_actions(
             detail=f"Too many filter actions, maximum is {FILTER_MAX_ACTIONS}",
         )
 
-    validated_actions: dict[str, dict[str, Any]] = {}
+    validated_actions: dict[str, ACTION_DATA_DUMPED] = {}
     for action_payload in action_payloads:
         if action_payload.name in validated_actions:
             raise HTTPException(

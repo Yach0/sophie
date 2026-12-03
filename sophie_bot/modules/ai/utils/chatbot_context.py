@@ -4,11 +4,11 @@ import sentry_sdk
 from aiogram.types import Message
 
 from sophie_bot.modules.ai.utils.ai_errors import AIErrorContext, ai_request_failed_from_error
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelPlan
 from sophie_bot.modules.ai.utils.ai_run import modern_context_candidates
 from sophie_bot.modules.ai.utils.ai_tokens import ModelTokenBudget, load_token_counter
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.chatbot_agent import coerce_usage_limit
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelPlan
 from sophie_bot.modules.ai.utils.modern_context import ActivityCallback, ModernContext
 from sophie_bot.utils.feature_flags import get_value
 from sophie_bot.utils.i18n import gettext as _

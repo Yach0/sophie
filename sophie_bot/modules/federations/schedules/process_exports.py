@@ -92,13 +92,13 @@ class ProcessFederationExports:
                         chat_iids.add(chat_iid)
 
         # Bulk load "by" users
-        users_cache = {}
+        users_cache: dict[object, ChatModel] = {}
         if by_user_iids:
             by_users = await ChatModel.find(In(ChatModel.iid, list(by_user_iids))).to_list()
             users_cache = {user.iid: user for user in by_users}
 
         # Bulk load chats
-        chats_cache = {}
+        chats_cache: dict[object, ChatModel] = {}
         if chat_iids:
             chats = await ChatModel.find(In(ChatModel.iid, list(chat_iids))).to_list()
             chats_cache = {chat.iid: chat for chat in chats}

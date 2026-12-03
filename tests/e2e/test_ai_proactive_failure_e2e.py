@@ -18,9 +18,10 @@ from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
-from sophie_bot.modules.ai.utils import ai_run, proactive_replies
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, AIModelPlan
-from sophie_bot.modules.ai.utils.proactive_tracking import decision_failure_key, eligible_key, lock_key
+from sophie_bot.modules.ai.utils import ai_run
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
+from sophie_bot.modules.ai.utils.proactive import proactive_replies
+from sophie_bot.modules.ai.utils.proactive.proactive_tracking import decision_failure_key, eligible_key, lock_key
 from sophie_bot.services.application import ApplicationServices
 from tests.e2e.helpers import create_test_user_and_group, next_message_id, set_feature
 

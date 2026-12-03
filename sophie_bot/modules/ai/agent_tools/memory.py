@@ -10,8 +10,8 @@ from sophie_bot.db.models.ai.ai_memory import AIMemoryModel
 from sophie_bot.metrics import track_ai_tool
 from sophie_bot.modules.ai.utils.ai_mode import resolve_chat_capabilities
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
-from sophie_bot.modules.ai.utils.evidence_memory import MemoryContextChanged, MemoryQuery, memory_context
-from sophie_bot.modules.ai.utils.memory_edits import (
+from sophie_bot.modules.ai.utils.memory.evidence_memory import MemoryContextChanged, MemoryQuery, memory_context
+from sophie_bot.modules.ai.utils.memory.memory_edits import (
     MemoryEdit,
     MemoryEditProposal,
     MemoryEditRejected,

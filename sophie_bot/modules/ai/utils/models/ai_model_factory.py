@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import ClassVar, cast
 
 from pydantic_ai.models import Model
 from pydantic_ai.models.openai import OpenAIChatModel
@@ -10,9 +10,15 @@ from redis.asyncio import Redis
 
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose, AIProviderKind
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.modules.ai.utils.ai_catalog import CatalogModel, ResolvedRole, catalog, get_catalog, resolve_roles
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, AIModelPlan, build_model_plan
-from sophie_bot.modules.ai.utils.ai_providers import get_openai_provider, get_openrouter_provider
+from sophie_bot.modules.ai.utils.models.ai_catalog import (
+    CatalogModel,
+    ResolvedRole,
+    catalog,
+    get_catalog,
+    resolve_roles,
+)
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan, build_model_plan
+from sophie_bot.modules.ai.utils.models.ai_providers import get_openai_provider, get_openrouter_provider
 from sophie_bot.utils.feature_flags import get_value
 
 
@@ -34,13 +40,14 @@ def _build_openrouter_settings(
         extra_params["openrouter_reasoning"] = {"effort": reasoning_effort or _DEFAULT_REASONING_EFFORT}
     if model and model.extra_params:
         extra_params.update(model.extra_params)
-    return OpenRouterModelSettings(**extra_params) if extra_params else None
+    # Catalog settings are provider-owned dynamic data; TypedDict constructors do not validate them.
+    return cast(OpenRouterModelSettings, extra_params) if extra_params else None
 
 
 def _build_openai_settings(model: CatalogModel) -> ModelSettings | None:
     # OpenRouter-only keys such as openrouter_reasoning mean nothing to a plain OpenAI-compatible
     # endpoint, so only explicit per-model extra_params are forwarded here.
-    return ModelSettings(**model.extra_params) if model.extra_params else None
+    return cast(ModelSettings, dict(model.extra_params)) if model.extra_params else None
 
 
 def _build_model(model_name: str, reasoning_effort: str | None) -> Model:

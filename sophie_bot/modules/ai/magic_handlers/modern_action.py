@@ -20,7 +20,6 @@ from sophie_bot.modules.ai.utils.ai_chatbot_reply import (
 )
 from sophie_bot.modules.ai.utils.ai_errors import AIErrorContext, AIRequestFailed, ai_error_boundary
 from sophie_bot.modules.ai.utils.ai_run import AIRequestOptions, run_ai_stream, run_ai_text
-from sophie_bot.modules.ai.utils.ai_send import send_ai_rich_message
 from sophie_bot.modules.ai.utils.ai_usage_service import charge_ai_usage
 from sophie_bot.modules.ai.utils.cache_messages import (
     build_cached_ai_reply,
@@ -29,7 +28,9 @@ from sophie_bot.modules.ai.utils.cache_messages import (
     store_cached_message,
 )
 from sophie_bot.modules.ai.utils.chatbot_response import build_chatbot_header, model_display_name, truncate_output
-from sophie_bot.modules.ai.utils.chatbot_streaming import build_message_streamer, chatbot_streaming_session
+from sophie_bot.modules.ai.utils.delivery.ai_send import send_ai_rich_message
+from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import build_message_streamer, chatbot_streaming_session
+from sophie_bot.modules.ai.utils.media.transform_animation import ANIMATION_INSTRUCTION
 from sophie_bot.modules.ai.utils.modern_context import (
     BackgroundMediaBudget,
     ModernContext,
@@ -37,7 +38,6 @@ from sophie_bot.modules.ai.utils.modern_context import (
     build_message_prompt,
     render_messages_for_prompt,
 )
-from sophie_bot.modules.ai.utils.transform_animation import ANIMATION_INSTRUCTION
 from sophie_bot.modules.utils_.action_config_wizard import (
     ActionSetupTryAgainException,
     ActionWizardSetting,

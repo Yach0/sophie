@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Awaitable, Callable
 from datetime import UTC, datetime
-from typing import TypeVar
+from typing import TypeVar, cast
 
 from aiogram import Bot
 from beanie import PydanticObjectId
@@ -360,7 +360,7 @@ class FederationBanService:
 
     @staticmethod
     async def _invalidate_export_tasks(fed_id: str) -> None:
-        await FederationTask.find(
+        query = FederationTask.find(
             FederationTask.task_type == FederationTaskType.EXPORT,
             FederationTask.fed_id == fed_id,
             FederationTask.status == TaskStatus.PENDING,
@@ -373,6 +373,7 @@ class FederationBanService:
                 }
             }
         )
+        await cast(Awaitable[object], query)
 
     @staticmethod
     async def is_user_banned_in_chain(

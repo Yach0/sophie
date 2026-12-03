@@ -8,9 +8,9 @@ from aiogram.exceptions import TelegramBadRequest
 from stfu_tg import Doc
 
 from sophie_bot.modules.ai.handlers.research import ResearchProgressMessage
-from sophie_bot.modules.ai.utils import ai_send
 from sophie_bot.modules.ai.utils.ai_header import AI_GENERATING_EMOJI_ID, AI_PROGRESS_LINE_EMOJI_IDS
-from sophie_bot.modules.ai.utils.chatbot_streaming import ChatbotMessageStreamer
+from sophie_bot.modules.ai.utils.delivery import ai_send
+from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer
 
 
 class _RichFailure(Exception):

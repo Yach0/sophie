@@ -12,9 +12,9 @@ from pydantic_ai.usage import RunUsage
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.modules.ai.fsm.pm import AI_PM_STOP_HELP_TEXT
-from sophie_bot.modules.ai.utils.ai_catalog import AICatalog, ResolvedRole, load_catalog
 from sophie_bot.modules.ai.utils.ai_mode import get_capabilities
 from sophie_bot.modules.ai.utils.help_tip import build_help_mode_keyboard, should_offer_help_mode
+from sophie_bot.modules.ai.utils.models.ai_catalog import AICatalog, ResolvedRole, load_catalog
 from sophie_bot.modules.ai.utils.sophie_inspect import _parse_chat_ids, is_sophie_inspect_chat, run_sophie_inspect
 from sophie_bot.modules.ai.utils.sophie_inspect_source import (
     MAX_READ_LINES,
@@ -80,10 +80,10 @@ def _patch_model_resolution(monkeypatch: pytest.MonkeyPatch, *role_models: str) 
         if role_models
         else {},
     )
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_catalog.get_catalog", AsyncMock(return_value=catalog))
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_model_factory.catalog", lambda: catalog)
+    monkeypatch.setattr("sophie_bot.modules.ai.utils.models.ai_catalog.get_catalog", AsyncMock(return_value=catalog))
+    monkeypatch.setattr("sophie_bot.modules.ai.utils.models.ai_model_factory.catalog", lambda: catalog)
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.ai_model_factory.get_ai_model",
+        "sophie_bot.modules.ai.utils.models.ai_model_factory.get_ai_model",
         lambda model_name, reasoning_effort=None: SimpleNamespace(model_name=model_name),
     )
 

@@ -15,9 +15,9 @@ from sophie_bot.modules.ai.json_schemas.chat_summary import AIChatSummaryGroup, 
 from sophie_bot.modules.ai.utils.ai_chat_models import get_chat_summary_model_plan, resolve_chat_service_tier
 from sophie_bot.modules.ai.utils.ai_errors import AIErrorContext, ai_error_boundary
 from sophie_bot.modules.ai.utils.ai_mode import resolve_chat_capabilities
-from sophie_bot.modules.ai.utils.ai_send import send_ai_rich_message_to_chat
 from sophie_bot.modules.ai.utils.ai_tasks import AIStructuredTask, run_structured_task
 from sophie_bot.modules.ai.utils.cache_messages import MessageType, get_cached_messages_between, get_context_epoch_key
+from sophie_bot.modules.ai.utils.delivery.ai_send import send_ai_rich_message_to_chat
 from sophie_bot.modules.ai.utils.summary_transcript import SummaryTranscript, build_summary_transcript
 from sophie_bot.modules.utils_.scheduler.chat_language import UseChatLanguage
 from sophie_bot.modules.utils_.scheduler.for_chats import ForChats

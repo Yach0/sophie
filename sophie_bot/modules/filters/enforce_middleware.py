@@ -14,7 +14,7 @@ from sophie_bot.constants import FILTERS_MAX_TRIGGERS, FILTERS_SILENT_MODE_DELET
 from sophie_bot.db.models import FiltersModel
 from sophie_bot.filters.cmd import CMDFilter
 from sophie_bot.modules.ai.utils.ai_header import build_ai_message_doc
-from sophie_bot.modules.ai.utils.ai_send import send_ai_rich_message
+from sophie_bot.modules.ai.utils.delivery.ai_send import send_ai_rich_message
 from sophie_bot.modules.filters.utils_.handle_action import (
     get_effective_filter_actions,
     handle_effective_filter_action,

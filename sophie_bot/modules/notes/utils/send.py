@@ -1,6 +1,8 @@
 import re
+from collections.abc import Callable
 from dataclasses import dataclass
 from html.parser import HTMLParser
+from typing import cast
 
 from aiogram import Bot
 from aiogram.enums import ContentType
@@ -252,6 +254,7 @@ async def _send_media_group(
         collect_sent.extend(sent)
 
     need_followup = has_buttons or (bool(text) and not put_caption_on_album)
+    followup = None
     if need_followup:
         # Invisible separator keeps a button-only follow-up (file album, no caption) non-empty.
         followup = await common_try(
@@ -425,7 +428,7 @@ async def send_saveable(
 
     def to_try(**cb_kwargs: object) -> COROUTINE_TYPE:
         return _emit_with_recipient(
-            method(**cb_kwargs),
+            cast(Callable[..., TelegramMethod[Message]], method)(**cb_kwargs),
             bot=bot,
             chat_id=send_to,
             receiver_user_id=receiver_user_id,

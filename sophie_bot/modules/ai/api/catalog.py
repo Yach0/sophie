@@ -12,7 +12,8 @@ from sophie_bot.db.models.ai.ai_catalog import (
     AIProviderKind,
 )
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.modules.ai.utils.ai_catalog import (
+from sophie_bot.modules.ai.utils.ai_chat_models import MODEL_OVERRIDE_FLAG_BY_PURPOSE
+from sophie_bot.modules.ai.utils.models.ai_catalog import (
     CATALOG_MODES,
     MODE_PURPOSES,
     AICatalog,
@@ -23,8 +24,11 @@ from sophie_bot.modules.ai.utils.ai_catalog import (
     mask_api_key,
     mode_allows,
 )
-from sophie_bot.modules.ai.utils.ai_chat_models import MODEL_OVERRIDE_FLAG_BY_PURPOSE
-from sophie_bot.modules.ai.utils.ai_model_pricing import ai_http_client, openrouter_headers, parse_price_per_million
+from sophie_bot.modules.ai.utils.models.ai_model_pricing import (
+    ai_http_client,
+    openrouter_headers,
+    parse_price_per_million,
+)
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.services.rest import get_services
 from sophie_bot.utils.api.auth import get_current_operator

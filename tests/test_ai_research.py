@@ -30,7 +30,6 @@ from sophie_bot.modules.ai.json_schemas.research import (
     ResearchSource,
 )
 from sophie_bot.modules.ai.utils.ai_chatbot_reply import _build_fitting_reply_doc
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.ai_tool_context import ResearchProgressCallback, ResearchProgressStage
 from sophie_bot.modules.ai.utils.chatbot_agent import (
     _get_search_tool,
@@ -38,6 +37,7 @@ from sophie_bot.modules.ai.utils.chatbot_agent import (
 )
 from sophie_bot.modules.ai.utils.chatbot_response import TELEGRAM_MESSAGE_SAFE_LIMIT
 from sophie_bot.modules.ai.utils.feature_settings import ResearchWorkflowSettings
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.research import (
     ResearchWorkflowResult,
     build_research_doc,

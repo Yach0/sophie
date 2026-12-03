@@ -30,7 +30,7 @@ from sophie_bot.modules.ai.utils.chatbot_response import (
     model_display_name,
     used_tool_labels,
 )
-from sophie_bot.modules.ai.utils.chatbot_streaming import ChatbotMessageStreamer, build_message_streamer
+from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer, build_message_streamer
 from sophie_bot.modules.ai.utils.modern_context import build_message_prompt
 
 pytestmark = pytest.mark.usefixtures("db_init")
@@ -87,7 +87,7 @@ async def _streamer(
     monkeypatch: pytest.MonkeyPatch,
     test_redis: object,
 ) -> ChatbotMessageStreamer | None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.chatbot_streaming.get_value", _get_value)
+    monkeypatch.setattr("sophie_bot.modules.ai.utils.delivery.chatbot_streaming.get_value", _get_value)
     return await build_message_streamer(
         cast(Message, message),
         False,
@@ -139,7 +139,7 @@ async def test_draft_displays_action_below_body_and_removes_it_after_new_text(
     test_redis: object, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     response_message = _response_message()
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.chatbot_streaming.choice", lambda texts: texts[0])
+    monkeypatch.setattr("sophie_bot.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
     streamer = ChatbotMessageStreamer(
         source_message=cast(Message, _message()),
         status="Thinking...",
@@ -243,9 +243,9 @@ async def test_first_tool_clears_random_working_header_until_text_arrives(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.chatbot_streaming.random_ai_thinking_text", lambda: "Working on it..."
+        "sophie_bot.modules.ai.utils.delivery.chatbot_streaming.random_ai_thinking_text", lambda: "Working on it..."
     )
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.chatbot_streaming.choice", lambda texts: texts[0])
+    monkeypatch.setattr("sophie_bot.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
     message = _message()
     streamer = await _streamer(message, monkeypatch, test_redis)
     assert streamer is not None
@@ -271,7 +271,7 @@ async def test_initial_reasoning_is_inline_and_stays_private_through_tool_and_te
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.chatbot_streaming.random_ai_thinking_text", lambda: "Working on it..."
+        "sophie_bot.modules.ai.utils.delivery.chatbot_streaming.random_ai_thinking_text", lambda: "Working on it..."
     )
     message = _message()
     streamer = await _streamer(message, monkeypatch, test_redis)
@@ -309,7 +309,7 @@ async def test_initial_reasoning_is_inline_and_stays_private_through_tool_and_te
 async def test_reasoning_after_progress_stays_on_a_new_line(
     prior_activity: str, monkeypatch: pytest.MonkeyPatch, test_redis: object
 ) -> None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.chatbot_streaming.choice", lambda texts: texts[0])
+    monkeypatch.setattr("sophie_bot.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
     streamer = ChatbotMessageStreamer(
         source_message=cast(Message, _message()), status="Working on it...", throttle_seconds=0, redis=test_redis
     )
@@ -338,7 +338,7 @@ async def test_reasoning_after_progress_stays_on_a_new_line(
 async def test_late_reasoning_preserves_public_text_and_tool_activity(
     with_tool: bool, monkeypatch: pytest.MonkeyPatch, test_redis: object
 ) -> None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.chatbot_streaming.choice", lambda texts: texts[0])
+    monkeypatch.setattr("sophie_bot.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
     streamer = ChatbotMessageStreamer(
         source_message=cast(Message, _message()), status="Working on it...", throttle_seconds=0, redis=test_redis
     )
@@ -367,7 +367,7 @@ async def test_late_reasoning_preserves_public_text_and_tool_activity(
 async def test_stacked_activity_keeps_every_tool_retry_and_only_first_reasoning(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.chatbot_streaming.choice", lambda texts: texts[0])
+    monkeypatch.setattr("sophie_bot.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
     monkeypatch.setitem(
         AI_TOOLS_BY_NAME,
         "web_search",

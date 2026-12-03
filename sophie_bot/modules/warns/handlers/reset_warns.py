@@ -2,6 +2,7 @@ from typing import Any
 
 from aiogram.types import InlineKeyboardButton, Message
 from aiogram.utils.keyboard import InlineKeyboardBuilder
+from ass_tg.types.base_abc import ArgFabric
 from stfu_tg import Template, UserLink
 
 from sophie_bot.db.models import ChatModel
@@ -29,7 +30,7 @@ class ResetWarnsHandler(SophieMessageHandler):
         )
 
     @classmethod
-    async def handler_args(cls, message: Message | None, data: dict):
+    async def handler_args(cls, message: Message | None, data: dict) -> dict[str, ArgFabric]:
         return await optional_user(message, data)
 
     async def handle(self) -> Any:

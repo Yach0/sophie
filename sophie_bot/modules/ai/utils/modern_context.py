@@ -46,7 +46,6 @@ from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatType
 from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
 from sophie_bot.modules.ai.utils.ai_mode import get_capabilities
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate
 from sophie_bot.modules.ai.utils.ai_tokens import ModelTokenBudget, TokenCounter
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.cache_messages import (
@@ -57,13 +56,14 @@ from sophie_bot.modules.ai.utils.cache_messages import (
     get_context_epoch_key,
     reset_modern_context,
 )
-from sophie_bot.modules.ai.utils.evidence_memory import MemoryQuery, memory_context, memory_context_xml
 from sophie_bot.modules.ai.utils.feature_settings import ProactiveReplySettings
-from sophie_bot.modules.ai.utils.media_download import MediaLimitError, download_media
+from sophie_bot.modules.ai.utils.media.media_download import MediaLimitError, download_media
+from sophie_bot.modules.ai.utils.media.transform_animation import ANIMATION_INSTRUCTION, extract_animation_samples
+from sophie_bot.modules.ai.utils.media.transform_audio import EmptyAudioError, transform_voice_to_text
+from sophie_bot.modules.ai.utils.media.transform_video import transform_video_to_text
+from sophie_bot.modules.ai.utils.memory.evidence_memory import MemoryQuery, memory_context, memory_context_xml
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate
 from sophie_bot.modules.ai.utils.self_reply import cut_titlebar, is_ai_message
-from sophie_bot.modules.ai.utils.transform_animation import ANIMATION_INSTRUCTION, extract_animation_samples
-from sophie_bot.modules.ai.utils.transform_audio import EmptyAudioError, transform_voice_to_text
-from sophie_bot.modules.ai.utils.transform_video import transform_video_to_text
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.shared.message_text import message_text
 from sophie_bot.utils.exception import SophieException

@@ -65,6 +65,7 @@ test:
     - run ruff-format uv run ruff format sophie_bot/ --check
     - run ruff-check uv run ruff check sophie_bot tests tools
     - run types uv run ty check
+    - run pyrefly uv run pyrefly check
     - run openapi uv run python tools/openapi_gen/generate.py
     - run openapi-diff git diff --exit-code -- dashboard/openapi.json
     # Unit tests start real media subprocesses with short deadlines. Bound

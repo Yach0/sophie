@@ -10,7 +10,7 @@ from sophie_bot.db.models.ai.ai_evidence_memory import AIEvidenceMemoryModel, Me
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.db.models.feature_flag import FeatureFlagOverride
 from sophie_bot.modules.ai.schedules.write_memory import WriteMemory
-from sophie_bot.modules.ai.utils.evidence_memory import (
+from sophie_bot.modules.ai.utils.memory.evidence_memory import (
     MEMORY_POLICY_MIGRATION,
     memory_cutoff,
     require_memory_policy_migration,

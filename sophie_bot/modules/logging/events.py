@@ -1,5 +1,6 @@
 from enum import Enum
 
+from sophie_bot.utils.i18n import LazyProxy
 from sophie_bot.utils.i18n import lazy_gettext as l_
 
 
@@ -40,7 +41,7 @@ class LogEvent(str, Enum):
     GROUP_WHITELIST_EXEMPTION = "group_whitelist_exemption"
 
 
-LOG_EVENT_STRINGS = {
+LOG_EVENT_STRINGS: dict[str, LazyProxy] = {
     LogEvent.WARN_ADDED: l_("Warning added"),
     LogEvent.WARN_REMOVED: l_("Warning removed"),
     LogEvent.WARN_RESET: l_("Warning reset"),

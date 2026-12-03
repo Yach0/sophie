@@ -10,7 +10,7 @@ from aiogram.types import Message
 from stfu_tg import Pre, UploadPhoto
 from stfu_tg.ai_md import FencedCode, ai_markdown_to_doc
 
-from sophie_bot.modules.ai.utils.rich_delivery import send_photo_attachments
+from sophie_bot.modules.ai.utils.delivery.rich_delivery import send_photo_attachments
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.logger import log
 

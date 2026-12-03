@@ -13,7 +13,7 @@ from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.modules.ai.schedules import write_memory
 from sophie_bot.modules.ai.utils.ai_mode import set_chat_mode
 from sophie_bot.modules.ai.utils.cache_messages import cache_message, get_cached_messages, get_context_epoch_key
-from sophie_bot.modules.ai.utils.evidence_memory import (
+from sophie_bot.modules.ai.utils.memory.evidence_memory import (
     MemoryQuery,
     clear_memory,
     mutate_memory,
@@ -21,7 +21,7 @@ from sophie_bot.modules.ai.utils.evidence_memory import (
     read_memory,
     retrieve_memory,
 )
-from sophie_bot.modules.ai.utils.memory_writer import WriterOutput
+from sophie_bot.modules.ai.utils.memory.memory_writer import WriterOutput
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.feature_flags import set_chat_override
 

@@ -13,7 +13,7 @@ from stfu_tg import UploadPhoto
 
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose, AIProviderKind
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.modules.ai.utils.ai_catalog import get_catalog
+from sophie_bot.modules.ai.utils.models.ai_catalog import get_catalog
 from sophie_bot.utils.i18n import gettext as _
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024

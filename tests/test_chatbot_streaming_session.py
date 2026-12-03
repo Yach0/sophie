@@ -9,7 +9,7 @@ from aiogram.exceptions import TelegramBadRequest, TelegramNetworkError
 from aiogram.methods import DeleteMessage
 from stfu_tg import Doc
 
-from sophie_bot.modules.ai.utils.chatbot_streaming import ChatbotMessageStreamer, chatbot_streaming_session
+from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer, chatbot_streaming_session
 
 
 @pytest.mark.parametrize("failure_stage", ["generation", "delivery"])

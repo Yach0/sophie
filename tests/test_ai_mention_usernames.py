@@ -15,9 +15,9 @@ from stfu_tg.doc import Element
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.modules.ai.utils import ai_chatbot_reply as chatbot_reply
-from sophie_bot.modules.ai.utils import mention_usernames, proactive_replies
+from sophie_bot.modules.ai.utils import mention_usernames
 from sophie_bot.modules.ai.utils.chatbot_response import build_reply_doc
-from sophie_bot.modules.ai.utils.chatbot_streaming import ChatbotMessageStreamer
+from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer
 from sophie_bot.modules.ai.utils.mention_usernames import (
     MentionCandidate,
     MentionPolicy,
@@ -25,6 +25,7 @@ from sophie_bot.modules.ai.utils.mention_usernames import (
     resolve_mentions,
 )
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
+from sophie_bot.modules.ai.utils.proactive import proactive_replies
 
 pytestmark = pytest.mark.usefixtures("db_init")
 

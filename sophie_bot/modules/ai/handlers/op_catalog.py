@@ -21,7 +21,7 @@ from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.filters.chat_status import ChatTypeFilter
 from sophie_bot.filters.cmd import CMDFilter
 from sophie_bot.filters.user_status import IsOP
-from sophie_bot.modules.ai.utils.ai_catalog import (
+from sophie_bot.modules.ai.utils.models.ai_catalog import (
     bump_version,
     get_catalog,
     mask_api_key,

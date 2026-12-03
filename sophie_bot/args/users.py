@@ -1,3 +1,5 @@
+from typing import cast
+
 from aiogram.types import User
 from ass_tg.entities import ArgEntities
 from ass_tg.exceptions import ArgStrictError
@@ -78,7 +80,7 @@ class SophieUserArg(OrArg):
         return {
             "1111224224": l_("User ID"),
             "@ofoxr_bot": l_("Username"),
-            UserLink(user_id=1111224224, name="OrangeFox BOT"): l_(
+            cast(str, UserLink(user_id=1111224224, name="OrangeFox BOT")): l_(
                 "A link to a user, usually created by mentioning a user without a username."
             ),
-        }  # ty: ignore[invalid-explicit-return]
+        }

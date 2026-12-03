@@ -25,8 +25,8 @@ from sophie_bot.modules.ai.api.catalog_schemas import (
     ProviderCreate,
     ProviderUpdate,
 )
-from sophie_bot.modules.ai.utils.ai_catalog import load_catalog, resolve_role, resolve_roles
-from sophie_bot.modules.ai.utils.ai_model_factory import build_purpose_plan, role_candidate
+from sophie_bot.modules.ai.utils.models.ai_catalog import load_catalog, resolve_role, resolve_roles
+from sophie_bot.modules.ai.utils.models.ai_model_factory import build_purpose_plan, role_candidate
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.usefixtures("db_init")]
 
@@ -192,7 +192,7 @@ async def test_catalog_size_reaches_roles_candidates_and_flag_override(
     role = snapshot.roles_for("support", AIModelPurpose.chatbot)[0]
     assert snapshot.models["primary/model"].context_window_tokens == role.context_window_tokens == 32768
     with patch(
-        "sophie_bot.modules.ai.utils.ai_model_factory.get_ai_model",
+        "sophie_bot.modules.ai.utils.models.ai_model_factory.get_ai_model",
         side_effect=lambda name, **_kwargs: TestModel(model_name=name),
     ):
         assert role_candidate(role).context_window_tokens == 32768

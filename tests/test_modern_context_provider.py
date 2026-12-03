@@ -13,11 +13,12 @@ from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.providers.openrouter import OpenRouterProvider
 
 from sophie_bot.db.models.ai.ai_catalog import AIProviderKind
-from sophie_bot.modules.ai.utils import ai_catalog, ai_run
-from sophie_bot.modules.ai.utils.ai_catalog import AICatalog, CatalogModel, CatalogProvider
-from sophie_bot.modules.ai.utils.ai_model_factory import pinned_candidate, registered_context_window_tokens
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, AIModelPlan
+from sophie_bot.modules.ai.utils import ai_run
 from sophie_bot.modules.ai.utils.ai_run import AIRequestOptions, _candidate_model_settings
+from sophie_bot.modules.ai.utils.models import ai_catalog
+from sophie_bot.modules.ai.utils.models.ai_catalog import AICatalog, CatalogModel, CatalogProvider
+from sophie_bot.modules.ai.utils.models.ai_model_factory import pinned_candidate, registered_context_window_tokens
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
 
 SESSION_ID = "8df4ba52-4f4c-4e48-90d7-6e1e93246a92"
 
@@ -235,7 +236,7 @@ def test_runtime_capacity_includes_image_candidate_beyond_text_attempt_limit(
 def test_pinned_candidate_copies_registry_size(monkeypatch: pytest.MonkeyPatch) -> None:
     _registered_capacities(monkeypatch, {"custom/model": 49152})
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.ai_model_factory.get_ai_model",
+        "sophie_bot.modules.ai.utils.models.ai_model_factory.get_ai_model",
         lambda _: TestModel(model_name="custom/model", profile={"context_window": 1024}),
     )
     assert pinned_candidate("custom/model").context_window_tokens == 49152
@@ -246,7 +247,7 @@ def test_unregistered_pinned_model_stays_legacy_usable_but_cannot_supply_modern_
 ) -> None:
     _registered_capacities(monkeypatch, {})
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.ai_model_factory.get_ai_model",
+        "sophie_bot.modules.ai.utils.models.ai_model_factory.get_ai_model",
         lambda _: TestModel(model_name="custom/model", profile={"context_window": 32768}),
     )
     candidate = pinned_candidate("custom/model")

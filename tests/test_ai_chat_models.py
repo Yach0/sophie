@@ -7,8 +7,6 @@ from beanie import PydanticObjectId
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_mode import SELECTABLE_MODES, AIMode
 from sophie_bot.db.models.chat import ChatType
-from sophie_bot.modules.ai.utils import ai_catalog, ai_providers
-from sophie_bot.modules.ai.utils.ai_catalog import AICatalog, CatalogModel, CatalogProvider, ResolvedRole
 from sophie_bot.modules.ai.utils.ai_chat_models import (
     get_chat_default_model_plan,
     get_chat_filters_model_plan,
@@ -18,7 +16,9 @@ from sophie_bot.modules.ai.utils.ai_chat_models import (
 )
 from sophie_bot.modules.ai.utils.ai_help_mode import set_help_mode
 from sophie_bot.modules.ai.utils.ai_mode import get_capabilities, resolve_chat_mode
-from sophie_bot.modules.ai.utils.ai_model_factory import get_ai_model
+from sophie_bot.modules.ai.utils.models import ai_catalog, ai_providers
+from sophie_bot.modules.ai.utils.models.ai_catalog import AICatalog, CatalogModel, CatalogProvider, ResolvedRole
+from sophie_bot.modules.ai.utils.models.ai_model_factory import get_ai_model
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.modules.help.utils.wiki_pages import get_wiki_pages, read_wiki_page
 from sophie_bot.utils.feature_flags import set_chat_override
@@ -91,12 +91,12 @@ def _patch_model_builder(monkeypatch: pytest.MonkeyPatch) -> dict[str, object]:
     def fake_get_ai_model(model_name: str, reasoning_effort: str | None = None) -> object:
         return built.setdefault(model_name, object())
 
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_model_factory.get_ai_model", fake_get_ai_model)
+    monkeypatch.setattr("sophie_bot.modules.ai.utils.models.ai_model_factory.get_ai_model", fake_get_ai_model)
     # Both the async accessor ``resolve_roles`` goes through and the cached snapshot the factory
     # reads a pinned model's capabilities from.
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_catalog.get_catalog", AsyncMock(return_value=_catalog()))
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_model_factory.get_catalog", AsyncMock(return_value=_catalog()))
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_model_factory.catalog", _catalog)
+    monkeypatch.setattr("sophie_bot.modules.ai.utils.models.ai_catalog.get_catalog", AsyncMock(return_value=_catalog()))
+    monkeypatch.setattr("sophie_bot.modules.ai.utils.models.ai_model_factory.get_catalog", AsyncMock(return_value=_catalog()))
+    monkeypatch.setattr("sophie_bot.modules.ai.utils.models.ai_model_factory.catalog", _catalog)
     return built
 
 

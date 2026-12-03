@@ -152,13 +152,13 @@ async def test_research_followups_only_attach_new_reports(test_client: TestClien
 
     model = FunctionModel(llm_response, stream_function=llm_stream)
     with (
-        patch("sophie_bot.modules.ai.utils.ai_model_factory.get_ai_model", return_value=model),
-        patch("sophie_bot.modules.ai.utils.ai_model_factory.registered_context_window_tokens", return_value=32000),
+        patch("sophie_bot.modules.ai.utils.models.ai_model_factory.get_ai_model", return_value=model),
+        patch("sophie_bot.modules.ai.utils.models.ai_model_factory.registered_context_window_tokens", return_value=32000),
         patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model),
         patch("sophie_bot.utils.notes_search.create_embedding", AsyncMock(return_value=None)),
         patch.object(CONFIG, "kagi_api_key", "test-key"),
         patch(
-            "sophie_bot.modules.ai.utils.ai_model_pricing.ai_http_client.get",
+            "sophie_bot.modules.ai.utils.models.ai_model_pricing.ai_http_client.get",
             AsyncMock(
                 return_value=Response(200, json={"data": []}, request=Request("GET", "https://example.com/models"))
             ),

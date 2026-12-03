@@ -29,7 +29,8 @@ class UnmuteUserHandler(BaseRestrictionHandler):
     check_admin: ClassVar[bool] = False
     gen_ai_reason: ClassVar[bool] = False
 
-    async def _after_restriction_applied(self, chat_tid: int, user_tid: int) -> None:
+    @staticmethod
+    async def _after_restriction_applied(chat_tid: int, user_tid: int) -> None:
         await clear_pending_user(user_tid, chat_tid)
 
     @staticmethod

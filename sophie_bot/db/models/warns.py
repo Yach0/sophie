@@ -128,7 +128,7 @@ class WarnModel(Document):
     async def get_user_warns(chat_iid: PydanticObjectId, user_iid: PydanticObjectId) -> list[WarnModel]:
         return (
             await WarnModel.find(WarnModel.chat.id == chat_iid, WarnModel.user.id == user_iid, fetch_links=True)
-            .sort(WarnModel.date)
+            .sort("date")
             .to_list()
         )
 

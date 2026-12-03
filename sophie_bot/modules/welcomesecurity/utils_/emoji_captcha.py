@@ -33,8 +33,8 @@ class EmojiCaptchaData(BaseModel):
 
 class EmojiCaptcha(Image):
     # Settings
-    width: ClassVar[int] = 700
-    height: ClassVar[int] = 250
+    captcha_width: ClassVar[int] = 700
+    captcha_height: ClassVar[int] = 250
     allowed_emojis: ClassVar[tuple[str, ...]] = (
         "🍎",
         "🍇",
@@ -79,14 +79,14 @@ class EmojiCaptcha(Image):
     def generate_emojis(cls, emojis: Sequence[str]) -> Image:
         emojis_text = "".join(emojis)
 
-        image = new("RGBA", (cls.width, cls.height))
+        image = new("RGBA", (cls.captcha_width, cls.captcha_height))
         draw = Draw(image)
 
         text_bbox = draw.textbbox((0, 0), emojis_text, font=cls.emojis_font)
         text_width = text_bbox[2] - text_bbox[0]
         text_height = text_bbox[3] - text_bbox[1]
-        text_x = (cls.width - text_width) / 2
-        text_y = (cls.height - text_height) / 2
+        text_x = (cls.captcha_width - text_width) / 2
+        text_y = (cls.captcha_height - text_height) / 2
 
         draw.text((text_x, text_y), emojis_text, font=cls.emojis_font, embedded_color=True)
 
@@ -138,7 +138,7 @@ class EmojiCaptcha(Image):
     def __init__(self, data: dict[str, Any] | None = None):
         super().__init__()
 
-        new_image = new("RGB", (self.width, self.height))
+        new_image = new("RGB", (self.captcha_width, self.captcha_height))
         self._mode = new_image.mode
         self._size = new_image._size
         self._im = new_image._im

@@ -13,7 +13,6 @@ from pydantic_ai.usage import RunUsage, UsageLimits
 from redis.exceptions import RedisError
 
 from sophie_bot.modules.ai.utils import chatbot_agent
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.ai_run import AIRequestOptions
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.chatbot_agent import (
@@ -21,6 +20,7 @@ from sophie_bot.modules.ai.utils.chatbot_agent import (
     ChatbotRunRequest,
     run_chatbot,
 )
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT
 

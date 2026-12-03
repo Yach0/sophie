@@ -42,13 +42,13 @@ from sophie_bot.modules.ai.utils.ai_header import (
 )
 from sophie_bot.modules.ai.utils.ai_progress import random_ai_thinking_text
 from sophie_bot.modules.ai.utils.ai_quota import get_quota_info
-from sophie_bot.modules.ai.utils.ai_send import send_ai_rich_message
 from sophie_bot.modules.ai.utils.ai_tasks import AIStructuredTask, run_structured_task
-from sophie_bot.modules.ai.utils.chatbot_streaming import ChatbotMessageStreamer, chatbot_streaming_session
+from sophie_bot.modules.ai.utils.delivery.ai_send import send_ai_rich_message
+from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer, chatbot_streaming_session
+from sophie_bot.modules.ai.utils.media.transform_animation import ANIMATION_INSTRUCTION
+from sophie_bot.modules.ai.utils.media.transform_audio import transform_voice_to_text
 from sophie_bot.modules.ai.utils.modern_context import build_message_prompt
 from sophie_bot.modules.ai.utils.self_reply import cut_titlebar
-from sophie_bot.modules.ai.utils.transform_animation import ANIMATION_INSTRUCTION
-from sophie_bot.modules.ai.utils.transform_audio import transform_voice_to_text
 from sophie_bot.modules.notes.utils.extract_markdown_entities import extract_markdown_entities
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.shared.message_text import message_text

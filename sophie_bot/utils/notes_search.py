@@ -10,7 +10,6 @@ from redis.asyncio import Redis
 
 from sophie_bot.config import CONFIG
 from sophie_bot.db.models import NoteModel
-from sophie_bot.modules.ai.utils.ai_catalog import get_openrouter_api_key
 from sophie_bot.modules.ai.utils.ai_errors import (
     AI_REQUEST_RETRY_ATTEMPTS,
     AIErrorContext,
@@ -18,6 +17,7 @@ from sophie_bot.modules.ai.utils.ai_errors import (
     is_retryable_ai_provider_error,
 )
 from sophie_bot.modules.ai.utils.ai_retry_status import retry_status_http_client
+from sophie_bot.modules.ai.utils.models.ai_catalog import get_openrouter_api_key
 from sophie_bot.utils.logger import log
 
 EMBEDDING_MODEL: Final[str] = "openai/text-embedding-3-small"

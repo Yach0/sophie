@@ -20,16 +20,22 @@ from stfu_tg import Bold, Doc
 
 from sophie_bot.db.models import AIUsageModel, ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.modules.ai.utils import ai_run, chatbot_agent, proactive_replies, transcription
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, AIModelPlan
+from sophie_bot.modules.ai.utils import ai_run, chatbot_agent
 from sophie_bot.modules.ai.utils.ai_run import AIRequestOptions
-from sophie_bot.modules.ai.utils.ai_send import send_ai_rich_message
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.cache_messages import CachedMedia, cache_message, get_cached_messages
 from sophie_bot.modules.ai.utils.chatbot_agent import ChatbotRunConfig
+from sophie_bot.modules.ai.utils.delivery.ai_send import send_ai_rich_message
+from sophie_bot.modules.ai.utils.media import transcription
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
-from sophie_bot.modules.ai.utils.proactive_replies import ProactiveAction, ProactiveDecision, ProactiveReplySettings
-from sophie_bot.modules.ai.utils.proactive_tracking import decision_failure_key, eligible_key, lock_key
+from sophie_bot.modules.ai.utils.proactive import proactive_replies
+from sophie_bot.modules.ai.utils.proactive.proactive_replies import (
+    ProactiveAction,
+    ProactiveDecision,
+    ProactiveReplySettings,
+)
+from sophie_bot.modules.ai.utils.proactive.proactive_tracking import decision_failure_key, eligible_key, lock_key
 from sophie_bot.services.application import ApplicationServices
 from tests.e2e.helpers import next_group_id
 from tests.test_ai_media_pathways import _download, _media_message

@@ -28,13 +28,12 @@ from sophie_bot.modules.ai.utils.ai_errors import (
     ai_error_boundary,
 )
 from sophie_bot.modules.ai.utils.ai_mode import resolve_chat_capabilities
-from sophie_bot.modules.ai.utils.ai_model_factory import single_model_plan
 from sophie_bot.modules.ai.utils.ai_quota import check_quota
 from sophie_bot.modules.ai.utils.ai_run import AIAgentResult
 from sophie_bot.modules.ai.utils.ai_tasks import AIStructuredTask, run_structured_task
 from sophie_bot.modules.ai.utils.ai_tokens import load_token_counter
 from sophie_bot.modules.ai.utils.cache_messages import MESSAGE_CACHE_TTL
-from sophie_bot.modules.ai.utils.evidence_memory import (
+from sophie_bot.modules.ai.utils.memory.evidence_memory import (
     MAX_BATCH,
     MIN_BATCH,
     apply_actions,
@@ -44,12 +43,13 @@ from sophie_bot.modules.ai.utils.evidence_memory import (
     read_memory,
     repair_pending_memory_context,
 )
-from sophie_bot.modules.ai.utils.memory_writer import (
+from sophie_bot.modules.ai.utils.memory.memory_writer import (
     WriterOutput,
     WriterPrompt,
     build_writer_prompt,
     deduplicate_batch,
 )
+from sophie_bot.modules.ai.utils.models.ai_model_factory import single_model_plan
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.services.sentry_metrics import count_metric
 from sophie_bot.utils.ai_features import AI_FEATURE_MEMORY_WRITER

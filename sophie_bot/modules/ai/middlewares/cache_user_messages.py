@@ -12,7 +12,7 @@ from sophie_bot.filters.cmd import CMDFilter
 from sophie_bot.modules.ai.filters.bot_mention import AIBotMentionFilter
 from sophie_bot.modules.ai.utils.ai_mode import get_capabilities, resolve_chat_mode
 from sophie_bot.modules.ai.utils.cache_messages import CachedMedia, cache_message, get_context_epoch_key
-from sophie_bot.modules.ai.utils.proactive_replies import maybe_run_proactive_reply
+from sophie_bot.modules.ai.utils.proactive.proactive_replies import maybe_run_proactive_reply
 from sophie_bot.modules.ai.utils.self_reply import is_ai_message
 from sophie_bot.modules.ai.utils.support_replies import maybe_run_support_reply
 from sophie_bot.utils.feature_flags import is_enabled

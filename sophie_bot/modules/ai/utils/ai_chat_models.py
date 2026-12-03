@@ -6,8 +6,8 @@ from redis.asyncio import Redis
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.modules.ai.utils.ai_mode import get_chat_mode
-from sophie_bot.modules.ai.utils.ai_model_factory import build_purpose_plan
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelPlan
+from sophie_bot.modules.ai.utils.models.ai_model_factory import build_purpose_plan
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelPlan
 from sophie_bot.utils.feature_flags import FeatureType, get_service_tier, get_value
 from sophie_bot.utils.logger import log
 

@@ -43,18 +43,18 @@ from pydantic_ai.usage import RunUsage, UsageLimits
 
 from sophie_bot.modules.ai.utils import ai_run
 from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
-from sophie_bot.modules.ai.utils.ai_model_plan import (
-    AIModelCandidate,
-    AIModelPlan,
-    build_model_plan,
-    request_has_images,
-)
 from sophie_bot.modules.ai.utils.ai_run import (
     AIRequestOptions,
     build_model_settings,
     run_ai_stream,
     run_ai_structured,
     run_ai_text,
+)
+from sophie_bot.modules.ai.utils.models.ai_model_plan import (
+    AIModelCandidate,
+    AIModelPlan,
+    build_model_plan,
+    request_has_images,
 )
 
 

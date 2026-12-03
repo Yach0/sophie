@@ -9,8 +9,8 @@ from pydantic_ai.messages import ModelResponse, TextPart
 
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, build_model_plan
 from sophie_bot.modules.ai.utils.cache_messages import get_cached_messages
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
 from sophie_bot.modules.ai.utils.modern_context import ModernContext, _Session
 from tests.e2e.helpers import create_test_user_and_group, set_feature
 from tests.e2e.test_ai_filter_reply_pipeline import _telegram_rich_response

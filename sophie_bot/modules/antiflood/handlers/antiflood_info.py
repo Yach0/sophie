@@ -74,7 +74,7 @@ class AntifloodInfoHandler(SophieMessageHandler):
 
         doc = Doc(
             Section(
-                KeyValue(_("Antiflood"), self.bool_status[model.enabled]),
+                KeyValue(_("Antiflood"), self.bool_status[bool(model.enabled)]),
                 KeyValue(_("Messages limit"), Bold(str(model.message_count))),
                 KeyValue(_("Time limit"), _("30 seconds")),
                 KeyValue(actions_header, actions_text),

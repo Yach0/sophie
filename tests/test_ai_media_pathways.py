@@ -28,15 +28,7 @@ from pydantic_ai.models.test import TestModel
 
 from sophie_bot.constants import AI_MAX_VIDEO_SIZE_BYTES
 from sophie_bot.modules.ai.middlewares.cache_user_messages import CacheUserMessagesMiddleware
-from sophie_bot.modules.ai.utils import (
-    animation_still,
-    media_download,
-    modern_context,
-    transcription,
-    transform_animation,
-    transform_audio,
-)
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate
+from sophie_bot.modules.ai.utils import modern_context
 from sophie_bot.modules.ai.utils.ai_tokens import ModelTokenBudget
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.cache_messages import (
@@ -47,6 +39,14 @@ from sophie_bot.modules.ai.utils.cache_messages import (
     get_context_epoch_key,
     reset_modern_context,
 )
+from sophie_bot.modules.ai.utils.media import (
+    animation_still,
+    media_download,
+    transcription,
+    transform_animation,
+    transform_audio,
+)
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate
 from sophie_bot.modules.ai.utils.modern_context import (
     BackgroundMediaBudget,
     build_cached_message_parts,
@@ -916,7 +916,7 @@ async def test_background_video_never_enters_decoder(
     )
     download = _download(context.services.bot, b"thumbnail", monkeypatch)
     decoder = MagicMock(side_effect=AssertionError("background video must not decode"))
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.transform_video.av.open", decoder)
+    monkeypatch.setattr("sophie_bot.modules.ai.utils.media.transform_video.av.open", decoder)
     history = await _build(_message(10), context)
     try:
         assert "video caption" in str(history.message_history)
@@ -944,10 +944,10 @@ async def test_explicit_video_still_transcribes(
         redis=context.services.redis,
     )
     extract = AsyncMock(return_value=b"encoded audio")
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.transform_video.extract_audio_from_video", extract)
+    monkeypatch.setattr("sophie_bot.modules.ai.utils.media.transform_video.extract_audio_from_video", extract)
     complete = AsyncMock(return_value=SimpleNamespace(text="explicit video speech"))
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.transcription.get_mistral_client",
+        "sophie_bot.modules.ai.utils.media.transcription.get_mistral_client",
         AsyncMock(
             return_value=SimpleNamespace(audio=SimpleNamespace(transcriptions=SimpleNamespace(complete_async=complete)))
         ),

@@ -4,6 +4,7 @@ from asyncio import gather
 from collections.abc import Awaitable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import cast
 
 from aiogram.enums import MessageEntityType
 from aiogram.exceptions import (
@@ -202,14 +203,22 @@ async def claim_scan_slot(membership: UserInGroupModel | None, message_id: int, 
     if membership is None or limit == 0:
         return None
     # Count once per user and message across third-party content scanners.
-    updated = await UserInGroupModel.find_one(
-        UserInGroupModel.id == membership.id,
-        {"$or": [{"antispam_seen_messages": {"$lt": limit}}, {"antispam_seen_messages": {"$exists": False}}]},
-        {"$or": [{"antispam_last_message_id": {"$lt": message_id}}, {"antispam_last_message_id": {"$exists": False}}]},
-    ).update(
-        Inc({UserInGroupModel.antispam_seen_messages: 1}),
-        Set({UserInGroupModel.antispam_last_message_id: message_id}),
-        response_type=UpdateResponse.NEW_DOCUMENT,
+    updated = cast(
+        UserInGroupModel | None,
+        await UserInGroupModel.find_one(
+            UserInGroupModel.id == membership.id,
+            {"$or": [{"antispam_seen_messages": {"$lt": limit}}, {"antispam_seen_messages": {"$exists": False}}]},
+            {
+                "$or": [
+                    {"antispam_last_message_id": {"$lt": message_id}},
+                    {"antispam_last_message_id": {"$exists": False}},
+                ]
+            },
+        ).update(
+            Inc({UserInGroupModel.antispam_seen_messages: 1}),
+            Set({UserInGroupModel.antispam_last_message_id: message_id}),
+            response_type=UpdateResponse.NEW_DOCUMENT,
+        ),
     )
     return updated.antispam_seen_messages if updated else None
 
@@ -299,13 +308,16 @@ async def resolve_incident(
     target_resolution = (
         AntispamIncidentResolution.UNDONE if operation == IncidentOperation.UNDO else AntispamIncidentResolution.BANNED
     )
-    claimed = await AntispamIncidentModel.find_one(
-        AntispamIncidentModel.id == object_id,
-        AntispamIncidentModel.chat.id == chat.iid,
-        {"resolution": None},
-    ).update(
-        Set({"resolution": target_resolution.value, "resolved_at": now, "resolved_by_tid": admin.id}),
-        response_type=UpdateResponse.NEW_DOCUMENT,
+    claimed = cast(
+        AntispamIncidentModel | None,
+        await AntispamIncidentModel.find_one(
+            AntispamIncidentModel.id == object_id,
+            AntispamIncidentModel.chat.id == chat.iid,
+            {"resolution": None},
+        ).update(
+            Set({"resolution": target_resolution.value, "resolved_at": now, "resolved_by_tid": admin.id}),
+            response_type=UpdateResponse.NEW_DOCUMENT,
+        ),
     )
     if claimed is None:
         return IncidentResolutionResult(status="already_resolved", incident=existing)

@@ -47,8 +47,8 @@ from sophie_bot.modules.ai.utils.ai_errors import (
     ensure_sentry_event_id,
     run_ai_request_with_retries,
 )
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, AIModelPlan
-from sophie_bot.modules.ai.utils.memory_writer import WriterPrompt
+from sophie_bot.modules.ai.utils.memory.memory_writer import WriterPrompt
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.moderation.providers.base import ModerationUnavailable, run_moderation_request
 from sophie_bot.modules.ai.utils.summary_transcript import build_summary_transcript
 from sophie_bot.modules.error.handlers.error import SophieErrorHandler

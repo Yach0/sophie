@@ -12,7 +12,7 @@ from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.modules.ai.utils.ai_help_mode import is_help_mode
 from sophie_bot.modules.ai.utils.cache_messages import get_cached_messages, reset_messages, reset_modern_context
-from sophie_bot.modules.ai.utils.evidence_memory import clear_memory, mutate_memory
+from sophie_bot.modules.ai.utils.memory.evidence_memory import clear_memory, mutate_memory
 
 
 @dataclass(frozen=True, slots=True)

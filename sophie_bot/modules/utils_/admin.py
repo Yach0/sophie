@@ -141,9 +141,7 @@ async def refresh_admin_snapshot(chat: ChatModel, *, bot: Bot) -> None:
 
 
 async def ensure_admin_snapshot(chat: ChatModel, *, bot: Bot, redis: Redis) -> None:
-    oldest_admin = await (
-        ChatAdminModel.find(ChatAdminModel.chat.id == chat.iid).sort(ChatAdminModel.last_updated).first_or_none()
-    )
+    oldest_admin = await ChatAdminModel.find(ChatAdminModel.chat.id == chat.iid).sort("last_updated").first_or_none()
     if oldest_admin is not None:
         last_updated = oldest_admin.last_updated
         if last_updated.tzinfo is None:

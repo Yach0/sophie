@@ -24,6 +24,13 @@ class EncodingAssets(TypedDict):
     special_tokens: dict[str, int]
 
 
+class EncodingConfiguration(TypedDict):
+    name: str
+    pat_str: str
+    mergeable_ranks: dict[bytes, int]
+    special_tokens: dict[str, int]
+
+
 @cache
 def load_encoding(name: str) -> tiktoken.Encoding:
     # Construct directly from bundled data: get_encoding can fetch missing/corrupt cache entries.
@@ -47,8 +54,8 @@ def bundle_tokenizers() -> None:
     copyfile(glm_path, TOKENIZER_DIRECTORY / GLM_TOKENIZER_FILENAME)
     for name, constructor in ENCODING_CONSTRUCTORS.items():
         # The extension API supplies Encoding constructor arguments, including its vocabulary.
-        configuration = constructor()
-        ranks = cast(dict[bytes, int], configuration["mergeable_ranks"])
+        configuration = cast(EncodingConfiguration, constructor())
+        ranks = configuration["mergeable_ranks"]
         assets: EncodingAssets = {
             "name": configuration["name"],
             "pat_str": configuration["pat_str"],

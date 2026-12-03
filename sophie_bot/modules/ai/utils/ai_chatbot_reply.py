@@ -30,11 +30,8 @@ from sophie_bot.modules.ai.utils.ai_errors import (
     is_silent_ai_error,
 )
 from sophie_bot.modules.ai.utils.ai_mode import get_capabilities
-from sophie_bot.modules.ai.utils.ai_model_factory import registered_context_window_tokens
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, AIModelPlan, build_model_plan
 from sophie_bot.modules.ai.utils.ai_retry_status import ai_retry_status
 from sophie_bot.modules.ai.utils.ai_run import AIAgentResult
-from sophie_bot.modules.ai.utils.ai_send import editable_reply_markup, send_ai_rich_message
 from sophie_bot.modules.ai.utils.ai_tool import AITool
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.cache_messages import build_cached_ai_reply, get_context_epoch_key
@@ -55,34 +52,37 @@ from sophie_bot.modules.ai.utils.chatbot_response import (
     truncate_output,
     used_tool_labels,
 )
-from sophie_bot.modules.ai.utils.chatbot_streaming import (
+from sophie_bot.modules.ai.utils.delivery.ai_send import editable_reply_markup, send_ai_rich_message
+from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import (
     ChatbotMessageStreamer,
     build_message_streamer,
     chatbot_streaming_session,
 )
-from sophie_bot.modules.ai.utils.evidence_memory import repair_pending_memory_context
+from sophie_bot.modules.ai.utils.delivery.mermaid_attachments import (
+    build_mermaid_upload_photos,
+    prepare_mermaid_attachments,
+    send_mermaid_attachments,
+)
+from sophie_bot.modules.ai.utils.delivery.rich_delivery import build_rich_photo_block, send_photo_attachments
 from sophie_bot.modules.ai.utils.help_tip import (
     build_help_mode_keyboard,
     build_help_mode_tip,
     should_offer_help_mode,
 )
-from sophie_bot.modules.ai.utils.image_generation import ImageGenerationSession
-from sophie_bot.modules.ai.utils.memory_edits import (
+from sophie_bot.modules.ai.utils.media.image_generation import ImageGenerationSession
+from sophie_bot.modules.ai.utils.memory.evidence_memory import repair_pending_memory_context
+from sophie_bot.modules.ai.utils.memory.memory_edits import (
     CONFIRM_MEMORY_EDIT_TTL,
     MemoryEditPreview,
     MemoryEditRequest,
     memory_edit_key,
 )
-from sophie_bot.modules.ai.utils.memory_view import memory_edit_confirmation
+from sophie_bot.modules.ai.utils.memory.memory_view import memory_edit_confirmation
 from sophie_bot.modules.ai.utils.mention_usernames import MentionPolicy
-from sophie_bot.modules.ai.utils.mermaid_attachments import (
-    build_mermaid_upload_photos,
-    prepare_mermaid_attachments,
-    send_mermaid_attachments,
-)
+from sophie_bot.modules.ai.utils.models.ai_model_factory import registered_context_window_tokens
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan, build_model_plan
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.modules.ai.utils.research import build_research_markdown_file, retrieve_latest_research_response
-from sophie_bot.modules.ai.utils.rich_delivery import build_rich_photo_block, send_photo_attachments
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import gettext as _

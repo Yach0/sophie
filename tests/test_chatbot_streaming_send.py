@@ -16,7 +16,7 @@ from pydantic_ai.models.function import AgentInfo, FunctionModel
 from stfu_tg import Bold, Doc, Image, Url
 
 from sophie_bot.modules.ai.utils.ai_run import run_ai_stream
-from sophie_bot.modules.ai.utils.chatbot_streaming import ChatbotMessageStreamer, chatbot_streaming_session
+from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer, chatbot_streaming_session
 from sophie_bot.modules.utils_.telegram_exceptions import MSG_NOT_MODIFIED
 
 pytestmark = pytest.mark.usefixtures("db_init")

@@ -14,9 +14,9 @@ from pydantic_ai.usage import RunUsage, UsageLimits
 from redis.asyncio import Redis
 
 from sophie_bot.modules.ai.utils.ai_errors import AIErrorContext, ai_error_scope
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelPlan
 from sophie_bot.modules.ai.utils.ai_run import AIAgentResult, AIRequestOptions, run_ai_structured
 from sophie_bot.modules.ai.utils.ai_usage_service import charge_ai_usage
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelPlan
 from sophie_bot.utils.ai_features import AIFeature
 from sophie_bot.utils.feature_flags import FeatureType, get_service_tier
 

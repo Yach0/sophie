@@ -10,7 +10,7 @@ from sophie_bot.filters.cmd import CMDFilter
 from sophie_bot.modules.ai.callbacks import AIResetContext
 from sophie_bot.modules.ai.filters.ai_mode import AICapabilityFilter
 from sophie_bot.modules.ai.fsm.pm import AI_PM_RESET
-from sophie_bot.modules.ai.utils.evidence_memory import clear_memory, mutate_memory
+from sophie_bot.modules.ai.utils.memory.evidence_memory import clear_memory, mutate_memory
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.utils import flags
 from sophie_bot.utils.handlers import SophieMessageHandler

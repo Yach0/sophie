@@ -19,9 +19,9 @@ from sophie_bot.modules.ai.utils.ai_header import (
     ai_credit_header,
     build_ai_message_doc,
 )
-from sophie_bot.modules.ai.utils.ai_send import send_ai_rich_message
 from sophie_bot.modules.ai.utils.chatbot_response import build_reply_doc
-from sophie_bot.modules.ai.utils.chatbot_streaming import ChatbotMessageStreamer
+from sophie_bot.modules.ai.utils.delivery.ai_send import send_ai_rich_message
+from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer
 
 MARKDOWN = "Hello **bold and *italic* text**.\n\nSecond [link](https://example.com) & `code`."
 FIRST = "Hello <b>bold and <i>italic</i> text</b>."

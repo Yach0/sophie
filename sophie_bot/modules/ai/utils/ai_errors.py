@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from collections.abc import Awaitable, Callable, Generator, Mapping
+from collections.abc import Awaitable, Callable, Coroutine, Generator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
@@ -142,8 +142,8 @@ def ai_error_scope(context: AIErrorContext) -> Generator[None]:
 
 def ai_error_boundary[**ParamsT, ResultT](
     context: AIErrorContext,
-) -> Callable[[Callable[ParamsT, Awaitable[ResultT]]], Callable[ParamsT, Awaitable[ResultT]]]:
-    def decorate(operation: Callable[ParamsT, Awaitable[ResultT]]) -> Callable[ParamsT, Awaitable[ResultT]]:
+) -> Callable[[Callable[ParamsT, Awaitable[ResultT]]], Callable[ParamsT, Coroutine[None, None, ResultT]]]:
+    def decorate(operation: Callable[ParamsT, Awaitable[ResultT]]) -> Callable[ParamsT, Coroutine[None, None, ResultT]]:
         @wraps(operation)
         async def attributed(*args: ParamsT.args, **kwargs: ParamsT.kwargs) -> ResultT:
             with ai_error_scope(context):
@@ -309,13 +309,15 @@ def capture_ai_error(
         if message_str is not None:
             scope.set_tag("ai.user_facing_error", message_str)
         if is_ai_provider_failure(error):
-            scope.fingerprint = [
-                "ai-provider-error",
-                context.operation,
-                context.model_name or "unknown",
-                details["error_type"],
-                str(details["status_code"]),
-            ]
+            scope.update_from_kwargs(
+                fingerprint=[
+                    "ai-provider-error",
+                    context.operation,
+                    context.model_name or "unknown",
+                    details["error_type"],
+                    str(details["status_code"]),
+                ]
+            )
             # SDK exceptions retain requests and private input in traceback locals.
             # Keep attribution and grouping, without sending that exception or its payload.
             event_id = sentry_sdk.capture_message(f"AI {context.operation} provider request failed", level=level)

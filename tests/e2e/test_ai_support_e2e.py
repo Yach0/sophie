@@ -19,7 +19,7 @@ from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.modules.ai.handlers import ai_cmd, reply
 from sophie_bot.modules.ai.utils import support_replies
 from sophie_bot.modules.ai.utils.ai_header import AI_CUSTOM_EMOJI_ID
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, AIModelPlan
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
 from sophie_bot.modules.ai.utils.support_replies import SupportDecision
 from sophie_bot.services.application import ApplicationServices
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, next_message_id, next_user_id, set_feature

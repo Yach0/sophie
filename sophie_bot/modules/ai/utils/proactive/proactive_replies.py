@@ -32,10 +32,7 @@ from sophie_bot.modules.ai.utils.ai_errors import (
     is_provider_configuration_error,
 )
 from sophie_bot.modules.ai.utils.ai_mode import get_chat_mode
-from sophie_bot.modules.ai.utils.ai_model_factory import get_proactive_replies_model_plan
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelPlan
 from sophie_bot.modules.ai.utils.ai_quota import check_quota
-from sophie_bot.modules.ai.utils.ai_send import send_ai_rich_message_to_chat
 from sophie_bot.modules.ai.utils.ai_tasks import AIStructuredTask, run_structured_task
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.cache_messages import (
@@ -56,31 +53,37 @@ from sophie_bot.modules.ai.utils.chatbot_response import (
     truncate_output,
     used_tool_labels,
 )
-from sophie_bot.modules.ai.utils.evidence_memory import repair_pending_memory_context
+from sophie_bot.modules.ai.utils.delivery.ai_send import send_ai_rich_message_to_chat
 from sophie_bot.modules.ai.utils.feature_settings import ProactiveReplySettings, get_proactive_reply_settings
+from sophie_bot.modules.ai.utils.memory.evidence_memory import repair_pending_memory_context
+from sophie_bot.modules.ai.utils.models.ai_model_factory import get_proactive_replies_model_plan
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelPlan
 from sophie_bot.modules.ai.utils.modern_context import (
     ModernContext,
     build_decision_prompt,
     build_proactive_answer_prompt,
     build_proactive_decision_instructions,
 )
-from sophie_bot.modules.ai.utils.proactive_tracking import DECISION_FAILURE_COOLDOWN_SECONDS, decision_failure_key
-from sophie_bot.modules.ai.utils.proactive_tracking import (
+from sophie_bot.modules.ai.utils.proactive.proactive_tracking import (
+    DECISION_FAILURE_COOLDOWN_SECONDS,
+    decision_failure_key,
+)
+from sophie_bot.modules.ai.utils.proactive.proactive_tracking import (
     acquire_lock as _acquire_lock,
 )
-from sophie_bot.modules.ai.utils.proactive_tracking import (
+from sophie_bot.modules.ai.utils.proactive.proactive_tracking import (
     clear_tracked_messages as _clear_tracked_messages,
 )
-from sophie_bot.modules.ai.utils.proactive_tracking import (
+from sophie_bot.modules.ai.utils.proactive.proactive_tracking import (
     get_recent_candidates as _get_recent_candidates,
 )
-from sophie_bot.modules.ai.utils.proactive_tracking import (
+from sophie_bot.modules.ai.utils.proactive.proactive_tracking import (
     log_proactive_info as _log_proactive_info,
 )
-from sophie_bot.modules.ai.utils.proactive_tracking import (
+from sophie_bot.modules.ai.utils.proactive.proactive_tracking import (
     release_lock as _release_lock,
 )
-from sophie_bot.modules.ai.utils.proactive_tracking import (
+from sophie_bot.modules.ai.utils.proactive.proactive_tracking import (
     track_eligible_message as _track_eligible_message,
 )
 from sophie_bot.modules.utils_.telegram_exceptions import REPLIED_NOT_FOUND, REPLY_MESSAGE_INVALID

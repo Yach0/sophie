@@ -8,8 +8,8 @@ from stfu_tg import Bold, Code, Doc, Section, Template, Title, VList
 from sophie_bot.constants import AI_EMOJI
 from sophie_bot.filters.cmd import CMDFilter
 from sophie_bot.filters.user_status import IsOP
-from sophie_bot.modules.ai.utils.ai_catalog import get_catalog
-from sophie_bot.modules.ai.utils.ai_model_pricing import get_model_pricing
+from sophie_bot.modules.ai.utils.models.ai_catalog import get_catalog
+from sophie_bot.modules.ai.utils.models.ai_model_pricing import get_model_pricing
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils import flags
 from sophie_bot.utils.handlers import SophieMessageHandler

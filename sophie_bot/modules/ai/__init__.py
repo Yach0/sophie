@@ -68,8 +68,8 @@ from sophie_bot.modules.ai.middlewares.cache_user_messages import (
 from sophie_bot.modules.ai.schedules.generate_chat_summaries import GenerateChatSummaries
 from sophie_bot.modules.ai.schedules.write_memory import WriteMemory
 from sophie_bot.modules.ai.texts import AI_POLICY
-from sophie_bot.modules.ai.utils.ai_catalog import load_catalog
-from sophie_bot.modules.ai.utils.evidence_memory import require_memory_policy_migration
+from sophie_bot.modules.ai.utils.memory.evidence_memory import require_memory_policy_migration
+from sophie_bot.modules.ai.utils.models.ai_catalog import load_catalog
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.i18n import LazyProxy
 from sophie_bot.utils.i18n import lazy_gettext as l_

@@ -69,7 +69,5 @@ class AIChatSummaryModel(Document):
     @staticmethod
     async def get_latest(chat_iid: PydanticObjectId) -> AIChatSummaryModel | None:
         return await (
-            AIChatSummaryModel.find(AIChatSummaryModel.chat.id == chat_iid)
-            .sort([("summary_date", DESCENDING)])
-            .first_or_none()
+            AIChatSummaryModel.find(AIChatSummaryModel.chat.id == chat_iid).sort("-summary_date").first_or_none()
         )

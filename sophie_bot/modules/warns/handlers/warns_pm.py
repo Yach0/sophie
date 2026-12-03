@@ -24,14 +24,14 @@ class WarnsPMHandler(SophieMessageHandler):
         user_iid = self.data["context"].actor.id
 
         # PM: List all warns across all chats
-        warns = await WarnModel.find(WarnModel.user.id == user_iid).sort(WarnModel.date).to_list()
+        warns = await WarnModel.find(WarnModel.user.id == user_iid).sort("date").to_list()
 
         for chat_iid in {warn.chat.ref.id for warn in warns}:
             chat = await ChatModel.get_by_iid(chat_iid)
             if chat:
                 await expire_warns(chat, redis=self.services.redis)
 
-        warns = await WarnModel.find(WarnModel.user.id == user_iid).sort(WarnModel.date).to_list()
+        warns = await WarnModel.find(WarnModel.user.id == user_iid).sort("date").to_list()
 
         if not warns:
             return await message.reply(_("You don't have warnings in any chat at the moment."))

@@ -1,6 +1,7 @@
 from typing import Any
 
 from aiogram.types import Message
+from ass_tg.types.base_abc import ArgFabric
 from stfu_tg import Bold, Doc, KeyValue, Section, Template, UserLink, VList
 
 from sophie_bot.db.models import ChatModel, WarnModel, WarnSettingsModel
@@ -23,7 +24,7 @@ class WarnsGroupHandler(SophieMessageHandler):
         return CMDFilter("warns"), ~ChatTypeFilter("private")
 
     @classmethod
-    async def handler_args(cls, message: Message | None, data: dict):
+    async def handler_args(cls, message: Message | None, data: dict) -> dict[str, ArgFabric]:
         return await optional_user(message, data)
 
     async def handle(self) -> Any:

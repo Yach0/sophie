@@ -19,7 +19,7 @@ from sophie_bot.modules.ai.middlewares import cache_user_messages
 from sophie_bot.modules.ai.schedules.write_memory import WriteMemory
 from sophie_bot.modules.ai.utils.ai_mode import set_chat_mode
 from sophie_bot.modules.ai.utils.cache_messages import get_cached_messages
-from sophie_bot.modules.ai.utils.evidence_memory import mutate_memory
+from sophie_bot.modules.ai.utils.memory.evidence_memory import mutate_memory
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.feature_flags import set_chat_override
 

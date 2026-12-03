@@ -32,10 +32,10 @@ from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.modules.ai.callbacks import AIMemoryEditCallback, AIMemoryPageCallback
 from sophie_bot.modules.ai.utils.ai_chatbot_reply import _send_memory_edit_confirmation
 from sophie_bot.modules.ai.utils.ai_mode import set_chat_mode
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, build_model_plan
 from sophie_bot.modules.ai.utils.cache_messages import get_cached_messages, get_context_epoch_key, get_message_cache_key
-from sophie_bot.modules.ai.utils.evidence_memory import apply_actions, capture_source, mutate_memory, read_memory
-from sophie_bot.modules.ai.utils.memory_edits import MemoryEditProposal, MemoryEditRequest, preview_memory_edit
+from sophie_bot.modules.ai.utils.memory.evidence_memory import apply_actions, capture_source, mutate_memory, read_memory
+from sophie_bot.modules.ai.utils.memory.memory_edits import MemoryEditProposal, MemoryEditRequest, preview_memory_edit
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
 from sophie_bot.modules.help.callbacks import PMHelpModule
 from sophie_bot.modules.help.utils.extract_info import gather_module_help
 from sophie_bot.services.application import ApplicationServices

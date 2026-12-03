@@ -7,8 +7,8 @@ from pydantic_ai.providers import Provider
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.providers.openrouter import OpenRouterProvider
 
-from sophie_bot.modules.ai.utils.ai_catalog import CatalogProvider
 from sophie_bot.modules.ai.utils.ai_retry_status import retry_status_http_client
+from sophie_bot.modules.ai.utils.models.ai_catalog import CatalogProvider
 
 TESTING = "pytest" in sys.modules or os.environ.get("TESTING") == "1"
 

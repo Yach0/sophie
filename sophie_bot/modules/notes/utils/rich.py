@@ -20,6 +20,7 @@ from aiogram.types import (
     RichBlockParagraph,
     RichMessage,
     RichMessageButton,
+    RichTextButton,
     RichTextTextMention,
 )
 from pydantic import BaseModel
@@ -101,7 +102,9 @@ def _input_media(
     extra_fields: dict[str, Any] | None = None,
 ) -> BaseModel:
     media_type = _MEDIA_INPUT_TYPES[kind]
-    fields = {field_name: None for field_name in media_type.model_fields if field_name not in {"type", "media"}}
+    fields: dict[str, Any] = {
+        field_name: None for field_name in media_type.model_fields if field_name not in {"type", "media"}
+    }
     fields["media"] = media.file_id
     if has_spoiler is not None and "has_spoiler" in fields:
         fields["has_spoiler"] = has_spoiler
@@ -416,9 +419,9 @@ def _strip_rich_text_buttons(value: Any) -> Any:
         return [_strip_rich_text_buttons(item) for item in value]
     if isinstance(value, BaseModel):
         if value.__class__.__name__ == "RichTextButton":
-            return _strip_rich_text_buttons(value.button.text)
+            return _strip_rich_text_buttons(cast(RichTextButton, value).button.text)
         if value.__class__.__name__ == "RichBlockButtons":
-            labels = [_visible_text(button) for button in value.buttons]
+            labels = [_visible_text(button) for button in cast(RichBlockButtons, value).buttons]
             return RichBlockParagraph(text=" ".join(labels))
         updates: dict[str, Any] = {}
         for field_name in ("text", "credit", "summary", "caption", "blocks", "items", "cells"):
@@ -498,9 +501,9 @@ def render_rich_message(
             updates: dict[str, Any] = {}
             model_name = value.__class__.__name__
             if model_name == "RichTextButton":
-                updates["button"] = render_value(value.button)
+                updates["button"] = render_value(cast(RichTextButton, value).button)
             elif model_name == "RichBlockButtons":
-                updates["buttons"] = [render_value(button) for button in value.buttons]
+                updates["buttons"] = [render_value(button) for button in cast(RichBlockButtons, value).buttons]
             for field_name in ("text", "expression", "credit", "summary", "caption", "blocks", "items", "cells"):
                 field_value = getattr(value, field_name, None)
                 if isinstance(field_value, (str, BaseModel)):

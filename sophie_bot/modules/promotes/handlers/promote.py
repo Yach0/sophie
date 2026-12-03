@@ -68,7 +68,7 @@ class PromoteUserHandler(SophieMessageHandler):
 
     @classmethod
     async def handler_args(cls, message: Message | None, data: dict) -> dict[str, ArgFabric]:
-        args = {}
+        args: dict[str, ArgFabric] = {}
 
         if not message or not is_real_reply(message):
             args["user"] = SophieUserArg(l_("User"))

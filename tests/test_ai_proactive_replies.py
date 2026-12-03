@@ -19,13 +19,13 @@ from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatType
 from sophie_bot.middlewares.connections import ChatConnection
-from sophie_bot.modules.ai.utils import proactive_replies
 from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelPlan
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.cache_messages import MessageType, cache_message
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelPlan
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
-from sophie_bot.modules.ai.utils.proactive_replies import (
+from sophie_bot.modules.ai.utils.proactive import proactive_replies
+from sophie_bot.modules.ai.utils.proactive.proactive_replies import (
     ProactiveAction,
     ProactiveDecision,
     ProactiveReplySettings,
@@ -34,7 +34,7 @@ from sophie_bot.modules.ai.utils.proactive_replies import (
     _limit_actions,
     _normalize_reaction_emoji,
 )
-from sophie_bot.modules.ai.utils.proactive_tracking import decision_failure_key, is_candidate, lock_key
+from sophie_bot.modules.ai.utils.proactive.proactive_tracking import decision_failure_key, is_candidate, lock_key
 from sophie_bot.services.application import ApplicationServices
 from tests.e2e.helpers import next_group_id, next_user_id
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401

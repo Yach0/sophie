@@ -1,10 +1,11 @@
 from re import search
-from typing import Any
+from typing import Any, cast
 
 from aiogram import F
 from aiogram.dispatcher.event.handler import CallbackType
 from aiogram.enums import ChatMemberStatus
 from aiogram.exceptions import TelegramBadRequest
+from aiogram.types import InaccessibleMessage, Message
 
 from sophie_bot.config import CONFIG
 from sophie_bot.db.models import (
@@ -39,7 +40,7 @@ class LegacyStableWSButtonRedirectHandler(SophieCallbackQueryHandler):
         return (F.data.startswith(LEGACY_WELCOME_SECURITY_STABLE_PREFIX),)
 
     async def handle(self) -> Any:
-        chat_id = self.event.message.chat.id
+        chat_id = cast(Message | InaccessibleMessage, self.event.message).chat.id
         return await self.event.answer(
             url=f"https://t.me/{CONFIG.username}?start={LEGACY_WELCOME_SECURITY_BUTTON_PREFIX}_{chat_id}"
         )

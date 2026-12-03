@@ -9,7 +9,7 @@ import pytest
 from aiogram import Bot
 from aiogram.types import Video
 
-from sophie_bot.modules.ai.utils.transform_video import _encode_audio_frames_as_ogg, extract_audio_from_video
+from sophie_bot.modules.ai.utils.media.transform_video import _encode_audio_frames_as_ogg, extract_audio_from_video
 
 
 def _audio_frame(pts: int) -> av.AudioFrame:

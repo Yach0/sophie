@@ -21,7 +21,7 @@ from stfu_tg import (
 from sophie_bot.constants import TELEGRAM_MESSAGE_LENGTH_LIMIT
 from sophie_bot.db.models.ai.ai_evidence_memory import MemoryFact, MemorySource, MemoryState
 from sophie_bot.modules.ai.callbacks import AIMemoryPageCallback, MemoryListView
-from sophie_bot.modules.ai.utils.memory_edits import MemoryEditPreview
+from sophie_bot.modules.ai.utils.memory.memory_edits import MemoryEditPreview
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.pagination import build_pagination_footer, build_pagination_row, paginate
 

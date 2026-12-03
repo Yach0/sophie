@@ -13,8 +13,8 @@ from pydantic_ai.models.function import AgentInfo, DeltaThinkingPart, DeltaToolC
 
 from sophie_bot.db.models import ChatModel, FiltersModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, build_model_plan
 from sophie_bot.modules.ai.utils.cache_messages import get_cached_messages
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
 from sophie_bot.modules.ai.utils.modern_context import ModernContext, _Session
 from sophie_bot.utils.feature_flags import set_chat_override
 from tests.e2e.helpers import create_test_user_and_group, set_feature

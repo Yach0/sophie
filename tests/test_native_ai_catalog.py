@@ -20,9 +20,10 @@ from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.feature_flag import FeatureFlagOverride
 from sophie_bot.modules.ai.api import catalog as catalog_api
 from sophie_bot.modules.ai.api.catalog_schemas import ModelCreate
-from sophie_bot.modules.ai.utils import ai_catalog, transcription, transform_audio, transform_video
-from sophie_bot.modules.ai.utils.ai_catalog import bump_version, load_catalog
 from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
+from sophie_bot.modules.ai.utils.media import transcription, transform_audio, transform_video
+from sophie_bot.modules.ai.utils.models import ai_catalog
+from sophie_bot.modules.ai.utils.models.ai_catalog import bump_version, load_catalog
 from sophie_bot.modules.ai.utils.moderation import ModerationCategory, check_moderator
 from sophie_bot.modules.ai.utils.moderation.settings import get_enabled
 from sophie_bot.services.application import ApplicationServices

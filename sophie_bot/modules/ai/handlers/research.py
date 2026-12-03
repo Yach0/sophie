@@ -19,15 +19,15 @@ from sophie_bot.modules.ai.utils.ai_errors import (
     ai_request_failed_message,
 )
 from sophie_bot.modules.ai.utils.ai_header import build_ai_progress_doc
-from sophie_bot.modules.ai.utils.ai_send import send_ai_rich_message
 from sophie_bot.modules.ai.utils.chatbot_response import build_chatbot_header
+from sophie_bot.modules.ai.utils.delivery.ai_send import send_ai_rich_message
+from sophie_bot.modules.ai.utils.delivery.rich_delivery import with_photo_url_fallback
 from sophie_bot.modules.ai.utils.research import (
     ResearchProgressStage,
     build_research_doc,
     random_research_progress_text,
     run_research_workflow,
 )
-from sophie_bot.modules.ai.utils.rich_delivery import with_photo_url_fallback
 from sophie_bot.modules.connections.utils.connection import set_connected_chat
 from sophie_bot.utils import flags
 from sophie_bot.utils.ai_features import AI_FEATURE_RESEARCH

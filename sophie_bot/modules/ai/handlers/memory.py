@@ -24,16 +24,16 @@ from sophie_bot.modules.ai.callbacks import (
     MemoryListView,
 )
 from sophie_bot.modules.ai.utils.ai_mode import resolve_chat_capabilities
-from sophie_bot.modules.ai.utils.ai_send import send_ai_rich_message
 from sophie_bot.modules.ai.utils.cache_messages import get_context_epoch_key
-from sophie_bot.modules.ai.utils.evidence_memory import (
+from sophie_bot.modules.ai.utils.delivery.ai_send import send_ai_rich_message
+from sophie_bot.modules.ai.utils.memory.evidence_memory import (
     MemoryContextChanged,
     clear_memory,
     memory_cutoff,
     mutate_memory,
     read_memory,
 )
-from sophie_bot.modules.ai.utils.memory_edits import (
+from sophie_bot.modules.ai.utils.memory.memory_edits import (
     MemoryEditProposal,
     MemoryEditRejected,
     MemoryEditRequest,
@@ -43,7 +43,7 @@ from sophie_bot.modules.ai.utils.memory_edits import (
     memory_edit_key,
     validate_memory_update,
 )
-from sophie_bot.modules.ai.utils.memory_view import (
+from sophie_bot.modules.ai.utils.memory.memory_view import (
     MemoryBrowser,
     MemoryMember,
     memory_facts,

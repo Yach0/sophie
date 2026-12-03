@@ -14,7 +14,7 @@ from aiogram.exceptions import TelegramAPIError
 from aiogram.types import Animation, Document
 from aiohttp import ClientError
 
-from sophie_bot.modules.ai.utils.media_download import download_media
+from sophie_bot.modules.ai.utils.media.media_download import download_media
 
 STILL_TIMEOUT = 5
 ANIMATION_INSTRUCTION = (

@@ -1,5 +1,5 @@
 from re import search
-from typing import Any
+from typing import Any, cast
 
 from aiogram import F
 from aiogram.dispatcher.event.handler import CallbackType
@@ -19,7 +19,7 @@ class LegacyRulesButton(SophieMessageHandler):
         return (CommandStart(deep_link=True, magic=F.args.regexp(f"{LEGACY_RULES_BUTTON_PREFIX}_")),)
 
     async def handle(self) -> Any:
-        regex = search(LEGACY_RULES_BUTTON_PATTERN, self.event.text)
+        regex = search(LEGACY_RULES_BUTTON_PATTERN, cast(str, self.event.text))
         if not regex:
             return None
 
@@ -42,7 +42,7 @@ class LegacyRulesButton(SophieMessageHandler):
             title=title,
             reply_to=self.event.message_id,
             connection=self.connection,
-            owner_chat_tid=chat.tid,
+            owner_chat_tid=cast(ChatModel, chat).tid,
             bot=self.services.bot,
         )
         return None

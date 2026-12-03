@@ -35,8 +35,8 @@ class SophieErrorHandler(ErrorHandler):
 
         # Check for permission errors that indicate we should leave the chat
         if is_no_rights_error(exception):
-            chat = self.data.get("event_chat")
-            await handle_no_rights_error(self.bot, chat, exception)
+            event_chat = self.data.get("event_chat")
+            await handle_no_rights_error(self.bot, event_chat, exception)
             return
 
         etype, value, tb = sys.exc_info()

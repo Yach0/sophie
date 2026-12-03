@@ -36,9 +36,9 @@ from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.db.models.ai.ai_usage import AIUsageModel
-from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, build_model_plan
 from sophie_bot.modules.ai.utils.cache_messages import get_cached_messages
-from sophie_bot.modules.ai.utils.image_generation import ReferenceImage
+from sophie_bot.modules.ai.utils.media.image_generation import ReferenceImage
+from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
 from tests.e2e.helpers import create_test_user_and_group, set_feature
 from tests.e2e.test_ai_filter_reply_pipeline import _telegram_rich_response
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
@@ -242,7 +242,7 @@ async def test_generated_image_and_mermaid_share_inline_slideshow(test_client: T
         _telegram_rich_response(test_client, stack, bind_bot=True)
         stack.enter_context(patch("sophie_bot.modules.ai.agent_tools.image_generation.generate_image", provider))
         stack.enter_context(
-            patch("sophie_bot.modules.ai.utils.mermaid_attachments._render_png", AsyncMock(return_value=mermaid_bytes))
+            patch("sophie_bot.modules.ai.utils.delivery.mermaid_attachments._render_png", AsyncMock(return_value=mermaid_bytes))
         )
         stack.enter_context(patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model))
         stack.enter_context(

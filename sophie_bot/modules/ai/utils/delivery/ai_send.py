@@ -8,7 +8,7 @@ from aiogram.exceptions import TelegramBadRequest
 from aiogram.types import InlineKeyboardMarkup, InputRichMessage, Message, ReplyParameters
 from stfu_tg import Doc, render_rich_payload
 
-from sophie_bot.modules.ai.utils.rich_delivery import rich_photo_uploads, with_photo_url_fallback
+from sophie_bot.modules.ai.utils.delivery.rich_delivery import rich_photo_uploads, with_photo_url_fallback
 from sophie_bot.modules.utils_.telegram_exceptions import REPLIED_NOT_FOUND, REPLY_MESSAGE_INVALID
 
 

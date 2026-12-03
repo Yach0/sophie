@@ -6,7 +6,6 @@ from redis.asyncio import Redis
 
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.modules.ai.utils.ai_catalog import resolve_native_model
 from sophie_bot.modules.ai.utils.ai_clients import get_mistral_client, get_openai_client
 from sophie_bot.modules.ai.utils.ai_errors import (
     AI_PROVIDER_EXCEPTIONS,
@@ -14,6 +13,7 @@ from sophie_bot.modules.ai.utils.ai_errors import (
     ai_error_scope,
     ai_request_failed_from_error,
 )
+from sophie_bot.modules.ai.utils.models.ai_catalog import resolve_native_model
 from sophie_bot.utils.logger import log
 
 

@@ -19,7 +19,7 @@ from sophie_bot.db.models.ai.ai_evidence_memory import (
 )
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.modules.ai.utils.cache_messages import get_context_epoch_key
-from sophie_bot.modules.ai.utils.evidence_memory import (
+from sophie_bot.modules.ai.utils.memory.evidence_memory import (
     apply_actions,
     capture_source,
     memory_cutoff,
