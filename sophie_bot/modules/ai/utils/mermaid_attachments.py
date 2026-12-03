@@ -5,11 +5,12 @@ from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 
-from aiogram.exceptions import TelegramAPIError, TelegramBadRequest
-from aiogram.types import BufferedInputFile, InputMediaDocument, InputMediaPhoto, Message
-from stfu_tg import Pre, Slideshow, UploadPhoto
+from aiogram.exceptions import TelegramAPIError
+from aiogram.types import Message
+from stfu_tg import Pre, UploadPhoto
 from stfu_tg.ai_md import FencedCode, ai_markdown_to_doc
 
+from sophie_bot.modules.ai.utils.rich_delivery import send_photo_attachments
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.logger import log
 
@@ -107,34 +108,17 @@ async def prepare_mermaid_attachments(text: str) -> tuple[str, tuple[MermaidAtta
     return (body if body.strip() else _("Mermaid diagram")), tuple(diagrams), first_offset
 
 
-def build_rich_mermaid_block(diagrams: tuple[MermaidAttachment, ...]) -> UploadPhoto | Slideshow:
-    images = [
+def build_mermaid_upload_photos(diagrams: tuple[MermaidAttachment, ...]) -> tuple[UploadPhoto, ...]:
+    return tuple(
         UploadPhoto(f"mermaid-{index}", diagram.png, f"diagram-{index}.png", alt=_("Mermaid diagram"))
         for index, diagram in enumerate(diagrams, 1)
-    ]
-    return images[0] if len(images) == 1 else Slideshow(*images)
+    )
 
 
 async def send_mermaid_attachments(message: Message, diagrams: tuple[MermaidAttachment, ...]) -> None:
     if not diagrams:
         return
-    images = [
-        BufferedInputFile(diagram.png, filename=f"diagram-{index}.png") for index, diagram in enumerate(diagrams, 1)
-    ]
-    try:
-        try:
-            if len(images) == 1:
-                await message.reply_photo(images[0])
-            else:
-                await message.reply_media_group([InputMediaPhoto(media=image) for image in images])
-        except TelegramBadRequest:
-            # Telegram imposes photo aspect ratio and permission limits on PNGs.
-            if len(images) == 1:
-                await message.reply_document(images[0])
-            else:
-                await message.reply_media_group([InputMediaDocument(media=image) for image in images])
-    except TelegramAPIError as error:
-        log.warning("Failed to send Mermaid attachments", error_type=type(error).__name__)
+    if not await send_photo_attachments(message, build_mermaid_upload_photos(diagrams)):
         for diagram in diagrams:
             try:
                 await message.reply(Pre(diagram.source, language="mermaid").to_html(), parse_mode="HTML")

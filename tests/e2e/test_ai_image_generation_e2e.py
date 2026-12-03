@@ -8,8 +8,8 @@ import httpx
 import pytest
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
-from aiogram.methods import SendPhoto, TelegramMethod
-from aiogram.types import BufferedInputFile
+from aiogram.methods import EditMessageText, SendPhoto, SendRichMessage, TelegramMethod
+from aiogram.types import BufferedInputFile, InputMediaPhoto, InputRichMessage
 from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import ChatFactory
 from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCallPart, ToolReturnPart
@@ -29,7 +29,7 @@ from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
 @pytest.mark.parametrize("trigger", ["command", "pm"])
 @pytest.mark.parametrize("streaming", [False, True])
 @pytest.mark.parametrize(
-    "outcome", ["success", "free", "flag_disabled", "provider_failure", "delivery_failure", "revoked"]
+    "outcome", ["success", "reject_inline", "free", "flag_disabled", "provider_failure", "revoked"]
 )
 async def test_image_tool_through_chatbot(test_client: TestClient, streaming: bool, outcome: str, trigger: str) -> None:
     user, group, _user_model = await create_test_user_and_group(test_client)
@@ -81,6 +81,7 @@ async def test_image_tool_through_chatbot(test_client: TestClient, streaming: bo
                 }
 
     photos: list[SendPhoto] = []
+    inline_replies: list[InputRichMessage] = []
 
     async def capture[Result](
         make_request: Callable[[Bot, TelegramMethod[Result]], Awaitable[Result]],
@@ -89,8 +90,12 @@ async def test_image_tool_through_chatbot(test_client: TestClient, streaming: bo
     ) -> Result:
         if isinstance(method, SendPhoto):
             photos.append(method)
-            if outcome == "delivery_failure":
-                raise TelegramBadRequest(method, "photo rejected")
+        elif (
+            isinstance(method, (SendRichMessage, EditMessageText)) and method.rich_message and method.rich_message.media
+        ):
+            inline_replies.append(method.rich_message)
+            if outcome == "reject_inline":
+                raise TelegramBadRequest(method, "RICH_MESSAGE_PHOTO_URL_INVALID")
         return await make_request(bot, method)
 
     model = FunctionModel(respond, stream_function=stream, model_name="gpt-4o")
@@ -124,23 +129,45 @@ async def test_image_tool_through_chatbot(test_client: TestClient, streaming: bo
                 command="ai", args="Draw a watercolor fox", from_user=user, chat=group
             )
 
-    final_html = [request.params["rich_message"]["html"] for request in requests if "rich_message" in request.params][
-        -1
-    ]
-    if outcome == "success":
-        assert "photo was delivered" in final_html
+    rich_replies = [request for request in requests if "rich_message" in request.params]
+    final = rich_replies[-1]
+    final_html = final.params["rich_message"]["html"]
+    if outcome in {"success", "reject_inline"}:
+        assert "attached inline" in final_html
+        assert len(inline_replies) == 1
+        inline = inline_replies[0]
+        assert inline.html is not None and inline.media is not None
+        assert len(inline.media) == 1
+        item = inline.media[0]
+        assert item.id == "generated-image"
+        assert 'tg://photo?id=generated-image"' in inline.html
+        assert isinstance(item.media, InputMediaPhoto) and isinstance(item.media.media, BufferedInputFile)
+        assert item.media.media.data == photo_bytes
     elif outcome in {"free", "flag_disabled"}:
         assert "unavailable" in final_html
+        assert not inline_replies
     elif outcome == "revoked":
         assert "requires Pro" in final_html
+        assert not inline_replies
     else:
-        assert "failed" in final_html or "could not deliver" in final_html
-    assert len(photos) == (1 if outcome in {"success", "delivery_failure"} else 0)
-    if photos:
+        assert "failed" in final_html
+        assert not inline_replies
+
+    if outcome == "success":
+        assert "<img" in final_html
+        assert not photos
+    elif outcome == "reject_inline":
+        assert "<img" not in final_html
+        assert len(photos) == 1
         assert photos[0].chat_id == group.id
+        assert final.response is not None
         assert photos[0].reply_parameters is not None
+        assert photos[0].reply_parameters.message_id == final.response.message_id
         assert isinstance(photos[0].photo, BufferedInputFile)
         assert photos[0].photo.data == photo_bytes
+    else:
+        assert not photos
+
     if outcome in {"free", "flag_disabled", "revoked"}:
         provider.assert_not_called()
     else:
@@ -150,6 +177,76 @@ async def test_image_tool_through_chatbot(test_client: TestClient, streaming: bo
     assert photo_bytes.decode() not in repr(model_messages)
     cached = await get_cached_messages(group.id, redis=test_client.dispatcher.workflow_data["services"].redis)
     assert photo_bytes.decode() not in repr(cached)
+    assert all("<img" not in (entry.text or "") for entry in cached)
+
+
+async def test_generated_image_and_mermaid_share_inline_slideshow(test_client: TestClient) -> None:
+    user, group, _user_model = await create_test_user_and_group(test_client)
+    chat = await ChatModel.get_by_tid(group.id)
+    assert chat is not None
+    await AIModeModel.set_mode(chat, AIMode.support)
+    await set_feature(test_client, "ai_moderation", False, chat_tid=group.id)
+    await set_feature(test_client, "ai_chatbot_image_generation", True, chat_tid=group.id)
+    await set_feature(test_client, "ai_chatbot_mermaid_attachments", True, chat_tid=group.id)
+    await AIUsageModel(chat=chat, pro=True).insert()
+
+    photo_bytes = b"\x89PNG\r\n\x1a\ngenerated-photo"
+    mermaid_bytes = b"\x89PNG\r\n\x1a\nmermaid-diagram"
+    provider = AsyncMock(return_value=photo_bytes)
+
+    async def respond(messages: list[ModelMessage], _info: AgentInfo) -> ModelResponse:
+        for part in messages[-1].parts:
+            if isinstance(part, ToolReturnPart) and part.tool_name == "generate_image":
+                return ModelResponse(
+                    parts=[TextPart("Here is both.\n\n```mermaid\nflowchart LR\n    A --> B\n```\n\nDone.")]
+                )
+        return ModelResponse(
+            parts=[ToolCallPart("generate_image", {"prompt": "a watercolor fox"}, tool_call_id="image")]
+        )
+
+    inline_replies: list[InputRichMessage] = []
+
+    async def capture[Result](
+        make_request: Callable[[Bot, TelegramMethod[Result]], Awaitable[Result]],
+        bot: Bot,
+        method: TelegramMethod[Result],
+    ) -> Result:
+        if isinstance(method, (SendRichMessage, EditMessageText)) and method.rich_message and method.rich_message.media:
+            inline_replies.append(method.rich_message)
+        return await make_request(bot, method)
+
+    model = FunctionModel(respond, model_name="gpt-4o")
+    plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=32000)])
+    with ExitStack() as stack:
+        _telegram_rich_response(test_client, stack, bind_bot=True)
+        stack.enter_context(patch("sophie_bot.modules.ai.agent_tools.image_generation.generate_image", provider))
+        stack.enter_context(
+            patch("sophie_bot.modules.ai.utils.mermaid_attachments._render_png", AsyncMock(return_value=mermaid_bytes))
+        )
+        stack.enter_context(patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model))
+        stack.enter_context(
+            patch(
+                "sophie_bot.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
+            )
+        )
+        stack.enter_context(
+            patch("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
+        )
+        stack.enter_context(
+            patch("sophie_bot.modules.ai.utils.ai_chatbot_reply.build_message_streamer", AsyncMock(return_value=None))
+        )
+        middleware = test_client.bot.session.middleware
+        middleware.register(capture)
+        stack.callback(middleware.unregister, capture)
+        await test_client.send_command(command="ai", args="Draw a fox and a flowchart", from_user=user, chat=group)
+
+    assert len(inline_replies) == 1
+    inline = inline_replies[0]
+    assert inline.html is not None and inline.media is not None
+    assert "<tg-slideshow>" in inline.html
+    assert [item.id for item in inline.media] == ["mermaid-1", "generated-image"]
+    assert 'tg://photo?id=mermaid-1"' in inline.html
+    assert 'tg://photo?id=generated-image"' in inline.html
 
 
 @pytest.mark.parametrize("operator", [False, True])

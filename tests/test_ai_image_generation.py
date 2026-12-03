@@ -9,8 +9,6 @@ from unittest.mock import AsyncMock
 
 import httpx
 import pytest
-from aiogram.exceptions import TelegramBadRequest
-from aiogram.methods import SendPhoto
 from beanie import PydanticObjectId
 from pydantic_ai.models.test import TestModel
 from pymongo import ASCENDING
@@ -50,7 +48,7 @@ def _context() -> SophieAIToolContext:
         services=SimpleNamespace(redis=object()),
         user_text="Draw a cat",
         user_tid=321,
-        image_generation=ImageGenerationSession(AsyncMock()),
+        image_generation=ImageGenerationSession(),
     )
 
 
@@ -74,19 +72,37 @@ async def test_direct_tool_rechecks_flag_and_pro_before_provider(
     if not flag_enabled:
         entitlement.assert_not_called()
         provider.assert_not_called()
-        context.image_generation.deliver.assert_not_called()
+        assert context.image_generation.photo is None
         assert "not enabled" in result
     elif pro:
         entitlement.assert_awaited_once_with(context.chat_iid)
         provider.assert_awaited_once_with("a cat", context.mode, redis=context.services.redis)
-        context.image_generation.deliver.assert_awaited_once_with(b"photo")
-        assert "delivered" in result
+        assert context.image_generation.photo is not None
+        assert context.image_generation.photo.upload.id == "generated-image"
+        assert context.image_generation.photo.upload.data == b"photo"
+        assert context.image_generation.photo.upload.filename == "sophie-image.png"
+        assert "attached inline" in result
     else:
         entitlement.assert_awaited_once_with(context.chat_iid)
         provider.assert_not_called()
-        context.image_generation.deliver.assert_not_called()
+        assert context.image_generation.photo is None
         assert "requires Pro" in result
     assert "b'photo'" not in result
+
+
+@pytest.mark.parametrize(
+    ("raw_bytes", "expected_filename"),
+    [
+        (b"\x89PNG\r\n\x1a\npayload", "sophie-image.png"),
+        (b"\xff\xd8\xff\xe0jpeg", "sophie-image.jpg"),
+        (b"RIFF\x00\x00\x00\x00WEBPdata", "sophie-image.webp"),
+    ],
+)
+def test_build_generated_upload_photo_detects_filename(raw_bytes: bytes, expected_filename: str) -> None:
+    photo = image_generation.build_generated_upload_photo(raw_bytes)
+    assert photo.upload.id == "generated-image"
+    assert photo.upload.data == raw_bytes
+    assert photo.upload.filename == expected_filename
 
 
 @pytest.mark.parametrize("background", [True, False])
@@ -101,24 +117,19 @@ async def test_tool_unavailable_without_foreground_capability(
     provider.assert_not_called()
 
 
-@pytest.mark.parametrize("failure", ["provider", "delivery"])
-async def test_failure_does_not_retry_or_claim_delivery(monkeypatch: pytest.MonkeyPatch, failure: str) -> None:
+async def test_provider_failure_does_not_retry_or_attach_photo(monkeypatch: pytest.MonkeyPatch) -> None:
     context = _context()
     monkeypatch.setattr(image_tool, "is_enabled", AsyncMock(return_value=True))
     monkeypatch.setattr(AIUsageModel, "is_pro", AsyncMock(return_value=True))
-    provider = AsyncMock(return_value=b"photo")
-    if failure == "provider":
-        provider.side_effect = httpx.ReadTimeout("timeout")
-    else:
-        context.image_generation.deliver.side_effect = TelegramBadRequest(SendPhoto(chat_id=123, photo="x"), "bad")
+    provider = AsyncMock(side_effect=httpx.ReadTimeout("timeout"))
     monkeypatch.setattr(image_tool, "generate_image", provider)
     result = await image_tool.generate_image_for_user(SimpleNamespace(deps=context), "a cat")
-    assert "failed" in result or "could not deliver" in result
+    assert "failed" in result
+    assert context.image_generation is not None
+    assert context.image_generation.photo is None
     second = await image_tool.generate_image_for_user(SimpleNamespace(deps=context), "another cat")
     assert "Do not retry" in second
     provider.assert_awaited_once()
-    if failure == "provider":
-        context.image_generation.deliver.assert_not_called()
 
 
 @pytest.mark.parametrize("flag_enabled", [False, True])

@@ -1,17 +1,17 @@
 from __future__ import annotations
 
 from base64 import b64decode
-from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
 import httpx
-from aiogram.types import BufferedInputFile, Message
 from pydantic import BaseModel, Field
 from redis.asyncio import Redis
+from stfu_tg import UploadPhoto
 
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose, AIProviderKind
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.modules.ai.utils.ai_catalog import get_catalog
+from sophie_bot.utils.i18n import gettext as _
 
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 
@@ -19,8 +19,8 @@ MAX_IMAGE_BYTES = 10 * 1024 * 1024
 @dataclass(slots=True)
 class ImageGenerationSession:
     # Exists only for a foreground Telegram request. Bytes never become a tool result.
-    deliver: Callable[[bytes], Awaitable[None]]
     attempted: bool = False
+    photo: UploadPhoto | None = None
 
 
 class _Image(BaseModel):
@@ -30,6 +30,18 @@ class _Image(BaseModel):
 
 class _ImageResponse(BaseModel):
     data: list[_Image] = Field(min_length=1, max_length=1)
+
+
+def _image_filename(image_bytes: bytes) -> str:
+    if image_bytes.startswith(b"\xff\xd8\xff"):
+        return "sophie-image.jpg"
+    if len(image_bytes) >= 12 and image_bytes[:4] == b"RIFF" and image_bytes[8:12] == b"WEBP":
+        return "sophie-image.webp"
+    return "sophie-image.png"
+
+
+def build_generated_upload_photo(image_bytes: bytes) -> UploadPhoto:
+    return UploadPhoto("generated-image", image_bytes, _image_filename(image_bytes), alt=_("Generated image"))
 
 
 async def generate_image(prompt: str, mode: AIMode, *, redis: Redis) -> bytes:
@@ -56,10 +68,3 @@ async def generate_image(prompt: str, mode: AIMode, *, redis: Redis) -> bytes:
     if not image_bytes or len(image_bytes) > MAX_IMAGE_BYTES:
         raise ValueError("Invalid generated image size")
     return image_bytes
-
-
-def telegram_image_session(message: Message) -> ImageGenerationSession:
-    async def deliver(image_bytes: bytes) -> None:
-        await message.reply_photo(BufferedInputFile(image_bytes, filename="sophie-image.png"))
-
-    return ImageGenerationSession(deliver)
