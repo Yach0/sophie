@@ -1,0 +1,39 @@
+{
+  "$schema": "https://t3.codes/schema/t3.json",
+  "scripts": [
+    {
+      "name": "Bot (hot reload)",
+      "command": "make dev_bot"
+    },
+    {
+      "name": "REST API (hot reload)",
+      "command": "make dev_rest"
+    },
+    {
+      "name": "Scheduler (hot reload)",
+      "command": "make dev_scheduler"
+    },
+    {
+      "name": "Dashboard (hot reload)",
+      "command": "make dev_dashboard",
+      "previewUrl": "http://localhost:3000"
+    },
+    {
+      "name": "Bot",
+      "command": "DEV_RELOAD=false MODE=bot uv run python -m sophie_bot"
+    },
+    {
+      "name": "REST API",
+      "command": "DEV_RELOAD=false MODE=rest uv run python -m sophie_bot"
+    },
+    {
+      "name": "Scheduler",
+      "command": "DEV_RELOAD=false MODE=scheduler uv run python -m sophie_bot"
+    },
+    {
+      "name": "Dashboard (production build)",
+      "command": "make dashboard_build && cd dashboard && bun run start",
+      "previewUrl": "http://localhost:3000"
+    }
+  ]
+}

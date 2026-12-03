@@ -95,6 +95,12 @@ Start `make dev_rest` and `make dev_dashboard` in separate terminals. The
 dashboard runs on <http://localhost:3000>. See the [dashboard guide](dashboard/README.md)
 for local login, API generation and deployment.
 
+### T3 Code
+
+Import the launch actions from [`t3.json`](t3.json) in **Settings → Projects →
+Actions**. Use the hot-reload actions for local development. For dashboard
+development, start both **REST API (hot reload)** and **Dashboard (hot reload)**.
+
 ## 🛠️ Development
 
 We use `make` for common development tasks. Please read our **[CONTRIBUTING.md](CONTRIBUTING.md)** for detailed guidelines.
