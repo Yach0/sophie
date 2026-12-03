@@ -14450,16 +14450,75 @@
         ]
       }
     },
-    "/warns/{chat_iid}/{user_tid}": {
+    "/warns/{chat_iid}/{target_id}": {
+      "delete": {
+        "operationId": "delete_warn_warns__chat_iid___warn_iid__delete",
+        "parameters": [
+          {
+            "description": "Warning document ID",
+            "in": "path",
+            "name": "target_id",
+            "required": true,
+            "schema": {
+              "description": "Warning document ID",
+              "title": "Target Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Delete Warn Warns  Chat Iid   Warn Iid  Delete",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Warn",
+        "tags": [
+          "warns"
+        ]
+      },
       "get": {
         "operationId": "get_user_warns_warns__chat_iid___user_tid__get",
         "parameters": [
           {
+            "description": "Telegram user ID",
             "in": "path",
-            "name": "user_tid",
+            "name": "target_id",
             "required": true,
             "schema": {
-              "title": "User Tid",
+              "description": "Telegram user ID",
+              "title": "Target Id",
               "type": "integer"
             }
           },
@@ -14504,63 +14563,6 @@
           }
         ],
         "summary": "Get User Warns",
-        "tags": [
-          "warns"
-        ]
-      }
-    },
-    "/warns/{chat_iid}/{warn_iid}": {
-      "delete": {
-        "operationId": "delete_warn_warns__chat_iid___warn_iid__delete",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "warn_iid",
-            "required": true,
-            "schema": {
-              "title": "Warn Iid",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Delete Warn Warns  Chat Iid   Warn Iid  Delete",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Delete Warn",
         "tags": [
           "warns"
         ]

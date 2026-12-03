@@ -1,5 +1,7 @@
+from typing import Annotated
+
 from beanie import PydanticObjectId
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Path
 
 from sophie_bot.db.models.warns import WarnModel
 from sophie_bot.utils.api.dependencies import ChatDep, RestrictAdminDep
@@ -7,10 +9,10 @@ from sophie_bot.utils.api.dependencies import ChatDep, RestrictAdminDep
 router = APIRouter(prefix="/warns", tags=["warns"])
 
 
-@router.delete("/{chat_iid}/{warn_iid}")
+@router.delete("/{chat_iid}/{target_id}", operation_id="delete_warn_warns__chat_iid___warn_iid__delete")
 async def delete_warn(
     chat: ChatDep,
-    warn_iid: str,
+    warn_iid: Annotated[str, Path(alias="target_id", description="Warning document ID")],
     _current_user: RestrictAdminDep,
 ) -> dict:
     try:
