@@ -22,6 +22,7 @@ class AIProviderKind(str, Enum):
 
 class AIModelPurpose(str, Enum):
     chatbot = "chatbot"
+    image_generation = "image_generation"
     translation = "translation"
     filters = "filters"
     summary = "summary"

@@ -21,4 +21,3 @@ deploy_staging_all:
       when: never
     - if: $CI_COMMIT_BRANCH == "main"
       when: on_success
-

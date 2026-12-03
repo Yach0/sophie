@@ -8,6 +8,7 @@ from beanie import PydanticObjectId
 
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.middlewares.connections import ChatConnection
+from sophie_bot.modules.ai.utils.image_generation import ImageGenerationSession
 from sophie_bot.modules.ai.utils.memory_edits import MemoryEditRequest
 from sophie_bot.services.application import ApplicationServices
 
@@ -30,3 +31,4 @@ class SophieAIToolContext:
     speaker_reference_encoder: Callable[[int], str] | None = None
     speaker_reference_decoder: Callable[[str], str] | None = None
     memory_edit: MemoryEditRequest | None = None
+    image_generation: ImageGenerationSession | None = None

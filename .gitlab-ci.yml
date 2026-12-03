@@ -22,6 +22,7 @@ stages:
 
 include:
   - "/build/bot-test.yml"
+  - "/build/dashboard.yml"
   - "/build/renovate.yml"
   - "/build/runtime/build.yml"
   - "/deploy/ci_staging.yml"

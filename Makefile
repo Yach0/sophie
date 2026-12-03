@@ -1,4 +1,6 @@
 PROJECT_DIR := "sophie_bot"
+DASHBOARD_DIR := dashboard
+BUN ?= bun
 
 # Export PYTHONPATH to support git worktrees and local ass-tg/stfu-tg development.
 # Local library paths are prepended so imports resolve from libs/ before site-packages.
@@ -13,7 +15,7 @@ export PYTHONPATH := $(PYTHONPATH_ENTRIES)
 
 # Use uv for package management - no need for explicit environment path
 PYTHON := "uv"
-ASS_PATH := $(shell uv run python -c "import ass_tg as _; print(_.__path__[0])" 2>/dev/null)
+ASS_PATH = $(shell uv run python -c "import ass_tg as _; print(_.__path__[0])" 2>/dev/null)
 
 
 # Use uv run for pybabel
@@ -22,11 +24,31 @@ PYBABEL := uv run pybabel
 LOCALES_DIR := $(CURDIR)/locales
 
 
-all: fix_code_style locale test_all
-commit: fix_code_style test_code_style test_codeanalysis run_tests gen_wiki api migrate_status
-test_all: test_code_style test_codeanalysis run_tests
+all: fix_code_style locale test_all dashboard_build
+commit: fix_code_style test_code_style test_codeanalysis run_tests gen_wiki
+	$(MAKE) api
+	$(MAKE) dashboard_build
+	$(MAKE) dashboard_check migrate_status
+test_all: test_code_style test_codeanalysis run_tests dashboard_check
 locale: extract_lang update_lang compile_lang
 
+.PHONY: all commit test_all setup dev_dashboard dashboard_install dashboard_check dashboard_build gen_openapi api
+
+setup: dashboard_install
+	uv sync --locked
+	$(MAKE) compile_lang
+
+dashboard_install:
+	cd $(DASHBOARD_DIR) && $(BUN) install --frozen-lockfile
+
+dev_dashboard: dashboard_install
+	cd $(DASHBOARD_DIR) && $(BUN) run dev
+
+dashboard_check: dashboard_install
+	cd $(DASHBOARD_DIR) && $(BUN) run check
+
+dashboard_build: dashboard_install
+	cd $(DASHBOARD_DIR) && $(BUN) run build
 
 .PHONY: spam_model
 
@@ -47,14 +69,14 @@ dev_scheduler:
 	DEV_RELOAD=true MODE=scheduler uv run python -m sophie_bot
 
 fix_code_style:
-	uv run python -m pycln . -a
-	uv run ruff check . --fix
+	uv run python -m pycln sophie_bot tests tools -a
+	uv run ruff check sophie_bot tests tools --fix
 	uv run ruff format sophie_bot/
 
 test_code_style:
-	uv run python -m pycln . -a -c
+	uv run python -m pycln sophie_bot tests tools -a -c
 	uv run ruff format sophie_bot/ --check
-	uv run ruff check .
+	uv run ruff check sophie_bot tests tools
 
 test_codeanalysis:
 	uv run ty check
@@ -101,17 +123,11 @@ gen_wiki:
 
 
 # REST API
-gen_openapi:
-	uv run python tools/openapi_gen/generate.py
+gen_openapi: compile_lang
+	PYTHONPATH="$(CURDIR)" uv run --locked python tools/openapi_gen/generate.py
 
-api:
-	make gen_openapi
-	if [ -d "../sdash" ]; then \
-		cp openapi.json ../sdash/openapi.json; \
-		cd ../sdash && bun run gen:api || echo "Skipping sdash API generation: bun run gen:api failed"; \
-	else \
-		echo "Skipping sdash API generation: ../sdash directory not found"; \
-	fi
+api: gen_openapi dashboard_install
+	cd $(DASHBOARD_DIR) && $(BUN) run gen:api
 
 # Database Migrations
 
