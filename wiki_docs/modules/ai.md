@@ -55,3 +55,43 @@ icon: ✨
 | `/ai_add_filter` | `<Describe what the filter should catch>` | Suggests filter handlers from a natural language description. |  |
 | `/ai_reset` | - | Reset the chat's AI context and AI memory. |  |
 {.card-view-on-mobile}
+## Pro image generation
+
+Pro chats can ask Sophie in natural language, for example `/ai Draw a watercolor fox reading a book`,
+or ask in a private AI conversation, a reply to Sophie, or a supported mention.
+Sophie generates one photo per request and sends it as a Telegram photo in both streaming and
+non-streaming chat modes. Generation happens only in response to the current user's explicit request;
+proactive replies, scheduled tasks and research do not receive the image tool.
+
+The sole entitlement is `AIUsageModel.pro`, which defaults to `false` for new chats, missing usage
+records and legacy records without the field. There is no separate rollout flag. Operators can grant
+or revoke it with `/op_ai_pro yes` or `/op_ai_pro no` in the target chat (or using the usual connected
+chat). Only configured operators can change it; chat administrators cannot grant themselves Pro.
+Entitlement is checked when exposing the tool and re-read on the server immediately before generation.
+Existing chatbot enablement and quota checks still apply to the conversation.
+
+Configure the existing catalog OpenRouter provider with `/op_ai_provider openrouter` (set its key
+in a private operator chat using `^key=...`). Assign a dedicated image model for each enabled AI mode:
+
+```
+/op_ai_model bytedance-seed/seedream-4.5 ^provider=openrouter ^reasoning=no ^role=support:image_generation
+```
+
+Repeat with `entertainment:image_generation`, `moderation:image_generation`,
+`sophie_pm:image_generation` or `sophie_help:image_generation` as needed. Only the highest-priority
+image role is used, without automatic retries or provider failover. Image output is a separate purpose;
+the catalog's `^images` option describes image **input** support for chat models.
+
+The integration uses OpenRouter's documented [Image Generation API](https://openrouter.ai/docs/guides/overview/multimodal/image-generation),
+`POST /api/v1/images`, requesting one base64 raster image. The example model is
+`bytedance-seed/seedream-4.5`; operators may select another compatible raster image model through the
+catalog. Credentials are reused from the enabled catalog provider. Only a self-contained prompt is
+sent, with no conversation history or input media. Returned image bytes are uploaded directly to
+Telegram and never returned to the chat model or stored in model history. Tool history contains only
+a textual delivery/failure status. Provider refusals, malformed responses, timeouts and Telegram
+failures are reported without claiming delivery or automatically generating another image.
+
+Generation incurs the selected provider's image charge under its configured account. There is no
+separate image-credit debit in Sophie's token-based quota accounting; normal chatbot token charges
+still apply. Limit use by granting Pro only to intended chats. No live paid generation is needed to
+verify the feature: tests mock the image HTTP endpoint and Telegram delivery.

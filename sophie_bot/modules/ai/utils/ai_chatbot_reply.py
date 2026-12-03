@@ -66,6 +66,7 @@ from sophie_bot.modules.ai.utils.help_tip import (
     build_help_mode_tip,
     should_offer_help_mode,
 )
+from sophie_bot.modules.ai.utils.image_generation import telegram_image_session
 from sophie_bot.modules.ai.utils.memory_edits import (
     CONFIRM_MEMORY_EDIT_TTL,
     MemoryEditPreview,
@@ -352,7 +353,10 @@ async def ai_chatbot_reply(
             chat_tid=connection.tid,
             chat_iid=connection.db_model.iid,
             mode=mode,
-            user_text=user_text,
+            user_text=user_text if user_text is not None else message.text or message.caption,
+            image_generation=(
+                telegram_image_session(message) if message.from_user and not message.from_user.is_bot else None
+            ),
             topic_id=message.message_thread_id,
             reply_to_message_id=message.reply_to_message.message_id if message.reply_to_message else None,
             user_tid=message.from_user.id if message.from_user else None,

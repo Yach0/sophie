@@ -12,6 +12,7 @@ from sophie_bot.utils.ai_features import AIFeature
 
 class AIUsageModel(Document):
     chat: Link[ChatModel]
+    pro: bool = Field(default=False, strict=True)
     daily_requests: dict[date, int] = Field(default_factory=dict)
     monthly_requests_by_feature: dict[str, dict[str, int]] = Field(default_factory=dict)
     monthly_credits_by_feature: dict[str, dict[str, int]] = Field(default_factory=dict)
@@ -27,6 +28,11 @@ class AIUsageModel(Document):
 
         chat = await ChatModel.get_by_iid(chat_iid)
         return AIUsageModel(chat=chat) if chat else None
+
+    @staticmethod
+    async def is_pro(chat_iid: PydanticObjectId) -> bool:
+        usage = await AIUsageModel.find_one(AIUsageModel.chat.id == chat_iid)
+        return usage.pro if usage else False
 
     @staticmethod
     async def get_today(chat_iid: PydanticObjectId) -> int:
@@ -67,7 +73,17 @@ class AIUsageModel(Document):
         usage.monthly_credits_by_feature[month_key][feature] = (
             usage.monthly_credits_by_feature[month_key].get(feature, 0) + credit_amount
         )
-        await usage.save()
+        if usage.id is None:
+            await usage.insert()
+        else:
+            # Usage accounting must not overwrite an operator's concurrent Pro grant/revocation.
+            await usage.set(
+                {
+                    "daily_requests": usage.daily_requests,
+                    "monthly_requests_by_feature": usage.monthly_requests_by_feature,
+                    "monthly_credits_by_feature": usage.monthly_credits_by_feature,
+                }
+            )
 
     @staticmethod
     async def get_monthly_feature_credits(

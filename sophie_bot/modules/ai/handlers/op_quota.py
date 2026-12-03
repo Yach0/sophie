@@ -3,10 +3,11 @@ from __future__ import annotations
 from typing import Any
 
 from aiogram.dispatcher.event.handler import CallbackType
-from ass_tg.types import IntArg
+from ass_tg.types import BooleanArg, IntArg
 from stfu_tg import Code, Doc, KeyValue, Section, Template, Title
 
 from sophie_bot.constants import AI_CREDIT_EMOJI, AI_EMOJI
+from sophie_bot.db.models.ai.ai_usage import AIUsageModel
 from sophie_bot.filters.cmd import CMDFilter
 from sophie_bot.filters.user_status import IsOP
 from sophie_bot.modules.ai.utils.ai_credit_text import format_credit_amount
@@ -79,3 +80,25 @@ class ResetQuota(SophieMessageHandler):
             ),
         )
         await self.event.reply(str(doc))
+
+
+@flags.args(enabled=BooleanArg(l_("Pro entitlement")))
+@flags.handler_help(description=l_("Set Pro entitlement for the connected chat."))
+class SetPro(SophieMessageHandler):
+    @staticmethod
+    def filters() -> tuple[CallbackType, ...]:
+        return CMDFilter("op_ai_pro"), IsOP(True)
+
+    async def handle(self) -> None:
+        usage = await AIUsageModel.get_or_create_usage(self.connection.db_model.iid)
+        if usage is None:
+            return
+        enabled: bool = self.data["enabled"]
+        if usage.id is None:
+            usage.pro = enabled
+            await usage.insert()
+        else:
+            await usage.set({"pro": enabled})
+        await self.event.reply(
+            Template(_("Pro entitlement for {chat}: {enabled}"), chat=self.connection.title, enabled=enabled).to_html()
+        )

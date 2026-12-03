@@ -37,7 +37,7 @@ from sophie_bot.modules.ai.handlers.memory import (
 from sophie_bot.modules.ai.handlers.mention import AiMentionHandler
 from sophie_bot.modules.ai.handlers.op_catalog import OpAIModel, OpAIModels, OpAIProvider, OpAIProviders
 from sophie_bot.modules.ai.handlers.op_prices import OpAIPricesHandler
-from sophie_bot.modules.ai.handlers.op_quota import ResetQuota, SetQuota
+from sophie_bot.modules.ai.handlers.op_quota import ResetQuota, SetPro, SetQuota
 from sophie_bot.modules.ai.handlers.op_stats import OpAIStatsHandler
 from sophie_bot.modules.ai.handlers.pm import (
     AiPmHandle,
@@ -155,6 +155,7 @@ module_manifest = ModuleManifest(
         AiTranslate,
         AiUsage,
         SetQuota,
+        SetPro,
         ResetQuota,
         AiReplyHandler,
         AiPmNormalMode,

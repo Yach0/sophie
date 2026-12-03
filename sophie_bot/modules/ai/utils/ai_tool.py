@@ -32,6 +32,7 @@ _WEB_SEARCH = AITool(
     ),
 )
 AI_TOOLS: tuple[AITool, ...] = (
+    AITool("generate_image", l_("Image generation"), "🎨", activity_texts=(l_("Generating an image..."),)),
     _WEB_SEARCH,
     replace(_WEB_SEARCH, name="kagi_search"),
     replace(_WEB_SEARCH, name="tinyfish_search"),
