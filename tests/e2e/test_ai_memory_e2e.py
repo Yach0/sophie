@@ -28,6 +28,7 @@ from sophie_bot.db.models.ai.ai_evidence_memory import (
 )
 from sophie_bot.db.models.ai.ai_memory import AIMemoryModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
+from sophie_bot.db.models.ai.ai_usage import AIUsageModel
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.modules.ai.callbacks import AIMemoryEditCallback, AIMemoryPageCallback
 from sophie_bot.modules.ai.utils.ai_chatbot_reply import _send_memory_edit_confirmation
@@ -292,9 +293,10 @@ async def test_chatbot_memory_edits_use_the_authenticated_requester(
     chat = await ChatModel.get_by_tid(group.id)
     assert chat
     await set_chat_mode(chat, AIMode.entertainment, redis=test_services.redis)
-    for feature in ("ai_memory_controls", "ai_memory_retrieval"):
+    for feature in ("ai_memory_controls", "ai_memory_retrieval", "ai_chatbot_image_generation"):
         await set_feature(test_client, feature, True, chat_tid=chat.tid)
     await set_feature(test_client, "ai_moderation", False, chat_tid=chat.tid)
+    await AIUsageModel(chat=chat, pro=True).insert()
     arguments: dict[str, str | list[str]] = {"action": "add", "text": "I prefer tea", "event": "drinks"}
     invalidate_preview = False
 
@@ -305,8 +307,15 @@ async def test_chatbot_memory_edits_use_the_authenticated_requester(
         last = messages[-1]
         if isinstance(last, ModelRequest):
             for part in last.parts:
-                if isinstance(part, ToolReturnPart) and part.tool_name == "manage_memory":
-                    return ModelResponse(parts=[TextPart(str(part.content))])
+                if not isinstance(part, ToolReturnPart) or part.tool_name not in {"manage_memory", "generate_image"}:
+                    continue
+                if (
+                    part.tool_name == "manage_memory"
+                    and arguments.get("text") == "I prefer tea"
+                    and str(part.content).startswith("Memory change proposed")
+                ):
+                    return ModelResponse(parts=[ToolCallPart("generate_image", {"prompt": "A cup of tea"})])
+                return ModelResponse(parts=[TextPart(str(part.content))])
         return ModelResponse(parts=[ToolCallPart("manage_memory", arguments.copy())])
 
     async def stream(messages: list[ModelMessage], info: AgentInfo) -> AsyncIterator[str | dict[int, DeltaToolCall]]:
@@ -329,8 +338,10 @@ async def test_chatbot_memory_edits_use_the_authenticated_requester(
     model = FunctionModel(model_reply, stream_function=stream, model_name="gpt-4o")
     plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=32000)])
     cutoff = datetime.now(UTC) - timedelta(days=1)
+    image_provider = AsyncMock(return_value=b"generated-image")
     with ExitStack() as stack:
         _telegram_rich_response(test_client, stack, bind_bot=True)
+        stack.enter_context(patch("sophie_bot.modules.ai.agent_tools.image_generation.generate_image", image_provider))
         stack.enter_context(
             patch(
                 "sophie_bot.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
@@ -343,9 +354,13 @@ async def test_chatbot_memory_edits_use_the_authenticated_requester(
         stack.enter_context(patch.object(test_client.bot, "send_chat_action", AsyncMock(return_value=True)))
 
         requests = await test_client.send_command(
-            command="ai", args="Remember that I prefer tea", from_user=owner, chat=group
+            command="ai", args="Draw a cup of tea and remember that I prefer tea", from_user=owner, chat=group
         )
-        assert "Save this memory?" in _message_text(requests)
+        prompt = next(request for request in requests if "Save this memory?" in _message_text([request]))
+        image_provider.assert_awaited_once()
+        assert '<img src="tg://photo?id=generated-image"' in _message_text(
+            [request for request in requests if request is not prompt]
+        )
         assert not (await read_memory(chat, cutoff, redis=test_services.redis)).facts
         denied_confirmation = await confirm(requests, editor)
         assert "belongs to another user" in _message_text(denied_confirmation)
@@ -359,7 +374,7 @@ async def test_chatbot_memory_edits_use_the_authenticated_requester(
         assert first.speaker_tid == owner.id and first.subject_tids == [owner.id]
         assert any(
             source.message_id in first.evidence_ids
-            and source.text.endswith("Remember that I prefer tea")
+            and source.text.endswith("remember that I prefer tea")
             and source.processed
             for source in state.sources
         )
@@ -749,6 +764,8 @@ async def test_memory_buttons_paginate_and_reject_other_users(
         "expired",
         "missing",
         "cross_chat",
+        "reply_thread",
+        "same_topic",
         "wrong_topic",
         "forged",
     ],
@@ -762,6 +779,8 @@ async def test_memory_proposal_callback_authorization_and_lifecycle(
 ) -> None:
     caller, group, _user_model = await create_test_user_and_group(test_client)
     other, other_group, _other_model = await create_test_user_and_group(test_client)
+    if clicker in {"same_topic", "wrong_topic"}:
+        group = group.model_copy(update={"is_forum": True})
     chat = await ChatModel.get_by_tid(group.id)
     assert chat is not None
     await set_chat_mode(chat, AIMode.entertainment, redis=test_services.redis)
@@ -774,6 +793,8 @@ async def test_memory_proposal_callback_authorization_and_lifecycle(
     await _feed(test_client, MessageFactory.create(text="Joined", from_user=member, chat=group))
     await _feed(test_client, MessageFactory.create(text="Joined", from_user=other, chat=group))
     request_message = MessageFactory.create(text="Remember this", from_user=caller, chat=group).as_(test_client.bot)
+    if group.is_forum:
+        request_message = request_message.model_copy(update={"message_thread_id": 123, "is_topic_message": True})
     request = MemoryEditRequest.from_message(request_message, epoch=0)
     assert request is not None
     proposal = MemoryEditProposal(
@@ -798,9 +819,12 @@ async def test_memory_proposal_callback_authorization_and_lifecycle(
         original = _callback(requests, "Confirm memory change")
         cancel = _callback(requests, "Cancel")
         callback = original if action == "confirm" else cancel
-        actor = caller if clicker == "caller" else member
+        actor = caller if clicker in {"caller", "reply_thread", "same_topic", "wrong_topic"} else member
         message = _bot_message(group)
-        if clicker in {"admin", "revoked", "cross_chat", "wrong_topic", "forged", "expired", "missing"}:
+        if group.is_forum:
+            message = message.model_copy(update={"message_thread_id": 123, "is_topic_message": True})
+        original_message = message
+        if clicker in {"admin", "revoked", "cross_chat", "forged", "expired", "missing"}:
             record = await grant_admin(group.id, member.id)
             if clicker == "revoked":
                 await record.delete()
@@ -813,8 +837,10 @@ async def test_memory_proposal_callback_authorization_and_lifecycle(
         if clicker == "cross_chat":
             await grant_admin(other_group.id, member.id)
             message = _bot_message(other_group)
-        if clicker == "wrong_topic":
+        if clicker == "reply_thread":
             message = message.model_copy(update={"message_thread_id": 123})
+        if clicker == "wrong_topic":
+            message = message.model_copy(update={"message_thread_id": 456})
         if clicker == "forged":
             callback = AIMemoryEditCallback(token="unknown-token", action=action).pack()
         if clicker in {"expired", "missing"}:
@@ -827,7 +853,7 @@ async def test_memory_proposal_callback_authorization_and_lifecycle(
         cutoff = datetime.now(UTC) - timedelta(days=1)
         before = await read_memory(chat, cutoff, redis=test_services.redis)
         result = await test_client.send_callback(callback, from_user=actor, message=message)
-        authorized = clicker in {"caller", "admin"}
+        authorized = clicker in {"caller", "admin", "reply_thread", "same_topic"}
         after = await read_memory(chat, cutoff, redis=test_services.redis)
         if authorized and action == "confirm":
             assert "I saved that memory" in _message_text(result)
@@ -840,7 +866,9 @@ async def test_memory_proposal_callback_authorization_and_lifecycle(
                 assert "Memory change canceled" in _message_text(result)
             else:
                 assert any(item.params.get("show_alert") for item in result)
-        replay = await test_client.send_callback(original, from_user=caller, message=_bot_message(group))
+                if clicker == "wrong_topic":
+                    assert "original topic" in _message_text(result)
+        replay = await test_client.send_callback(original, from_user=caller, message=original_message)
         if authorized or clicker in {"expired", "missing"}:
             assert "expired" in _message_text(replay)
             assert await read_memory(chat, cutoff, redis=test_services.redis) == after
