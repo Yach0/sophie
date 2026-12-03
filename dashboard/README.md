@@ -59,6 +59,9 @@ From the repository root:
 - `make commit` refreshes the API contract, builds the dashboard to regenerate
   the route tree, and runs the monorepo checks.
 
+Dashboard type checks use the TypeScript 7 compiler. ESLint and OpenAPI type
+generation use the TypeScript 6 JavaScript API.
+
 Run `bun run start` inside `dashboard/` to serve an existing production build.
 The production server serves the application and its static assets. Route
 `/api/*` through the HTTPS reverse proxy as described in the deployment guide.

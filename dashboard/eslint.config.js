@@ -7,6 +7,12 @@ export default [
   ...tanstackConfig,
   reactHooks.configs.flat['recommended-latest'],
   {
+    settings: {
+      // Keep the dashboard's existing import groups for path aliases.
+      'import-x/internal-regex': '^$',
+    },
+  },
+  {
     ignores: [
       '.output/',
       'eslint.config.js',

@@ -2,8 +2,8 @@
 'use client'
 
 import * as React from 'react'
-import { Toggle as TogglePrimitive } from '@base-ui-components/react/toggle'
-import { ToggleGroup as ToggleGroupPrimitive } from '@base-ui-components/react/toggle-group'
+import { Toggle as TogglePrimitive } from '@base-ui/react/toggle'
+import { ToggleGroup as ToggleGroupPrimitive } from '@base-ui/react/toggle-group'
 import { AnimatePresence, m } from 'motion/react'
 import type { HTMLMotionProps } from 'motion/react'
 
