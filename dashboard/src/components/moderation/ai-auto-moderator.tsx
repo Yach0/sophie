@@ -5,7 +5,6 @@ import {
   IconShieldFilled,
 } from '@tabler/icons-react'
 import { useQueryClient } from '@tanstack/react-query'
-import { ModerationActionComponent } from './moderation-action'
 import { ModerationCard, ModerationModuleHeader } from './shared'
 import type { Icon } from '@tabler/icons-react'
 import type { components } from '@/lib/api-schema'
@@ -199,11 +198,6 @@ export function AiAutoModerator() {
               />
             ))}
           </div>
-        </div>
-
-        {/* Action Settings */}
-        <div className="space-y-4">
-          <ModerationActionComponent title="Moderation Action" noCard />
         </div>
       </div>
     </div>

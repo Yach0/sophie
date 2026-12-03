@@ -1,6 +1,5 @@
 import { AiAutoModerator } from './ai-auto-moderator'
 import { Antiflood } from './antiflood'
-import { Reports } from './reports'
 import { RulesModule } from './rules-module'
 import type { ReactNode } from 'react'
 
@@ -33,13 +32,6 @@ export const moderationModules: Array<ModerationModuleDefinition> = [
     description: 'Prevent spam and message flooding',
     icon: '🌊',
     render: () => <Antiflood />,
-  },
-  {
-    id: 'reports',
-    name: 'Reports',
-    description: 'Handle user reports and moderation actions',
-    icon: '🚩',
-    render: () => <Reports />,
   },
 ]
 

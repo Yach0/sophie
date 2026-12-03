@@ -29,6 +29,10 @@ and removes the `/api` prefix. Telegram login through the widget also requires a
 domain registered with BotFather. You can use the operator login at `/login-op`
 with the local API's `API_OPERATOR_TOKEN`.
 
+In Moderation, Antiflood saves the on/off setting and message threshold for
+the selected group. Configure the antiflood action with `/antiflood_action`
+in Telegram.
+
 ## Environment variables
 
 All app-facing environment variables use the `VITE_` prefix.
