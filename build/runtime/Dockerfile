@@ -1,5 +1,5 @@
 # Build stage - uses pre-built base image with system dependencies
-FROM registry.gitlab.com/sophiebot/sophie-ci/runtime-builder-base:main AS builder
+FROM registry.gitlab.com/sophiebot/sophie-ci/runtime-builder-base:python3.15-dff923e16202b88fb006d21c1a50dd6e1f70c849 AS builder
 
 # Enable bytecode compilation for faster startup
 ENV UV_COMPILE_BYTECODE=1
@@ -48,7 +48,7 @@ RUN SOPHIE_VERSION=$(python -c "import tomllib; print(tomllib.load(open('pyproje
     echo "SOPHIE_BRANCH = \"$BRANCH_NAME\"" >> /app/sophie_bot/versions.py
 
 # Runtime stage - minimal image without uv
-FROM registry.gitlab.com/sophiebot/sophie-ci/runtime-base:main
+FROM registry.gitlab.com/sophiebot/sophie-ci/runtime-base:python3.15-dff923e16202b88fb006d21c1a50dd6e1f70c849
 
 # Python runtime settings
 ENV PYTHONFAULTHANDLER=1 \
