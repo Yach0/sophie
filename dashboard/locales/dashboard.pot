@@ -1,0 +1,1930 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=utf-8\n"
+"Plural-Forms: nplurals=2; plural=(n!=1);\n"
+
+#, javascript-format
+msgid "${ context } tokens"
+msgstr ""
+
+#, javascript-format
+msgid "${ count } override"
+msgid_plural "${ count } overrides"
+msgstr[0] ""
+msgstr[1] ""
+
+#, javascript-format
+msgid "${ date } · Added by ${ author }"
+msgstr ""
+
+#, javascript-format
+msgid "${ models } model"
+msgid_plural "${ models } models"
+msgstr[0] ""
+msgstr[1] ""
+
+#, javascript-format
+msgid "${ name } (disabled)"
+msgstr ""
+
+#, javascript-format
+msgid "${ percentage }% active"
+msgstr ""
+
+#, javascript-format
+msgid "${ pinned } (unknown)"
+msgstr ""
+
+#, javascript-format
+msgid "${ providers } provider"
+msgid_plural "${ providers } providers"
+msgstr[0] ""
+msgstr[1] ""
+
+#, javascript-format
+msgid "${ roles } role"
+msgid_plural "${ roles } roles"
+msgstr[0] ""
+msgstr[1] ""
+
+#, javascript-format
+msgid "${ start }% to ${ target }% over ${ days } day"
+msgid_plural "${ start }% to ${ target }% over ${ days } days"
+msgstr[0] ""
+msgstr[1] ""
+
+#, javascript-format
+msgid "${ userName } · ID ${ userId }"
+msgstr ""
+
+msgid "A bump adds to the current percentage and ends any timed ramp."
+msgstr ""
+
+msgid "A federation cannot subscribe to itself."
+msgstr ""
+
+msgid ""
+"A pinned model runs first for this chat and purpose. The mode’s own models "
+"remain in the failover chain."
+msgstr ""
+
+msgid "AI Auto-Moderator"
+msgstr ""
+
+msgid "AI catalog"
+msgstr ""
+
+msgid "AI description"
+msgstr ""
+
+msgid "API key"
+msgstr ""
+
+#, javascript-format
+msgid "Action ${ number }"
+msgstr ""
+
+msgid "Active rollouts"
+msgstr ""
+
+#, javascript-format
+msgid "Active warnings for user ${ userTid }"
+msgstr ""
+
+msgid "Activity log"
+msgstr ""
+
+msgid "Activity log pagination"
+msgstr ""
+
+msgid "Add Button"
+msgstr ""
+
+msgid "Add action"
+msgstr ""
+
+msgid "Add at least one action and stay within the action limit."
+msgstr ""
+
+msgid "Add ban"
+msgstr ""
+
+msgid "Add chat override"
+msgstr ""
+
+msgid "Add federation ban"
+msgstr ""
+
+msgid "Add model"
+msgstr ""
+
+msgid "Add provider"
+msgstr ""
+
+msgid "Add role"
+msgstr ""
+
+msgid "Add role override"
+msgstr ""
+
+msgid "Adding ban…"
+msgstr ""
+
+msgid "Administrator"
+msgstr ""
+
+msgid "Administrator access"
+msgstr ""
+
+msgid "All applicable modes"
+msgstr ""
+
+msgid "All federations"
+msgstr ""
+
+msgid "Animated"
+msgstr ""
+
+msgid "Antiflood"
+msgstr ""
+
+msgid "Antiflood settings reset."
+msgstr ""
+
+msgid "Antiflood settings saved."
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Assign each mode and purpose only once per model."
+msgstr ""
+
+msgid "At the warning limit"
+msgstr ""
+
+msgid "Attach chat"
+msgstr ""
+
+msgid "Attachment"
+msgstr ""
+
+msgid "Attachments"
+msgstr ""
+
+msgid "Auto-detect"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Back to filters"
+msgstr ""
+
+msgid "Back to moderation"
+msgstr ""
+
+msgid "Back to notes"
+msgstr ""
+
+msgid "Ban pages"
+msgstr ""
+
+msgid "Banned"
+msgstr ""
+
+#, javascript-format
+msgid "Banned in ${ count } chat"
+msgid_plural "Banned in ${ count } chats"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Bans"
+msgstr ""
+
+msgid "Base URL (optional)"
+msgstr ""
+
+msgid "Block selected kinds of messages."
+msgstr ""
+
+msgid "Bold"
+msgstr ""
+
+msgid "Browse models"
+msgstr ""
+
+msgid "Bump percentage"
+msgstr ""
+
+msgid "Button Text"
+msgstr ""
+
+msgid "Buttons"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Captcha button"
+msgstr ""
+
+msgid "Catalog JSON file"
+msgstr ""
+
+msgid "Change Info"
+msgstr ""
+
+msgid "Chat"
+msgstr ""
+
+msgid "Chat SophieHub ID"
+msgstr ""
+
+msgid "Chat details"
+msgstr ""
+
+msgid "Chat modules"
+msgstr ""
+
+msgid "Chat overrides"
+msgstr ""
+
+msgid "Chat unavailable"
+msgstr ""
+
+msgid "Chats"
+msgstr ""
+
+msgid ""
+"Chats receive the rollout value based on a stable assignment. Chats that "
+"receive it keep that value if you lower the percentage or delete the "
+"rollout."
+msgstr ""
+
+msgid "Chats that already received the rollout keep their assigned values."
+msgstr ""
+
+msgid "Chats updated"
+msgstr ""
+
+msgid "Chats with this role will use the normal flag resolution again."
+msgstr ""
+
+#, javascript-format
+msgid "Check the value for ${ label }."
+msgstr ""
+
+msgid "Choose a catalog export with a valid models list."
+msgstr ""
+
+msgid "Choose a chat from your list or enter its SophieHub ID."
+msgstr ""
+
+msgid "Choose a chat you own or enter its SophieHub ID."
+msgstr ""
+
+msgid "Choose a different type for each action."
+msgstr ""
+
+msgid "Choose an allowed value."
+msgstr ""
+
+msgid "Choose on or off."
+msgstr ""
+
+msgid "Choose up to two actions for each warning event."
+msgstr ""
+
+msgid "Clear"
+msgstr ""
+
+msgid "Clear log channel"
+msgstr ""
+
+msgid "Clear rules"
+msgstr ""
+
+#, javascript-format
+msgid "Clear the ${ purpose } model pin?"
+msgstr ""
+
+msgid "Clear the chat rules?"
+msgstr ""
+
+msgid "Clear the federation log channel?"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Code Block"
+msgstr ""
+
+msgid "Command settings"
+msgstr ""
+
+msgid "Commands updated."
+msgstr ""
+
+msgid "Complete all required action settings."
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Connect button"
+msgstr ""
+
+msgid "Connected chats"
+msgstr ""
+
+msgid "Content"
+msgstr ""
+
+msgid "Context unset"
+msgstr ""
+
+msgid "Context window (tokens)"
+msgstr ""
+
+msgid "Could not create the note."
+msgstr ""
+
+msgid "Could not delete the filter."
+msgstr ""
+
+msgid "Could not delete the note."
+msgstr ""
+
+msgid "Could not delete the warning."
+msgstr ""
+
+msgid "Could not load activity. Use Refresh to try again."
+msgstr ""
+
+msgid "Could not load command settings."
+msgstr ""
+
+msgid "Could not load note settings."
+msgstr ""
+
+msgid "Could not load notes."
+msgstr ""
+
+msgid "Could not load the note."
+msgstr ""
+
+msgid "Could not load this section."
+msgstr ""
+
+msgid "Could not prepare Telegram sign-in."
+msgstr ""
+
+msgid "Could not reset antiflood settings."
+msgstr ""
+
+msgid "Could not save antiflood settings."
+msgstr ""
+
+msgid "Could not save note settings."
+msgstr ""
+
+msgid "Could not save the filter."
+msgstr ""
+
+msgid "Could not save the note."
+msgstr ""
+
+#, javascript-format
+msgid "Could not update ${ name }: ${ message }"
+msgstr ""
+
+msgid "Could not update commands."
+msgstr ""
+
+msgid "Could not update locks."
+msgstr ""
+
+msgid "Could not update the AI moderator."
+msgstr ""
+
+msgid "Could not update the rules."
+msgstr ""
+
+msgid "Could not update warning settings."
+msgstr ""
+
+msgid "Create"
+msgstr ""
+
+msgid "Create federation"
+msgstr ""
+
+msgid "Create filter"
+msgstr ""
+
+msgid "Create note"
+msgstr ""
+
+msgid "Danger"
+msgstr ""
+
+msgid "Dangerous or criminal content"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Date unavailable"
+msgstr ""
+
+msgid "Days to reach 100%"
+msgstr ""
+
+msgid "Default"
+msgstr ""
+
+msgid "Default endpoint"
+msgstr ""
+
+#, javascript-format
+msgid "Default: ${ value }"
+msgstr ""
+
+msgid "Delete"
+msgstr ""
+
+#, javascript-format
+msgid "Delete ${ feature } override for chat ${ chat_tid }?"
+msgstr ""
+
+#, javascript-format
+msgid "Delete ${ feature } override for role ${ role }?"
+msgstr ""
+
+#, javascript-format
+msgid "Delete ${ name }?"
+msgstr ""
+
+msgid "Delete federation"
+msgstr ""
+
+msgid "Delete filter"
+msgstr ""
+
+msgid "Delete message button"
+msgstr ""
+
+#, javascript-format
+msgid "Delete model ${ name }?"
+msgstr ""
+
+msgid "Delete note"
+msgstr ""
+
+#, javascript-format
+msgid "Delete provider ${ name }?"
+msgstr ""
+
+msgid "Delete rollout"
+msgstr ""
+
+#, javascript-format
+msgid "Delete rollout for ${ feature }?"
+msgstr ""
+
+msgid "Delete this filter?"
+msgstr ""
+
+msgid "Delete this note?"
+msgstr ""
+
+msgid "Delete this warning?"
+msgstr ""
+
+msgid "Delete warning"
+msgstr ""
+
+msgid "Description"
+msgstr ""
+
+#, javascript-format
+msgid "Detach ${ title }?"
+msgstr ""
+
+msgid "Detach chat"
+msgstr ""
+
+#, javascript-format
+msgid "Detected ${ tokens } tokens from ${ source } for ${ id }."
+msgstr ""
+
+msgid "Detecting…"
+msgstr ""
+
+msgid "Detection levels"
+msgstr ""
+
+msgid "Disable all"
+msgstr ""
+
+msgid "Disable all commands?"
+msgstr ""
+
+msgid "Disable every command listed in this module for this chat."
+msgstr ""
+
+msgid "Disabled"
+msgstr ""
+
+msgid "Disabling"
+msgstr ""
+
+msgid "Discard changes"
+msgstr ""
+
+msgid "Discard filter changes?"
+msgstr ""
+
+msgid "Discard unsaved changes?"
+msgstr ""
+
+msgid "Duration"
+msgstr ""
+
+#, javascript-format
+msgid "Each note name must be ${ maxLength } characters or fewer."
+msgstr ""
+
+msgid "Each note name must be different."
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
+msgid "Edit filter"
+msgstr ""
+
+#, javascript-format
+msgid "Edit model ${ name }"
+msgstr ""
+
+#, javascript-format
+msgid "Edit provider ${ name }"
+msgstr ""
+
+msgid "Edit rollout"
+msgstr ""
+
+msgid ""
+"Edit the rich message body in Telegram. You can update link previews or "
+"clear the rules here."
+msgstr ""
+
+msgid "Edit this Rich message in Telegram."
+msgstr ""
+
+msgid "Emoji"
+msgstr ""
+
+msgid "Empty"
+msgstr ""
+
+#, javascript-format
+msgid "Enable ${ name }"
+msgstr ""
+
+msgid "Enable AI auto-moderation"
+msgstr ""
+
+msgid "Enable all"
+msgstr ""
+
+msgid "Enable all commands?"
+msgstr ""
+
+msgid "Enable antiflood"
+msgstr ""
+
+msgid "Enable every command listed in this module for this chat."
+msgstr ""
+
+msgid "Enable link previews"
+msgstr ""
+
+msgid "Enabled"
+msgstr ""
+
+msgid "Enter a federation ID."
+msgstr ""
+
+msgid "Enter a federation name."
+msgstr ""
+
+msgid "Enter a label for each message button."
+msgstr ""
+
+msgid "Enter a message limit from 1 to 100."
+msgstr ""
+
+msgid "Enter a model name."
+msgstr ""
+
+msgid "Enter a name with at most 60 characters."
+msgstr ""
+
+msgid "Enter a positive whole number of days."
+msgstr ""
+
+msgid "Enter a positive whole number of tokens."
+msgstr ""
+
+msgid "Enter a provider name."
+msgstr ""
+
+msgid "Enter a trigger for the filter."
+msgstr ""
+
+msgid "Enter a valid Telegram chat ID."
+msgstr ""
+
+msgid "Enter a valid Telegram user ID."
+msgstr ""
+
+msgid "Enter a valid URL (https://...)"
+msgstr ""
+
+msgid "Enter a valid number."
+msgstr ""
+
+msgid "Enter a valid numeric Telegram user ID."
+msgstr ""
+
+msgid "Enter a warning limit from 2 to 10,000."
+msgstr ""
+
+msgid "Enter a whole percentage from 0 to 100."
+msgstr ""
+
+msgid "Enter an HTTP or HTTPS URL."
+msgstr ""
+
+msgid "Enter an expiration from 60 to 315,360,000 seconds, or leave it blank."
+msgstr ""
+
+msgid "Enter at least one note name."
+msgstr ""
+
+msgid "Enter seconds or an ISO 8601 duration. Leave blank for no time limit."
+msgstr ""
+
+msgid "Enter the chat’s 24-character SophieHub ID."
+msgstr ""
+
+msgid "Enter the rules or use Clear rules to remove them."
+msgstr ""
+
+msgid "Enter your operator token."
+msgstr ""
+
+msgid "Event details"
+msgstr ""
+
+msgid "Expiration in seconds"
+msgstr ""
+
+msgid "Export JSON"
+msgstr ""
+
+#, javascript-format
+msgid "Failover rollout at ${ percentage }%"
+msgstr ""
+
+msgid "Feature flag"
+msgstr ""
+
+msgid "Feature flag views"
+msgstr ""
+
+msgid "Feature flags"
+msgstr ""
+
+msgid "Federation ID"
+msgstr ""
+
+msgid "Federation bans"
+msgstr ""
+
+msgid "Federation events will stop posting to the current log channel."
+msgstr ""
+
+msgid "Federation name"
+msgstr ""
+
+msgid "Federation sections"
+msgstr ""
+
+msgid "Federation settings"
+msgstr ""
+
+msgid "Federations"
+msgstr ""
+
+msgid "Filter created."
+msgstr ""
+
+msgid "Filter deleted."
+msgstr ""
+
+msgid "Filter saved."
+msgstr ""
+
+msgid "Filters"
+msgstr ""
+
+msgid "Filters are disabled or unavailable for this chat."
+msgstr ""
+
+msgid "Financial advice"
+msgstr ""
+
+msgid "Flood action"
+msgstr ""
+
+msgid "Formatting"
+msgstr ""
+
+msgid "Forwards"
+msgstr ""
+
+#, javascript-format
+msgid "From subscription ${ origin }"
+msgstr ""
+
+msgid "Global failover off"
+msgstr ""
+
+msgid "Global failover on"
+msgstr ""
+
+msgid "Global flags"
+msgstr ""
+
+msgid "Global flags and rollouts"
+msgstr ""
+
+msgid "Go to the chat picker"
+msgstr ""
+
+msgid "Hate and discrimination"
+msgstr ""
+
+msgid "Health advice"
+msgstr ""
+
+msgid "High"
+msgstr ""
+
+msgid "Images"
+msgstr ""
+
+msgid "Import JSON"
+msgstr ""
+
+msgid "Import catalog"
+msgstr ""
+
+msgid "Import complete"
+msgstr ""
+
+msgid "Initial"
+msgstr ""
+
+msgid "Inline Code"
+msgstr ""
+
+msgid "Instant percentage"
+msgstr ""
+
+msgid "Italic"
+msgstr ""
+
+msgid "Its trigger and actions will be removed from this chat."
+msgstr ""
+
+msgid "JSON value"
+msgstr ""
+
+msgid "Language"
+msgstr ""
+
+msgid "Language (e.g. javascript, python)"
+msgstr ""
+
+msgid "Languages"
+msgstr ""
+
+msgid "Leave blank to keep warnings indefinitely."
+msgstr ""
+
+msgid "Leave empty to remove the language label."
+msgstr ""
+
+msgid "Leave the API key blank to keep the stored key."
+msgstr ""
+
+msgid "Leave this page and discard your changes."
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Legal advice"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Limit repeated messages and choose an action."
+msgstr ""
+
+msgid "Link"
+msgstr ""
+
+msgid "Link preview"
+msgstr ""
+
+msgid "Load chat"
+msgstr ""
+
+msgid "Loading activity…"
+msgstr ""
+
+msgid "Loading bans…"
+msgstr ""
+
+msgid "Loading catalog…"
+msgstr ""
+
+msgid "Loading chat overrides…"
+msgstr ""
+
+msgid "Loading commands…"
+msgstr ""
+
+msgid "Loading connected chats…"
+msgstr ""
+
+msgid "Loading feature flags…"
+msgstr ""
+
+msgid "Loading federations…"
+msgstr ""
+
+msgid "Loading federation…"
+msgstr ""
+
+msgid "Loading filter actions…"
+msgstr ""
+
+msgid "Loading model overrides…"
+msgstr ""
+
+msgid "Loading models…"
+msgstr ""
+
+msgid "Loading note settings…"
+msgstr ""
+
+msgid "Loading notes…"
+msgstr ""
+
+msgid "Loading note…"
+msgstr ""
+
+msgid "Loading resolution…"
+msgstr ""
+
+msgid "Loading role overrides…"
+msgstr ""
+
+msgid "Loading rollouts…"
+msgstr ""
+
+msgid "Loading snapshot status…"
+msgstr ""
+
+msgid "Loading subscriptions…"
+msgstr ""
+
+msgid "Loading…"
+msgstr ""
+
+msgid "Locks"
+msgstr ""
+
+msgid "Locks updated."
+msgstr ""
+
+msgid "Log channel"
+msgstr ""
+
+msgid "Log channel SophieHub ID"
+msgstr ""
+
+msgid "Logging"
+msgstr ""
+
+msgid "Look up warnings"
+msgstr ""
+
+msgid "Low"
+msgstr ""
+
+msgid "Member"
+msgstr ""
+
+msgid ""
+"Merge adds or updates models by name. Replace also removes models absent "
+"from the file. The import applies to models only."
+msgstr ""
+
+msgid "Merge models"
+msgstr ""
+
+msgid "Message buttons"
+msgstr ""
+
+msgid "Message content"
+msgstr ""
+
+msgid "Message entities"
+msgstr ""
+
+msgid "Message limit"
+msgstr ""
+
+msgid "Message preview"
+msgstr ""
+
+msgid "Message text"
+msgstr ""
+
+msgid "Mode"
+msgstr ""
+
+msgid "Mode default"
+msgstr ""
+
+#, javascript-format
+msgid "Model for ${ purpose }"
+msgstr ""
+
+msgid "Model name"
+msgstr ""
+
+msgid "Model names must be unique."
+msgstr ""
+
+msgid "Model source"
+msgstr ""
+
+msgid "Models"
+msgstr ""
+
+msgid ""
+"Models assigned to the same mode and purpose run in priority order, lowest "
+"first."
+msgstr ""
+
+#, javascript-format
+msgid "Models created: ${ created }"
+msgstr ""
+
+#, javascript-format
+msgid "Models deleted: ${ deleted }"
+msgstr ""
+
+#, javascript-format
+msgid "Models updated: ${ updated }"
+msgstr ""
+
+msgid "Moderation"
+msgstr ""
+
+msgid "Moderation modules"
+msgstr ""
+
+msgid "Moderator settings saved."
+msgstr ""
+
+msgid "Module not found"
+msgstr ""
+
+#, javascript-format
+msgid "Move ${ name } earlier"
+msgstr ""
+
+#, javascript-format
+msgid "Move ${ name } later"
+msgstr ""
+
+msgid "Names"
+msgstr ""
+
+msgid "New note"
+msgstr ""
+
+msgid "New row"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "No API key"
+msgstr ""
+
+msgid "No action selected"
+msgstr ""
+
+msgid "No active rollouts."
+msgstr ""
+
+msgid "No animated emoji found in this set."
+msgstr ""
+
+msgid "No bans on this page."
+msgstr ""
+
+msgid "No chat overrides found."
+msgstr ""
+
+msgid "No chats are available. Sync chats to refresh the list."
+msgstr ""
+
+msgid "No chats are connected."
+msgstr ""
+
+msgid "No commands are available."
+msgstr ""
+
+msgid "No commands match your search."
+msgstr ""
+
+msgid "No context window found. You can enter it manually."
+msgstr ""
+
+msgid "No emoji found."
+msgstr ""
+
+msgid "No federation bans."
+msgstr ""
+
+msgid "No federation subscriptions."
+msgstr ""
+
+msgid "No filter actions are available."
+msgstr ""
+
+msgid "No filters have been created."
+msgstr ""
+
+msgid "No filters match your search."
+msgstr ""
+
+msgid "No flags match your filters."
+msgstr ""
+
+msgid "No flood actions are available."
+msgstr ""
+
+msgid "No lock types are available."
+msgstr ""
+
+msgid "No lock types match your search."
+msgstr ""
+
+msgid "No locks are active."
+msgstr ""
+
+msgid "No log channel set"
+msgstr ""
+
+msgid "No models match your search."
+msgstr ""
+
+msgid "No models yet."
+msgstr ""
+
+msgid "No notes match your search."
+msgstr ""
+
+msgid "No providers yet."
+msgstr ""
+
+msgid "No reason given"
+msgstr ""
+
+msgid "No reason given."
+msgstr ""
+
+msgid "No role overrides found."
+msgstr ""
+
+msgid "No roles"
+msgstr ""
+
+msgid "No rule message to preview."
+msgstr ""
+
+msgid "No warning actions are available."
+msgstr ""
+
+msgid "Normal"
+msgstr ""
+
+msgid "Note button"
+msgstr ""
+
+msgid "Note created."
+msgstr ""
+
+msgid "Note deleted."
+msgstr ""
+
+msgid "Note details"
+msgstr ""
+
+msgid "Note group"
+msgstr ""
+
+msgid "Note list"
+msgstr ""
+
+msgid "Note name"
+msgstr ""
+
+msgid "Note not found"
+msgstr ""
+
+msgid "Note saved."
+msgstr ""
+
+msgid "Note settings"
+msgstr ""
+
+msgid "Note settings saved."
+msgstr ""
+
+msgid "Notes"
+msgstr ""
+
+msgid "Off"
+msgstr ""
+
+msgid "On"
+msgstr ""
+
+msgid "On each warning"
+msgstr ""
+
+msgid "Open federation"
+msgstr ""
+
+msgid "Open in browser"
+msgstr ""
+
+msgid "OpenRouter catalog"
+msgstr ""
+
+msgid "Operator"
+msgstr ""
+
+msgid "Operator sign-in"
+msgstr ""
+
+msgid "Operator token"
+msgstr ""
+
+msgid "Operator tools"
+msgstr ""
+
+msgid "Other enabled locks"
+msgstr ""
+
+msgid "Overridden"
+msgstr ""
+
+msgid "Overridden only"
+msgstr ""
+
+msgid "Override value"
+msgstr ""
+
+msgid "Overview"
+msgstr ""
+
+msgid "Owner"
+msgstr ""
+
+msgid "Owner access"
+msgstr ""
+
+msgid "Page not found"
+msgstr ""
+
+#, javascript-format
+msgid "Per million tokens: ${ inputPrice } input, ${ outputPrice } output"
+msgstr ""
+
+msgid "Per-chat model overrides"
+msgstr ""
+
+msgid "Per-chat models"
+msgstr ""
+
+msgid "Percentage points to add"
+msgstr ""
+
+msgid "Permissions updated"
+msgstr ""
+
+msgid "Personal information"
+msgstr ""
+
+msgid "Pick an upstream model"
+msgstr ""
+
+msgid "Pinned"
+msgstr ""
+
+msgid "Preparing Telegram sign-in…"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Previous"
+msgstr ""
+
+msgid "Primary"
+msgstr ""
+
+msgid "Priority"
+msgstr ""
+
+#, javascript-format
+msgid "Priority ${ priority }"
+msgstr ""
+
+msgid "Private message notes"
+msgstr ""
+
+msgid "Prompt"
+msgstr ""
+
+msgid "Provider"
+msgstr ""
+
+msgid "Provider kind"
+msgstr ""
+
+msgid "Provider name"
+msgstr ""
+
+msgid "Provider unavailable"
+msgstr ""
+
+msgid "Providers"
+msgstr ""
+
+msgid "Purpose"
+msgstr ""
+
+msgid "Purpose unavailable for this mode"
+msgstr ""
+
+msgid "Quote"
+msgstr ""
+
+#, javascript-format
+msgid "Read-only access. You need the ${ label } permission to make changes."
+msgstr ""
+
+#, javascript-format
+msgid "Read-only access. You need the ${ label } permission to view these settings."
+msgstr ""
+
+msgid "Read-only. You need permission to change chat info to manage commands."
+msgstr ""
+
+msgid "Read-only. You need permission to change chat info to manage notes."
+msgstr ""
+
+msgid "Reason"
+msgstr ""
+
+msgid "Reason (optional)"
+msgstr ""
+
+msgid "Reasoning"
+msgstr ""
+
+msgid "Reasoning effort"
+msgstr ""
+
+msgid ""
+"Reassign or disable any active models using this provider before deleting "
+"it. An active model needs an enabled provider for the snapshot to load."
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Reload snapshot"
+msgstr ""
+
+msgid "Reloading…"
+msgstr ""
+
+msgid "Remove"
+msgstr ""
+
+#, javascript-format
+msgid "Remove action ${ number }"
+msgstr ""
+
+msgid "Remove button"
+msgstr ""
+
+msgid "Remove role"
+msgstr ""
+
+msgid "Rename"
+msgstr ""
+
+msgid "Rename federation"
+msgstr ""
+
+msgid "Replace models"
+msgstr ""
+
+msgid "Replace the catalog models?"
+msgstr ""
+
+msgid "Reset"
+msgstr ""
+
+#, javascript-format
+msgid "Reset ${ feature } to its default?"
+msgstr ""
+
+msgid "Reset antiflood"
+msgstr ""
+
+msgid "Reset antiflood settings?"
+msgstr ""
+
+msgid "Resolved model routing"
+msgstr ""
+
+msgid "Restrict Members"
+msgstr ""
+
+msgid "Restricted"
+msgstr ""
+
+msgid "Retry"
+msgstr ""
+
+msgid "Return to the list and discard your changes."
+msgstr ""
+
+msgid "Rich message"
+msgstr ""
+
+msgid "Role"
+msgstr ""
+
+msgid "Role assignments"
+msgstr ""
+
+msgid "Role matrix and resolution preview"
+msgstr ""
+
+msgid "Role overrides"
+msgstr ""
+
+msgid "Rollout"
+msgstr ""
+
+#, javascript-format
+msgid "Rollout at ${ percentage }%"
+msgstr ""
+
+#, javascript-format
+msgid "Rollout for ${ feature }"
+msgstr ""
+
+msgid "Rollout value"
+msgstr ""
+
+msgid "Rules"
+msgstr ""
+
+msgid "Rules button"
+msgstr ""
+
+msgid "Rules cleared."
+msgstr ""
+
+msgid "Rules in Telegram Markdown"
+msgstr ""
+
+msgid "Rules message"
+msgstr ""
+
+msgid "Rules saved."
+msgstr ""
+
+msgid "Run actions when a message matches a trigger."
+msgstr ""
+
+msgid "Same row as previous"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Save changes"
+msgstr ""
+
+msgid "Save filter"
+msgstr ""
+
+msgid "Save model"
+msgstr ""
+
+msgid "Save name"
+msgstr ""
+
+msgid "Save override"
+msgstr ""
+
+msgid "Save provider"
+msgstr ""
+
+msgid "Save rules"
+msgstr ""
+
+msgid "Save settings"
+msgstr ""
+
+msgid "Saving…"
+msgstr ""
+
+msgid "Schedule"
+msgstr ""
+
+msgid "Search commands"
+msgstr ""
+
+msgid "Search feature flags"
+msgstr ""
+
+msgid "Search filters"
+msgstr ""
+
+msgid "Search lock types"
+msgstr ""
+
+msgid "Search models by name or ID"
+msgstr ""
+
+msgid "Search notes"
+msgstr ""
+
+msgid "Select a chat"
+msgstr ""
+
+msgid "Select a flag."
+msgstr ""
+
+msgid "Select a moderation module from the list."
+msgstr ""
+
+msgid "Select a module to view its settings."
+msgstr ""
+
+msgid "Select a note to view it."
+msgstr ""
+
+msgid "Select a provider."
+msgstr ""
+
+msgid "Self-harm"
+msgstr ""
+
+msgid "Send notes in a private message."
+msgstr ""
+
+msgid "Separate names with commas or spaces."
+msgstr ""
+
+msgid "Service tier"
+msgstr ""
+
+msgid "Set chat override"
+msgstr ""
+
+msgid "Set detection levels for each content category."
+msgstr ""
+
+msgid "Set log channel"
+msgstr ""
+
+msgid "Set role override"
+msgstr ""
+
+msgid "Set the rules members can view in Telegram."
+msgstr ""
+
+msgid "Set warning limits and look up a member’s warnings."
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Sexual content"
+msgstr ""
+
+msgid "Show all chats"
+msgstr ""
+
+#, javascript-format
+msgid "Showing ${ firstItem }–${ lastItem } of ${ total } bans"
+msgstr ""
+
+#, javascript-format
+msgid "Showing ${ pagination.first }–${ pagination.last } of ${ pagination.total }"
+msgstr ""
+
+msgid "Showing the first 100 matches. Refine the search to see other models."
+msgstr ""
+
+msgid "Sign in"
+msgstr ""
+
+msgid "Sign in with Telegram"
+msgstr ""
+
+msgid "Sign in with Telegram to manage your chats."
+msgstr ""
+
+msgid "Sign out"
+msgstr ""
+
+msgid "Signing in with Telegram…"
+msgstr ""
+
+msgid "Signing in…"
+msgstr ""
+
+#, javascript-format
+msgid "Snapshot reloaded ${ reloadedAt }"
+msgstr ""
+
+#, javascript-format
+msgid "Snapshot version ${ version }"
+msgstr ""
+
+msgid "Sophie DM button"
+msgstr ""
+
+msgid "SophieHub could not load this page."
+msgstr ""
+
+msgid "Special types"
+msgstr ""
+
+msgid "Spoiler"
+msgstr ""
+
+msgid "Start rollout"
+msgstr ""
+
+#, javascript-format
+msgid "Status checked ${ checkedAt }"
+msgstr ""
+
+msgid "Sticker"
+msgstr ""
+
+msgid "Sticker notes have no text."
+msgstr ""
+
+msgid "Stickers"
+msgstr ""
+
+msgid "Strikethrough"
+msgstr ""
+
+msgid "Subscribe"
+msgstr ""
+
+msgid "Subscribe to a federation"
+msgstr ""
+
+msgid "Subscriptions"
+msgstr ""
+
+msgid "Success"
+msgstr ""
+
+msgid "Switch chat"
+msgstr ""
+
+msgid "Sync chats"
+msgstr ""
+
+msgid "Sync permissions"
+msgstr ""
+
+msgid "Syncing…"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "Target federation ID"
+msgstr ""
+
+msgid "Target percentage"
+msgstr ""
+
+msgid "Telegram chat ID"
+msgstr ""
+
+msgid "Telegram media"
+msgstr ""
+
+msgid "Telegram sign-in failed"
+msgstr ""
+
+msgid "Telegram sign-in was rejected. Start a new sign-in from the login page."
+msgstr ""
+
+msgid "Telegram user ID"
+msgstr ""
+
+msgid ""
+"Telegram’s embedded browser blocked sign-in cookies. Open SophieHub in your "
+"browser to sign in."
+msgstr ""
+
+msgid "Text only"
+msgstr ""
+
+msgid "Text patterns"
+msgstr ""
+
+msgid "The chat will leave this federation."
+msgstr ""
+
+msgid "The chat will use the normal flag resolution again."
+msgstr ""
+
+msgid "The chat’s mode will determine model routing for this purpose."
+msgstr ""
+
+msgid "The federation owner can change these settings."
+msgstr ""
+
+msgid "The file is not valid JSON."
+msgstr ""
+
+msgid "The request failed."
+msgstr ""
+
+#, javascript-format
+msgid "The role assignment for ${ name } changed. Refresh the catalog and retry."
+msgstr ""
+
+msgid ""
+"The snapshot lists enabled candidates in failover order. Text-only "
+"candidates are skipped for images. Move a candidate to update the role’s "
+"priorities."
+msgstr ""
+
+msgid "Theme"
+msgstr ""
+
+msgid "There are no events on this page."
+msgstr ""
+
+msgid "There are no notes in this chat yet."
+msgstr ""
+
+msgid "There is no activity for this chat yet."
+msgstr ""
+
+msgid "This also removes its role assignments."
+msgstr ""
+
+msgid "This chat already belongs to the federation."
+msgstr ""
+
+msgid "This chat does not exist or you do not have access to it."
+msgstr ""
+
+msgid ""
+"This clears the global override. Existing role and chat overrides and "
+"rollout assignments still apply."
+msgstr ""
+
+msgid "This deletes every model absent from the import file."
+msgstr ""
+
+msgid "This federation is already subscribed."
+msgstr ""
+
+#, javascript-format
+msgid "This file contains ${ count } model."
+msgid_plural "This file contains ${ count } models."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "This permanently deletes the federation and its settings."
+msgstr ""
+
+msgid "This removes the federation ban for this user."
+msgstr ""
+
+msgid "This removes the note and all its names from this chat."
+msgstr ""
+
+msgid "This removes the rule message, its attachments, and its buttons."
+msgstr ""
+
+msgid "This removes the subscription from your federation."
+msgstr ""
+
+msgid "This removes the warning from the user’s record in this chat."
+msgstr ""
+
+msgid "This turns off antiflood and restores its default settings."
+msgstr ""
+
+msgid "This turns off every lock in this chat."
+msgstr ""
+
+msgid "This user has no active warnings."
+msgstr ""
+
+#, javascript-format
+msgid "Tier: ${ tier } · Effort: ${ effort }"
+msgstr ""
+
+msgid "Timed ramp to 100%"
+msgstr ""
+
+msgid "Toggle Collapsible Quote"
+msgstr ""
+
+msgid "Trigger keyword"
+msgstr ""
+
+msgid "Try again"
+msgstr ""
+
+msgid "Try signing in again"
+msgstr ""
+
+msgid "URL button"
+msgstr ""
+
+msgid "Unable to load this emoji set."
+msgstr ""
+
+msgid "Unassigned"
+msgstr ""
+
+msgid "Unban"
+msgstr ""
+
+#, javascript-format
+msgid "Unban user ${ user }?"
+msgstr ""
+
+msgid "Underline"
+msgstr ""
+
+msgid "Unknown user"
+msgstr ""
+
+msgid "Unlock all"
+msgstr ""
+
+msgid "Unlock all message types?"
+msgstr ""
+
+msgid "Unset"
+msgstr ""
+
+msgid "Unsubscribe"
+msgstr ""
+
+#, javascript-format
+msgid "Unsubscribe from ${ name }?"
+msgstr ""
+
+msgid "Untitled note"
+msgstr ""
+
+msgid "Update rollout"
+msgstr ""
+
+msgid "Upstream model ID (optional)"
+msgstr ""
+
+msgid "Use mode default"
+msgstr ""
+
+msgid "Use model"
+msgstr ""
+
+msgid "Use only letters A–Z, numbers, underscores, and hyphens in note names."
+msgstr ""
+
+#, javascript-format
+msgid "User ${ user }"
+msgstr ""
+
+msgid "User warnings"
+msgstr ""
+
+msgid "Username"
+msgstr ""
+
+msgid "Value"
+msgstr ""
+
+#, javascript-format
+msgid "Value for ${ name }"
+msgstr ""
+
+#, javascript-format
+msgid "Value: ${ value } · Started ${ started }"
+msgstr ""
+
+msgid "Violence and threats"
+msgstr ""
+
+msgid "Warning deleted."
+msgstr ""
+
+msgid "Warning limit"
+msgstr ""
+
+msgid "Warning settings"
+msgstr ""
+
+msgid "Warning settings saved."
+msgstr ""
+
+msgid "Warns"
+msgstr ""
+
+msgid "Workspace navigation"
+msgstr ""
+
+msgid "Write the chat rules…"
+msgstr ""
+
+msgid "Write the note message…"
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "You do not manage any federations yet."
+msgstr ""
+
+msgid "Your changes will be lost if you close this dialog."
+msgstr ""
+
+msgid "Your changes will be lost if you leave this note."
+msgstr ""
+
+msgid "Your chats"
+msgstr ""
+
+msgid "Your federations"
+msgstr ""
+
+msgid "Your role"
+msgstr ""

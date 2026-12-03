@@ -16,3 +16,5 @@ todos.json
 .idea
 *.txt
 !public/robots.txt
+
+/locales/*/dashboard.json

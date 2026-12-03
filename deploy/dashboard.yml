@@ -4,6 +4,9 @@
   gather_facts: false
   vars:
     dashboard_image: "{{ lookup('ansible.builtin.env', 'DASHBOARD_IMAGE') }}"
+    dashboard_default_api_internal_url: "{{ lookup('ansible.builtin.env', 'API_INTERNAL_URL') | default('http://host.containers.internal:8075', true) }}"
+    dashboard_default_sentry_dsn: "{{ lookup('ansible.builtin.env', 'SENTRY_DSN') }}"
+    dashboard_default_sentry_environment: "{{ lookup('ansible.builtin.env', 'SENTRY_ENVIRONMENT') }}"
   tasks:
     - name: Require a dashboard image
       ansible.builtin.assert:

@@ -15,7 +15,7 @@ icon: 🔓
 
 | Commands | Arguments | Description | Remarks |
 | --- | --- | --- | --- |
-| `/lockable` `/lock_types` | - | Shows all lockable message types. | *Disable-able* |
+| `/lockable` `/lock_types` `/lockables` | - | Shows all lockable message types. | *Disable-able* |
 | `/lock_languages` `/lock_langs` | - | Shows all supported languages for locking. | *Disable-able* |
 {.card-view-on-mobile}
 

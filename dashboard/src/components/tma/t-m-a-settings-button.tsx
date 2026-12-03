@@ -1,36 +1,21 @@
-'use client'
-
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 import { settingsButton } from '@tma.js/sdk'
-import { isTMA } from '@tma.js/sdk-react'
-import { SettingsDialog } from '@/components/dashboard/settings-dialog'
+import { useTMA } from '@/shared/tma'
 
-export function TMASettingsButton() {
-  const [isOpen, setIsOpen] = useState(false)
+export function TMASettingsButton({ onOpen }: { onOpen: () => void }) {
+  const { isTma } = useTMA()
+  const openSettings = useEffectEvent(onOpen)
 
   useEffect(() => {
-    if (!isTMA()) return
-
-    try {
-      if (!settingsButton.isMounted()) {
-        settingsButton.mount()
-      }
-
-      settingsButton.show()
-
-      const offClick = settingsButton.onClick(() => {
-        setIsOpen(true)
-      })
-
-      return () => {
-        offClick()
-      }
-    } catch (err) {
-      console.error('Failed to initialize Telegram SettingsButton:', err)
+    if (!isTma || !settingsButton.mount.isAvailable()) return
+    if (!settingsButton.isMounted()) settingsButton.mount()
+    settingsButton.show()
+    const unsubscribe = settingsButton.onClick(() => openSettings())
+    return () => {
+      unsubscribe()
+      settingsButton.hide()
     }
-  }, [])
+  }, [isTma])
 
-  if (!isTMA()) return null
-
-  return <SettingsDialog open={isOpen} onOpenChange={setIsOpen} />
+  return null
 }

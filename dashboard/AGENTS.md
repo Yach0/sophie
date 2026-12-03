@@ -7,12 +7,11 @@ Welcome to the **SophieHub** project. This document provides essential informati
 ```text
 .
 ├── src/
-│   ├── components/       # Reusable UI components
-│   │   ├── ui/           # Low-level UI primitives (shadcn + base-ui)
-│   │   ├── dashboard/    # Dashboard-specific components
-│   │   └── ...           # Feature-specific components
-│   ├── lib/              # Shared utilities (e.g., utils.ts for cn)
-│   ├── routes/           # File-based routing (TanStack Router)
+│   ├── components/       # Reusable UI primitives and Telegram components
+│   ├── features/         # Auth, chats, notes, moderation, federations, operator tools
+│   ├── shared/           # API, i18n, TMA, preferences, and shared UI
+│   ├── lib/              # Generated API schema, Telegram media, and utilities
+│   ├── routes/           # TanStack Start pages and /api/$ proxy
 │   ├── styles.css        # Global styles and Tailwind directives
 │   ├── router.tsx        # Router configuration
 │   └── routeTree.gen.ts  # Generated route tree (do not edit manually)
@@ -31,6 +30,7 @@ Welcome to the **SophieHub** project. This document provides essential informati
 - **Build Tool:** Vite
 - **Routing:** [TanStack Router](https://tanstack.com/router)
 - **Data Fetching:** [TanStack Query](https://tanstack.com/query)
+- **Forms:** TanStack Form and Zod
 - **Styling:** [Tailwind CSS 4](https://tailwindcss.com/)
 - **UI Components:** [shadcn/ui](https://ui.shadcn.com/) (using [@base-ui/react](https://base-ui.com/))
 - **Rich Text Editor:** [Tiptap](https://tiptap.dev/)
@@ -76,6 +76,7 @@ up-to-date information:
 - **Routing:**
   - New routes should be created in `src/routes/`.
   - Use `createFileRoute` for defining routes.
+  - Keep workspace selection in the URL. Use `/chats/$chatIid` and its child routes for chat settings, `/federations` for federation management, and `/operator` for operator tools.
 - **Imports:**
   - Use the `@/` alias to reference the `src/` directory.
   - Organize imports: React/External libraries first, internal components/utils next, styles last.
@@ -83,12 +84,21 @@ up-to-date information:
   - Use Tailwind CSS utility classes.
   - Avoid writing custom CSS in `styles.css` unless absolutely necessary.
 - **Architecture:**
-  - TanStack Start serves the dashboard and uses TanStack Router for navigation.
+  - Keep route files focused on loading, guards, and navigation. Put feature behavior in `src/features/` and cross-feature infrastructure in `src/shared/`.
+  - TanStack Start serves the dashboard and proxies same-origin REST requests through `src/routes/api.$.ts` (`/api/$`).
+  - Use the shared cookie-aware API client. Auth uses HttpOnly cookies and unsafe requests send `X-Requested-With: SophieHub`. Read public runtime settings from `/v1/config`.
   - Use TanStack Query for server state management.
   - Data Fetching: Prefer using TanStack Query in combination with TanStack Router's `loader` for prefetching data.
 - **State Management:**
   - Use TanStack Query for server state.
   - Use React `useState`/`useReducer` or TanStack Router search params for local/UI state.
+- **Forms and translations:**
+  - Use TanStack Form and Zod for editable feature forms.
+  - Use `t` from `ttag` for user-facing strings and `useLocale()` to render again when the language changes.
+  - Run `bun run i18n:extract` to update `locales/dashboard.pot` and `bun run i18n:compile` to compile gettext PO catalogs.
+
+The dashboard ships as one immutable container image with the TanStack Start
+server and its client assets. Supply deployment values at runtime.
 
 ## 🚀 Workflow Requirements
 

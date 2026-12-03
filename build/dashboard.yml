@@ -18,6 +18,8 @@ dashboard_check:
   script:
     - bun run gen:api
     - git diff --exit-code -- src/lib/api-schema.d.ts
+    - bun run i18n:extract
+    - git diff --exit-code -- locales/dashboard.pot
     - bun run check
     - bun run build
     - git diff --exit-code -- src/routeTree.gen.ts
@@ -44,26 +46,17 @@ build_dashboard_image:
       artifacts: false
     - job: test
       artifacts: false
-  parallel:
-    matrix:
-      - DASHBOARD_TARGET: [staging, production]
-  environment:
-    name: dashboard/$DASHBOARD_TARGET
-    action: prepare
   script:
     - printf '%s' "$CI_REGISTRY_PASSWORD" | podman login --username "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - |
-      image="$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA-dashboard-$DASHBOARD_TARGET"
+      image="$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA-dashboard"
       podman build --platform linux/amd64 --format docker \
-        --build-arg VITE_TELEGRAM_BOT_NAME="${DASHBOARD_BOT_NAME:-}" \
         --tag "$image" dashboard
       container=$(podman run --detach "$image")
       trap 'podman rm --force "$container" >/dev/null' EXIT
       for attempt in 1 2 3 4 5; do
         if podman exec "$container" bun -e '
-          for (const path of ["/login", "/robots.txt"]) {
-            if (!(await fetch("http://127.0.0.1:3000" + path)).ok) process.exit(1)
-          }'; then
+          if (!(await fetch("http://127.0.0.1:3000/robots.txt")).ok) process.exit(1)'; then
           break
         fi
         if [ "$attempt" -eq 5 ]; then
@@ -72,7 +65,11 @@ build_dashboard_image:
         fi
         sleep 2
       done
-      podman push "$image"
+      podman push --digestfile dashboard-image.digest "$image"
+      printf 'DASHBOARD_IMAGE=%s@%s\n' "$CI_REGISTRY_IMAGE" "$(cat dashboard-image.digest)" > dashboard-image.env
+  artifacts:
+    reports:
+      dotenv: dashboard-image.env
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
@@ -81,22 +78,18 @@ build_dashboard_image:
   image: willhallonline/ansible:2.18.6-alpine-3.18
   interruptible: false
   before_script:
-    - 'test -n "${DASHBOARD_BOT_NAME:?Set DASHBOARD_BOT_NAME for this environment}"'
     - install -m 600 "$SSHKEY" /tmp/sshkey
   script:
-    - DASHBOARD_IMAGE="$CI_REGISTRY_IMAGE:$CI_COMMIT_SHA-dashboard-$DASHBOARD_TARGET" ansible-playbook -i "$ANSIBLE_INV" deploy/dashboard.yml --limit "$DASHBOARD_LIMIT"
+    - 'printf "%s\n" "$DASHBOARD_IMAGE" | grep -Eq "^.+@sha256:[0-9a-f]{64}$"'
+    - ansible-playbook -i "$ANSIBLE_INV" deploy/dashboard.yml --limit "$DASHBOARD_LIMIT"
 
 deploy_dashboard_staging:
   extends: .deploy_dashboard
   variables:
-    DASHBOARD_TARGET: staging
     DASHBOARD_LIMIT: sstaging
   needs:
     - job: build_dashboard_image
-      artifacts: false
-      parallel:
-        matrix:
-          - DASHBOARD_TARGET: staging
+      artifacts: true
     - job: deploy_staging_all
       artifacts: false
   resource_group: dashboard/staging
@@ -108,14 +101,10 @@ deploy_dashboard_staging:
 deploy_dashboard_production:
   extends: .deploy_dashboard
   variables:
-    DASHBOARD_TARGET: production
     DASHBOARD_LIMIT: sprod
   needs:
     - job: build_dashboard_image
-      artifacts: false
-      parallel:
-        matrix:
-          - DASHBOARD_TARGET: production
+      artifacts: true
   resource_group: dashboard/production
   environment:
     name: dashboard/production

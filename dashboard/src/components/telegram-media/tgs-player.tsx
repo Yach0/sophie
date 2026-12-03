@@ -1,7 +1,9 @@
 import * as pako from 'pako'
 import * as React from 'react'
 import type lottieApi from 'lottie-web'
-import { getAuthToken } from '@/lib/auth-token'
+import { t } from 'ttag'
+import { fetchMediaAsset } from '@/shared/api/media'
+import { useLocale } from '@/shared/i18n'
 import { cn } from '@/lib/utils'
 
 type AnimationItem = {
@@ -33,10 +35,7 @@ function loadTgsPayload(assetUrl: string): Promise<string> {
   }
 
   const promise = (async () => {
-    const token = getAuthToken()
-    const response = await fetch(assetUrl, {
-      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    })
+    const response = await fetchMediaAsset(assetUrl)
 
     if (!response.ok) {
       throw new Error(`Failed to load TGS asset: ${response.status}`)
@@ -47,6 +46,7 @@ function loadTgsPayload(assetUrl: string): Promise<string> {
   })()
 
   tgsPayloadCache.set(assetUrl, promise)
+  void promise.catch(() => tgsPayloadCache.delete(assetUrl))
   return promise
 }
 
@@ -69,6 +69,7 @@ export function TelegramTgsPlayer({
   active = true,
   onLoaded,
 }: TelegramTgsPlayerProps) {
+  useLocale()
   const containerRef = React.useRef<HTMLDivElement>(null)
   const [status, dispatchStatus] = React.useReducer(
     (_: 'idle' | 'loaded' | 'failed', next: 'idle' | 'loaded' | 'failed') =>
@@ -150,7 +151,7 @@ export function TelegramTgsPlayer({
         )}
         title={title}
       >
-        {title || 'Sticker'}
+        {title || t`Sticker`}
       </span>
     )
   }

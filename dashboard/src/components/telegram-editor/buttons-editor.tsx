@@ -6,7 +6,7 @@ import {
   IconTrash,
 } from '@tabler/icons-react'
 import { Reorder, useDragControls } from 'motion/react'
-import { BUTTON_STYLES, BUTTON_TYPES } from './types'
+import { t } from 'ttag'
 import type { ButtonStyle, ButtonType, MessageButton } from './types'
 import { Button } from '@/components/animate-ui/components/buttons/button'
 import { Input } from '@/components/ui/input'
@@ -19,11 +19,56 @@ import {
 } from '@/components/ui/select'
 import { createId } from '@/lib/create-id'
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/shared/i18n'
 
 interface ButtonsEditorProps {
   buttons: Array<MessageButton>
   onChange: (buttons: Array<MessageButton>) => void
 }
+
+const BUTTON_STYLES: Array<{
+  style: ButtonStyle
+  label: () => string
+  colorClass: string
+}> = [
+  {
+    style: 'none',
+    label: () => t`Default`,
+    colorClass: 'bg-muted-foreground/30',
+  },
+  { style: 'primary', label: () => t`Primary`, colorClass: 'bg-primary' },
+  { style: 'success', label: () => t`Success`, colorClass: 'bg-green-500' },
+  { style: 'danger', label: () => t`Danger`, colorClass: 'bg-destructive' },
+]
+
+const BUTTON_TYPES: Array<{
+  type: ButtonType
+  label: () => string
+  hasValue: boolean
+  placeholder?: () => string
+}> = [
+  {
+    type: 'btnurl',
+    label: () => t`URL button`,
+    hasValue: true,
+    placeholder: () => 'https://example.com',
+  },
+  {
+    type: 'btnnote',
+    label: () => t`Note button`,
+    hasValue: true,
+    placeholder: () => t`Note name`,
+  },
+  { type: 'btnrules', label: () => t`Rules button`, hasValue: false },
+  { type: 'delmsg', label: () => t`Delete message button`, hasValue: false },
+  { type: 'btnconnect', label: () => t`Connect button`, hasValue: false },
+  {
+    type: 'btnwelcomesecurity',
+    label: () => t`Captcha button`,
+    hasValue: false,
+  },
+  { type: 'btnsophieurl', label: () => t`Sophie DM button`, hasValue: false },
+]
 
 function ButtonItem({
   button,
@@ -36,8 +81,9 @@ function ButtonItem({
   updateButton: (id: string, updates: Partial<MessageButton>) => void
   removeButton: (id: string) => void
 }) {
+  useLocale()
   const dragControls = useDragControls()
-  const typeDef = BUTTON_TYPES.find((t) => t.type === button.type)
+  const typeDef = BUTTON_TYPES.find((option) => option.type === button.type)
   const selectedStyle =
     BUTTON_STYLES.find((styleOption) => styleOption.style === button.style) ||
     BUTTON_STYLES[0]
@@ -70,7 +116,7 @@ function ButtonItem({
               onClick={() =>
                 updateButton(button.id, { isSameRow: !button.isSameRow })
               }
-              title={button.isSameRow ? 'Same row as previous' : 'New row'}
+              title={button.isSameRow ? t`Same row as previous` : t`New row`}
               disabled={index === 0}
             >
               {button.isSameRow ? (
@@ -87,7 +133,7 @@ function ButtonItem({
               onChange={(e) =>
                 updateButton(button.id, { text: e.target.value })
               }
-              placeholder="Button Text"
+              placeholder={t`Button Text`}
               className="h-9"
             />
 
@@ -98,12 +144,12 @@ function ButtonItem({
               }
             >
               <SelectTrigger className="h-9">
-                <SelectValue>{typeDef?.label}</SelectValue>
+                <SelectValue>{typeDef?.label()}</SelectValue>
               </SelectTrigger>
               <SelectContent>
-                {BUTTON_TYPES.map((t) => (
-                  <SelectItem key={t.type} value={t.type}>
-                    {t.label}
+                {BUTTON_TYPES.map((option) => (
+                  <SelectItem key={option.type} value={option.type}>
+                    {option.label()}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -118,7 +164,7 @@ function ButtonItem({
               <SelectTrigger className="h-9">
                 <SelectValue>
                   <span className="flex items-center gap-2">
-                    {selectedStyle?.label}
+                    {selectedStyle?.label()}
                     <span
                       className={cn(
                         'size-2 rounded-full',
@@ -132,7 +178,7 @@ function ButtonItem({
                 {BUTTON_STYLES.map((s) => (
                   <SelectItem key={s.style} value={s.style}>
                     <span className="flex items-center gap-2">
-                      {s.label}
+                      {s.label()}
                       <span
                         className={cn('size-2 rounded-full', s.colorClass)}
                       />
@@ -148,7 +194,7 @@ function ButtonItem({
                 onChange={(e) =>
                   updateButton(button.id, { value: e.target.value })
                 }
-                placeholder={typeDef.placeholder || 'Value'}
+                placeholder={typeDef.placeholder?.() ?? t`Value`}
                 className="h-9"
               />
             )}
@@ -157,6 +203,7 @@ function ButtonItem({
           <Button
             variant="ghost"
             size="icon"
+            aria-label={t`Remove button`}
             className="h-9 w-9 text-destructive hover:bg-destructive/10"
             onClick={() => removeButton(button.id)}
           >
@@ -169,6 +216,7 @@ function ButtonItem({
 }
 
 export function ButtonsEditor({ buttons, onChange }: ButtonsEditorProps) {
+  useLocale()
   const addButton = () => {
     onChange([
       ...buttons,
@@ -194,7 +242,7 @@ export function ButtonsEditor({ buttons, onChange }: ButtonsEditorProps) {
   return (
     <div className="flex flex-col gap-3 border-t bg-muted/10 p-4">
       <div className="flex items-center justify-between">
-        <h3 className="text-sm font-semibold text-muted-foreground">Buttons</h3>
+        <h3 className="text-sm font-semibold text-muted-foreground">{t`Buttons`}</h3>
       </div>
 
       <div className="flex flex-col gap-2">
@@ -222,7 +270,7 @@ export function ButtonsEditor({ buttons, onChange }: ButtonsEditorProps) {
           className="w-full border-dashed"
         >
           <IconPlus size={16} className="mr-2" />
-          Add Button
+          {t`Add Button`}
         </Button>
       </div>
     </div>

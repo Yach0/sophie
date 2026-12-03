@@ -64,13 +64,7 @@ interface ItemsListRowProps<T> extends ItemListItemProps<T> {
 }
 
 function ItemsListRow<T>({ renderItem, ...props }: ItemsListRowProps<T>) {
-  const RenderItem = renderItem as React.ComponentType<ItemListItemProps<T>>
-
-  return (
-    <ItemListItem<T> {...props}>
-      <RenderItem {...props} />
-    </ItemListItem>
-  )
+  return <ItemListItem<T> {...props}>{renderItem(props)}</ItemListItem>
 }
 
 export function ItemsList<T>({

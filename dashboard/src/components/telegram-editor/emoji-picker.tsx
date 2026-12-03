@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { LoaderIcon, SearchIcon } from 'lucide-react'
 import { useInView } from 'motion/react'
 import * as React from 'react'
+import { t } from 'ttag'
 import type {
   EmojiPickerListCategoryHeaderProps,
   EmojiPickerListEmojiProps,
@@ -11,7 +12,9 @@ import type {
 
 import type { components } from '@/lib/api-schema'
 import type { ResolvedTelegramMedia } from '@/lib/telegram-media'
-import { apiFetch } from '@/lib/api'
+import { api } from '@/shared/api/client'
+import { ApiError } from '@/shared/api/errors'
+import { useLocale } from '@/shared/i18n'
 import { TelegramMediaAsset } from '@/components/telegram-media/asset'
 import { TELEGRAM_EMOJI_SETS } from '@/lib/emoji-sets'
 import { cn } from '@/lib/utils'
@@ -91,6 +94,7 @@ function EmojiPickerContent({
   className,
   ...props
 }: React.ComponentProps<typeof EmojiPickerPrimitive.Viewport>) {
+  useLocale()
   return (
     <EmojiPickerPrimitive.Viewport
       className={cn('outline-hidden relative flex-1', className)}
@@ -107,7 +111,7 @@ function EmojiPickerContent({
         className="absolute inset-0 flex items-center justify-center text-sm text-muted-foreground"
         data-slot="emoji-picker-empty"
       >
-        No emoji found.
+        {t`No emoji found.`}
       </EmojiPickerPrimitive.Empty>
       <EmojiPickerPrimitive.List
         className="select-none pb-1"
@@ -217,20 +221,22 @@ function AnimatedEmojiGrid({
   setName: string
   onCustomEmojiSelect?: (emoji: ResolvedTelegramMedia) => void
 }) {
+  useLocale()
   const { data, isLoading, error } = useQuery({
     queryKey: ['telegram-sticker-set', setName],
     enabled: Boolean(setName),
     staleTime: 5 * 60 * 1000,
-    queryFn: async (): Promise<StickerSetResponse> => {
-      const response = await apiFetch(
-        `/api/telegram/sticker-set/${encodeURIComponent(setName)}`,
-      )
-
-      if (!response.ok) {
-        throw new Error(`Failed to load sticker set: ${response.status}`)
-      }
-
-      return response.json() as Promise<StickerSetResponse>
+    queryFn: async ({ signal }): Promise<StickerSetResponse> => {
+      const {
+        data: stickerSet,
+        error: apiError,
+        response,
+      } = await api.GET('/v1/telegram/sticker-set/{set_name}', {
+        params: { path: { set_name: setName } },
+        signal,
+      })
+      if (!stickerSet) throw new ApiError(response.status, apiError)
+      return stickerSet
     },
   })
 
@@ -241,7 +247,7 @@ function AnimatedEmojiGrid({
   if (error) {
     return (
       <div className="flex flex-1 items-center justify-center px-4 text-center text-sm text-muted-foreground">
-        Unable to load this emoji set.
+        {t`Unable to load this emoji set.`}
       </div>
     )
   }
@@ -264,7 +270,7 @@ function AnimatedEmojiGrid({
   if (stickers.length === 0) {
     return (
       <div className="flex flex-1 items-center justify-center px-4 text-center text-sm text-muted-foreground">
-        No animated emoji found in this set.
+        {t`No animated emoji found in this set.`}
       </div>
     )
   }
@@ -292,6 +298,7 @@ function EmojiPicker({
   onCustomEmojiSelect,
   ...props
 }: EmojiPickerProps) {
+  useLocale()
   const [mode, setMode] = React.useState<PickerMode>('normal')
   const [selectedSetName, setSelectedSetName] = React.useState(
     TELEGRAM_EMOJI_SETS[0]?.name ?? '',
@@ -311,13 +318,13 @@ function EmojiPicker({
             active={mode === 'normal'}
             onClick={() => setMode('normal')}
           >
-            Normal
+            {t`Normal`}
           </PickerModeButton>
           <PickerModeButton
             active={mode === 'animated'}
             onClick={() => setMode('animated')}
           >
-            Animated
+            {t`Animated`}
           </PickerModeButton>
         </div>
       </div>

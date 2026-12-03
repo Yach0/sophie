@@ -1,80 +1,64 @@
-import { DevSupport } from '@react-buddy/ide-toolbox'
-import { TanStackDevtools } from '@tanstack/react-devtools'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { ReactQueryDevtoolsPanel } from '@tanstack/react-query-devtools'
-import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
-import type { ReactElement, ReactNode } from 'react'
-
-import { TMAViewport } from '@/components/tma/t-m-a-viewport'
-import { TMABackButton } from '@/components/tma/t-m-a-back-button'
-import { TMASettingsButton } from '@/components/tma/t-m-a-settings-button'
-import { TMAHeaderColor } from '@/components/tma/t-m-a-header-color'
+import type { QueryClient } from '@tanstack/react-query'
+import { lazy, Suspense, useEffect } from 'react'
+import type { ReactNode } from 'react'
 import { Toaster } from '@/components/ui/sonner'
-import { ComponentPreviews } from '@/dev'
-import { AuthProvider } from '@/lib/auth-context'
-import { GroupProvider } from '@/lib/group-context'
-import { queryClient as globalQueryClient } from '@/lib/query-client'
-import { isTelegramMiniApp } from '@/lib/telegram-mini-app'
-import { ThemeProvider } from '@/lib/theme-provider'
+import { removeObsoleteCredentials } from '@/features/auth/credential-cleanup'
+import { I18nProvider } from '@/shared/i18n'
+import { ThemeProvider } from '@/shared/theme'
+import { TMAProvider, useTMA } from '@/shared/tma'
 
-function OptionalDevSupport({ children }: { children: ReactElement }) {
-  if (!import.meta.env.DEV) {
-    return <>{children}</>
-  }
+const Devtools = import.meta.env.DEV
+  ? lazy(() => import('./app-devtools'))
+  : null
 
+const LazyTMAHeaderColor = lazy(() =>
+  import('@/components/tma/t-m-a-header-color').then(({ TMAHeaderColor }) => ({
+    default: TMAHeaderColor,
+  })),
+)
+const LazyTMAViewport = lazy(() =>
+  import('@/components/tma/t-m-a-viewport').then(({ TMAViewport }) => ({
+    default: TMAViewport,
+  })),
+)
+
+function MiniAppAppearance() {
+  const { isTma } = useTMA()
+  if (!isTma) return null
   return (
-    <DevSupport ComponentPreviews={ComponentPreviews}>{children}</DevSupport>
+    <Suspense fallback={null}>
+      <LazyTMAHeaderColor />
+      <LazyTMAViewport />
+    </Suspense>
   )
 }
 
-function AppDevtools() {
-  if (!import.meta.env.DEV) {
-    return null
-  }
+export function AppProviders({
+  queryClient,
+  children,
+}: {
+  queryClient: QueryClient
+  children: ReactNode
+}) {
+  useEffect(removeObsoleteCredentials, [])
 
   return (
-    <TanStackDevtools
-      config={{
-        position: 'bottom-right',
-        openHotkey: ['Control', 'Alt', 'D'],
-        hideUntilHover: true,
-      }}
-      plugins={[
-        {
-          name: 'Tanstack Router',
-          render: <TanStackRouterDevtoolsPanel />,
-        },
-        {
-          name: 'React Query',
-          render: <ReactQueryDevtoolsPanel />,
-        },
-      ]}
-    />
-  )
-}
-
-export function AppProviders({ children }: { children: ReactNode }) {
-  return (
-    <OptionalDevSupport>
-      <QueryClientProvider client={globalQueryClient}>
-        <ThemeProvider defaultTheme="system" storageKey="sophiehub-ui-theme">
-          <AuthProvider>
-            <GroupProvider>
-              {isTelegramMiniApp ? (
-                <>
-                  <TMAViewport />
-                  <TMABackButton />
-                  <TMASettingsButton />
-                  <TMAHeaderColor />
-                </>
-              ) : null}
-              {children}
-              <Toaster />
-              <AppDevtools />
-            </GroupProvider>
-          </AuthProvider>
+    <QueryClientProvider client={queryClient}>
+      <I18nProvider>
+        <ThemeProvider>
+          <TMAProvider>
+            <MiniAppAppearance />
+            {children}
+            <Toaster />
+            {Devtools && (
+              <Suspense fallback={null}>
+                <Devtools />
+              </Suspense>
+            )}
+          </TMAProvider>
         </ThemeProvider>
-      </QueryClientProvider>
-    </OptionalDevSupport>
+      </I18nProvider>
+    </QueryClientProvider>
   )
 }

@@ -9,404 +9,642 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as AiRouteImport } from './routes/ai'
-import { Route as DisablingRouteImport } from './routes/disabling'
-import { Route as EditorTestRouteImport } from './routes/editor-test'
-import { Route as FederationsRouteImport } from './routes/federations'
-import { Route as LoggingRouteImport } from './routes/logging'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as LoginOpRouteImport } from './routes/login-op'
-import { Route as ModerationRouteImport } from './routes/moderation'
-import { Route as NotesRouteImport } from './routes/notes'
-import { Route as WidgetLoginRouteImport } from './routes/widget-login'
-import { Route as ModerationIndexRouteImport } from './routes/moderation.index'
-import { Route as ModerationModuleIdRouteImport } from './routes/moderation.$moduleId'
-import { Route as NotesIndexRouteImport } from './routes/notes.index'
-import { Route as NotesNoteIdRouteImport } from './routes/notes.$noteId'
-import { Route as NotesCreateRouteImport } from './routes/notes.create'
-import { Route as NotesSettingsRouteImport } from './routes/notes.settings'
+import { Route as AuthedRouteImport } from './routes/_authed'
+import { Route as PublicRouteImport } from './routes/_public'
+import { Route as AuthedIndexRouteImport } from './routes/_authed.index'
+import { Route as AuthedFederationsRouteImport } from './routes/_authed.federations'
+import { Route as AuthedOperatorRouteImport } from './routes/_authed.operator'
+import { Route as PublicLoginRouteImport } from './routes/_public.login'
+import { Route as PublicLoginOpRouteImport } from './routes/_public.login-op'
+import { Route as PublicWidgetLoginRouteImport } from './routes/_public.widget-login'
+import { Route as ApiSplatRouteImport } from './routes/api.$'
+import { Route as AuthedChatsChatIidRouteImport } from './routes/_authed.chats.$chatIid'
+import { Route as AuthedFederationsIndexRouteImport } from './routes/_authed.federations.index'
+import { Route as AuthedFederationsFedIdRouteImport } from './routes/_authed.federations.$fedId'
+import { Route as AuthedOperatorIndexRouteImport } from './routes/_authed.operator.index'
+import { Route as AuthedOperatorAiCatalogRouteImport } from './routes/_authed.operator.ai-catalog'
+import { Route as AuthedOperatorFeatureFlagsRouteImport } from './routes/_authed.operator.feature-flags'
+import { Route as AuthedChatsChatIidIndexRouteImport } from './routes/_authed.chats.$chatIid.index'
+import { Route as AuthedChatsChatIidDisablingRouteImport } from './routes/_authed.chats.$chatIid.disabling'
+import { Route as AuthedChatsChatIidLoggingRouteImport } from './routes/_authed.chats.$chatIid.logging'
+import { Route as AuthedChatsChatIidModerationRouteImport } from './routes/_authed.chats.$chatIid.moderation'
+import { Route as AuthedChatsChatIidNotesRouteImport } from './routes/_authed.chats.$chatIid.notes'
+import { Route as AuthedChatsChatIidModerationIndexRouteImport } from './routes/_authed.chats.$chatIid.moderation.index'
+import { Route as AuthedChatsChatIidModerationModuleIdRouteImport } from './routes/_authed.chats.$chatIid.moderation.$moduleId'
+import { Route as AuthedChatsChatIidNotesIndexRouteImport } from './routes/_authed.chats.$chatIid.notes.index'
+import { Route as AuthedChatsChatIidNotesNoteIdRouteImport } from './routes/_authed.chats.$chatIid.notes.$noteId'
+import { Route as AuthedChatsChatIidNotesCreateRouteImport } from './routes/_authed.chats.$chatIid.notes.create'
+import { Route as AuthedChatsChatIidNotesSettingsRouteImport } from './routes/_authed.chats.$chatIid.notes.settings'
 
-const IndexRoute = IndexRouteImport.update({
+const AuthedRoute = AuthedRouteImport.update({
+  id: '/_authed',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PublicRoute = PublicRouteImport.update({
+  id: '/_public',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthedIndexRoute = AuthedIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthedRoute,
 } as any)
-const AiRoute = AiRouteImport.update({
-  id: '/ai',
-  path: '/ai',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DisablingRoute = DisablingRouteImport.update({
-  id: '/disabling',
-  path: '/disabling',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EditorTestRoute = EditorTestRouteImport.update({
-  id: '/editor-test',
-  path: '/editor-test',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FederationsRoute = FederationsRouteImport.update({
+const AuthedFederationsRoute = AuthedFederationsRouteImport.update({
   id: '/federations',
   path: '/federations',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => AuthedRoute,
 } as any)
-const LoggingRoute = LoggingRouteImport.update({
-  id: '/logging',
-  path: '/logging',
-  getParentRoute: () => rootRouteImport,
+const AuthedOperatorRoute = AuthedOperatorRouteImport.update({
+  id: '/operator',
+  path: '/operator',
+  getParentRoute: () => AuthedRoute,
 } as any)
-const LoginRoute = LoginRouteImport.update({
+const PublicLoginRoute = PublicLoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => PublicRoute,
 } as any)
-const LoginOpRoute = LoginOpRouteImport.update({
+const PublicLoginOpRoute = PublicLoginOpRouteImport.update({
   id: '/login-op',
   path: '/login-op',
-  getParentRoute: () => rootRouteImport,
+  getParentRoute: () => PublicRoute,
 } as any)
-const ModerationRoute = ModerationRouteImport.update({
-  id: '/moderation',
-  path: '/moderation',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NotesRoute = NotesRouteImport.update({
-  id: '/notes',
-  path: '/notes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const WidgetLoginRoute = WidgetLoginRouteImport.update({
+const PublicWidgetLoginRoute = PublicWidgetLoginRouteImport.update({
   id: '/widget-login',
   path: '/widget-login',
+  getParentRoute: () => PublicRoute,
+} as any)
+const ApiSplatRoute = ApiSplatRouteImport.update({
+  id: '/api/$',
+  path: '/api/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ModerationIndexRoute = ModerationIndexRouteImport.update({
+const AuthedChatsChatIidRoute = AuthedChatsChatIidRouteImport.update({
+  id: '/chats/$chatIid',
+  path: '/chats/$chatIid',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedFederationsIndexRoute = AuthedFederationsIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => ModerationRoute,
+  getParentRoute: () => AuthedFederationsRoute,
 } as any)
-const ModerationModuleIdRoute = ModerationModuleIdRouteImport.update({
-  id: '/$moduleId',
-  path: '/$moduleId',
-  getParentRoute: () => ModerationRoute,
+const AuthedFederationsFedIdRoute = AuthedFederationsFedIdRouteImport.update({
+  id: '/$fedId',
+  path: '/$fedId',
+  getParentRoute: () => AuthedFederationsRoute,
 } as any)
-const NotesIndexRoute = NotesIndexRouteImport.update({
+const AuthedOperatorIndexRoute = AuthedOperatorIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => NotesRoute,
+  getParentRoute: () => AuthedOperatorRoute,
 } as any)
-const NotesNoteIdRoute = NotesNoteIdRouteImport.update({
-  id: '/$noteId',
-  path: '/$noteId',
-  getParentRoute: () => NotesRoute,
+const AuthedOperatorAiCatalogRoute = AuthedOperatorAiCatalogRouteImport.update({
+  id: '/ai-catalog',
+  path: '/ai-catalog',
+  getParentRoute: () => AuthedOperatorRoute,
 } as any)
-const NotesCreateRoute = NotesCreateRouteImport.update({
-  id: '/create',
-  path: '/create',
-  getParentRoute: () => NotesRoute,
+const AuthedOperatorFeatureFlagsRoute =
+  AuthedOperatorFeatureFlagsRouteImport.update({
+    id: '/feature-flags',
+    path: '/feature-flags',
+    getParentRoute: () => AuthedOperatorRoute,
+  } as any)
+const AuthedChatsChatIidIndexRoute = AuthedChatsChatIidIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthedChatsChatIidRoute,
 } as any)
-const NotesSettingsRoute = NotesSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => NotesRoute,
+const AuthedChatsChatIidDisablingRoute =
+  AuthedChatsChatIidDisablingRouteImport.update({
+    id: '/disabling',
+    path: '/disabling',
+    getParentRoute: () => AuthedChatsChatIidRoute,
+  } as any)
+const AuthedChatsChatIidLoggingRoute =
+  AuthedChatsChatIidLoggingRouteImport.update({
+    id: '/logging',
+    path: '/logging',
+    getParentRoute: () => AuthedChatsChatIidRoute,
+  } as any)
+const AuthedChatsChatIidModerationRoute =
+  AuthedChatsChatIidModerationRouteImport.update({
+    id: '/moderation',
+    path: '/moderation',
+    getParentRoute: () => AuthedChatsChatIidRoute,
+  } as any)
+const AuthedChatsChatIidNotesRoute = AuthedChatsChatIidNotesRouteImport.update({
+  id: '/notes',
+  path: '/notes',
+  getParentRoute: () => AuthedChatsChatIidRoute,
 } as any)
+const AuthedChatsChatIidModerationIndexRoute =
+  AuthedChatsChatIidModerationIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthedChatsChatIidModerationRoute,
+  } as any)
+const AuthedChatsChatIidModerationModuleIdRoute =
+  AuthedChatsChatIidModerationModuleIdRouteImport.update({
+    id: '/$moduleId',
+    path: '/$moduleId',
+    getParentRoute: () => AuthedChatsChatIidModerationRoute,
+  } as any)
+const AuthedChatsChatIidNotesIndexRoute =
+  AuthedChatsChatIidNotesIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthedChatsChatIidNotesRoute,
+  } as any)
+const AuthedChatsChatIidNotesNoteIdRoute =
+  AuthedChatsChatIidNotesNoteIdRouteImport.update({
+    id: '/$noteId',
+    path: '/$noteId',
+    getParentRoute: () => AuthedChatsChatIidNotesRoute,
+  } as any)
+const AuthedChatsChatIidNotesCreateRoute =
+  AuthedChatsChatIidNotesCreateRouteImport.update({
+    id: '/create',
+    path: '/create',
+    getParentRoute: () => AuthedChatsChatIidNotesRoute,
+  } as any)
+const AuthedChatsChatIidNotesSettingsRoute =
+  AuthedChatsChatIidNotesSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthedChatsChatIidNotesRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/ai': typeof AiRoute
-  '/disabling': typeof DisablingRoute
-  '/editor-test': typeof EditorTestRoute
-  '/federations': typeof FederationsRoute
-  '/logging': typeof LoggingRoute
-  '/login': typeof LoginRoute
-  '/login-op': typeof LoginOpRoute
-  '/moderation': typeof ModerationRouteWithChildren
-  '/notes': typeof NotesRouteWithChildren
-  '/widget-login': typeof WidgetLoginRoute
-  '/moderation/$moduleId': typeof ModerationModuleIdRoute
-  '/notes/$noteId': typeof NotesNoteIdRoute
-  '/notes/create': typeof NotesCreateRoute
-  '/notes/settings': typeof NotesSettingsRoute
-  '/moderation/': typeof ModerationIndexRoute
-  '/notes/': typeof NotesIndexRoute
+  '/': typeof AuthedIndexRoute
+  '/federations': typeof AuthedFederationsRouteWithChildren
+  '/operator': typeof AuthedOperatorRouteWithChildren
+  '/login': typeof PublicLoginRoute
+  '/login-op': typeof PublicLoginOpRoute
+  '/widget-login': typeof PublicWidgetLoginRoute
+  '/api/$': typeof ApiSplatRoute
+  '/chats/$chatIid': typeof AuthedChatsChatIidRouteWithChildren
+  '/federations/$fedId': typeof AuthedFederationsFedIdRoute
+  '/operator/ai-catalog': typeof AuthedOperatorAiCatalogRoute
+  '/operator/feature-flags': typeof AuthedOperatorFeatureFlagsRoute
+  '/federations/': typeof AuthedFederationsIndexRoute
+  '/operator/': typeof AuthedOperatorIndexRoute
+  '/chats/$chatIid/disabling': typeof AuthedChatsChatIidDisablingRoute
+  '/chats/$chatIid/logging': typeof AuthedChatsChatIidLoggingRoute
+  '/chats/$chatIid/moderation': typeof AuthedChatsChatIidModerationRouteWithChildren
+  '/chats/$chatIid/notes': typeof AuthedChatsChatIidNotesRouteWithChildren
+  '/chats/$chatIid/': typeof AuthedChatsChatIidIndexRoute
+  '/chats/$chatIid/moderation/$moduleId': typeof AuthedChatsChatIidModerationModuleIdRoute
+  '/chats/$chatIid/notes/$noteId': typeof AuthedChatsChatIidNotesNoteIdRoute
+  '/chats/$chatIid/notes/create': typeof AuthedChatsChatIidNotesCreateRoute
+  '/chats/$chatIid/notes/settings': typeof AuthedChatsChatIidNotesSettingsRoute
+  '/chats/$chatIid/moderation/': typeof AuthedChatsChatIidModerationIndexRoute
+  '/chats/$chatIid/notes/': typeof AuthedChatsChatIidNotesIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/ai': typeof AiRoute
-  '/disabling': typeof DisablingRoute
-  '/editor-test': typeof EditorTestRoute
-  '/federations': typeof FederationsRoute
-  '/logging': typeof LoggingRoute
-  '/login': typeof LoginRoute
-  '/login-op': typeof LoginOpRoute
-  '/widget-login': typeof WidgetLoginRoute
-  '/moderation/$moduleId': typeof ModerationModuleIdRoute
-  '/notes/$noteId': typeof NotesNoteIdRoute
-  '/notes/create': typeof NotesCreateRoute
-  '/notes/settings': typeof NotesSettingsRoute
-  '/moderation': typeof ModerationIndexRoute
-  '/notes': typeof NotesIndexRoute
+  '/': typeof AuthedIndexRoute
+  '/login': typeof PublicLoginRoute
+  '/login-op': typeof PublicLoginOpRoute
+  '/widget-login': typeof PublicWidgetLoginRoute
+  '/api/$': typeof ApiSplatRoute
+  '/federations/$fedId': typeof AuthedFederationsFedIdRoute
+  '/operator/ai-catalog': typeof AuthedOperatorAiCatalogRoute
+  '/operator/feature-flags': typeof AuthedOperatorFeatureFlagsRoute
+  '/federations': typeof AuthedFederationsIndexRoute
+  '/operator': typeof AuthedOperatorIndexRoute
+  '/chats/$chatIid/disabling': typeof AuthedChatsChatIidDisablingRoute
+  '/chats/$chatIid/logging': typeof AuthedChatsChatIidLoggingRoute
+  '/chats/$chatIid': typeof AuthedChatsChatIidIndexRoute
+  '/chats/$chatIid/moderation/$moduleId': typeof AuthedChatsChatIidModerationModuleIdRoute
+  '/chats/$chatIid/notes/$noteId': typeof AuthedChatsChatIidNotesNoteIdRoute
+  '/chats/$chatIid/notes/create': typeof AuthedChatsChatIidNotesCreateRoute
+  '/chats/$chatIid/notes/settings': typeof AuthedChatsChatIidNotesSettingsRoute
+  '/chats/$chatIid/moderation': typeof AuthedChatsChatIidModerationIndexRoute
+  '/chats/$chatIid/notes': typeof AuthedChatsChatIidNotesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/ai': typeof AiRoute
-  '/disabling': typeof DisablingRoute
-  '/editor-test': typeof EditorTestRoute
-  '/federations': typeof FederationsRoute
-  '/logging': typeof LoggingRoute
-  '/login': typeof LoginRoute
-  '/login-op': typeof LoginOpRoute
-  '/moderation': typeof ModerationRouteWithChildren
-  '/notes': typeof NotesRouteWithChildren
-  '/widget-login': typeof WidgetLoginRoute
-  '/moderation/$moduleId': typeof ModerationModuleIdRoute
-  '/notes/$noteId': typeof NotesNoteIdRoute
-  '/notes/create': typeof NotesCreateRoute
-  '/notes/settings': typeof NotesSettingsRoute
-  '/moderation/': typeof ModerationIndexRoute
-  '/notes/': typeof NotesIndexRoute
+  '/_authed': typeof AuthedRouteWithChildren
+  '/_public': typeof PublicRouteWithChildren
+  '/_authed/federations': typeof AuthedFederationsRouteWithChildren
+  '/_authed/operator': typeof AuthedOperatorRouteWithChildren
+  '/_public/login': typeof PublicLoginRoute
+  '/_public/login-op': typeof PublicLoginOpRoute
+  '/_public/widget-login': typeof PublicWidgetLoginRoute
+  '/api/$': typeof ApiSplatRoute
+  '/_authed/': typeof AuthedIndexRoute
+  '/_authed/chats/$chatIid': typeof AuthedChatsChatIidRouteWithChildren
+  '/_authed/federations/$fedId': typeof AuthedFederationsFedIdRoute
+  '/_authed/operator/ai-catalog': typeof AuthedOperatorAiCatalogRoute
+  '/_authed/operator/feature-flags': typeof AuthedOperatorFeatureFlagsRoute
+  '/_authed/federations/': typeof AuthedFederationsIndexRoute
+  '/_authed/operator/': typeof AuthedOperatorIndexRoute
+  '/_authed/chats/$chatIid/disabling': typeof AuthedChatsChatIidDisablingRoute
+  '/_authed/chats/$chatIid/logging': typeof AuthedChatsChatIidLoggingRoute
+  '/_authed/chats/$chatIid/moderation': typeof AuthedChatsChatIidModerationRouteWithChildren
+  '/_authed/chats/$chatIid/notes': typeof AuthedChatsChatIidNotesRouteWithChildren
+  '/_authed/chats/$chatIid/': typeof AuthedChatsChatIidIndexRoute
+  '/_authed/chats/$chatIid/moderation/$moduleId': typeof AuthedChatsChatIidModerationModuleIdRoute
+  '/_authed/chats/$chatIid/notes/$noteId': typeof AuthedChatsChatIidNotesNoteIdRoute
+  '/_authed/chats/$chatIid/notes/create': typeof AuthedChatsChatIidNotesCreateRoute
+  '/_authed/chats/$chatIid/notes/settings': typeof AuthedChatsChatIidNotesSettingsRoute
+  '/_authed/chats/$chatIid/moderation/': typeof AuthedChatsChatIidModerationIndexRoute
+  '/_authed/chats/$chatIid/notes/': typeof AuthedChatsChatIidNotesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/ai'
-    | '/disabling'
-    | '/editor-test'
     | '/federations'
-    | '/logging'
+    | '/operator'
     | '/login'
     | '/login-op'
-    | '/moderation'
-    | '/notes'
     | '/widget-login'
-    | '/moderation/$moduleId'
-    | '/notes/$noteId'
-    | '/notes/create'
-    | '/notes/settings'
-    | '/moderation/'
-    | '/notes/'
+    | '/api/$'
+    | '/chats/$chatIid'
+    | '/federations/$fedId'
+    | '/operator/ai-catalog'
+    | '/operator/feature-flags'
+    | '/federations/'
+    | '/operator/'
+    | '/chats/$chatIid/disabling'
+    | '/chats/$chatIid/logging'
+    | '/chats/$chatIid/moderation'
+    | '/chats/$chatIid/notes'
+    | '/chats/$chatIid/'
+    | '/chats/$chatIid/moderation/$moduleId'
+    | '/chats/$chatIid/notes/$noteId'
+    | '/chats/$chatIid/notes/create'
+    | '/chats/$chatIid/notes/settings'
+    | '/chats/$chatIid/moderation/'
+    | '/chats/$chatIid/notes/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/ai'
-    | '/disabling'
-    | '/editor-test'
-    | '/federations'
-    | '/logging'
     | '/login'
     | '/login-op'
     | '/widget-login'
-    | '/moderation/$moduleId'
-    | '/notes/$noteId'
-    | '/notes/create'
-    | '/notes/settings'
-    | '/moderation'
-    | '/notes'
+    | '/api/$'
+    | '/federations/$fedId'
+    | '/operator/ai-catalog'
+    | '/operator/feature-flags'
+    | '/federations'
+    | '/operator'
+    | '/chats/$chatIid/disabling'
+    | '/chats/$chatIid/logging'
+    | '/chats/$chatIid'
+    | '/chats/$chatIid/moderation/$moduleId'
+    | '/chats/$chatIid/notes/$noteId'
+    | '/chats/$chatIid/notes/create'
+    | '/chats/$chatIid/notes/settings'
+    | '/chats/$chatIid/moderation'
+    | '/chats/$chatIid/notes'
   id:
     | '__root__'
-    | '/'
-    | '/ai'
-    | '/disabling'
-    | '/editor-test'
-    | '/federations'
-    | '/logging'
-    | '/login'
-    | '/login-op'
-    | '/moderation'
-    | '/notes'
-    | '/widget-login'
-    | '/moderation/$moduleId'
-    | '/notes/$noteId'
-    | '/notes/create'
-    | '/notes/settings'
-    | '/moderation/'
-    | '/notes/'
+    | '/_authed'
+    | '/_public'
+    | '/_authed/federations'
+    | '/_authed/operator'
+    | '/_public/login'
+    | '/_public/login-op'
+    | '/_public/widget-login'
+    | '/api/$'
+    | '/_authed/'
+    | '/_authed/chats/$chatIid'
+    | '/_authed/federations/$fedId'
+    | '/_authed/operator/ai-catalog'
+    | '/_authed/operator/feature-flags'
+    | '/_authed/federations/'
+    | '/_authed/operator/'
+    | '/_authed/chats/$chatIid/disabling'
+    | '/_authed/chats/$chatIid/logging'
+    | '/_authed/chats/$chatIid/moderation'
+    | '/_authed/chats/$chatIid/notes'
+    | '/_authed/chats/$chatIid/'
+    | '/_authed/chats/$chatIid/moderation/$moduleId'
+    | '/_authed/chats/$chatIid/notes/$noteId'
+    | '/_authed/chats/$chatIid/notes/create'
+    | '/_authed/chats/$chatIid/notes/settings'
+    | '/_authed/chats/$chatIid/moderation/'
+    | '/_authed/chats/$chatIid/notes/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  AiRoute: typeof AiRoute
-  DisablingRoute: typeof DisablingRoute
-  EditorTestRoute: typeof EditorTestRoute
-  FederationsRoute: typeof FederationsRoute
-  LoggingRoute: typeof LoggingRoute
-  LoginRoute: typeof LoginRoute
-  LoginOpRoute: typeof LoginOpRoute
-  ModerationRoute: typeof ModerationRouteWithChildren
-  NotesRoute: typeof NotesRouteWithChildren
-  WidgetLoginRoute: typeof WidgetLoginRoute
+  AuthedRoute: typeof AuthedRouteWithChildren
+  PublicRoute: typeof PublicRouteWithChildren
+  ApiSplatRoute: typeof ApiSplatRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_authed': {
+      id: '/_authed'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_public': {
+      id: '/_public'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof PublicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authed/': {
+      id: '/_authed/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthedIndexRouteImport
+      parentRoute: typeof AuthedRoute
     }
-    '/ai': {
-      id: '/ai'
-      path: '/ai'
-      fullPath: '/ai'
-      preLoaderRoute: typeof AiRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/disabling': {
-      id: '/disabling'
-      path: '/disabling'
-      fullPath: '/disabling'
-      preLoaderRoute: typeof DisablingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/editor-test': {
-      id: '/editor-test'
-      path: '/editor-test'
-      fullPath: '/editor-test'
-      preLoaderRoute: typeof EditorTestRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/federations': {
-      id: '/federations'
+    '/_authed/federations': {
+      id: '/_authed/federations'
       path: '/federations'
       fullPath: '/federations'
-      preLoaderRoute: typeof FederationsRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthedFederationsRouteImport
+      parentRoute: typeof AuthedRoute
     }
-    '/logging': {
-      id: '/logging'
-      path: '/logging'
-      fullPath: '/logging'
-      preLoaderRoute: typeof LoggingRouteImport
-      parentRoute: typeof rootRouteImport
+    '/_authed/operator': {
+      id: '/_authed/operator'
+      path: '/operator'
+      fullPath: '/operator'
+      preLoaderRoute: typeof AuthedOperatorRouteImport
+      parentRoute: typeof AuthedRoute
     }
-    '/login': {
-      id: '/login'
+    '/_public/login': {
+      id: '/_public/login'
       path: '/login'
       fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof PublicLoginRouteImport
+      parentRoute: typeof PublicRoute
     }
-    '/login-op': {
-      id: '/login-op'
+    '/_public/login-op': {
+      id: '/_public/login-op'
       path: '/login-op'
       fullPath: '/login-op'
-      preLoaderRoute: typeof LoginOpRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof PublicLoginOpRouteImport
+      parentRoute: typeof PublicRoute
     }
-    '/moderation': {
-      id: '/moderation'
-      path: '/moderation'
-      fullPath: '/moderation'
-      preLoaderRoute: typeof ModerationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/notes': {
-      id: '/notes'
-      path: '/notes'
-      fullPath: '/notes'
-      preLoaderRoute: typeof NotesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/widget-login': {
-      id: '/widget-login'
+    '/_public/widget-login': {
+      id: '/_public/widget-login'
       path: '/widget-login'
       fullPath: '/widget-login'
-      preLoaderRoute: typeof WidgetLoginRouteImport
+      preLoaderRoute: typeof PublicWidgetLoginRouteImport
+      parentRoute: typeof PublicRoute
+    }
+    '/api/$': {
+      id: '/api/$'
+      path: '/api/$'
+      fullPath: '/api/$'
+      preLoaderRoute: typeof ApiSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/moderation/': {
-      id: '/moderation/'
-      path: '/'
-      fullPath: '/moderation/'
-      preLoaderRoute: typeof ModerationIndexRouteImport
-      parentRoute: typeof ModerationRoute
+    '/_authed/chats/$chatIid': {
+      id: '/_authed/chats/$chatIid'
+      path: '/chats/$chatIid'
+      fullPath: '/chats/$chatIid'
+      preLoaderRoute: typeof AuthedChatsChatIidRouteImport
+      parentRoute: typeof AuthedRoute
     }
-    '/moderation/$moduleId': {
-      id: '/moderation/$moduleId'
+    '/_authed/federations/': {
+      id: '/_authed/federations/'
+      path: '/'
+      fullPath: '/federations/'
+      preLoaderRoute: typeof AuthedFederationsIndexRouteImport
+      parentRoute: typeof AuthedFederationsRoute
+    }
+    '/_authed/federations/$fedId': {
+      id: '/_authed/federations/$fedId'
+      path: '/$fedId'
+      fullPath: '/federations/$fedId'
+      preLoaderRoute: typeof AuthedFederationsFedIdRouteImport
+      parentRoute: typeof AuthedFederationsRoute
+    }
+    '/_authed/operator/': {
+      id: '/_authed/operator/'
+      path: '/'
+      fullPath: '/operator/'
+      preLoaderRoute: typeof AuthedOperatorIndexRouteImport
+      parentRoute: typeof AuthedOperatorRoute
+    }
+    '/_authed/operator/ai-catalog': {
+      id: '/_authed/operator/ai-catalog'
+      path: '/ai-catalog'
+      fullPath: '/operator/ai-catalog'
+      preLoaderRoute: typeof AuthedOperatorAiCatalogRouteImport
+      parentRoute: typeof AuthedOperatorRoute
+    }
+    '/_authed/operator/feature-flags': {
+      id: '/_authed/operator/feature-flags'
+      path: '/feature-flags'
+      fullPath: '/operator/feature-flags'
+      preLoaderRoute: typeof AuthedOperatorFeatureFlagsRouteImport
+      parentRoute: typeof AuthedOperatorRoute
+    }
+    '/_authed/chats/$chatIid/': {
+      id: '/_authed/chats/$chatIid/'
+      path: '/'
+      fullPath: '/chats/$chatIid/'
+      preLoaderRoute: typeof AuthedChatsChatIidIndexRouteImport
+      parentRoute: typeof AuthedChatsChatIidRoute
+    }
+    '/_authed/chats/$chatIid/disabling': {
+      id: '/_authed/chats/$chatIid/disabling'
+      path: '/disabling'
+      fullPath: '/chats/$chatIid/disabling'
+      preLoaderRoute: typeof AuthedChatsChatIidDisablingRouteImport
+      parentRoute: typeof AuthedChatsChatIidRoute
+    }
+    '/_authed/chats/$chatIid/logging': {
+      id: '/_authed/chats/$chatIid/logging'
+      path: '/logging'
+      fullPath: '/chats/$chatIid/logging'
+      preLoaderRoute: typeof AuthedChatsChatIidLoggingRouteImport
+      parentRoute: typeof AuthedChatsChatIidRoute
+    }
+    '/_authed/chats/$chatIid/moderation': {
+      id: '/_authed/chats/$chatIid/moderation'
+      path: '/moderation'
+      fullPath: '/chats/$chatIid/moderation'
+      preLoaderRoute: typeof AuthedChatsChatIidModerationRouteImport
+      parentRoute: typeof AuthedChatsChatIidRoute
+    }
+    '/_authed/chats/$chatIid/notes': {
+      id: '/_authed/chats/$chatIid/notes'
+      path: '/notes'
+      fullPath: '/chats/$chatIid/notes'
+      preLoaderRoute: typeof AuthedChatsChatIidNotesRouteImport
+      parentRoute: typeof AuthedChatsChatIidRoute
+    }
+    '/_authed/chats/$chatIid/moderation/': {
+      id: '/_authed/chats/$chatIid/moderation/'
+      path: '/'
+      fullPath: '/chats/$chatIid/moderation/'
+      preLoaderRoute: typeof AuthedChatsChatIidModerationIndexRouteImport
+      parentRoute: typeof AuthedChatsChatIidModerationRoute
+    }
+    '/_authed/chats/$chatIid/moderation/$moduleId': {
+      id: '/_authed/chats/$chatIid/moderation/$moduleId'
       path: '/$moduleId'
-      fullPath: '/moderation/$moduleId'
-      preLoaderRoute: typeof ModerationModuleIdRouteImport
-      parentRoute: typeof ModerationRoute
+      fullPath: '/chats/$chatIid/moderation/$moduleId'
+      preLoaderRoute: typeof AuthedChatsChatIidModerationModuleIdRouteImport
+      parentRoute: typeof AuthedChatsChatIidModerationRoute
     }
-    '/notes/': {
-      id: '/notes/'
+    '/_authed/chats/$chatIid/notes/': {
+      id: '/_authed/chats/$chatIid/notes/'
       path: '/'
-      fullPath: '/notes/'
-      preLoaderRoute: typeof NotesIndexRouteImport
-      parentRoute: typeof NotesRoute
+      fullPath: '/chats/$chatIid/notes/'
+      preLoaderRoute: typeof AuthedChatsChatIidNotesIndexRouteImport
+      parentRoute: typeof AuthedChatsChatIidNotesRoute
     }
-    '/notes/$noteId': {
-      id: '/notes/$noteId'
+    '/_authed/chats/$chatIid/notes/$noteId': {
+      id: '/_authed/chats/$chatIid/notes/$noteId'
       path: '/$noteId'
-      fullPath: '/notes/$noteId'
-      preLoaderRoute: typeof NotesNoteIdRouteImport
-      parentRoute: typeof NotesRoute
+      fullPath: '/chats/$chatIid/notes/$noteId'
+      preLoaderRoute: typeof AuthedChatsChatIidNotesNoteIdRouteImport
+      parentRoute: typeof AuthedChatsChatIidNotesRoute
     }
-    '/notes/create': {
-      id: '/notes/create'
+    '/_authed/chats/$chatIid/notes/create': {
+      id: '/_authed/chats/$chatIid/notes/create'
       path: '/create'
-      fullPath: '/notes/create'
-      preLoaderRoute: typeof NotesCreateRouteImport
-      parentRoute: typeof NotesRoute
+      fullPath: '/chats/$chatIid/notes/create'
+      preLoaderRoute: typeof AuthedChatsChatIidNotesCreateRouteImport
+      parentRoute: typeof AuthedChatsChatIidNotesRoute
     }
-    '/notes/settings': {
-      id: '/notes/settings'
+    '/_authed/chats/$chatIid/notes/settings': {
+      id: '/_authed/chats/$chatIid/notes/settings'
       path: '/settings'
-      fullPath: '/notes/settings'
-      preLoaderRoute: typeof NotesSettingsRouteImport
-      parentRoute: typeof NotesRoute
+      fullPath: '/chats/$chatIid/notes/settings'
+      preLoaderRoute: typeof AuthedChatsChatIidNotesSettingsRouteImport
+      parentRoute: typeof AuthedChatsChatIidNotesRoute
     }
   }
 }
 
-interface ModerationRouteChildren {
-  ModerationModuleIdRoute: typeof ModerationModuleIdRoute
-  ModerationIndexRoute: typeof ModerationIndexRoute
+interface AuthedFederationsRouteChildren {
+  AuthedFederationsFedIdRoute: typeof AuthedFederationsFedIdRoute
+  AuthedFederationsIndexRoute: typeof AuthedFederationsIndexRoute
 }
 
-const ModerationRouteChildren: ModerationRouteChildren = {
-  ModerationModuleIdRoute: ModerationModuleIdRoute,
-  ModerationIndexRoute: ModerationIndexRoute,
+const AuthedFederationsRouteChildren: AuthedFederationsRouteChildren = {
+  AuthedFederationsFedIdRoute: AuthedFederationsFedIdRoute,
+  AuthedFederationsIndexRoute: AuthedFederationsIndexRoute,
 }
 
-const ModerationRouteWithChildren = ModerationRoute._addFileChildren(
-  ModerationRouteChildren,
+const AuthedFederationsRouteWithChildren =
+  AuthedFederationsRoute._addFileChildren(AuthedFederationsRouteChildren)
+
+interface AuthedOperatorRouteChildren {
+  AuthedOperatorAiCatalogRoute: typeof AuthedOperatorAiCatalogRoute
+  AuthedOperatorFeatureFlagsRoute: typeof AuthedOperatorFeatureFlagsRoute
+  AuthedOperatorIndexRoute: typeof AuthedOperatorIndexRoute
+}
+
+const AuthedOperatorRouteChildren: AuthedOperatorRouteChildren = {
+  AuthedOperatorAiCatalogRoute: AuthedOperatorAiCatalogRoute,
+  AuthedOperatorFeatureFlagsRoute: AuthedOperatorFeatureFlagsRoute,
+  AuthedOperatorIndexRoute: AuthedOperatorIndexRoute,
+}
+
+const AuthedOperatorRouteWithChildren = AuthedOperatorRoute._addFileChildren(
+  AuthedOperatorRouteChildren,
 )
 
-interface NotesRouteChildren {
-  NotesNoteIdRoute: typeof NotesNoteIdRoute
-  NotesCreateRoute: typeof NotesCreateRoute
-  NotesSettingsRoute: typeof NotesSettingsRoute
-  NotesIndexRoute: typeof NotesIndexRoute
+interface AuthedChatsChatIidModerationRouteChildren {
+  AuthedChatsChatIidModerationModuleIdRoute: typeof AuthedChatsChatIidModerationModuleIdRoute
+  AuthedChatsChatIidModerationIndexRoute: typeof AuthedChatsChatIidModerationIndexRoute
 }
 
-const NotesRouteChildren: NotesRouteChildren = {
-  NotesNoteIdRoute: NotesNoteIdRoute,
-  NotesCreateRoute: NotesCreateRoute,
-  NotesSettingsRoute: NotesSettingsRoute,
-  NotesIndexRoute: NotesIndexRoute,
+const AuthedChatsChatIidModerationRouteChildren: AuthedChatsChatIidModerationRouteChildren =
+  {
+    AuthedChatsChatIidModerationModuleIdRoute:
+      AuthedChatsChatIidModerationModuleIdRoute,
+    AuthedChatsChatIidModerationIndexRoute:
+      AuthedChatsChatIidModerationIndexRoute,
+  }
+
+const AuthedChatsChatIidModerationRouteWithChildren =
+  AuthedChatsChatIidModerationRoute._addFileChildren(
+    AuthedChatsChatIidModerationRouteChildren,
+  )
+
+interface AuthedChatsChatIidNotesRouteChildren {
+  AuthedChatsChatIidNotesNoteIdRoute: typeof AuthedChatsChatIidNotesNoteIdRoute
+  AuthedChatsChatIidNotesCreateRoute: typeof AuthedChatsChatIidNotesCreateRoute
+  AuthedChatsChatIidNotesSettingsRoute: typeof AuthedChatsChatIidNotesSettingsRoute
+  AuthedChatsChatIidNotesIndexRoute: typeof AuthedChatsChatIidNotesIndexRoute
 }
 
-const NotesRouteWithChildren = NotesRoute._addFileChildren(NotesRouteChildren)
+const AuthedChatsChatIidNotesRouteChildren: AuthedChatsChatIidNotesRouteChildren =
+  {
+    AuthedChatsChatIidNotesNoteIdRoute: AuthedChatsChatIidNotesNoteIdRoute,
+    AuthedChatsChatIidNotesCreateRoute: AuthedChatsChatIidNotesCreateRoute,
+    AuthedChatsChatIidNotesSettingsRoute: AuthedChatsChatIidNotesSettingsRoute,
+    AuthedChatsChatIidNotesIndexRoute: AuthedChatsChatIidNotesIndexRoute,
+  }
+
+const AuthedChatsChatIidNotesRouteWithChildren =
+  AuthedChatsChatIidNotesRoute._addFileChildren(
+    AuthedChatsChatIidNotesRouteChildren,
+  )
+
+interface AuthedChatsChatIidRouteChildren {
+  AuthedChatsChatIidDisablingRoute: typeof AuthedChatsChatIidDisablingRoute
+  AuthedChatsChatIidLoggingRoute: typeof AuthedChatsChatIidLoggingRoute
+  AuthedChatsChatIidModerationRoute: typeof AuthedChatsChatIidModerationRouteWithChildren
+  AuthedChatsChatIidNotesRoute: typeof AuthedChatsChatIidNotesRouteWithChildren
+  AuthedChatsChatIidIndexRoute: typeof AuthedChatsChatIidIndexRoute
+}
+
+const AuthedChatsChatIidRouteChildren: AuthedChatsChatIidRouteChildren = {
+  AuthedChatsChatIidDisablingRoute: AuthedChatsChatIidDisablingRoute,
+  AuthedChatsChatIidLoggingRoute: AuthedChatsChatIidLoggingRoute,
+  AuthedChatsChatIidModerationRoute:
+    AuthedChatsChatIidModerationRouteWithChildren,
+  AuthedChatsChatIidNotesRoute: AuthedChatsChatIidNotesRouteWithChildren,
+  AuthedChatsChatIidIndexRoute: AuthedChatsChatIidIndexRoute,
+}
+
+const AuthedChatsChatIidRouteWithChildren =
+  AuthedChatsChatIidRoute._addFileChildren(AuthedChatsChatIidRouteChildren)
+
+interface AuthedRouteChildren {
+  AuthedFederationsRoute: typeof AuthedFederationsRouteWithChildren
+  AuthedOperatorRoute: typeof AuthedOperatorRouteWithChildren
+  AuthedIndexRoute: typeof AuthedIndexRoute
+  AuthedChatsChatIidRoute: typeof AuthedChatsChatIidRouteWithChildren
+}
+
+const AuthedRouteChildren: AuthedRouteChildren = {
+  AuthedFederationsRoute: AuthedFederationsRouteWithChildren,
+  AuthedOperatorRoute: AuthedOperatorRouteWithChildren,
+  AuthedIndexRoute: AuthedIndexRoute,
+  AuthedChatsChatIidRoute: AuthedChatsChatIidRouteWithChildren,
+}
+
+const AuthedRouteWithChildren =
+  AuthedRoute._addFileChildren(AuthedRouteChildren)
+
+interface PublicRouteChildren {
+  PublicLoginRoute: typeof PublicLoginRoute
+  PublicLoginOpRoute: typeof PublicLoginOpRoute
+  PublicWidgetLoginRoute: typeof PublicWidgetLoginRoute
+}
+
+const PublicRouteChildren: PublicRouteChildren = {
+  PublicLoginRoute: PublicLoginRoute,
+  PublicLoginOpRoute: PublicLoginOpRoute,
+  PublicWidgetLoginRoute: PublicWidgetLoginRoute,
+}
+
+const PublicRouteWithChildren =
+  PublicRoute._addFileChildren(PublicRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  AiRoute: AiRoute,
-  DisablingRoute: DisablingRoute,
-  EditorTestRoute: EditorTestRoute,
-  FederationsRoute: FederationsRoute,
-  LoggingRoute: LoggingRoute,
-  LoginRoute: LoginRoute,
-  LoginOpRoute: LoginOpRoute,
-  ModerationRoute: ModerationRouteWithChildren,
-  NotesRoute: NotesRouteWithChildren,
-  WidgetLoginRoute: WidgetLoginRoute,
+  AuthedRoute: AuthedRouteWithChildren,
+  PublicRoute: PublicRouteWithChildren,
+  ApiSplatRoute: ApiSplatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,91 +1,92 @@
 import {
   HeadContent,
-  Navigate,
-  Outlet,
+  useRouter,
+  Link,
   Scripts,
   createRootRouteWithContext,
-  useLocation,
 } from '@tanstack/react-router'
+import { createIsomorphicFn } from '@tanstack/react-start'
 import type { QueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
+import type { ReactNode } from 'react'
+import { t } from 'ttag'
 import { AppProviders } from '@/components/app-providers'
-import { getAuthRedirectPath, useAuth } from '@/lib/auth-context'
-import { isTelegramMiniApp } from '@/lib/telegram-mini-app'
+import { useLocale } from '@/shared/i18n'
 import appCss from '@/styles.css?url'
 
-export const Route = createRootRouteWithContext<{
-  queryClient: QueryClient
-}>()({
-  component: RootComponent,
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
-      { title: 'SophieHub' },
-    ],
-    links: [
-      { rel: 'icon', href: '/favicon.ico' },
-      { rel: 'stylesheet', href: appCss },
-    ],
-  }),
-  notFoundComponent: NotFound,
-  shellComponent: RootDocument,
+const readSentryConfig = createIsomorphicFn().server(() => {
+  const dsn = process.env.SENTRY_DSN
+  return dsn ? { dsn, environment: process.env.SENTRY_ENVIRONMENT } : undefined
 })
 
+export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
+  {
+    loader: () => readSentryConfig(),
+    staleTime: Infinity,
+    head: () => ({
+      meta: [
+        { charSet: 'utf-8' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
+        { title: 'SophieHub' },
+      ],
+      links: [
+        { rel: 'icon', href: '/favicon.ico' },
+        { rel: 'stylesheet', href: appCss },
+      ],
+    }),
+    notFoundComponent: NotFound,
+    errorComponent: RootError,
+    shellComponent: RootDocument,
+  },
+)
+
 function NotFound() {
+  useLocale()
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4">
-      <h1 className="text-4xl font-bold">404</h1>
-      <p className="text-muted-foreground">Page not found</p>
-      <a href="/" className="text-primary underline hover:no-underline">
-        Go back home
-      </a>
-    </div>
+    <main className="grid min-h-screen place-content-center gap-4 p-6 text-center">
+      <h1 className="text-2xl font-semibold">{t`Page not found`}</h1>
+      <Link
+        to="/"
+        search={{ pick: true }}
+        className="text-primary underline"
+      >{t`Go to the chat picker`}</Link>
+    </main>
   )
 }
 
-function AuthGuard({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, isLoading } = useAuth()
-  const location = useLocation()
-  const nextPath = getAuthRedirectPath({
-    isAuthenticated,
-    isLoading,
-    pathname: location.pathname,
-    telegramMiniApp: isTelegramMiniApp,
-  })
-
-  if (nextPath === 'loading') {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="text-lg">Authenticating...</div>
-      </div>
-    )
-  }
-
-  if (nextPath) {
-    return <Navigate to={nextPath} />
-  }
-
-  return <>{children}</>
-}
-
-function RootComponent() {
+function RootError() {
+  useLocale()
+  const router = useRouter()
   return (
-    <AppProviders>
-      <AuthGuard>
-        <Outlet />
-      </AuthGuard>
-    </AppProviders>
+    <main className="grid min-h-screen place-content-center gap-4 p-6 text-center">
+      <h1 className="text-xl font-semibold">{t`SophieHub could not load this page.`}</h1>
+      <button
+        type="button"
+        className="text-primary underline"
+        onClick={() => void router.invalidate()}
+      >{t`Try again`}</button>
+    </main>
   )
 }
 
-function RootDocument({ children }: { children: React.ReactNode }) {
+function RootDocument({ children }: { children: ReactNode }) {
+  const { queryClient } = Route.useRouteContext()
+  const sentry = Route.useLoaderData()
+
+  useEffect(() => {
+    if (sentry)
+      void import('@sentry/react').then(({ getClient, init }) => {
+        if (!getClient()) init(sentry)
+      })
+  }, [sentry])
+
   return (
     <html lang="en">
       <head>
         <HeadContent />
       </head>
       <body>
-        {children}
+        <AppProviders queryClient={queryClient}>{children}</AppProviders>
         <Scripts />
       </body>
     </html>

@@ -1,37 +1,27 @@
-'use client'
-
 import { useEffect } from 'react'
 import { viewport } from '@tma.js/sdk'
-import { isTMA, useLaunchParams } from '@tma.js/sdk-react'
-
-async function initTelegramViewport(platform: string) {
-  if (!viewport.isMounted()) {
-    await viewport.mount()
-  }
-
-  if (!viewport.isCssVarsBound()) {
-    viewport.bindCssVars()
-  }
-
-  const isMobile = platform === 'android' || platform === 'ios'
-
-  if (isMobile && !viewport.isFullscreen()) {
-    await viewport.requestFullscreen()
-  }
-}
+import { useTMA } from '@/shared/tma'
 
 export function TMAViewport() {
-  const lp = useLaunchParams()
+  const { isTma, platform } = useTMA()
 
   useEffect(() => {
-    if (!isTMA()) return
-
-    initTelegramViewport(lp.tgWebAppPlatform).catch((err: unknown) => {
-      console.error('Failed to initialize Telegram Viewport:', err)
-    })
-  }, [lp.tgWebAppPlatform])
-
-  if (!isTMA()) return null
+    if (!isTma || !viewport.mount.isAvailable()) return
+    async function configureViewport() {
+      if (!viewport.isMounted()) await viewport.mount()
+      if (!viewport.isCssVarsBound()) viewport.bindCssVars()
+      if (
+        (platform === 'android' || platform === 'ios') &&
+        !viewport.isFullscreen() &&
+        viewport.requestFullscreen.isAvailable()
+      ) {
+        await viewport.requestFullscreen()
+      }
+    }
+    void configureViewport().catch((error: unknown) =>
+      console.error('Could not configure Telegram viewport', error),
+    )
+  }, [isTma, platform])
 
   return null
 }

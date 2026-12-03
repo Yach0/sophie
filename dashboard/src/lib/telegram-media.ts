@@ -1,6 +1,6 @@
 import type { Readable } from 'openapi-typescript-helpers'
 import type { components } from '@/lib/api-schema'
-import { settings } from '@/lib/settings'
+import { resolveMediaUrl } from '@/shared/api/media'
 
 export type ResolvedTelegramMedia = components['schemas']['ResolvedMedia'] & {
   asset_url?: string | null
@@ -106,14 +106,16 @@ export function getTelegramFileProxyUrl(fileId: string | null | undefined) {
     return null
   }
 
-  return `${settings.apiBaseUrl}/telegram/media/proxy/${encodeURIComponent(fileId)}`
+  return resolveMediaUrl(
+    `/v1/telegram/media/proxy/${encodeURIComponent(fileId)}`,
+  )
 }
 
 export function getTelegramMediaAssetUrl(
   media: ResolvedTelegramMedia,
 ): string | null {
   if (media.asset_url) {
-    return media.asset_url
+    return resolveMediaUrl(media.asset_url)
   }
 
   if (!media.file_id) {

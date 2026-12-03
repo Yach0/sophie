@@ -39,10 +39,6 @@ vi.mock('motion/react', () => ({
   useInView: () => true,
 }))
 
-vi.mock('@/lib/auth-token', () => ({
-  getAuthToken: () => null,
-}))
-
 vi.mock('@/components/telegram-media/asset', () => ({
   TelegramMediaAsset: ({ title }: { title?: string }) => <span>{title}</span>,
 }))

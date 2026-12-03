@@ -29,7 +29,6 @@ icon: 🙋‍♂️
 | `/clean_service` | `<?New status>` | Shows / changes the state of automatic service messages cleanup. |  |
 | `/clean_welcome` | `<?New status>` | Shows / changes the state of automatic welcome messages cleanup. |  |
 {.card-view-on-mobile}
-
 ---
 ## Service message cleanup
 

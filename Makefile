@@ -30,13 +30,14 @@ commit: fix_code_style test_code_style test_codeanalysis run_tests gen_wiki
 	$(MAKE) dashboard_build
 	$(MAKE) dashboard_check migrate_status
 test_all: test_code_style test_codeanalysis run_tests dashboard_check
-locale: extract_lang update_lang compile_lang
+locale: extract_lang update_lang compile_lang dashboard_locale
 
-.PHONY: all commit test_all setup dev_dashboard dashboard_install dashboard_check dashboard_build gen_openapi api
+.PHONY: all commit test_all setup dev_dashboard dashboard_install dashboard_check dashboard_build dashboard_locale gen_openapi api
 
 setup: dashboard_install
 	uv sync --locked
 	$(MAKE) compile_lang
+	cd $(DASHBOARD_DIR) && $(BUN) run i18n:compile
 
 dashboard_install:
 	cd $(DASHBOARD_DIR) && $(BUN) install --frozen-lockfile
@@ -49,6 +50,9 @@ dashboard_check: dashboard_install
 
 dashboard_build: dashboard_install
 	cd $(DASHBOARD_DIR) && $(BUN) run build
+
+dashboard_locale: dashboard_install
+	cd $(DASHBOARD_DIR) && $(BUN) run i18n:extract && $(BUN) run i18n:compile
 
 .PHONY: spam_model
 

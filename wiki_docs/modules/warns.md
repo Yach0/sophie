@@ -36,4 +36,3 @@ icon: ⚠️
 | `/warn_action_each` | - | Configures actions triggered on each warning. |  |
 | `/warn_action_max` | - | Configures actions triggered when the warn limit is reached. |  |
 {.card-view-on-mobile}
----

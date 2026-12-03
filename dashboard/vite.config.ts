@@ -4,12 +4,11 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-const config = defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), 'VITE_')
-  const proxyPath = env.VITE_PROXY_PATH || '/api'
-  const proxyTarget = env.VITE_PROXY_TARGET || 'http://127.0.0.1:8075'
-  const escapedProxyPath = proxyPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const proxyPathRegex = new RegExp(`^${escapedProxyPath}(?=/|$)`)
+export default defineConfig(({ mode }) => {
+  if (mode === 'development') {
+    const env = loadEnv(mode, process.cwd(), ['API_INTERNAL_URL', 'SENTRY_'])
+    for (const [name, value] of Object.entries(env)) process.env[name] ??= value
+  }
 
   return {
     plugins: [
@@ -18,24 +17,22 @@ const config = defineConfig(({ mode }) => {
       tailwindcss(),
       viteReact(),
     ],
-    resolve: {
-      tsconfigPaths: true,
-    },
-    server: {
-      strictPort: true,
-      proxy: {
-        [proxyPathRegex.source]: {
-          rewrite: (path) => path.replace(proxyPathRegex, '') || '/',
-          target: proxyTarget,
-          changeOrigin: true,
-          secure: env.VITE_PROXY_INSECURE !== 'true',
+    resolve: { tsconfigPaths: true },
+    server: { strictPort: true },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'react',
+                test: /node_modules\/(?:react|react-dom|scheduler)\//,
+              },
+            ],
+          },
         },
       },
     },
-    test: {
-      environment: 'jsdom',
-    },
+    test: { environment: 'jsdom' },
   }
 })
-
-export default config

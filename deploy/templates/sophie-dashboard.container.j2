@@ -8,6 +8,15 @@ Restart=always
 ContainerName=sophie-dashboard
 Image={{ dashboard_image }}
 PublishPort=127.0.0.1:8076:3000
+Environment={{ ('API_INTERNAL_URL=' ~ (dashboard_api_internal_url | default(dashboard_default_api_internal_url))) | to_json }}
+{% set sentry_dsn = dashboard_sentry_dsn | default(dashboard_default_sentry_dsn) %}
+{% set sentry_environment = dashboard_sentry_environment | default(dashboard_default_sentry_environment) %}
+{% if sentry_dsn %}
+Environment={{ ('SENTRY_DSN=' ~ sentry_dsn) | to_json }}
+{% endif %}
+{% if sentry_environment %}
+Environment={{ ('SENTRY_ENVIRONMENT=' ~ sentry_environment) | to_json }}
+{% endif %}
 
 [Install]
 WantedBy=default.target

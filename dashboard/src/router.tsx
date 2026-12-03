@@ -1,19 +1,18 @@
+import { dehydrate, hydrate } from '@tanstack/react-query'
 import { createRouter } from '@tanstack/react-router'
+import { createQueryClient } from '@/lib/query-client'
 import { routeTree } from './routeTree.gen'
-import { queryClient } from './lib/query-client'
 
-// Create a new router instance
-export const getRouter = () => {
-  const router = createRouter({
+export function getRouter() {
+  const queryClient = createQueryClient()
+  return createRouter({
     routeTree,
-    context: {
-      queryClient,
-    },
+    context: { queryClient },
+    dehydrate: () => ({ queryState: JSON.stringify(dehydrate(queryClient)) }),
+    hydrate: ({ queryState }) => hydrate(queryClient, JSON.parse(queryState)),
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
   })
-
-  return router
 }
 
 declare module '@tanstack/react-router' {

@@ -12,6 +12,7 @@ import {
   IconUnderline,
 } from '@tabler/icons-react'
 import * as React from 'react'
+import { t } from 'ttag'
 import { shortcutTitle } from './shortcuts'
 import { useAddTelegramEditorMedia } from './media-context'
 import type { Editor } from '@tiptap/react'
@@ -25,6 +26,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover'
 import { cn } from '@/lib/utils'
+import { useLocale } from '@/shared/i18n'
 
 interface ToolbarButtonProps {
   onClick: () => void
@@ -76,12 +78,13 @@ export function Toolbar({
   defaultCodeLanguage,
   maxChars,
 }: ToolbarProps) {
+  useLocale()
   const [toolbarState, setToolbarState] = React.useReducer(
     (
       state: {
         showLinkEditor: boolean
         linkValue: string
-        linkError: string
+        invalidLink: boolean
         showCodeLanguage: boolean
         codeLanguage: string
       },
@@ -90,7 +93,7 @@ export function Toolbar({
     {
       showLinkEditor: false,
       linkValue: '',
-      linkError: '',
+      invalidLink: false,
       showCodeLanguage: false,
       codeLanguage: defaultCodeLanguage || '',
     },
@@ -98,7 +101,7 @@ export function Toolbar({
   const {
     showLinkEditor,
     linkValue,
-    linkError,
+    invalidLink,
     showCodeLanguage,
     codeLanguage,
   } = toolbarState
@@ -138,13 +141,13 @@ export function Toolbar({
   const toggleLinkEditor = React.useCallback(() => {
     const previousUrl = editor.getAttributes('link').href || ''
     setToolbarState({ linkValue: previousUrl })
-    setToolbarState({ linkError: '' })
+    setToolbarState({ invalidLink: false })
     setToolbarState({ showLinkEditor: true })
   }, [editor])
 
   const applyLink = React.useCallback(() => {
     const url = linkValue.trim()
-    setToolbarState({ linkError: '' })
+    setToolbarState({ invalidLink: false })
 
     if (url.length === 0) {
       editor.chain().focus().extendMarkRange('link').unsetLink().run()
@@ -153,7 +156,7 @@ export function Toolbar({
     }
 
     if (!isValidUrl(url)) {
-      setToolbarState({ linkError: 'Enter a valid URL (https://...)' })
+      setToolbarState({ invalidLink: true })
       return
     }
 
@@ -233,7 +236,7 @@ export function Toolbar({
             )}
             isActive={editor.isActive('bold')}
             disabled={!canToggleBold}
-            title={shortcutTitle('bold', 'Bold')}
+            title={shortcutTitle('bold', t`Bold`)}
           >
             <IconBold size={18} />
           </ToolbarButton>
@@ -244,7 +247,7 @@ export function Toolbar({
             )}
             isActive={editor.isActive('italic')}
             disabled={!canToggleItalic}
-            title={shortcutTitle('italic', 'Italic')}
+            title={shortcutTitle('italic', t`Italic`)}
           >
             <IconItalic size={18} />
           </ToolbarButton>
@@ -255,7 +258,7 @@ export function Toolbar({
             )}
             isActive={editor.isActive('underline')}
             disabled={!canToggleUnderline}
-            title={shortcutTitle('underline', 'Underline')}
+            title={shortcutTitle('underline', t`Underline`)}
           >
             <IconUnderline size={18} />
           </ToolbarButton>
@@ -266,7 +269,7 @@ export function Toolbar({
             )}
             isActive={editor.isActive('strike')}
             disabled={!canToggleStrike}
-            title={shortcutTitle('strike', 'Strikethrough')}
+            title={shortcutTitle('strike', t`Strikethrough`)}
           >
             <IconStrikethrough size={18} />
           </ToolbarButton>
@@ -276,7 +279,7 @@ export function Toolbar({
           <ToolbarButton
             onClick={toggleLinkEditor}
             isActive={editor.isActive('link')}
-            title={shortcutTitle('link', 'Link')}
+            title={shortcutTitle('link', t`Link`)}
           >
             <IconLink size={18} />
           </ToolbarButton>
@@ -288,7 +291,7 @@ export function Toolbar({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  title="Emoji"
+                  title={t`Emoji`}
                   className="h-8 px-2 text-muted-foreground"
                 >
                   <IconMoodSmile size={18} />
@@ -316,7 +319,7 @@ export function Toolbar({
             )}
             isActive={editor.isActive('code')}
             disabled={!canToggleCode}
-            title={shortcutTitle('code', 'Inline Code')}
+            title={shortcutTitle('code', t`Inline Code`)}
           >
             <IconCode size={18} />
           </ToolbarButton>
@@ -325,7 +328,7 @@ export function Toolbar({
             onClick={toggleCodeBlock}
             isActive={editor.isActive('codeBlock')}
             disabled={!canToggleCodeBlock}
-            title={shortcutTitle('codeBlock', 'Code Block')}
+            title={shortcutTitle('codeBlock', t`Code Block`)}
           >
             <IconFileCode size={18} />
           </ToolbarButton>
@@ -337,7 +340,7 @@ export function Toolbar({
               instance.chain().focus().toggleSpoiler().run(),
             )}
             isActive={editor.isActive('spoiler')}
-            title={shortcutTitle('spoiler', 'Spoiler')}
+            title={shortcutTitle('spoiler', t`Spoiler`)}
           >
             <IconEyeOff size={18} />
           </ToolbarButton>
@@ -348,7 +351,7 @@ export function Toolbar({
             )}
             isActive={editor.isActive('blockquote')}
             disabled={!canToggleBlockquote}
-            title={shortcutTitle('blockquote', 'Quote')}
+            title={shortcutTitle('blockquote', t`Quote`)}
           >
             <IconQuote size={18} />
           </ToolbarButton>
@@ -359,7 +362,7 @@ export function Toolbar({
                 instance.chain().focus().toggleBlockquoteCollapsible().run(),
               )}
               isActive={isBlockquoteCollapsible}
-              title="Toggle Collapsible Quote"
+              title={t`Toggle Collapsible Quote`}
             >
               <IconFold size={18} />
             </ToolbarButton>
@@ -385,17 +388,17 @@ export function Toolbar({
                 if (e.key === 'Escape')
                   setToolbarState({ showLinkEditor: false })
               }}
-              aria-invalid={linkError ? 'true' : 'false'}
+              aria-invalid={invalidLink}
             />
-            {linkError && (
+            {invalidLink && (
               <p className="text-xs text-destructive" role="alert">
-                {linkError}
+                {t`Enter a valid URL (https://...)`}
               </p>
             )}
           </div>
           <div className="flex gap-1">
             <Button size="sm" variant="secondary" onClick={applyLink}>
-              Apply
+              {t`Apply`}
             </Button>
             <Button
               size="sm"
@@ -405,14 +408,14 @@ export function Toolbar({
                 setToolbarState({ showLinkEditor: false })
               }}
             >
-              Clear
+              {t`Clear`}
             </Button>
             <Button
               size="sm"
               variant="ghost"
               onClick={() => setToolbarState({ showLinkEditor: false })}
             >
-              Cancel
+              {t`Cancel`}
             </Button>
           </div>
         </div>
@@ -422,7 +425,7 @@ export function Toolbar({
         <div className="flex items-start gap-2 border-t bg-muted/40 px-2 py-2">
           <div className="flex-1 space-y-1">
             <Input
-              placeholder="Language (e.g. javascript, python)"
+              placeholder={t`Language (e.g. javascript, python)`}
               value={codeLanguage}
               onChange={(e) =>
                 setToolbarState({ codeLanguage: e.target.value })
@@ -434,22 +437,22 @@ export function Toolbar({
               }}
             />
             <p className="text-xs text-muted-foreground">
-              Leave empty to remove the language label.
+              {t`Leave empty to remove the language label.`}
             </p>
           </div>
           <div className="flex gap-1">
             <Button size="sm" variant="secondary" onClick={applyCodeLanguage}>
-              Save
+              {t`Save`}
             </Button>
             <Button size="sm" variant="ghost" onClick={clearCodeLanguage}>
-              Clear
+              {t`Clear`}
             </Button>
             <Button
               size="sm"
               variant="ghost"
               onClick={() => setToolbarState({ showCodeLanguage: false })}
             >
-              Close
+              {t`Close`}
             </Button>
           </div>
         </div>

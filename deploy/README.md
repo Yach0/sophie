@@ -70,34 +70,47 @@ must block recreation when the container is absent.
 
 ## Sophie dashboard
 
-GitLab checks the dashboard and its API contract, then publishes two dashboard
-images from the default branch. The image tags are
-`<commit-sha>-dashboard-staging` and `<commit-sha>-dashboard-production`.
-Both use the same registry as the bot runtime.
+GitLab checks the dashboard and its API contract, then publishes one
+`<commit-sha>-dashboard` image. The build job captures the registry digest in
+`DASHBOARD_IMAGE`. Staging and production deploy that same immutable image
+reference from the build job's dotenv report.
 
-Dashboard deployments use the existing `SSHKEY` and `ANSIBLE_INV` variables
-and the rootless Podman account. Set `DASHBOARD_BOT_NAME` separately for the
-`dashboard/staging` and `dashboard/production` GitLab environment scopes.
-Use the public Telegram username of the bot used by that environment's REST
-API, without the leading `@`. GitLab embeds this value at build time.
+Dashboard deployments use `SSHKEY`, `ANSIBLE_INV` and the rootless Podman
+account. The dashboard contacts REST through `API_INTERNAL_URL`, which defaults
+to `http://host.containers.internal:8075` in the container. Override it with the
+`dashboard_api_internal_url` inventory variable or the CI environment variable
+`API_INTERNAL_URL`. Set optional `SENTRY_DSN` and `SENTRY_ENVIRONMENT` per
+environment, or use the corresponding `dashboard_sentry_*` inventory variables.
+The Telegram username comes from the REST config endpoint.
 
-Configure the dashboard's HTTPS virtual host on the Sophie host before enabling
-deployment. For Caddy running with host networking, substitute the actual
-dashboard hostname in this example:
+Configure DNS and an HTTPS virtual host for `sophie-web.orangefox.tech` on the
+production host and `sophie-web.staging.orangefox.tech` on the staging host.
+Route all paths to the matching dashboard so it can proxy the API and pass
+through session cookies. Keep the REST listener on a private interface or
+restrict access to it with a firewall.
+
+At the public ingress, replace incoming `X-Forwarded-For` and `X-Real-IP` with
+the client IP observed by the ingress. For Caddy directly facing clients, use
+this block on each host with its matching hostname:
 
 ```caddyfile
-dashboard.example.com {
-    handle_path /api/* {
-        reverse_proxy 127.0.0.1:8075
-    }
-    handle {
-        reverse_proxy 127.0.0.1:8076
+sophie-web.orangefox.tech {
+    reverse_proxy 127.0.0.1:8076 {
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Real-IP {remote_host}
     }
 }
 ```
 
-Register the domain for the matching Telegram login widget in BotFather. Verify
-that `/login` serves the dashboard and `/api/health` reaches Sophie REST.
+REST accepts forwarded addresses from peers listed in `TRUSTED_PROXIES`. The
+template includes IPv4 and IPv6 loopback. If REST sees a container or proxy
+address as its immediate peer, add that address or a tightly scoped proxy CIDR
+to the inventory's `trusted_proxies` list. Verify the immediate peer address
+from each environment before adding it. Trust only proxies that receive traffic
+through the ingress with sanitized headers.
+
+Register each domain for its matching Telegram login widget in BotFather.
+Verify that `/login` serves the dashboard and `/api/health` reaches Sophie REST.
 
 Set the project-level CI variables to enable rollout:
 
@@ -109,5 +122,9 @@ Set the project-level CI variables to enable rollout:
 
 To roll back the dashboard, rerun the previous successful deploy job or run
 `deploy/dashboard.yml` with `DASHBOARD_IMAGE` set to the previous dashboard image
-and the appropriate inventory limit. The playbook checks the login route after
+digest and the appropriate inventory limit. The playbook checks the login route after
 restarting the service.
+
+Check that the beta deployment has created the `logs` index on `chat.$id`
+ascending and `timestamp` descending before rolling out the log pagination
+change. REST starts with index creation disabled.

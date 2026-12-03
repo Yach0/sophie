@@ -1,3 +1,5 @@
+import { t } from 'ttag'
+import { useLocale } from '@/shared/i18n'
 import { TelegramTgsPlayer } from './tgs-player'
 import type { ResolvedTelegramMedia } from '@/lib/telegram-media'
 import { getTelegramMediaAssetUrl } from '@/lib/telegram-media'
@@ -22,7 +24,8 @@ export function TelegramMediaAsset({
   active,
   onLoaded,
 }: TelegramMediaAssetProps) {
-  const label = title || media.emoji || media.set_name || 'Telegram media'
+  useLocale()
+  const label = title || media.emoji || media.set_name || t`Telegram media`
   const assetUrl = getTelegramMediaAssetUrl(media)
   const sharedClassName = inline
     ? 'inline-block size-[1.35em] align-[-0.2em] shrink-0'

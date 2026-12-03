@@ -1,51 +1,27 @@
-import { useEffect } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 import { backButton } from '@tma.js/sdk'
-import { isTMA } from '@tma.js/sdk-react'
-import { useRouter, useRouterState } from '@tanstack/react-router'
+import { useTMA } from '@/shared/tma'
 
-export function TMABackButton() {
-  const router = useRouter()
-  const canGoBack = useRouterState({
-    select: (state) => state.location.pathname !== '/',
-  })
+export function TMABackButton({
+  visible,
+  onBack,
+}: {
+  visible: boolean
+  onBack: () => void
+}) {
+  const { isTma } = useTMA()
+  const goBack = useEffectEvent(onBack)
 
   useEffect(() => {
-    if (!isTMA()) return
-
-    const initBackButton = () => {
-      try {
-        if (!backButton.isMounted()) {
-          backButton.mount()
-        }
-
-        const handleClick = () => {
-          router.history.back()
-        }
-
-        const offClick = backButton.onClick(handleClick)
-
-        if (canGoBack) {
-          backButton.show()
-        } else {
-          backButton.hide()
-        }
-
-        return () => {
-          offClick()
-        }
-      } catch (err) {
-        console.error('Failed to initialize Telegram BackButton:', err)
-      }
-    }
-
-    const cleanup = initBackButton()
-
+    if (!isTma || !backButton.mount.isAvailable()) return
+    if (!backButton.isMounted()) backButton.mount()
+    if (visible) backButton.show()
+    else backButton.hide()
+    const unsubscribe = backButton.onClick(() => goBack())
     return () => {
-      cleanup?.()
+      unsubscribe()
+      backButton.hide()
     }
-  }, [router, canGoBack])
-
-  if (!isTMA()) return null
-
+  }, [isTma, visible])
   return null
 }

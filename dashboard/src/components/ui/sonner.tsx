@@ -7,7 +7,7 @@ import {
   IconLoader,
 } from '@tabler/icons-react'
 import type { ToasterProps } from 'sonner'
-import { useTheme } from '@/lib/theme-provider'
+import { useTheme } from '@/shared/theme'
 
 const Toaster = ({ ...props }: ToasterProps) => {
   const { theme = 'system' } = useTheme()

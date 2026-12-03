@@ -9,7 +9,7 @@ import type {
   ThemeSelection,
   ThemeTogglerProps as ThemeTogglerPrimitiveProps,
 } from '@/components/animate-ui/primitives/effects/theme-toggler'
-import { useTheme } from '@/lib/theme-provider'
+import { useTheme } from '@/shared/theme'
 import { ThemeToggler as ThemeTogglerPrimitive } from '@/components/animate-ui/primitives/effects/theme-toggler'
 import { buttonVariants } from '@/components/animate-ui/components/buttons/icon'
 import { cn } from '@/lib/utils'
