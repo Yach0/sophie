@@ -303,6 +303,7 @@ async def test_ai_help_preserves_operator_visibility() -> None:
     assert operator_commands == {
         "op_ai_stats",
         "op_ai_prices",
+        "op_ai_pro",
         "op_ai_providers",
         "op_ai_provider",
         "op_ai_models",
