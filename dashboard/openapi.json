@@ -5296,6 +5296,115 @@
         "additionalProperties": true,
         "description": "A block quotation, corresponding to the HTML tag :code:`<blockquote>` with custom attribute :code:`\"expandable\"`.\n\nSource: https://core.telegram.org/bots/api#richblockexpandableblockquotation",
         "properties": {
+          "blocks": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "anchor": "#/components/schemas/RichBlockAnchor",
+                  "animation": "#/components/schemas/RichBlockAnimation-Input",
+                  "audio": "#/components/schemas/RichBlockAudio-Input",
+                  "blockquote": "#/components/schemas/RichBlockBlockQuotation-Input",
+                  "buttons": "#/components/schemas/RichBlockButtons-Input",
+                  "collage": "#/components/schemas/RichBlockCollage-Input",
+                  "details": "#/components/schemas/RichBlockDetails-Input",
+                  "divider": "#/components/schemas/RichBlockDivider",
+                  "document": "#/components/schemas/RichBlockDocument-Input",
+                  "expandable_blockquote": "#/components/schemas/RichBlockExpandableBlockQuotation-Input",
+                  "footer": "#/components/schemas/RichBlockFooter-Input",
+                  "heading": "#/components/schemas/RichBlockSectionHeading-Input",
+                  "list": "#/components/schemas/RichBlockList-Input",
+                  "map": "#/components/schemas/RichBlockMap-Input",
+                  "mathematical_expression": "#/components/schemas/RichBlockMathematicalExpression",
+                  "paragraph": "#/components/schemas/RichBlockParagraph-Input",
+                  "photo": "#/components/schemas/RichBlockPhoto-Input",
+                  "pre": "#/components/schemas/RichBlockPreformatted-Input",
+                  "pullquote": "#/components/schemas/RichBlockPullQuotation-Input",
+                  "slideshow": "#/components/schemas/RichBlockSlideshow-Input",
+                  "table": "#/components/schemas/RichBlockTable-Input",
+                  "thinking": "#/components/schemas/RichBlockThinking-Input",
+                  "video": "#/components/schemas/RichBlockVideo-Input",
+                  "voice_note": "#/components/schemas/RichBlockVoiceNote-Input"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/RichBlockParagraph-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockSectionHeading-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockPreformatted-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockFooter-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockDivider"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockMathematicalExpression"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockAnchor"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockList-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockBlockQuotation-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockExpandableBlockQuotation-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockPullQuotation-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockCollage-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockSlideshow-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockTable-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockDetails-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockMap-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockButtons-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockAnimation-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockAudio-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockDocument-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockPhoto-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockVideo-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockVoiceNote-Input"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockThinking-Input"
+                }
+              ]
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
           "credit": {
             "anyOf": [
               {
@@ -5307,7 +5416,15 @@
             ]
           },
           "text": {
-            "$ref": "#/components/schemas/RichTextUnion-Input"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RichTextUnion-Input"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "deprecated": true
           },
           "type": {
             "const": "expandable_blockquote",
@@ -5317,7 +5434,7 @@
           }
         },
         "required": [
-          "text"
+          "blocks"
         ],
         "title": "RichBlockExpandableBlockQuotation",
         "type": "object"
@@ -5326,6 +5443,115 @@
         "additionalProperties": true,
         "description": "A block quotation, corresponding to the HTML tag :code:`<blockquote>` with custom attribute :code:`\"expandable\"`.\n\nSource: https://core.telegram.org/bots/api#richblockexpandableblockquotation",
         "properties": {
+          "blocks": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "anchor": "#/components/schemas/RichBlockAnchor",
+                  "animation": "#/components/schemas/RichBlockAnimation-Output",
+                  "audio": "#/components/schemas/RichBlockAudio-Output",
+                  "blockquote": "#/components/schemas/RichBlockBlockQuotation-Output",
+                  "buttons": "#/components/schemas/RichBlockButtons-Output",
+                  "collage": "#/components/schemas/RichBlockCollage-Output",
+                  "details": "#/components/schemas/RichBlockDetails-Output",
+                  "divider": "#/components/schemas/RichBlockDivider",
+                  "document": "#/components/schemas/RichBlockDocument-Output",
+                  "expandable_blockquote": "#/components/schemas/RichBlockExpandableBlockQuotation-Output",
+                  "footer": "#/components/schemas/RichBlockFooter-Output",
+                  "heading": "#/components/schemas/RichBlockSectionHeading-Output",
+                  "list": "#/components/schemas/RichBlockList-Output",
+                  "map": "#/components/schemas/RichBlockMap-Output",
+                  "mathematical_expression": "#/components/schemas/RichBlockMathematicalExpression",
+                  "paragraph": "#/components/schemas/RichBlockParagraph-Output",
+                  "photo": "#/components/schemas/RichBlockPhoto-Output",
+                  "pre": "#/components/schemas/RichBlockPreformatted-Output",
+                  "pullquote": "#/components/schemas/RichBlockPullQuotation-Output",
+                  "slideshow": "#/components/schemas/RichBlockSlideshow-Output",
+                  "table": "#/components/schemas/RichBlockTable-Output",
+                  "thinking": "#/components/schemas/RichBlockThinking-Output",
+                  "video": "#/components/schemas/RichBlockVideo-Output",
+                  "voice_note": "#/components/schemas/RichBlockVoiceNote-Output"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/RichBlockParagraph-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockSectionHeading-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockPreformatted-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockFooter-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockDivider"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockMathematicalExpression"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockAnchor"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockList-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockBlockQuotation-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockExpandableBlockQuotation-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockPullQuotation-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockCollage-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockSlideshow-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockTable-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockDetails-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockMap-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockButtons-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockAnimation-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockAudio-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockDocument-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockPhoto-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockVideo-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockVoiceNote-Output"
+                },
+                {
+                  "$ref": "#/components/schemas/RichBlockThinking-Output"
+                }
+              ]
+            },
+            "title": "Blocks",
+            "type": "array"
+          },
           "credit": {
             "anyOf": [
               {
@@ -5337,7 +5563,15 @@
             ]
           },
           "text": {
-            "$ref": "#/components/schemas/RichTextUnion-Output"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RichTextUnion-Output"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "deprecated": true
           },
           "type": {
             "const": "expandable_blockquote",
@@ -5347,7 +5581,7 @@
           }
         },
         "required": [
-          "text"
+          "blocks"
         ],
         "title": "RichBlockExpandableBlockQuotation",
         "type": "object"
@@ -9374,6 +9608,7 @@
                 "type": "null"
               }
             ],
+            "deprecated": true,
             "title": "Allows Users To Create Topics"
           },
           "can_connect_to_business": {
@@ -9385,6 +9620,7 @@
                 "type": "null"
               }
             ],
+            "deprecated": true,
             "title": "Can Connect To Business"
           },
           "can_join_groups": {
@@ -9396,6 +9632,7 @@
                 "type": "null"
               }
             ],
+            "deprecated": true,
             "title": "Can Join Groups"
           },
           "can_manage_bots": {
@@ -9407,6 +9644,7 @@
                 "type": "null"
               }
             ],
+            "deprecated": true,
             "title": "Can Manage Bots"
           },
           "can_read_all_group_messages": {
@@ -9418,6 +9656,7 @@
                 "type": "null"
               }
             ],
+            "deprecated": true,
             "title": "Can Read All Group Messages"
           },
           "first_name": {
@@ -9433,6 +9672,7 @@
                 "type": "null"
               }
             ],
+            "deprecated": true,
             "title": "Has Main Web App"
           },
           "has_topics_enabled": {
@@ -9444,6 +9684,7 @@
                 "type": "null"
               }
             ],
+            "deprecated": true,
             "title": "Has Topics Enabled"
           },
           "id": {
@@ -9496,6 +9737,7 @@
                 "type": "null"
               }
             ],
+            "deprecated": true,
             "title": "Supports Guest Queries"
           },
           "supports_inline_queries": {
@@ -9507,6 +9749,7 @@
                 "type": "null"
               }
             ],
+            "deprecated": true,
             "title": "Supports Inline Queries"
           },
           "supports_join_request_queries": {
@@ -9518,6 +9761,7 @@
                 "type": "null"
               }
             ],
+            "deprecated": true,
             "title": "Supports Join Request Queries"
           },
           "username": {

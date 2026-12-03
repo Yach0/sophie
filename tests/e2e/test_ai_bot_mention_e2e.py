@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, patch
 from xml.etree import ElementTree
 
 import pytest
-from aiogram.types import MessageEntity, RichBlockParagraph, RichMessage, RichTextCustomEmoji, Update
+from aiogram.types import MessageEntity, RichBlockParagraph, RichMessage, RichTextCustomEmoji, Update, User
 from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import MessageFactory
 from aiogram_test_framework.types import RequestType
@@ -53,7 +53,7 @@ async def test_group_bot_mention_routing(
         text = f"/ai {text}"
     if route == "reply":
         # Use the existing recognized AI title from the reply-route regression tests.
-        from_bot = (await test_client.bot.me()).model_copy(update={"first_name": "Sophie"})
+        from_bot = User(id=test_client.bot.id, is_bot=True, first_name="Sophie", username=username)
         parent = MessageFactory.create(text="Answer", from_user=from_bot, chat=group)
         parent = parent.model_copy(
             update={

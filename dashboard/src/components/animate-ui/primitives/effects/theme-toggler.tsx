@@ -89,7 +89,6 @@ function ThemeToggler({
         return
       }
 
-      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
       if (!document.startViewTransition) {
         flushSync(() => {
           setPreview({ effective: nextTheme, resolved })

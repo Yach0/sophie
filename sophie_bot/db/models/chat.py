@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from enum import Enum
 from typing import Annotated, Any, ClassVar, Optional
 
-from aiogram.types import Chat, User
+from aiogram.types import BotFullInfo, Chat, User
 from beanie import (
     DeleteRules,
     Document,
@@ -53,15 +53,15 @@ class ChatModel(Document):
         max_nesting_depth = 2
 
     @staticmethod
-    def _get_user_data(user: User) -> dict[str, Any]:
+    def _get_user_data(user: User | BotFullInfo) -> dict[str, Any]:
         return {
             "type": ChatType.private,
             "first_name_or_title": user.first_name,
-            "last_name": user.last_name,
+            "last_name": user.last_name if isinstance(user, User) else None,
             "username": user.username,
             "is_bot": user.is_bot,
             "last_saw": datetime.now(UTC),
-            "language_code": user.language_code,
+            "language_code": user.language_code if isinstance(user, User) else None,
         }
 
     @staticmethod
@@ -94,7 +94,7 @@ class ChatModel(Document):
         return chat
 
     @staticmethod
-    async def upsert_user(user: User) -> "ChatModel":
+    async def upsert_user(user: User | BotFullInfo) -> "ChatModel":
         async with upsert_user_lock:
             data = ChatModel._get_user_data(user)
             chat = await ChatModel.find_one(ChatModel.tid == user.id).upsert(

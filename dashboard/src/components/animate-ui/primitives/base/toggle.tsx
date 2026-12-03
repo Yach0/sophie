@@ -1,8 +1,7 @@
-/* eslint-disable */
 'use client'
 
 import * as React from 'react'
-import { Toggle as TogglePrimitive } from '@base-ui-components/react/toggle'
+import { Toggle as TogglePrimitive } from '@base-ui/react/toggle'
 import { AnimatePresence, m } from 'motion/react'
 import type { HTMLMotionProps } from 'motion/react'
 

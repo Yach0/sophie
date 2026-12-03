@@ -44,7 +44,7 @@ def _completion(model_name: str) -> dict[str, Any]:
     [
         ("openrouter", "anthropic/claude-sonnet-4.5", "https://openrouter.ai/api/v1", True),
         ("openrouter", "openai/gpt-5", "https://openrouter.ai/api/v1", False),
-        ("openai", "gpt-5", "https://api.openai.com/v1", False),
+        ("openai", "gpt-5.4", "https://api.openai.com/v1", False),
         ("openai", "custom/model", "https://compatible.example/v1", False),
     ],
 )

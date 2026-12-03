@@ -17,6 +17,7 @@ from sophie_bot.modules.notes.utils.rich import (
     is_trusted_rich_source,
     rich_message_to_html_fallback,
     rich_message_to_input,
+    rich_message_to_plain_text,
     validate_rich_message_structure,
 )
 from sophie_bot.services.application import ApplicationServices
@@ -54,6 +55,56 @@ def test_rich_fallback_and_input_preserve_visible_structure() -> None:
         )["rich_message"]["blocks"][0]["type"]
         == "paragraph"
     )
+
+
+@pytest.mark.parametrize("model", [Saveable, NoteCreate, NoteUpdate])
+def test_legacy_expandable_quote_is_readable(model: type[Saveable | NoteCreate | NoteUpdate]) -> None:
+    record = model.model_validate(
+        {
+            "names": ["quote"],
+            "rich_message": {
+                "blocks": [
+                    {
+                        "type": "blockquote",
+                        "blocks": [{"type": "expandable_blockquote", "text": "Hidden text", "credit": "Author"}],
+                    }
+                ]
+            },
+        }
+    )
+    assert record.rich_message is not None
+    assert rich_message_to_plain_text(record.rich_message) == "Hidden text (Author)"
+    assert "Hidden text" in rich_message_to_html_fallback(record.rich_message)
+    outer = rich_message_to_input(record.rich_message).blocks[0]
+    assert isinstance(outer, types.InputRichBlockBlockQuotation)
+    quote = outer.blocks[0]
+    assert isinstance(quote, types.InputRichBlockExpandableBlockQuotation)
+    assert quote.blocks == [types.InputRichBlockParagraph(text="Hidden text")]
+    assert quote.text is None
+
+
+def test_expandable_quote_resend_converts_nested_media() -> None:
+    message = types.RichMessage(
+        blocks=[
+            types.RichBlockExpandableBlockQuotation(
+                blocks=[
+                    types.RichBlockParagraph(text="Hidden text"),
+                    types.RichBlockPhoto(
+                        photo=[types.PhotoSize(file_id="photo", file_unique_id="photo-id", width=10, height=10)]
+                    ),
+                ],
+                credit="Author",
+            )
+        ]
+    )
+
+    assert rich_message_to_plain_text(message) == "Hidden text\n[Photo] (Author)"
+    quote = rich_message_to_input(message).blocks[0]
+    assert isinstance(quote, types.InputRichBlockExpandableBlockQuotation)
+    photo = quote.blocks[1]
+    assert isinstance(photo, types.InputRichBlockPhoto)
+    assert photo.photo.media == "photo"
+    assert quote.credit == "Author"
 
 
 def test_rich_input_conversion_preserves_nested_text_table_cells_and_video_metadata() -> None:

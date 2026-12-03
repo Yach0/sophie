@@ -39,6 +39,9 @@ function EditorTestContent() {
       : 'light'
   })
   const [isUser, setIsUser] = React.useState(false)
+  const [previewTime] = React.useState(() =>
+    new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+  )
 
   React.useEffect(() => {
     if (typeof document !== 'undefined') {
@@ -175,10 +178,7 @@ function EditorTestContent() {
                 {telegramHTML ? (
                   <ChatBubble
                     content={telegramHTML}
-                    timestamp={new Date().toLocaleTimeString([], {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
+                    timestamp={previewTime}
                     isUser={isUser}
                     isRead={isUser}
                     avatarUrl={isUser ? undefined : '/sophie.jpg'}

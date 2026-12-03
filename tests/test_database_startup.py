@@ -6,6 +6,8 @@ from typing import Any, ClassVar, cast
 from unittest.mock import AsyncMock
 
 import pytest
+from aiogram import Bot
+from aiogram.types import BotFullInfo
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from beanie import Document
 from fakeredis import FakeAsyncRedis
@@ -15,6 +17,7 @@ from pymongo.errors import DuplicateKeyError
 
 from sophie_bot import startup
 from sophie_bot.config import CONFIG, Config
+from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.runtime import build_bot_runtime, build_rest_runtime, build_scheduler_runtime
 from sophie_bot.services import db as database_service
 from sophie_bot.services.db import DatabaseResources
@@ -28,6 +31,21 @@ class IndexPolicyDocument(Document):
     class Settings:
         name = "startup_index_policy"
         indexes: ClassVar = [IndexModel("value", unique=True)]
+
+
+@pytest.mark.usefixtures("db_init")
+async def test_startup_persists_bot_identity(bot_full_info: BotFullInfo, monkeypatch: pytest.MonkeyPatch) -> None:
+    async with Bot(f"{bot_full_info.id}:test") as bot:
+        monkeypatch.setattr(bot, "get_me", AsyncMock(return_value=bot_full_info))
+        await startup.ensure_bot_in_db(bot)
+
+    saved = await ChatModel.get_by_tid(bot_full_info.id)
+    assert saved is not None
+    assert saved.first_name_or_title == bot_full_info.first_name
+    assert saved.username == bot_full_info.username
+    assert saved.is_bot
+    assert saved.last_name is None
+    assert saved.language_code is None
 
 
 @pytest.fixture

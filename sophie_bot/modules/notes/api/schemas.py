@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from aiogram.types import RichMessage
 from beanie import PydanticObjectId
 from pydantic import BaseModel, Field, model_validator
 
@@ -10,6 +9,7 @@ from sophie_bot.db.models.notes import NoteFile, NoteModel, SaveableParseMode
 from sophie_bot.db.models.notes_buttons import Button
 from sophie_bot.services.telegram_media import ResolvedMedia
 from sophie_bot.utils.api.schemas import RestSaveable, validate_rest_rich_payload
+from sophie_bot.utils.rich_message import StoredRichMessage
 
 
 class NoteResponse(RestSaveable):
@@ -80,7 +80,7 @@ class NoteUpdate(BaseModel):
     parse_mode: SaveableParseMode | None = None
     preview: bool | None = None
     description: str | None = None
-    rich_message: RichMessage | None = None
+    rich_message: StoredRichMessage | None = None
     ai_description: bool | None = None
     note_group: str | None = None
 
