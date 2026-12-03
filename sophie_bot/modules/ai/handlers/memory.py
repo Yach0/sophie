@@ -242,7 +242,10 @@ class AIMemoryEditHandler(SophieCallbackQueryHandler):
         if not is_caller and not admin:
             await callback.answer(_("This proposal expired or belongs to another user."), show_alert=True)
             return
-        if proposal.source.topic_id != callback.message.message_thread_id:
+        message = callback.message
+        # Telegram also assigns thread IDs to replies in non-forum groups.
+        has_topics = message.chat.is_forum or message.is_topic_message or chat.type == ChatType.private
+        if has_topics and proposal.source.topic_id != message.message_thread_id:
             await callback.answer(_("Confirm this memory change in the original topic."), show_alert=True)
             return
         # Claim only after authorization and location checks, once for either action.

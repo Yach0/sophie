@@ -141,8 +141,9 @@ The **Memory** section under **Sophie AI** in `/help` lists two commands when `a
 
 Enable `ai_memory_controls` with `ai_memory_retrieval` in entertainment mode to use natural-language memory edits.
 Ask Sophie directly to remember, update, or forget a fact. Sophie uses `search_memory` to find a fact for an update or
-deletion when needed and shows the proposed change with a confirmation button. The requester must confirm it in the
-original chat and topic within five minutes. Sophie checks permissions again on confirmation. One proposal can
+deletion when needed. Sophie completes the rest of the request and shows the proposed change in a separate message
+with a confirmation button. The requester must confirm it within five minutes in the original chat and, in a forum,
+the original topic. Sophie checks permissions again on confirmation. One proposal can
 delete multiple facts. The chatbot tool only proposes changes until the requester confirms.
 Members can manage only their own personal facts. Administrators can edit other members’ personal memories and delete
 shared facts. A fact added for another person is attributed to the administrator who reported it. An administrator's

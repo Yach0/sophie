@@ -422,17 +422,6 @@ async def ai_chatbot_reply(
                 )
             return await _send_chatbot_ai_failure_reply(message, message_streamer, err, **kwargs)
 
-        if context.memory_edit and context.memory_edit.preview:
-            await _send_memory_edit_confirmation(
-                message,
-                message_streamer,
-                context.memory_edit.preview,
-                chat=connection.db_model,
-                services=services,
-                **kwargs,
-            )
-            return None
-
         # Failover may have moved the reply off the model the streamer opened with, so the charge and
         # the header both follow the model that actually answered.
         model = result.served_model or model
@@ -552,4 +541,12 @@ async def ai_chatbot_reply(
         await send_mermaid_attachments(final_message, diagrams)
         if research_response is not None:
             await final_message.reply_document(build_research_markdown_file(research_response), caption=_("Research"))
+        if context.memory_edit and context.memory_edit.preview:
+            await _send_memory_edit_confirmation(
+                message,
+                None,
+                context.memory_edit.preview,
+                chat=connection.db_model,
+                services=services,
+            )
         return final_message
