@@ -66,6 +66,7 @@ from sophie_bot.modules.ai.utils.help_tip import (
     build_help_mode_tip,
     should_offer_help_mode,
 )
+from sophie_bot.modules.ai.utils.image_generation import ImageGenerationSession
 from sophie_bot.modules.ai.utils.memory_edits import (
     CONFIRM_MEMORY_EDIT_TTL,
     MemoryEditPreview,
@@ -75,12 +76,13 @@ from sophie_bot.modules.ai.utils.memory_edits import (
 from sophie_bot.modules.ai.utils.memory_view import memory_edit_confirmation
 from sophie_bot.modules.ai.utils.mention_usernames import MentionPolicy
 from sophie_bot.modules.ai.utils.mermaid_attachments import (
-    build_rich_mermaid_block,
+    build_mermaid_upload_photos,
     prepare_mermaid_attachments,
     send_mermaid_attachments,
 )
 from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.modules.ai.utils.research import build_research_markdown_file, retrieve_latest_research_response
+from sophie_bot.modules.ai.utils.rich_delivery import build_rich_photo_block, send_photo_attachments
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import gettext as _
@@ -352,7 +354,8 @@ async def ai_chatbot_reply(
             chat_tid=connection.tid,
             chat_iid=connection.db_model.iid,
             mode=mode,
-            user_text=user_text,
+            user_text=user_text if user_text is not None else message.text or message.caption,
+            image_generation=ImageGenerationSession() if message.from_user and not message.from_user.is_bot else None,
             topic_id=message.message_thread_id,
             reply_to_message_id=message.reply_to_message.message_id if message.reply_to_message else None,
             user_tid=message.from_user.id if message.from_user else None,
@@ -461,6 +464,9 @@ async def ai_chatbot_reply(
         first_diagram_offset = 0
         if mermaid_attachments:
             output_text, diagrams, first_diagram_offset = await prepare_mermaid_attachments(output_text)
+        generated_photo = context.image_generation.photo if context.image_generation is not None else None
+        if generated_photo is not None and not output_text.strip():
+            output_text = _("Generated image")
         output_text = truncate_output(header, output_text)
         tool_labels = used_tool_labels(result.new_messages)
 
@@ -498,10 +504,15 @@ async def ai_chatbot_reply(
             if not kwargs.get("reply_markup"):
                 kwargs["reply_markup"] = build_help_mode_keyboard(message)
 
+        mermaid_photos = build_mermaid_upload_photos(diagrams)
+        generated_photos = (generated_photo,) if generated_photo is not None else ()
+        inline_photos = (*mermaid_photos, *generated_photos)
         inline_reply = None
-        if diagrams:
+        if inline_photos:
+            inline_offset = first_diagram_offset if diagrams else len(output_text)
             inline_doc, inline_body = await fit_reply(
-                inline_block=(first_diagram_offset, build_rich_mermaid_block(diagrams)), rich_suffix=help_tip
+                inline_block=(inline_offset, build_rich_photo_block(inline_photos)),
+                rich_suffix=help_tip,
             )
             if len(inline_doc.to_rich()) <= TELEGRAM_MESSAGE_SAFE_LIMIT:
                 inline_reply = (inline_doc, inline_body)
@@ -524,10 +535,11 @@ async def ai_chatbot_reply(
             try:
                 final_message = await send_final(inline_doc)
             except (TelegramBadRequest, TelegramForbiddenError) as error:
-                log.info("Telegram rejected inline Mermaid images", error_type=type(error).__name__)
+                log.info("Telegram rejected inline rich photos", error_type=type(error).__name__)
             else:
                 fitted_output_text = inline_body
                 diagrams = ()
+                generated_photos = ()
         if final_message is None:
             final_message = await send_final(doc)
 
@@ -536,6 +548,7 @@ async def ai_chatbot_reply(
             final_message,
             cached_message=build_cached_ai_reply(message, final_message, fitted_output_text),
         )
+        await send_photo_attachments(final_message, generated_photos)
         await send_mermaid_attachments(final_message, diagrams)
         if research_response is not None:
             await final_message.reply_document(build_research_markdown_file(research_response), caption=_("Research"))

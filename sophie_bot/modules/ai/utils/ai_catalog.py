@@ -30,6 +30,7 @@ MODE_PURPOSES: dict[AIMode, frozenset[AIModelPurpose]] = {
         {
             AIModelPurpose.moderation,
             AIModelPurpose.chatbot,
+            AIModelPurpose.image_generation,
             AIModelPurpose.translation,
             AIModelPurpose.filters,
             AIModelPurpose.summary,
@@ -42,6 +43,7 @@ MODE_PURPOSES: dict[AIMode, frozenset[AIModelPurpose]] = {
         {
             AIModelPurpose.moderation,
             AIModelPurpose.chatbot,
+            AIModelPurpose.image_generation,
             AIModelPurpose.translation,
             AIModelPurpose.filters,
             AIModelPurpose.moderation_reason,
@@ -55,6 +57,7 @@ MODE_PURPOSES: dict[AIMode, frozenset[AIModelPurpose]] = {
             AIModelPurpose.transcription,
             AIModelPurpose.moderation,
             AIModelPurpose.chatbot,
+            AIModelPurpose.image_generation,
             AIModelPurpose.translation,
             AIModelPurpose.filters,
             AIModelPurpose.summary,
@@ -65,6 +68,7 @@ MODE_PURPOSES: dict[AIMode, frozenset[AIModelPurpose]] = {
     AIMode.sophie_pm: frozenset(
         {
             AIModelPurpose.chatbot,
+            AIModelPurpose.image_generation,
             AIModelPurpose.translation,
             AIModelPurpose.research,
         }
