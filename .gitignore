@@ -42,7 +42,7 @@ output/
 /sophie_bot/spam_model_data/
 
 # OpenAPI
-openapi.json
+/openapi.json
 
 # Libs
 libs/

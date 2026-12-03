@@ -1,0 +1,177 @@
+.chat-content {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.chat-content p {
+  margin: 0;
+}
+
+.chat-content a {
+  color: var(--color-primary);
+  text-underline-offset: 4px;
+}
+
+.chat-content a:hover {
+  text-decoration: underline;
+}
+
+.chat-content blockquote {
+  position: relative;
+  margin-block: 0.5rem;
+  border-top-right-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--color-muted) 30%, transparent);
+  padding: 0.25rem 0.75rem 0.25rem 12px;
+  transition: all 200ms;
+}
+
+.chat-content blockquote::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 3px;
+  border-top-left-radius: var(--radius-sm);
+  border-bottom-left-radius: var(--radius-sm);
+  background: repeating-linear-gradient(
+    -45deg,
+    oklch(0.59 0.26 323 / 80%),
+    oklch(0.59 0.26 323 / 80%) 5px,
+    oklch(0.59 0.26 323 / 30%) 5px,
+    oklch(0.59 0.26 323 / 30%) 10px
+  );
+}
+
+.chat-content blockquote[collapsible] {
+  position: relative;
+  cursor: pointer;
+  padding-right: 2rem;
+}
+
+.chat-content blockquote[collapsible].collapsed {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.chat-content blockquote::before {
+  content: '”';
+  position: absolute;
+  top: 0;
+  right: 0.5rem;
+  pointer-events: none;
+  color: color-mix(in oklab, var(--color-primary) 20%, transparent);
+  font-family: serif;
+  font-size: 1.5rem;
+  font-style: italic;
+  line-height: 1;
+}
+
+.chat-content blockquote .quote-toggle {
+  position: absolute;
+  right: 0.25rem;
+  bottom: 0.25rem;
+  pointer-events: none;
+  padding: 0.125rem;
+  color: color-mix(in oklab, var(--color-primary) 50%, transparent);
+  font-size: 0.875rem;
+  line-height: 1;
+  transition: transform 200ms;
+}
+
+.chat-content blockquote.collapsed .quote-toggle {
+  transform: rotate(0deg);
+}
+
+.chat-content blockquote:not(.collapsed) .quote-toggle {
+  transform: rotate(180deg);
+}
+
+.chat-content pre {
+  position: relative;
+  margin-block: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-muted);
+  font-size: 0.75rem;
+}
+
+.chat-content pre .code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid
+    color-mix(in oklab, var(--color-border) 50%, transparent);
+  background: color-mix(
+    in oklab,
+    var(--color-muted-foreground) 10%,
+    transparent
+  );
+  padding: 0.125rem 0.25rem 0 0.25rem;
+}
+
+.chat-content pre .code-header .code-lang {
+  color: var(--color-muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.chat-content pre .code-header .code-copy {
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  padding: 0.125rem 0.375rem;
+  color: var(--color-muted-foreground);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  transition: color 200ms;
+}
+
+.chat-content pre .code-header .code-copy:hover {
+  color: var(--color-foreground);
+}
+
+.chat-content pre .code-content {
+  overflow-x: auto;
+  padding: 0.375rem;
+}
+
+.chat-content code {
+  border-radius: var(--radius-sm);
+  background: var(--color-muted);
+  padding-inline: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.chat-content tg-spoiler {
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  background: color-mix(in oklab, var(--color-foreground) 10%, transparent);
+  padding-inline: 0.125rem;
+  color: transparent;
+  filter: blur(4px);
+  transition: all 200ms;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.chat-content tg-spoiler.revealed {
+  background: transparent;
+  color: inherit;
+  filter: none;
+  cursor: auto;
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+
+.chat-content img,
+.chat-content video,
+.chat-content svg {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+  vertical-align: middle;
+}

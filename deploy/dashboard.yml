@@ -1,0 +1,41 @@
+---
+- name: Deploy Sophie dashboard
+  hosts: all
+  gather_facts: false
+  vars:
+    dashboard_image: "{{ lookup('ansible.builtin.env', 'DASHBOARD_IMAGE') }}"
+  tasks:
+    - name: Require a dashboard image
+      ansible.builtin.assert:
+        that:
+          - dashboard_image | length > 0
+
+    - ansible.builtin.include_tasks: tasks/registry.yml
+
+    - name: Pull dashboard image
+      containers.podman.podman_image:
+        name: "{{ dashboard_image }}"
+
+    - name: Install dashboard quadlet
+      ansible.builtin.template:
+        src: sophie-dashboard.container.j2
+        dest: /home/containers/.config/containers/systemd/sophie-dashboard.container
+        owner: containers
+        group: containers
+        mode: '0644'
+
+    - name: Restart dashboard service
+      ansible.builtin.systemd_service:
+        name: sophie-dashboard
+        scope: user
+        daemon_reload: true
+        state: restarted
+
+    - name: Wait for the dashboard login route
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8076/login
+        status_code: 200
+      register: dashboard_response
+      retries: 10
+      delay: 2
+      until: dashboard_response.status == 200
