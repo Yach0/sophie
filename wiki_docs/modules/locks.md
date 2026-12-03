@@ -146,6 +146,7 @@ The list below is generated from the same source used by /lockable.
 - **`language:kk`**: Kazakh
 - **`language:ko`**: Korean
 - **`language:la`**: Latin
+- **`language:lb`**: Luxembourgish
 - **`language:lg`**: Ganda
 - **`language:lt`**: Lithuanian
 - **`language:lv`**: Latvian

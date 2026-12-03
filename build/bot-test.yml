@@ -1,5 +1,5 @@
 test:
-  image: "$CI_IMAGE"
+  image: "$UV_IMAGE"
   stage: test
   interruptible: true
   needs: []
@@ -28,8 +28,9 @@ test:
         - .cache/ruff
       policy: pull-push
   before_script:
-    - unset VIRTUAL_ENV
-    - apt-get update && apt-get install -y --no-install-recommends make
+    - apt-get update && apt-get install -y --no-install-recommends ca-certificates curl ffmpeg g++ git libicu-dev make pkg-config
+    - curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.99.0
+    - . "$HOME/.cargo/env"
     - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.com/SophieBot/".insteadOf "https://gitlab.com/SophieBot/"
     - uv sync --frozen
     # Tests run from a fresh checkout, independently of the runtime image build.
@@ -63,8 +64,6 @@ test:
           FAILED="${FAILED} ${name}"
         fi
       }
-    # Lint/format/type tools come from the synced lockfile via `uv run`, not the
-    # CI image's prebuilt /sophie/.venv (which can lag the project's pinned versions).
     - run pycln uv run pycln sophie_bot tests tools -a -c
     - run ruff-format uv run ruff format sophie_bot/ --check
     - run ruff-check uv run ruff check sophie_bot tests tools
@@ -78,7 +77,8 @@ test:
     - run e2e uv run pytest tests/e2e -v -n auto --alluredir=allure_results/e2e
     - |
       if [ -f coverage.xml ] && [ -n "$DEEPSOURCE_DSN" ]; then
-        uv run deepsource report --analyzer test-coverage --key python --value-file ./coverage.xml \
+        (curl -fsSL https://cli.deepsource.com/install | BINDIR=/usr/local/bin sh) &&
+          deepsource report --analyzer test-coverage --key python --value-file ./coverage.xml \
           || echo "DeepSource coverage report failed, continuing"
       fi
     - |

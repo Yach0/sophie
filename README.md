@@ -1,7 +1,7 @@
 # Sophie
 
 [![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.15+](https://img.shields.io/badge/python-3.15+-blue.svg)](https://www.python.org/downloads/)
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
@@ -23,8 +23,9 @@ the SophieHub web dashboard in [dashboard/](dashboard/README.md).
 
 ## 📋 Requirements
 
-- **Python 3.12+**
+- **Python 3.15+** with development headers
 - **[uv](https://docs.astral.sh/uv/)** (modern package manager)
+- **Rust and Cargo** to build Lingua from source. CI uses Rust 1.99.
 - **MongoDB** (data storage)
 - **Redis / Valkey** (caching and FSM)
 
@@ -33,7 +34,7 @@ the SophieHub web dashboard in [dashboard/](dashboard/README.md).
 To build some dependencies (like `pyicu`), you might need:
 
 **openSUSE:**
-`libicu-devel`, `gcc-c++`, `python313-devel`, `gcc13`, `pkg-config`
+`libicu-devel`, `gcc-c++`, `pkg-config`
 
 **Debian/Ubuntu:**
 `libicu-dev`, `pkg-config`, `g++`
