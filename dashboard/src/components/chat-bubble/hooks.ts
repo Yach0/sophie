@@ -1,3 +1,4 @@
+import { useHydrated } from '@tanstack/react-router'
 import DOMPurify from 'dompurify'
 import * as React from 'react'
 import type { ResolvedTelegramMediaMap } from '@/lib/telegram-media'
@@ -236,8 +237,9 @@ export function useChatContent(
   content?: string,
   resolvedMedia: ResolvedTelegramMediaMap = {},
 ) {
+  const hydrated = useHydrated()
   const processedContent = React.useMemo(() => {
-    if (!content) return ''
+    if (!hydrated || !content) return ''
 
     const sanitizedHtml = DOMPurify.sanitize(preprocessChatHtml(content), {
       ADD_TAGS: ['tg-spoiler', 'tg-emoji'],
@@ -250,7 +252,7 @@ export function useChatContent(
     return Array.from(document.body.childNodes).map((node, index) =>
       renderNode(node, `chat-node-${index}`, resolvedMedia),
     )
-  }, [content, resolvedMedia])
+  }, [content, hydrated, resolvedMedia])
 
   const handleContentClick = React.useCallback(
     (e: React.MouseEvent<HTMLElement> | React.KeyboardEvent<HTMLElement>) => {

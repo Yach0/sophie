@@ -23,7 +23,7 @@ export const Route = createRootRouteWithContext<{
       { title: 'SophieHub' },
     ],
     links: [
-      { rel: 'icon', type: 'image/svg+xml', href: '/logo.svg' },
+      { rel: 'icon', href: '/favicon.ico' },
       { rel: 'stylesheet', href: appCss },
     ],
   }),
