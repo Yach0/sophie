@@ -17,6 +17,7 @@
       "AIModelPurpose": {
         "enum": [
           "chatbot",
+          "image_generation",
           "translation",
           "filters",
           "summary",
