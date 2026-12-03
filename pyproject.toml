@@ -3,7 +3,7 @@ name = "sophie_bot"
 version = "4.7.0"
 description = "Sophie is modern and fast Telegram chat manager bot"
 authors = [{ name = "Yacha", email = "yacha@orangefox.tech" }]
-requires-python = ">=3.14,<4"
+requires-python = ">=3.15,<4"
 dependencies = [
     "aiogram>=3.31.0,<4",
     "redis>=8.1,<9",
@@ -21,7 +21,7 @@ dependencies = [
     "ass-tg>=2.4.7",
     "beanie>=2.2.0,<3",
     "openai>=3.16.2,<4",
-    "lingua-language-detector>=2.2.0,<3",
+    "lingua-language-detector>=2.3.0,<3",
     "numpy>=2.5.3,<3",
     "pillow>=13,<14",
     "mem-top>=0.2.1,<0.3",
@@ -82,6 +82,8 @@ explicit = true
 stfu-tg = { git = "https://gitlab.com/SophieBot/stf.git", rev = "374594413c28fcdef1ad7bda6f2182c0e915c9ee" }
 ass-tg = { git = "https://gitlab.com/SophieBot/ass.git" }
 openapi-client = { git = "https://github.com/kagisearch/kagi-openapi-python.git" }
+# Use the upstream source until Lingua publishes Python 3.15 wheels.
+lingua-language-detector = { git = "https://github.com/pemistahl/lingua-rs.git", rev = "539bda0b1b125b4b21980de3e461f06c07589721" }
 torch = [{ index = "pytorch-cpu" }]
 torchvision = [{ index = "pytorch-cpu" }]
 
@@ -90,15 +92,10 @@ include = ["sophie_bot/**"]
 exclude = ["**/legacy_*.py", "**/stfu_gallery.py"]
 
 [tool.ty.environment]
-python-version = "3.14"
-# Pin ty to the project's freshly-synced virtualenv. The CI image ships a
-# prebuilt /sophie/.venv and `before_script` unsets VIRTUAL_ENV, so without
-# this ty resolves imports against that prebuilt env instead of the freshly
-# `uv sync`-ed one and reports false unresolved-import / invalid-await
-# diagnostics.
+python-version = "3.15"
 python = "./.venv"
 
-# NOTE: target-version is intentionally pinned below requires-python (3.14).
+# NOTE: target-version is intentionally pinned below requires-python.
 # Ruff's 3.14 formatter strips parentheses from multi-type except clauses
 # ('except (A, B):' -> 'except A, B:'), but pycln/libcst cannot parse the
 # unparenthesized form and fails with a SyntaxError. Keeping the target at

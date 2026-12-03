@@ -28,8 +28,6 @@ test:
         - .cache/ruff
       policy: pull-push
   before_script:
-    - unset VIRTUAL_ENV
-    - apt-get update && apt-get install -y --no-install-recommends make
     - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.com/SophieBot/".insteadOf "https://gitlab.com/SophieBot/"
     - uv sync --frozen
     # Tests run from a fresh checkout, independently of the runtime image build.
@@ -63,8 +61,6 @@ test:
           FAILED="${FAILED} ${name}"
         fi
       }
-    # Lint/format/type tools come from the synced lockfile via `uv run`, not the
-    # CI image's prebuilt /sophie/.venv (which can lag the project's pinned versions).
     - run pycln uv run pycln sophie_bot tests tools -a -c
     - run ruff-format uv run ruff format sophie_bot/ --check
     - run ruff-check uv run ruff check sophie_bot tests tools
