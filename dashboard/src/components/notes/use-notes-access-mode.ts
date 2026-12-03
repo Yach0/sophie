@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { $api } from '@/lib/api'
 import { handleMutationError } from '@/lib/api-utils'
@@ -30,6 +30,7 @@ function resolveNotesAccessMode(
 
 export function useNotesAccessMode(chatIid: string) {
   const queryClient = useQueryClient()
+  const saving = useRef(false)
   const [optimisticMode, setOptimisticMode] = useState<NotesAccessMode | null>(
     null,
   )
@@ -50,24 +51,10 @@ export function useNotesAccessMode(chatIid: string) {
     },
   )
 
-  const updatePmNotes = $api.useMutation('patch', '/notes/pmnotes/{chat_iid}', {
-    onSuccess: () => {
-      setOptimisticMode(null)
-    },
-    onError: (error) =>
-      handleMutationError(error, 'Failed to update notes settings'),
-  })
-
+  const updatePmNotes = $api.useMutation('patch', '/notes/pmnotes/{chat_iid}')
   const updateDisabled = $api.useMutation(
     'put',
     '/disabling/disabled/{chat_iid}',
-    {
-      onSuccess: () => {
-        setOptimisticMode(null)
-      },
-      onError: (error) =>
-        handleMutationError(error, 'Failed to update notes settings'),
-    },
   )
 
   const mode = useMemo(
@@ -81,73 +68,57 @@ export function useNotesAccessMode(chatIid: string) {
   )
 
   const handleModeChange = async (newMode: string) => {
-    const selectedMode = newMode as NotesAccessMode
-    setOptimisticMode(selectedMode)
-
-    if (!disabledCmds) {
+    if (
+      !disabledCmds ||
+      saving.current ||
+      (newMode !== 'group' && newMode !== 'dm' && newMode !== 'hidden')
+    ) {
       return
     }
 
+    saving.current = true
+    setOptimisticMode(newMode)
+    const disabled = disabledCmds.disabled
+    const shouldDisableNotes = newMode === 'hidden'
+
     try {
-      const nextDisabled = disabledCmds.disabled.includes('notes')
-        ? disabledCmds.disabled.filter((command: string) => command !== 'notes')
-        : disabledCmds.disabled
-
-      if (selectedMode === 'group') {
+      try {
         await updatePmNotes.mutateAsync({
           params: { path: { chat_iid: chatIid } },
-          body: { enabled: false },
+          body: { enabled: newMode === 'dm' },
         })
 
-        if (nextDisabled.length !== disabledCmds.disabled.length) {
+        if (disabled.includes('notes') !== shouldDisableNotes) {
           await updateDisabled.mutateAsync({
             params: { path: { chat_iid: chatIid } },
-            body: { disabled: nextDisabled },
+            body: {
+              disabled: shouldDisableNotes
+                ? [...disabled, 'notes']
+                : disabled.filter((command) => command !== 'notes'),
+            },
           })
         }
+      } finally {
+        await Promise.all([
+          invalidateNotesPmState(queryClient, chatIid),
+          invalidateDisabledCommands(queryClient, chatIid),
+        ])
       }
-
-      if (selectedMode === 'dm') {
-        await updatePmNotes.mutateAsync({
-          params: { path: { chat_iid: chatIid } },
-          body: { enabled: true },
-        })
-
-        if (nextDisabled.length !== disabledCmds.disabled.length) {
-          await updateDisabled.mutateAsync({
-            params: { path: { chat_iid: chatIid } },
-            body: { disabled: nextDisabled },
-          })
-        }
-      }
-
-      if (selectedMode === 'hidden') {
-        await updatePmNotes.mutateAsync({
-          params: { path: { chat_iid: chatIid } },
-          body: { enabled: false },
-        })
-
-        if (!disabledCmds.disabled.includes('notes')) {
-          await updateDisabled.mutateAsync({
-            params: { path: { chat_iid: chatIid } },
-            body: { disabled: [...disabledCmds.disabled, 'notes'] },
-          })
-        }
-      }
-
-      await Promise.all([
-        invalidateNotesPmState(queryClient, chatIid),
-        invalidateDisabledCommands(queryClient, chatIid),
-      ])
-
       onMutationSuccess('Notes settings updated')()
     } catch (error) {
-      console.error('Failed to update notes settings', error)
+      handleMutationError(error, 'Failed to update notes settings')
+    } finally {
+      saving.current = false
       setOptimisticMode(null)
     }
   }
 
-  return { mode, isLoading: isLoadingPm || isLoadingDisabled, handleModeChange }
+  return {
+    mode,
+    isLoading: isLoadingPm || isLoadingDisabled,
+    canChangeMode: Boolean(disabledCmds) && optimisticMode === null,
+    handleModeChange,
+  }
 }
 
 export { resolveNotesAccessMode }

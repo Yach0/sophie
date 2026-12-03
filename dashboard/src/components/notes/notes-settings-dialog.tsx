@@ -27,7 +27,8 @@ interface NotesSettingsContentProps {
 }
 
 export function NotesSettingsContent({ chatIid }: NotesSettingsContentProps) {
-  const { handleModeChange, isLoading, mode } = useNotesAccessMode(chatIid)
+  const { canChangeMode, handleModeChange, isLoading, mode } =
+    useNotesAccessMode(chatIid)
 
   if (isLoading) {
     return (
@@ -42,6 +43,7 @@ export function NotesSettingsContent({ chatIid }: NotesSettingsContentProps) {
       <Label className="text-base font-semibold">Access Mode</Label>
       <RadioGroup
         value={mode}
+        disabled={!canChangeMode}
         onValueChange={(value) => value && void handleModeChange(value)}
         className="gap-4"
       >
