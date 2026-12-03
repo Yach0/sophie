@@ -18,6 +18,7 @@
     name: "{{ lookup('ansible.builtin.env','IMAGE_NAME') }}"
     tag: "{{ lookup('ansible.builtin.env','DEPLOY_TAG') }}"
     force: true
+  when: not (sophie_runtime_image_prefetched | default(false) | bool)
 
 - name: Copy Beta's quadlet for scheduler
   vars:
