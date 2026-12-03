@@ -1124,7 +1124,7 @@ export interface paths {
         patch: operations["update_warn_settings_warns_settings__chat_iid__patch"];
         trace?: never;
     };
-    "/warns/{chat_iid}/{user_tid}": {
+    "/warns/{chat_iid}/{target_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1133,22 +1133,6 @@ export interface paths {
         };
         /** Get User Warns */
         get: operations["get_user_warns_warns__chat_iid___user_tid__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/warns/{chat_iid}/{warn_iid}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
         put?: never;
         post?: never;
         /** Delete Warn */
@@ -7680,7 +7664,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                user_tid: number;
+                /** @description Telegram user ID */
+                target_id: number;
                 chat_iid: components["schemas"]["PydanticObjectId"];
             };
             cookie?: never;
@@ -7712,7 +7697,8 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                warn_iid: string;
+                /** @description Warning document ID */
+                target_id: string;
                 chat_iid: components["schemas"]["PydanticObjectId"];
             };
             cookie?: never;
