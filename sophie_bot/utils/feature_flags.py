@@ -95,7 +95,6 @@ FeatureType: TypeAlias = Literal[  # noqa: UP040
     "ai_filters_jev_model",
     "ai_chat_summaries",
     "ai_chat_summaries_pin",
-    "ai_summary_improved_privacy",
     "ai_note_titles",
     "cleannotes",
     "filters",
@@ -353,7 +352,6 @@ _FEATURE_DEFINITIONS: Final[dict[FeatureType, FeatureDefinition]] = {
     "ai_chat_summaries_pin": _feature(False),
     # Sends the summary transcript with positional references and pseudonymous speakers instead of
     # real Telegram message IDs, usernames, and absolute timestamps.
-    "ai_summary_improved_privacy": _feature(False),
     "ai_note_titles": _feature(True),
     "cleannotes": _feature(False),
     "filters": _feature(True),

@@ -241,16 +241,8 @@ class GenerateChatSummaries:
         return result.output
 
     async def generate_verified_summary_groups(
-        self, transcript: SummaryTranscript, chat: ChatModel, *, strict: bool
+        self, transcript: SummaryTranscript, chat: ChatModel
     ) -> AIChatSummaryGroups | None:
-        """Generates summary groups, retrying once when the model invents transcript references.
-
-        Under the anonymized transcript a hallucinated reference silently points at the wrong real
-        message, so the whole run is discarded rather than published when a retry does not fix it.
-        """
-        if not strict:
-            return await self.generate_summary_groups(transcript, chat.iid, chat.tid)
-
         for attempt in range(1, SUMMARY_GENERATION_ATTEMPTS + 1):
             groups = await self.generate_summary_groups(transcript, chat.iid, chat.tid)
             unknown_refs = _collect_unknown_refs(groups, transcript.messages_by_reference)
@@ -351,13 +343,8 @@ class GenerateChatSummaries:
                 window_end=window_end,
             )
             return
-        anonymize = await is_enabled(
-            "ai_summary_improved_privacy",
-            chat_tid=chat.tid,
-            redis=self.services.redis,
-        )
-        transcript = build_summary_transcript(cached_messages, anonymize=anonymize)
-        groups = await self.generate_verified_summary_groups(transcript, chat, strict=anonymize)
+        transcript = build_summary_transcript(cached_messages)
+        groups = await self.generate_verified_summary_groups(transcript, chat)
         if groups is None:
             return
         if (

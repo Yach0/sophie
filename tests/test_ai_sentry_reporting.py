@@ -674,7 +674,7 @@ async def test_scheduled_task_entry_points_report_automatic_failures(
             note = NoteModel(chat_id=chat.tid, chat=chat, names=("test",), text="Note content")
             await generate_ai_titles.GenerateAITitles(test_services).generate_data(note, chat.iid, chat.tid)
         elif operation == "summary:chat":
-            transcript = build_summary_transcript((), anonymize=True)
+            transcript = build_summary_transcript(())
             await generate_chat_summaries.GenerateChatSummaries(test_services).generate_summary_groups(
                 transcript, chat.iid, chat.tid
             )

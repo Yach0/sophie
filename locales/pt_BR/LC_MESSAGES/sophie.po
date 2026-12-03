@@ -1284,9 +1284,6 @@ msgstr "O limite diário para inspeção de fontes neste chat foi atingido."
 msgid "Every transcript line starts with its own number in square brackets, followed by the time and an anonymous speaker label. Reference source messages by those line numbers."
 msgstr ""
 
-msgid "Every transcript line starts with its message ID as [id=<id>], followed by the timestamp and the author. Reference source messages by those IDs."
-msgstr ""
-
 msgid "Failed to download video file"
 msgstr "Falha ao baixar arquivo de vídeo"
 

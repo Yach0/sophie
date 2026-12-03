@@ -145,24 +145,15 @@ def test_derive_summary_line_skips_low_signal_single_participant_topic() -> None
     assert line is None
 
 
-def _patch_privacy_flag(monkeypatch: pytest.MonkeyPatch, *, enabled: bool) -> None:
-    """Stub the privacy feature flag.
-
-    ``process_chat`` resolves ``ai_summary_improved_privacy`` through Redis and, on a cache miss,
-    through the ``FeatureFlagOverride`` document. Unit tests do not initialize Beanie, so the
-    lookup must be stubbed instead of relying on whatever state earlier tests left behind.
-    """
-    monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.is_enabled",
-        AsyncMock(side_effect=lambda feature, **kwargs: enabled if feature == "ai_summary_improved_privacy" else False),
-    )
+def _disable_feature_flags(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(generate_chat_summaries, "is_enabled", AsyncMock(return_value=False))
 
 
 @pytest.mark.asyncio
 async def test_process_chat_upserts_generated_summary(monkeypatch: pytest.MonkeyPatch) -> None:
     chat = SimpleNamespace(iid="chat-iid", tid=-100123)
     summary_date = date(2026, 5, 3)
-    _patch_privacy_flag(monkeypatch, enabled=False)
+    _disable_feature_flags(monkeypatch)
     cached_messages = (
         MessageType(
             user_id=1,
@@ -201,7 +192,7 @@ async def test_process_chat_upserts_generated_summary(monkeypatch: pytest.Monkey
         AsyncMock(
             return_value=SimpleNamespace(
                 overview="General overview",
-                lines=[AIChatSummaryGroup(emoji="💡", title="Topic", message_refs=[100, 101])],
+                lines=[AIChatSummaryGroup(emoji="💡", title="Topic", message_refs=[1, 2])],
             )
         ),
     )
@@ -261,7 +252,7 @@ async def test_process_chat_upserts_generated_summary(monkeypatch: pytest.Monkey
 async def test_process_chat_tracks_summary_metrics(monkeypatch: pytest.MonkeyPatch) -> None:
     chat = SimpleNamespace(iid="chat-iid", tid=-100123)
     summary_date = date(2026, 5, 3)
-    _patch_privacy_flag(monkeypatch, enabled=False)
+    _disable_feature_flags(monkeypatch)
     cached_messages = (
         MessageType(
             user_id=1,
@@ -299,7 +290,7 @@ async def test_process_chat_tracks_summary_metrics(monkeypatch: pytest.MonkeyPat
         AsyncMock(
             return_value=SimpleNamespace(
                 overview="General overview",
-                lines=[AIChatSummaryGroup(emoji="💡", title="Topic", message_refs=[100, 101])],
+                lines=[AIChatSummaryGroup(emoji="💡", title="Topic", message_refs=[1, 2])],
             )
         ),
     )
@@ -328,7 +319,7 @@ async def test_process_chat_tracks_summary_metrics(monkeypatch: pytest.MonkeyPat
 async def test_process_chat_upserts_empty_summary_when_no_lines_generated(monkeypatch: pytest.MonkeyPatch) -> None:
     chat = SimpleNamespace(iid="chat-iid", tid=-100123)
     summary_date = date(2026, 5, 3)
-    _patch_privacy_flag(monkeypatch, enabled=False)
+    _disable_feature_flags(monkeypatch)
     cached_messages = (
         MessageType(
             user_id=1,
@@ -366,7 +357,7 @@ async def test_process_chat_upserts_empty_summary_when_no_lines_generated(monkey
         AsyncMock(
             return_value=SimpleNamespace(
                 overview="General overview",
-                lines=[AIChatSummaryGroup(emoji="💡", title="Topic", message_refs=[100])],
+                lines=[AIChatSummaryGroup(emoji="💡", title="Topic", message_refs=[1])],
             )
         ),
     )
@@ -424,7 +415,7 @@ async def test_process_chat_skips_when_summary_already_exists(monkeypatch: pytes
 async def test_process_chat_force_bypasses_existing_summary(monkeypatch: pytest.MonkeyPatch) -> None:
     chat = SimpleNamespace(iid="chat-iid", tid=-100123)
     summary_date = date(2026, 5, 3)
-    _patch_privacy_flag(monkeypatch, enabled=False)
+    _disable_feature_flags(monkeypatch)
 
     # An existing summary with lines would normally cause a skip.
     existing_line = AIChatSummaryLine(
@@ -458,7 +449,7 @@ async def test_process_chat_force_bypasses_existing_summary(monkeypatch: pytest.
         AsyncMock(
             return_value=SimpleNamespace(
                 overview="Overview",
-                lines=[AIChatSummaryGroup(emoji="\U0001f4a1", title="Topic", message_refs=[100, 101, 102])],
+                lines=[AIChatSummaryGroup(emoji="\U0001f4a1", title="Topic", message_refs=[1, 2, 3])],
             )
         ),
     )
@@ -691,7 +682,7 @@ def test_build_summary_transcript_anonymized_uses_localized_times_and_pseudonyms
     locale: str, times: tuple[str, str, str]
 ) -> None:
     with get_i18n().use_locale(locale):
-        transcript = build_summary_transcript(_transcript_sample(), anonymize=True)
+        transcript = build_summary_transcript(_transcript_sample())
 
     first, second, third = times
     assert transcript.text.splitlines() == [
@@ -703,27 +694,20 @@ def test_build_summary_transcript_anonymized_uses_localized_times_and_pseudonyms
 
 
 def test_build_summary_transcript_anonymized_leaks_no_telegram_identifiers() -> None:
-    text = build_summary_transcript(_transcript_sample(), anonymize=True).text
+    text = build_summary_transcript(_transcript_sample()).text
 
     for identifier in ("45201", "45202", "45203", "777", "888", "alice", "bob", "2026-05-03"):
         assert identifier not in text
 
 
-def test_build_summary_transcript_plain_keeps_ids_usernames_and_timestamps() -> None:
-    transcript = build_summary_transcript(_transcript_sample(), anonymize=False)
-
-    assert transcript.text.splitlines()[0] == "[id=45201] [2026-05-03T08:00:00+00:00] [alice] hello there"
-    assert transcript.messages_by_reference == {message.message_id: message for message in _transcript_sample()}
-
-
 def test_build_summary_transcript_renders_placeholder_for_missing_timestamp() -> None:
     message = MessageType(user_id=1, message_id=5, text="no time", created_at=None, username="alice")
 
-    assert build_summary_transcript((message,), anonymize=True).text == f"[1] [{UNKNOWN_TIME}] [speaker1] no time"
+    assert build_summary_transcript((message,)).text == f"[1] [{UNKNOWN_TIME}] [speaker1] no time"
 
 
 def test_build_summary_prompt_combines_instructions_format_and_transcript() -> None:
-    transcript = build_summary_transcript(_transcript_sample(), anonymize=True)
+    transcript = build_summary_transcript(_transcript_sample())
 
     prompt = _build_summary_prompt(transcript, "Instructions")
 
@@ -740,7 +724,6 @@ def _summary_groups(*message_refs: list[int]) -> SimpleNamespace:
 def _patch_process_chat_dependencies(
     monkeypatch: pytest.MonkeyPatch,
     *,
-    privacy_enabled: bool,
     generate_summary_groups: AsyncMock,
 ) -> tuple[AsyncMock, AsyncMock]:
     monkeypatch.setattr(
@@ -751,7 +734,7 @@ def _patch_process_chat_dependencies(
         "sophie_bot.modules.ai.schedules.generate_chat_summaries.get_cached_messages_between",
         AsyncMock(return_value=_transcript_sample()),
     )
-    _patch_privacy_flag(monkeypatch, enabled=privacy_enabled)
+    _disable_feature_flags(monkeypatch)
     monkeypatch.setattr(GenerateChatSummaries, "generate_summary_groups", generate_summary_groups)
     upsert_for_date = AsyncMock()
     monkeypatch.setattr(
@@ -774,7 +757,7 @@ async def test_process_chat_sends_anonymized_transcript_and_resolves_real_ids(
     chat = SimpleNamespace(iid="chat-iid", tid=-1001234567890)
     generate_summary_groups = AsyncMock(return_value=_summary_groups([1, 2]))
     _, send_summary = _patch_process_chat_dependencies(
-        monkeypatch, privacy_enabled=True, generate_summary_groups=generate_summary_groups
+        monkeypatch, generate_summary_groups=generate_summary_groups
     )
 
     await _run_process_chat(chat)
@@ -794,7 +777,7 @@ async def test_process_chat_retries_once_when_model_invents_references(monkeypat
     chat = SimpleNamespace(iid="chat-iid", tid=-1001234567890)
     generate_summary_groups = AsyncMock(side_effect=[_summary_groups([1, 99]), _summary_groups([1, 2])])
     upsert_for_date, send_summary = _patch_process_chat_dependencies(
-        monkeypatch, privacy_enabled=True, generate_summary_groups=generate_summary_groups
+        monkeypatch, generate_summary_groups=generate_summary_groups
     )
 
     await _run_process_chat(chat)
@@ -811,7 +794,7 @@ async def test_process_chat_discards_summary_when_retry_also_invents_references(
     chat = SimpleNamespace(iid="chat-iid", tid=-1001234567890)
     generate_summary_groups = AsyncMock(side_effect=[_summary_groups([1, 99]), _summary_groups([2, 98])])
     upsert_for_date, send_summary = _patch_process_chat_dependencies(
-        monkeypatch, privacy_enabled=True, generate_summary_groups=generate_summary_groups
+        monkeypatch, generate_summary_groups=generate_summary_groups
     )
 
     await _run_process_chat(chat)
@@ -819,23 +802,6 @@ async def test_process_chat_discards_summary_when_retry_also_invents_references(
     assert generate_summary_groups.await_count == 2
     upsert_for_date.assert_not_awaited()
     send_summary.assert_not_awaited()
-
-
-@pytest.mark.asyncio
-async def test_process_chat_drops_unknown_references_without_retrying_when_flag_disabled(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    chat = SimpleNamespace(iid="chat-iid", tid=-1001234567890)
-    generate_summary_groups = AsyncMock(return_value=_summary_groups([45201, 45202, 999]))
-    upsert_for_date, send_summary = _patch_process_chat_dependencies(
-        monkeypatch, privacy_enabled=False, generate_summary_groups=generate_summary_groups
-    )
-
-    await _run_process_chat(chat)
-
-    assert generate_summary_groups.await_count == 1
-    upsert_for_date.assert_awaited_once()
-    send_summary.assert_awaited_once()
 
 
 @pytest.mark.asyncio
@@ -956,7 +922,7 @@ async def test_scheduled_boundary_labels_and_stores_end_date_without_regeneratin
     )
     query_messages = AsyncMock(return_value=cached_messages)
     monkeypatch.setattr(generate_chat_summaries, "get_cached_messages_between", query_messages)
-    generate_groups = AsyncMock(return_value=_summary_groups([45201, 45202, 45203]))
+    generate_groups = AsyncMock(return_value=_summary_groups([1, 2, 3]))
     monkeypatch.setattr(GenerateChatSummaries, "generate_summary_groups", generate_groups)
     rich_sender = AsyncMock(return_value=SimpleNamespace(message_id=42))
     monkeypatch.setattr(generate_chat_summaries, "send_ai_rich_message_to_chat", rich_sender)
@@ -994,7 +960,7 @@ async def test_process_chat_persists_summary_without_loading_quota(
 ) -> None:
     chat = await ChatModel.upsert_group(Chat(id=-1003456790, type="supergroup", title="Summary without quota"))
     summary_date = date(2026, 5, 3)
-    _patch_privacy_flag(monkeypatch, enabled=False)
+    _disable_feature_flags(monkeypatch)
     monkeypatch.setattr(
         generate_chat_summaries,
         "get_cached_messages_between",
@@ -1003,7 +969,7 @@ async def test_process_chat_persists_summary_without_loading_quota(
     monkeypatch.setattr(
         GenerateChatSummaries,
         "generate_summary_groups",
-        AsyncMock(return_value=_summary_groups([45201, 45202, 45203])),
+        AsyncMock(return_value=_summary_groups([1, 2, 3])),
     )
     quota_info = AsyncMock(side_effect=RuntimeError("Quota lookup failed"))
     monkeypatch.setattr(chatbot_response, "get_quota_info", quota_info)

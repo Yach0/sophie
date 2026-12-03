@@ -455,6 +455,10 @@ alias maps do not grow the roster forever.
 Group and channel titles are included as escaped XML in runtime snapshots, never in
 stable instructions. Private-chat names are omitted from the conversation-title field.
 
+Daily summary transcripts sent to the AI provider use line numbers, temporary speaker
+labels, and UTC times of day formatted for the chat's locale. Sophie resolves the line
+numbers locally to create links to the original Telegram messages.
+
 Speakers use session-local alphabetic labels starting at `AA`, then `AB` through
 `AZ`, `BA` through `ZZ`, and continuing with `AAA`, `AAB`, and longer labels as needed.
 Repeated speakers keep the same label; message references use `mN`. Existing saved

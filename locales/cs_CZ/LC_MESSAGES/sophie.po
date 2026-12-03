@@ -1287,9 +1287,6 @@ msgstr "Denní limit pro kontrolu zdrojů v tomto chatu byl dosažen."
 msgid "Every transcript line starts with its own number in square brackets, followed by the time and an anonymous speaker label. Reference source messages by those line numbers."
 msgstr ""
 
-msgid "Every transcript line starts with its message ID as [id=<id>], followed by the timestamp and the author. Reference source messages by those IDs."
-msgstr ""
-
 msgid "Failed to download video file"
 msgstr "Selhalo stažení video souboru"
 
