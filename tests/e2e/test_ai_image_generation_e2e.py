@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import ExitStack
+from io import BytesIO
 from unittest.mock import AsyncMock, patch
 
 import httpx
@@ -9,10 +10,18 @@ import pytest
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.methods import EditMessageText, SendPhoto, SendRichMessage, TelegramMethod
-from aiogram.types import BufferedInputFile, InputMediaPhoto, InputRichMessage
+from aiogram.types import BufferedInputFile, InputMediaPhoto, InputRichMessage, PhotoSize, UserProfilePhotos
 from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import ChatFactory
-from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCallPart, ToolReturnPart
+from pydantic_ai.messages import (
+    BinaryContent,
+    ModelMessage,
+    ModelResponse,
+    TextPart,
+    ToolCallPart,
+    ToolReturnPart,
+    UserPromptPart,
+)
 from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
 
 from sophie_bot.config import CONFIG
@@ -21,6 +30,7 @@ from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.db.models.ai.ai_usage import AIUsageModel
 from sophie_bot.modules.ai.utils.ai_model_plan import AIModelCandidate, build_model_plan
 from sophie_bot.modules.ai.utils.cache_messages import get_cached_messages
+from sophie_bot.modules.ai.utils.image_generation import ReferenceImage
 from tests.e2e.helpers import create_test_user_and_group, set_feature
 from tests.e2e.test_ai_filter_reply_pipeline import _telegram_rich_response
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
@@ -172,7 +182,10 @@ async def test_image_tool_through_chatbot(test_client: TestClient, streaming: bo
         provider.assert_not_called()
     else:
         provider.assert_awaited_once_with(
-            "a watercolor fox", expected_mode, redis=test_client.dispatcher.workflow_data["services"].redis
+            "a watercolor fox",
+            expected_mode,
+            redis=test_client.dispatcher.workflow_data["services"].redis,
+            references=(),
         )
     assert photo_bytes.decode() not in repr(model_messages)
     cached = await get_cached_messages(group.id, redis=test_client.dispatcher.workflow_data["services"].redis)
@@ -247,6 +260,109 @@ async def test_generated_image_and_mermaid_share_inline_slideshow(test_client: T
     assert [item.id for item in inline.media] == ["mermaid-1", "generated-image"]
     assert 'tg://photo?id=mermaid-1"' in inline.html
     assert 'tg://photo?id=generated-image"' in inline.html
+
+
+async def test_profile_picture_inspected_and_passed_to_image_generation(test_client: TestClient) -> None:
+    user, group, _user_model = await create_test_user_and_group(test_client)
+    chat = await ChatModel.get_by_tid(group.id)
+    assert chat is not None
+    await AIModeModel.set_mode(chat, AIMode.support)
+    await set_feature(test_client, "ai_moderation", False, chat_tid=group.id)
+    await set_feature(test_client, "ai_chatbot_image_generation", True, chat_tid=group.id)
+    await AIUsageModel(chat=chat, pro=True).insert()
+
+    avatar_bytes = b"\xff\xd8\xff\xe0requester-avatar"
+    generated_bytes = b"\x89PNG\r\n\x1a\ncyberpunk-samurai"
+    provider = AsyncMock(return_value=generated_bytes)
+    saw_avatar_in_model_input = False
+
+    async def respond(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
+        nonlocal saw_avatar_in_model_input
+        tool_names = {tool.name for tool in info.function_tools}
+        assert {"get_profile_picture", "generate_image"} <= tool_names
+        last_parts = messages[-1].parts
+        for part in last_parts:
+            if (
+                isinstance(part, UserPromptPart)
+                and not isinstance(part.content, str)
+                and BinaryContent(data=avatar_bytes, media_type="image/jpeg") in part.content
+            ):
+                saw_avatar_in_model_input = True
+        for part in last_parts:
+            if isinstance(part, ToolReturnPart) and part.tool_name == "generate_image":
+                return ModelResponse(parts=[TextPart("Here is your cyberpunk samurai portrait!")])
+            if isinstance(part, ToolReturnPart) and part.tool_name == "get_profile_picture":
+                assert "ref_1" in str(part.content)
+                return ModelResponse(
+                    parts=[
+                        ToolCallPart(
+                            "generate_image",
+                            {"prompt": "Cyberpunk samurai portrait", "reference_ids": ["ref_1"]},
+                            tool_call_id="gen",
+                        )
+                    ]
+                )
+        return ModelResponse(parts=[ToolCallPart("get_profile_picture", {}, tool_call_id="pfp")])
+
+    inline_replies: list[InputRichMessage] = []
+
+    async def capture[Result](
+        make_request: Callable[[Bot, TelegramMethod[Result]], Awaitable[Result]],
+        bot: Bot,
+        method: TelegramMethod[Result],
+    ) -> Result:
+        if isinstance(method, (SendRichMessage, EditMessageText)) and method.rich_message and method.rich_message.media:
+            inline_replies.append(method.rich_message)
+        return await make_request(bot, method)
+
+    photo_size = PhotoSize(file_id="pfp_1", file_unique_id="u_1", width=640, height=640, file_size=len(avatar_bytes))
+    model = FunctionModel(respond, model_name="gpt-4o")
+    plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=32000)])
+    with ExitStack() as stack:
+        _telegram_rich_response(test_client, stack, bind_bot=True)
+        stack.enter_context(patch("sophie_bot.modules.ai.agent_tools.image_generation.generate_image", provider))
+        stack.enter_context(
+            patch.object(
+                test_client.bot,
+                "get_user_profile_photos",
+                AsyncMock(return_value=UserProfilePhotos(total_count=1, photos=[[photo_size]])),
+            )
+        )
+        stack.enter_context(
+            patch.object(test_client.bot, "download", AsyncMock(return_value=BytesIO(avatar_bytes)))
+        )
+        stack.enter_context(patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model))
+        stack.enter_context(
+            patch(
+                "sophie_bot.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
+            )
+        )
+        stack.enter_context(
+            patch("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
+        )
+        stack.enter_context(
+            patch("sophie_bot.modules.ai.utils.ai_chatbot_reply.build_message_streamer", AsyncMock(return_value=None))
+        )
+        middleware = test_client.bot.session.middleware
+        middleware.register(capture)
+        stack.callback(middleware.unregister, capture)
+        await test_client.send_command(command="ai", args="Draw me as a cyberpunk samurai", from_user=user, chat=group)
+
+    assert saw_avatar_in_model_input is True
+    provider.assert_awaited_once_with(
+        "Cyberpunk samurai portrait",
+        AIMode.support,
+        redis=test_client.dispatcher.workflow_data["services"].redis,
+        references=(ReferenceImage(data=avatar_bytes, media_type="image/jpeg"),),
+    )
+    assert len(inline_replies) == 1
+    inline = inline_replies[0]
+    assert inline.html is not None and inline.media is not None
+    assert len(inline.media) == 1
+    assert inline.media[0].id == "generated-image"
+    assert isinstance(inline.media[0].media, InputMediaPhoto)
+    assert isinstance(inline.media[0].media.media, BufferedInputFile)
+    assert inline.media[0].media.media.data == generated_bytes
 
 
 @pytest.mark.parametrize("operator", [False, True])

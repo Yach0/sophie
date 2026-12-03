@@ -4,12 +4,16 @@ import asyncio
 import json
 from base64 import b64encode
 from dataclasses import replace
+from io import BytesIO
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import httpx
 import pytest
+from aiogram.enums import ChatMemberStatus
+from aiogram.types import PhotoSize, UserProfilePhotos
 from beanie import PydanticObjectId
+from pydantic_ai import BinaryContent, ToolReturn
 from pydantic_ai.models.test import TestModel
 from pymongo import ASCENDING
 from pymongo.errors import DuplicateKeyError
@@ -17,11 +21,13 @@ from pymongo.errors import DuplicateKeyError
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose, AIProviderKind
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.ai.ai_usage import AIUsageModel
+from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.modules.ai.agent_tools import image_generation as image_tool
+from sophie_bot.modules.ai.agent_tools import profile_picture as profile_picture_tool
 from sophie_bot.modules.ai.utils import chatbot_agent, image_generation
 from sophie_bot.modules.ai.utils.ai_catalog import AICatalog, CatalogModel, CatalogProvider, ResolvedRole
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
-from sophie_bot.modules.ai.utils.image_generation import ImageGenerationSession
+from sophie_bot.modules.ai.utils.image_generation import ImageGenerationSession, ReferenceImage
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT
 from tests.test_ai_quota_usage import _create_chat
 
@@ -76,7 +82,7 @@ async def test_direct_tool_rechecks_flag_and_pro_before_provider(
         assert "not enabled" in result
     elif pro:
         entitlement.assert_awaited_once_with(context.chat_iid)
-        provider.assert_awaited_once_with("a cat", context.mode, redis=context.services.redis)
+        provider.assert_awaited_once_with("a cat", context.mode, redis=context.services.redis, references=())
         assert context.image_generation.photo is not None
         assert context.image_generation.photo.upload.id == "generated-image"
         assert context.image_generation.photo.upload.data == b"photo"
@@ -167,7 +173,9 @@ async def test_tool_and_prompt_exposure_require_flag_pro_and_foreground(
     tool_names = set(run_config.agent._function_toolset.tools)
     instructions = "\n".join(str(item.instruction) for item in run_config.agent._instructions)
     assert ("generate_image" in tool_names) is expected
+    assert ("get_profile_picture" in tool_names) is expected
     assert ("generate_image" in instructions) is expected
+    assert ("get_profile_picture" in instructions) is expected
 
 
 def _catalog() -> AICatalog:
@@ -318,3 +326,136 @@ async def test_invalid_prompt_does_not_call_provider(monkeypatch: pytest.MonkeyP
     result = await image_tool.generate_image_for_user(SimpleNamespace(deps=_context()), prompt)
     assert "4000 characters" in result
     provider.assert_not_called()
+
+
+async def test_generate_image_sends_input_references_to_openrouter(monkeypatch: pytest.MonkeyPatch) -> None:
+    avatar_bytes = b"\xff\xd8\xff\xe0avatar"
+    encoded_out = b64encode(b"generated-bytes").decode()
+    expected_data_url = f"data:image/jpeg;base64,{b64encode(avatar_bytes).decode()}"
+    seen_payloads: list[dict[str, object]] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        seen_payloads.append(json.loads(request.content))
+        return httpx.Response(200, json={"data": [{"b64_json": encoded_out, "media_type": "image/png"}]})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(respond))
+    monkeypatch.setattr(image_generation.httpx, "AsyncClient", lambda **kwargs: client)
+    monkeypatch.setattr(image_generation, "get_catalog", AsyncMock(return_value=_catalog()))
+
+    result = await image_generation.generate_image(
+        "draw this person as a wizard",
+        AIMode.support,
+        redis=object(),
+        references=(ReferenceImage(data=avatar_bytes, media_type="image/jpeg"),),
+    )
+    assert result == b"generated-bytes"
+    assert seen_payloads == [
+        {
+            "model": "bytedance-seed/seedream-4.5",
+            "prompt": "draw this person as a wizard",
+            "n": 1,
+            "response_format": "b64_json",
+            "input_references": [{"type": "image_url", "image_url": {"url": expected_data_url}}],
+        }
+    ]
+
+
+async def test_generate_image_tool_validates_and_forwards_reference_ids(monkeypatch: pytest.MonkeyPatch) -> None:
+    context = _context()
+    assert context.image_generation is not None
+    ref_id = context.image_generation.add_reference(321, b"\xff\xd8\xff\xe0avatar", "image/jpeg")
+    monkeypatch.setattr(image_tool, "is_enabled", AsyncMock(return_value=True))
+    monkeypatch.setattr(AIUsageModel, "is_pro", AsyncMock(return_value=True))
+    provider = AsyncMock(return_value=b"photo")
+    monkeypatch.setattr(image_tool, "generate_image", provider)
+
+    bad = await image_tool.generate_image_for_user(
+        SimpleNamespace(deps=context), "a wizard", reference_ids=["ref_missing"]
+    )
+    assert "Unknown reference_id" in bad
+    assert context.image_generation.attempted is False
+    provider.assert_not_called()
+
+    ok = await image_tool.generate_image_for_user(
+        SimpleNamespace(deps=context), "a wizard", reference_ids=[ref_id, ref_id]
+    )
+    assert "attached inline" in ok
+    provider.assert_awaited_once_with(
+        "a wizard",
+        context.mode,
+        redis=context.services.redis,
+        references=(ReferenceImage(data=b"\xff\xd8\xff\xe0avatar", media_type="image/jpeg"),),
+    )
+
+
+async def test_profile_picture_tool_resolves_self_speaker_and_group_member(
+    db_init: object, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    alice = await ChatModel.upsert_user(
+        SimpleNamespace(
+            id=555, first_name="Alice", last_name=None, username="alice_dev", language_code="en", is_bot=False
+        )
+    )
+    bob = await ChatModel.upsert_user(
+        SimpleNamespace(id=777, first_name="Bob", last_name=None, username="bob_left", language_code="en", is_bot=False)
+    )
+    assert alice.type == ChatType.private and bob.type == ChatType.private
+
+    avatar_jpeg = b"\xff\xd8\xff\xe0profile-avatar"
+    photo = PhotoSize(file_id="pfp_big", file_unique_id="u1", width=640, height=640, file_size=len(avatar_jpeg))
+    bot = SimpleNamespace(
+        get_user_profile_photos=AsyncMock(return_value=UserProfilePhotos(total_count=1, photos=[[photo]])),
+        download=AsyncMock(side_effect=lambda _file_id: BytesIO(avatar_jpeg)),
+        get_chat_member=AsyncMock(
+            side_effect=lambda _chat, uid: SimpleNamespace(
+                status=ChatMemberStatus.MEMBER if uid == 555 else ChatMemberStatus.LEFT
+            )
+        ),
+    )
+    context = SophieAIToolContext(
+        connection=SimpleNamespace(),
+        chat_tid=-100999,
+        chat_iid=PydanticObjectId(),
+        services=SimpleNamespace(redis=object(), bot=bot),
+        user_text="Show avatars",
+        user_tid=321,
+        speaker_reference_decoder=lambda value: "tg://user?id=555" if value == "[AA]" else value,
+        image_generation=ImageGenerationSession(),
+    )
+    monkeypatch.setattr(profile_picture_tool, "is_enabled", AsyncMock(return_value=True))
+    monkeypatch.setattr(AIUsageModel, "is_pro", AsyncMock(return_value=True))
+
+    # 1. Self lookup
+    self_result = await profile_picture_tool.get_profile_picture_for_user(SimpleNamespace(deps=context))
+    assert isinstance(self_result, ToolReturn)
+    assert "ref_1" in str(self_result.return_value)
+    assert isinstance(self_result.content, list)
+    assert BinaryContent(data=avatar_jpeg, media_type="image/jpeg") in self_result.content
+    bot.get_user_profile_photos.assert_awaited_once_with(user_id=321, limit=1)
+
+    # 2. Bare speaker alias "AA" -> decoded to 555 -> ref_2
+    speaker_result = await profile_picture_tool.get_profile_picture_for_user(SimpleNamespace(deps=context), "AA")
+    assert isinstance(speaker_result, ToolReturn)
+    assert "ref_2" in str(speaker_result.return_value)
+    assert bot.get_user_profile_photos.await_count == 2
+
+    # 3. @username for same member reuses cached ref_2 without re-fetching
+    mention_result = await profile_picture_tool.get_profile_picture_for_user(SimpleNamespace(deps=context), "@ALICE_DEV")
+    assert isinstance(mention_result, ToolReturn)
+    assert "ref_2" in str(mention_result.return_value)
+    assert bot.get_user_profile_photos.await_count == 2
+
+    # 4. Left member rejected
+    left_result = await profile_picture_tool.get_profile_picture_for_user(SimpleNamespace(deps=context), "@bob_left")
+    assert isinstance(left_result, str) and "member of this chat" in left_result
+
+    # 5. Raw tg:// user probing rejected when decoder is active
+    probed = await profile_picture_tool.get_profile_picture_for_user(
+        SimpleNamespace(deps=context), "tg://user?id=999999"
+    )
+    assert isinstance(probed, str) and "member of this chat" in probed
+
+    # 6. @username in private chat rejected
+    pm_context = replace(context, chat_tid=321)
+    pm_lookup = await profile_picture_tool.get_profile_picture_for_user(SimpleNamespace(deps=pm_context), "@alice_dev")
+    assert isinstance(pm_lookup, str) and "member of this chat" in pm_lookup
