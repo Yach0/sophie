@@ -29,6 +29,7 @@ from sophie_bot.modules.ai.utils.ai_quota import QuotaInfo
 from sophie_bot.modules.ai.utils.cache_messages import MessageType, get_cached_messages
 from sophie_bot.modules.ai.utils.summary_transcript import UNKNOWN_TIME, build_summary_transcript
 from sophie_bot.services.application import ApplicationServices
+from sophie_bot.utils.i18n import get_i18n
 
 
 def _summaries() -> GenerateChatSummaries:
@@ -679,12 +680,25 @@ def _transcript_sample() -> tuple[MessageType, ...]:
     )
 
 
-def test_build_summary_transcript_anonymized_uses_positions_and_pseudonyms() -> None:
-    transcript = build_summary_transcript(_transcript_sample(), anonymize=True)
+@pytest.mark.parametrize(
+    ("locale", "times"),
+    [
+        ("en_US", ("8:00\u202fAM", "8:05\u202fAM", "8:06\u202fAM")),
+        ("de_DE", ("08:00", "08:05", "08:06")),
+    ],
+)
+def test_build_summary_transcript_anonymized_uses_localized_times_and_pseudonyms(
+    locale: str, times: tuple[str, str, str]
+) -> None:
+    with get_i18n().use_locale(locale):
+        transcript = build_summary_transcript(_transcript_sample(), anonymize=True)
 
-    assert transcript.text == (
-        "[1] [08:00] [speaker1] hello there\n[2] [08:05] [speaker2] hi\n[3] [08:06] [speaker1] bye"
-    )
+    first, second, third = times
+    assert transcript.text.splitlines() == [
+        f"[1] [{first}] [speaker1] hello there",
+        f"[2] [{second}] [speaker2] hi",
+        f"[3] [{third}] [speaker1] bye",
+    ]
     assert transcript.messages_by_reference == dict(enumerate(_transcript_sample(), start=1))
 
 

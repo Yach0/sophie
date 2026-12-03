@@ -3,7 +3,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import UTC
 
+from babel.dates import format_time
+
 from sophie_bot.modules.ai.utils.cache_messages import MessageType
+from sophie_bot.utils.i18n import get_i18n
 from sophie_bot.utils.i18n import gettext as _
 
 UNKNOWN_TIME = "??:??"
@@ -27,7 +30,7 @@ def _render_time(message: MessageType, *, anonymize: bool) -> str:
     if not message.created_at:
         return UNKNOWN_TIME
     if anonymize:
-        return message.created_at.astimezone(UTC).strftime("%H:%M")
+        return format_time(message.created_at.astimezone(UTC), format="short", locale=get_i18n().current_locale)
     return message.created_at.isoformat()
 
 
