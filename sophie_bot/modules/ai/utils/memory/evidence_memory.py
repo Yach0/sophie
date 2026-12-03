@@ -36,10 +36,11 @@ from sophie_bot.utils.feature_flags import is_enabled
 MAX_FACTS = 1000
 MIN_BATCH = 10
 MAX_BATCH = 60
+MAX_MEMORY_PEOPLE = 16
 MEMORY_POLICY_MIGRATION = "20261119_184908_preserve_ai_memory_policy"
 _INVALID_XML_CHARS = re.compile("[^\x09\x0a\x0d\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 _WORD_PATTERN = re.compile(r"[^\W_]+")
-_AUTOMATIC_FACT_LIMIT = 6
+_AUTOMATIC_FACT_LIMIT = 12
 
 
 class MemoryContextChanged(ValueError):
@@ -65,7 +66,7 @@ async def require_memory_policy_migration() -> None:
 
 class MemoryQuery(BaseModel):
     text: str = ""
-    person_tids: list[int] = Field(default_factory=list, max_length=16)
+    person_tids: list[int] = Field(default_factory=list, max_length=MAX_MEMORY_PEOPLE)
     event: str | None = None
     speaker_tid: int | None = None
     scope: Literal["person", "group"] | None = None
@@ -257,7 +258,7 @@ def retrieve_memory(state: MemoryState, query: MemoryQuery) -> MemoryEvidence:
     terms = _terms(query.text)
     if automatic:
         terms -= _QUERY_STOP_WORDS
-        if not terms:
+        if not terms and not query.person_tids:
             return MemoryEvidence()
     at = query.as_of or datetime.now(UTC)
     anchor = next((source for source in state.sources if source.message_id == query.anchor_id), None)
@@ -270,7 +271,11 @@ def retrieve_memory(state: MemoryState, query: MemoryQuery) -> MemoryEvidence:
         facts = [fact for fact in facts if fact.fact_id not in superseded]
     people = set(query.person_tids)
     ranked = [
-        (len(terms & _terms(f"{fact.text} {fact.event}")), fact)
+        (
+            len(terms & _terms(f"{fact.text} {fact.event}")),
+            bool(people.intersection([fact.speaker_tid, *fact.subject_tids])),
+            fact,
+        )
         for fact in facts
         if (query.speaker_tid is None or fact.speaker_tid == query.speaker_tid)
         and (query.scope is None or fact.scope == query.scope)
@@ -278,15 +283,18 @@ def retrieve_memory(state: MemoryState, query: MemoryQuery) -> MemoryEvidence:
         and (query.branch_id is None or query.branch_id in fact.branch_ids)
         and (query.event is None or fact.event == query.event)
         and (query.since is None or fact.occurred_at >= query.since)
-        and (not people or people.intersection([fact.speaker_tid, *fact.subject_tids]))
     ]
     if automatic:
-        ranked = [(score, fact) for score, fact in ranked if score and fact.kind != "joke"]
-    elif terms:
-        ranked = [(score, fact) for score, fact in ranked if score or fact.layer == "norm"]
-    ranked.sort(key=lambda entry: (entry[0], entry[1].occurred_at), reverse=True)
+        ranked = [(score, tagged, fact) for score, tagged, fact in ranked if (score or tagged) and fact.kind != "joke"]
+    else:
+        ranked = [
+            (score, tagged, fact)
+            for score, tagged, fact in ranked
+            if (not people or tagged) and (not terms or score or fact.layer == "norm")
+        ]
+    ranked.sort(key=lambda entry: (entry[0], entry[1], entry[2].occurred_at), reverse=True)
     minimum_score = min(2, ranked[0][0]) if automatic and ranked else 0
-    facts = [fact for score, fact in ranked if score >= minimum_score]
+    facts = [fact for score, tagged, fact in ranked if tagged or score >= minimum_score]
     selected: list[MemoryFact] = []
     for person_tid in query.person_tids if query.reserve_members else []:
         candidate = next((fact for fact in facts if fact.speaker_tid == person_tid), None)

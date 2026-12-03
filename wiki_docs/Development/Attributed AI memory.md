@@ -96,10 +96,12 @@ responses report cost. Review the results on representative chats before expandi
 
 ## Retrieval and participation
 
-Chatbot answers and proactive decisions load at most six saved facts ranked by meaningful word overlap. When a fact
-matches two or more terms, single-term matches are omitted. Automatic retrieval skips saved jokes and includes only
-the original messages cited by the selected facts. The answer query uses the current Telegram topic and available
-reply branch. If no saved fact matches, the memory section is omitted.
+Chatbot answers and proactive decisions load at most 12 saved facts ranked by meaningful word overlap. When a fact
+matches two or more terms, single-term matches are omitted. For an answer to a message with Telegram user tags,
+Sophie reserves a slot for each resolved person with eligible facts, up to the same budget. Those facts can match
+through the tag alone. Username tags resolve against users Sophie knows. Automatic retrieval skips saved jokes and
+includes only the original messages cited by the selected facts. The answer query uses the current Telegram topic
+and available reply branch. If no saved fact matches, the memory section is omitted.
 `search_memory` also searches raw messages by keyword and accepts up to 16 speaker references, a reporter, an event,
 a historical timestamp, and a full-history option.
 Use several calls for more than 16 requested people.

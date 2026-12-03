@@ -467,6 +467,7 @@ async def _build_answer_history(
         chat=chat,
         from_user=User(id=target_message.user_id, is_bot=target_message.is_bot, first_name=""),
         text=target_message.text,
+        entities=list(target_message.mention_entities) or None,
         message_thread_id=target_message.message_thread_id,
         reply_to_message=reply,
     )

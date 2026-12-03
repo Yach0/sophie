@@ -54,6 +54,7 @@ from sophie_bot.modules.ai.utils.cache_messages import (
     enqueue_cached_message,
     get_cached_messages,
     get_context_epoch_key,
+    message_mentions,
     reset_modern_context,
 )
 from sophie_bot.modules.ai.utils.feature_settings import ProactiveReplySettings
@@ -61,7 +62,12 @@ from sophie_bot.modules.ai.utils.media.media_download import MediaLimitError, do
 from sophie_bot.modules.ai.utils.media.transform_animation import ANIMATION_INSTRUCTION, extract_animation_samples
 from sophie_bot.modules.ai.utils.media.transform_audio import EmptyAudioError, transform_voice_to_text
 from sophie_bot.modules.ai.utils.media.transform_video import transform_video_to_text
-from sophie_bot.modules.ai.utils.memory.evidence_memory import MemoryQuery, memory_context, memory_context_xml
+from sophie_bot.modules.ai.utils.memory.evidence_memory import (
+    MAX_MEMORY_PEOPLE,
+    MemoryQuery,
+    memory_context,
+    memory_context_xml,
+)
 from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate
 from sophie_bot.modules.ai.utils.self_reply import cut_titlebar, is_ai_message
 from sophie_bot.services.application import ApplicationServices
@@ -553,7 +559,7 @@ class ModernContext:
             await history._load_first_names()
             default_runtime = ""
             if instructions is None or runtime_context is None:
-                default_instructions, default_runtime = await history._default_context(context)
+                default_instructions, default_runtime = await history._default_context(context, message=message)
                 if instructions is None:
                     instructions = default_instructions
             policy = (
@@ -657,7 +663,9 @@ class ModernContext:
                 messages.append(message)
             event.messages_json = ModelMessagesTypeAdapter.dump_json(messages).decode()
 
-    async def _default_context(self, context: SophieAIToolContext) -> tuple[str, str]:
+    async def _default_context(
+        self, context: SophieAIToolContext, *, message: Message | None = None
+    ) -> tuple[str, str]:
         capabilities = get_capabilities(context.mode)
         prompt_flag: FeatureType = (
             "ai_help_system_prompt" if context.mode == AIMode.sophie_help else "ai_chatbot_system_prompt"
@@ -725,10 +733,12 @@ class ModernContext:
             await AIMemoryModel.get_lines(context.chat_iid) if capabilities.memory and not evidence_enabled else []
         )
         if evidence_enabled and chat:
+            people = await self._mentioned_people(message) if message is not None else []
             evidence = await memory_context_xml(
                 chat,
                 MemoryQuery(
                     text=context.user_text or "",
+                    person_tids=people,
                     topic_id=context.topic_id,
                     anchor_id=context.reply_to_message_id,
                     purpose="automatic",
@@ -758,6 +768,38 @@ class ModernContext:
             ]
             runtime.append(_memory_xml(memory_lines))
         return stable.to_md(), ElementTree.tostring(runtime, encoding="unicode")
+
+    async def _mentioned_people(self, message: Message) -> list[int]:
+        text = message.text or message.caption or ""
+        mentions = dict.fromkeys(
+            entity.user.id if entity.user else entity.extract_from(text)[1:].lower()
+            for entity in message_mentions(message)
+            if entity.type == "mention" or (entity.user and not entity.user.is_bot)
+        )
+        usernames = [mention for mention in mentions if isinstance(mention, str)]
+        users_by_username: dict[str, int] = {}
+        if usernames:
+            users = (
+                await ChatModel.find(
+                    ChatModel.type == ChatType.private,
+                    ChatModel.is_bot == False,
+                    In(
+                        ChatModel.username,
+                        [re.compile(rf"^{re.escape(username)}$", re.IGNORECASE) for username in usernames],
+                    ),
+                )
+                .sort("-last_saw")
+                .to_list()
+            )
+            for user in users:
+                if user.username:
+                    users_by_username.setdefault(user.username.lower(), user.tid)
+        resolved = (mention if isinstance(mention, int) else users_by_username.get(mention) for mention in mentions)
+        people = list(dict.fromkeys(identity for identity in resolved if identity is not None))[:MAX_MEMORY_PEOPLE]
+        self._current_speaker_ids.update(people)
+        for identity in people:
+            self._speaker(identity)
+        return people
 
     async def _acquire(self, topic: int, mode: str) -> None:
         epoch_key = get_context_epoch_key(self._chat_tid)

@@ -3,7 +3,18 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 
 import sentry_sdk
-from aiogram.types import Animation, Audio, Document, Message, PhotoSize, Sticker, Video, VideoNote, Voice
+from aiogram.types import (
+    Animation,
+    Audio,
+    Document,
+    Message,
+    MessageEntity,
+    PhotoSize,
+    Sticker,
+    Video,
+    VideoNote,
+    Voice,
+)
 from pydantic import BaseModel
 from redis.asyncio import Redis
 from redis.asyncio.client import Pipeline
@@ -73,6 +84,12 @@ class MessageType(BaseModel):
     memory_source_requires_commit: bool = False
     speaker_name: str = ""
     memory_branch_id: int | None = None
+    mention_entities: tuple[MessageEntity, ...] = ()
+
+
+def message_mentions(message: Message) -> tuple[MessageEntity, ...]:
+    entities = message.entities if message.text else message.caption_entities
+    return tuple(entity for entity in entities or () if entity.type in {"mention", "text_mention"})
 
 
 def build_cached_ai_reply(message: Message, reply: Message, body: str) -> MessageType:
@@ -144,6 +161,7 @@ async def cache_message(
     eligible_for_memory: bool = False,
     speaker_name: str = "",
     memory_branch_id: int | None = None,
+    mention_entities: tuple[MessageEntity, ...] = (),
 ) -> None:
     """Cache text and attachment references without downloading media."""
     if not text and media is None:
@@ -172,6 +190,7 @@ async def cache_message(
         eligible_for_memory=eligible_for_memory,
         speaker_name=speaker_name,
         memory_branch_id=memory_branch_id,
+        mention_entities=mention_entities,
     )
     await store_cached_message(msg, chat_id, redis=redis, expected_epoch=expected_epoch)
 
