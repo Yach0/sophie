@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 from base64 import b64encode
 from dataclasses import replace
@@ -11,6 +12,9 @@ import pytest
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.methods import SendPhoto
 from beanie import PydanticObjectId
+from pydantic_ai.models.test import TestModel
+from pymongo import ASCENDING
+from pymongo.errors import DuplicateKeyError
 
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose, AIProviderKind
 from sophie_bot.db.models.ai.ai_mode import AIMode
@@ -50,21 +54,35 @@ def _context() -> SophieAIToolContext:
     )
 
 
+@pytest.mark.parametrize("flag_enabled", [False, True])
 @pytest.mark.parametrize("pro", [False, True])
-async def test_direct_tool_rechecks_pro_before_provider(monkeypatch: pytest.MonkeyPatch, pro: bool) -> None:
+async def test_direct_tool_rechecks_flag_and_pro_before_provider(
+    monkeypatch: pytest.MonkeyPatch, flag_enabled: bool, pro: bool
+) -> None:
     context = _context()
+    flag = AsyncMock(return_value=flag_enabled)
     entitlement = AsyncMock(return_value=pro)
     provider = AsyncMock(return_value=b"photo")
+    monkeypatch.setattr(image_tool, "is_enabled", flag)
     monkeypatch.setattr(AIUsageModel, "is_pro", entitlement)
     monkeypatch.setattr(image_tool, "generate_image", provider)
     result = await image_tool.generate_image_for_user(SimpleNamespace(deps=context), "a cat")
-    entitlement.assert_awaited_once_with(context.chat_iid)
+    flag.assert_awaited_once_with(
+        "ai_chatbot_image_generation", chat_tid=context.chat_tid, redis=context.services.redis
+    )
     assert context.image_generation is not None
-    if pro:
+    if not flag_enabled:
+        entitlement.assert_not_called()
+        provider.assert_not_called()
+        context.image_generation.deliver.assert_not_called()
+        assert "not enabled" in result
+    elif pro:
+        entitlement.assert_awaited_once_with(context.chat_iid)
         provider.assert_awaited_once_with("a cat", context.mode, redis=context.services.redis)
         context.image_generation.deliver.assert_awaited_once_with(b"photo")
         assert "delivered" in result
     else:
+        entitlement.assert_awaited_once_with(context.chat_iid)
         provider.assert_not_called()
         context.image_generation.deliver.assert_not_called()
         assert "requires Pro" in result
@@ -86,6 +104,7 @@ async def test_tool_unavailable_without_foreground_capability(
 @pytest.mark.parametrize("failure", ["provider", "delivery"])
 async def test_failure_does_not_retry_or_claim_delivery(monkeypatch: pytest.MonkeyPatch, failure: str) -> None:
     context = _context()
+    monkeypatch.setattr(image_tool, "is_enabled", AsyncMock(return_value=True))
     monkeypatch.setattr(AIUsageModel, "is_pro", AsyncMock(return_value=True))
     provider = AsyncMock(return_value=b"photo")
     if failure == "provider":
@@ -102,37 +121,42 @@ async def test_failure_does_not_retry_or_claim_delivery(monkeypatch: pytest.Monk
         context.image_generation.deliver.assert_not_called()
 
 
+@pytest.mark.parametrize("flag_enabled", [False, True])
 @pytest.mark.parametrize("pro", [False, True])
 @pytest.mark.parametrize("foreground", [False, True])
 @pytest.mark.parametrize("base_tools", [False, True])
-async def test_tool_exposure_requires_pro_and_foreground(
-    monkeypatch: pytest.MonkeyPatch, pro: bool, foreground: bool, base_tools: bool
+async def test_tool_and_prompt_exposure_require_flag_pro_and_foreground(
+    monkeypatch: pytest.MonkeyPatch, flag_enabled: bool, pro: bool, foreground: bool, base_tools: bool
 ) -> None:
     context = _context()
     if not foreground:
         context = replace(context, image_generation=None, user_tid=None)
     monkeypatch.setattr(AIUsageModel, "is_pro", AsyncMock(return_value=pro))
-    monkeypatch.setattr(chatbot_agent, "is_enabled", AsyncMock(return_value=False))
+
+    async def fake_is_enabled(feature: str, **kwargs: object) -> bool:
+        return flag_enabled if feature == "ai_chatbot_image_generation" else False
+
+    monkeypatch.setattr(chatbot_agent, "is_enabled", fake_is_enabled)
     monkeypatch.setattr(chatbot_agent, "get_chatbot_tools", AsyncMock(return_value=[]))
     monkeypatch.setattr(chatbot_agent, "build_chatbot_usage_limits", AsyncMock())
-    build = AsyncMock()
-    # Config construction calls this synchronously; capture the actual selected tool list.
-    captured: list[str] = []
-
-    def capture_agent(model: object, tools: list, mode: AIMode, **kwargs: object) -> object:
-        captured.extend(tool.name for tool in tools)
-        return object()
-
-    monkeypatch.setattr(chatbot_agent, "build_chatbot_agent", capture_agent)
-    await chatbot_agent._build_chatbot_run_config(
+    project = AsyncMock()
+    run_config = await chatbot_agent._build_chatbot_run_config(
         context,
-        object(),
-        SimpleNamespace(session_id="test", project_for_candidate=build),
+        TestModel(),
+        SimpleNamespace(
+            session_id="test",
+            instructions="Base instructions.",
+            project_for_candidate=project,
+        ),
         service_tier=None,
         use_base_tools=base_tools,
         mermaid_attachments=False,
     )
-    assert ("generate_image" in captured) is (pro and foreground)
+    expected = flag_enabled and pro and foreground
+    tool_names = set(run_config.agent._function_toolset.tools)
+    instructions = "\n".join(str(item.instruction) for item in run_config.agent._instructions)
+    assert ("generate_image" in tool_names) is expected
+    assert ("generate_image" in instructions) is expected
 
 
 def _catalog() -> AICatalog:
@@ -183,17 +207,75 @@ async def test_documented_image_endpoint_prompt_only_and_invalid_responses(
     assert len(calls) == 1
 
 
-async def test_usage_accounting_preserves_concurrent_pro_revocation(
-    db_init: object, monkeypatch: pytest.MonkeyPatch
-) -> None:
+async def test_usage_accounting_preserves_concurrent_pro_revocation(db_init: object) -> None:
     chat = await _create_chat(-10071002, "Concurrent entitlement")
-    stale = AIUsageModel(chat=chat, pro=True)
-    await stale.insert()
-    await AIUsageModel.get_pymongo_collection().update_one({"_id": stale.id}, {"$set": {"pro": False}})
-    monkeypatch.setattr(AIUsageModel, "get_or_create_usage", AsyncMock(return_value=stale))
+    usage = AIUsageModel(chat=chat, pro=True)
+    await usage.insert()
+    await AIUsageModel.set_pro(chat.iid, False)
     await AIUsageModel.record_feature_consumption(chat.iid, AI_FEATURE_CHATBOT, 1)
     assert not await AIUsageModel.is_pro(chat.iid)
     assert await AIUsageModel.get_today(chat.iid) == 1
+
+
+async def test_ai_usage_unique_chat_index_and_concurrent_first_writes(db_init: object) -> None:
+    chat_indexes = [
+        index for index in AIUsageModel.Settings.indexes if index.document["key"] == {"chat.$id": ASCENDING}
+    ]
+    assert len(chat_indexes) == 1
+    assert chat_indexes[0].document["unique"] is True
+
+    collection = AIUsageModel.get_pymongo_collection()
+    await collection.create_indexes(AIUsageModel.Settings.indexes)
+
+    chat = await _create_chat(-10071003, "Concurrent first writes")
+    other_chat = await _create_chat(-10071006, "Other chat")
+    await asyncio.gather(
+        AIUsageModel.record_feature_consumption(chat.iid, AI_FEATURE_CHATBOT, 2),
+        AIUsageModel.record_feature_consumption(chat.iid, AI_FEATURE_CHATBOT, 3),
+        AIUsageModel.set_pro(chat.iid, True),
+        AIUsageModel.record_feature_consumption(other_chat.iid, AI_FEATURE_CHATBOT, 1),
+    )
+    assert await AIUsageModel.find(AIUsageModel.chat.id == chat.iid).count() == 1
+    assert await AIUsageModel.is_pro(chat.iid) is True
+    assert await AIUsageModel.get_today(chat.iid) == 2
+    monthly_credits = await AIUsageModel.get_monthly_feature_credits(chat.iid)
+    assert monthly_credits[AI_FEATURE_CHATBOT] == 5
+    assert await AIUsageModel.get_today(other_chat.iid) == 1
+
+    with pytest.raises(DuplicateKeyError):
+        await AIUsageModel(chat=chat).insert()
+
+
+async def test_ai_usage_recovers_from_duplicate_key_race_on_first_write(
+    db_init: object, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    chat = await _create_chat(-10071004, "DuplicateKey recovery")
+    query_class = type(AIUsageModel.find_one(AIUsageModel.chat.id == chat.iid))
+    original_upsert = query_class.upsert
+
+    async def racing_upsert(self: object, *args: object, **kwargs: object) -> object:
+        if await AIUsageModel.find_one(AIUsageModel.chat.id == chat.iid) is None:
+            await AIUsageModel(chat=chat, pro=True).insert()
+        raise DuplicateKeyError("simulated concurrent insert")
+
+    monkeypatch.setattr(query_class, "upsert", racing_upsert)
+    await AIUsageModel.record_feature_consumption(chat.iid, AI_FEATURE_CHATBOT, 4)
+    assert await AIUsageModel.find(AIUsageModel.chat.id == chat.iid).count() == 1
+    assert await AIUsageModel.is_pro(chat.iid) is True
+    assert await AIUsageModel.get_today(chat.iid) == 1
+
+    chat_pro = await _create_chat(-10071005, "DuplicateKey set_pro recovery")
+
+    async def racing_pro_upsert(self: object, *args: object, **kwargs: object) -> object:
+        if await AIUsageModel.find_one(AIUsageModel.chat.id == chat_pro.iid) is None:
+            await AIUsageModel(chat=chat_pro, pro=False).insert()
+        raise DuplicateKeyError("simulated concurrent insert")
+
+    monkeypatch.setattr(query_class, "upsert", racing_pro_upsert)
+    updated = await AIUsageModel.set_pro(chat_pro.iid, True)
+    assert updated is not None and updated.pro is True
+    assert await AIUsageModel.is_pro(chat_pro.iid) is True
+    monkeypatch.setattr(query_class, "upsert", original_upsert)
 
 
 @pytest.mark.parametrize("misconfiguration", ["no_role", "wrong_kind", "missing_key"])

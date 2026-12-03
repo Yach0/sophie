@@ -28,7 +28,9 @@ from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
 
 @pytest.mark.parametrize("trigger", ["command", "pm"])
 @pytest.mark.parametrize("streaming", [False, True])
-@pytest.mark.parametrize("outcome", ["success", "free", "provider_failure", "delivery_failure", "revoked"])
+@pytest.mark.parametrize(
+    "outcome", ["success", "free", "flag_disabled", "provider_failure", "delivery_failure", "revoked"]
+)
 async def test_image_tool_through_chatbot(test_client: TestClient, streaming: bool, outcome: str, trigger: str) -> None:
     user, group, _user_model = await create_test_user_and_group(test_client)
     if trigger == "pm":
@@ -39,6 +41,7 @@ async def test_image_tool_through_chatbot(test_client: TestClient, streaming: bo
     assert chat is not None
     await AIModeModel.set_mode(chat, AIMode.support)
     await set_feature(test_client, "ai_moderation", False, chat_tid=group.id)
+    await set_feature(test_client, "ai_chatbot_image_generation", outcome != "flag_disabled", chat_tid=group.id)
     usage = AIUsageModel(chat=chat, pro=outcome != "free")
     await usage.insert()
     photo_bytes = b"GENERATED_IMAGE_BYTES_NEVER_IN_HISTORY"
@@ -50,10 +53,13 @@ async def test_image_tool_through_chatbot(test_client: TestClient, streaming: bo
     async def respond(messages: list[ModelMessage], info: AgentInfo) -> ModelResponse:
         model_messages.extend(messages)
         tool_names = {tool.name for tool in info.function_tools}
-        if outcome == "free":
+        instructions = info.instructions or ""
+        if outcome in {"free", "flag_disabled"}:
             assert "generate_image" not in tool_names
-            return ModelResponse(parts=[TextPart("Image generation requires Pro for this chat.")])
+            assert "generate_image" not in instructions
+            return ModelResponse(parts=[TextPart("Image generation is unavailable for this chat.")])
         assert "generate_image" in tool_names
+        assert "generate_image" in instructions
         for part in messages[-1].parts:
             if isinstance(part, ToolReturnPart) and part.tool_name == "generate_image":
                 return ModelResponse(parts=[TextPart(str(part.content))])
@@ -123,7 +129,9 @@ async def test_image_tool_through_chatbot(test_client: TestClient, streaming: bo
     ]
     if outcome == "success":
         assert "photo was delivered" in final_html
-    elif outcome in {"free", "revoked"}:
+    elif outcome in {"free", "flag_disabled"}:
+        assert "unavailable" in final_html
+    elif outcome == "revoked":
         assert "requires Pro" in final_html
     else:
         assert "failed" in final_html or "could not deliver" in final_html
@@ -133,7 +141,7 @@ async def test_image_tool_through_chatbot(test_client: TestClient, streaming: bo
         assert photos[0].reply_parameters is not None
         assert isinstance(photos[0].photo, BufferedInputFile)
         assert photos[0].photo.data == photo_bytes
-    if outcome in {"free", "revoked"}:
+    if outcome in {"free", "flag_disabled", "revoked"}:
         provider.assert_not_called()
     else:
         provider.assert_awaited_once_with(

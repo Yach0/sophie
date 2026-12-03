@@ -8,6 +8,7 @@ from sophie_bot.db.models.ai.ai_usage import AIUsageModel
 from sophie_bot.metrics import track_ai_tool
 from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.image_generation import generate_image
+from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.logger import log
 
@@ -31,7 +32,13 @@ async def generate_image_for_user(ctx: RunContext[SophieAIToolContext], prompt: 
         return _("Please provide an image description of up to 4000 characters.")
     async with track_ai_tool("generate_image"):
         try:
-            # Re-read the entitlement immediately before the provider call, including on direct invocation.
+            # Re-read rollout gating and Pro entitlement immediately before the provider call.
+            if not await is_enabled(
+                "ai_chatbot_image_generation",
+                chat_tid=context.chat_tid,
+                redis=context.services.redis,
+            ):
+                return _("Image generation is not enabled for this chat.")
             if not await AIUsageModel.is_pro(context.chat_iid):
                 return _("Image generation requires Pro for this chat.")
             image_bytes = await generate_image(prompt.strip(), context.mode, redis=context.services.redis)

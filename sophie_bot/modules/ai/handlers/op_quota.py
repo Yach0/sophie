@@ -90,15 +90,10 @@ class SetPro(SophieMessageHandler):
         return CMDFilter("op_ai_pro"), IsOP(True)
 
     async def handle(self) -> None:
-        usage = await AIUsageModel.get_or_create_usage(self.connection.db_model.iid)
+        enabled: bool = self.data["enabled"]
+        usage = await AIUsageModel.set_pro(self.connection.db_model.iid, enabled)
         if usage is None:
             return
-        enabled: bool = self.data["enabled"]
-        if usage.id is None:
-            usage.pro = enabled
-            await usage.insert()
-        else:
-            await usage.set({"pro": enabled})
         await self.event.reply(
             Template(_("Pro entitlement for {chat}: {enabled}"), chat=self.connection.title, enabled=enabled).to_html()
         )
