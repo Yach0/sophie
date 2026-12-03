@@ -53,6 +53,10 @@ contain personal data and produce high Sentry volume; set an appropriate retenti
 For Ansible deployments, set `SENTRY_TRACES_SAMPLE_RATE` in the operator environment to
 override the default in all bot, scheduler, and REST processes.
 
+Sentry error events keep stack traces and bounded local variables. Long values
+such as chat history are truncated, and frames closest to the exception take
+priority when the local variables reach the size budget.
+
 Sophie uses Sentry SDK 3 streamed spans, including spans for its own AI caches and state
 transitions. Check existing dashboards for legacy transaction or integration span filters
 when upgrading. AI request metrics still use the existing `METRICS_ENABLE` and `SENTRY_ENABLE_METRICS` settings.

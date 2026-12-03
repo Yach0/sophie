@@ -326,9 +326,8 @@ def capture_ai_error(
         if event_id is not None:
             if level == "error":
                 error.__dict__["sentry_event_id"] = event_id
-            # The SDK returns the ID before its background transport has handed the envelope off.
-            # Flush before exposing the ID to the user so a short-lived worker/restart cannot leave
-            # them with a reference that Sentry never received.
+            # Give the background transport time to send the event before replying.
+            # Flush does not confirm that Sentry accepted the event.
             sentry_sdk.flush(timeout=2.0)
         return event_id
 

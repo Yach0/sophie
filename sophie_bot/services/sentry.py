@@ -16,6 +16,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+import json
 import logging
 import re
 from typing import Any
@@ -27,7 +28,7 @@ from sentry_sdk.integrations.logging import LoggingIntegration
 from sentry_sdk.integrations.pydantic_ai import PydanticAIIntegration
 from sentry_sdk.integrations.pymongo import PyMongoIntegration
 from sentry_sdk.integrations.redis import RedisIntegration
-from sentry_sdk.types import Breadcrumb, BreadcrumbHint, Event, SpanJSON
+from sentry_sdk.types import Breadcrumb, BreadcrumbHint, Event, Hint, Log, SpanJSON
 
 from sophie_bot.config import CONFIG
 from sophie_bot.modes import SOPHIE_MODE
@@ -40,32 +41,62 @@ from sophie_bot.modules.error.utils.ignored import SENTRY_IGNORED_EXCEPTIONS
 from sophie_bot.utils.logger import log
 from sophie_bot.versions import SOPHIE_COMMIT, SOPHIE_VERSION
 
-_BOT_TOKEN_RE = re.compile(r"(/bot)\d+:[A-Za-z0-9_-]+(/)")
+_BOT_TOKEN_RE = re.compile(r"(/bot)\d+:[A-Za-z0-9_-]+")
+_MAX_STACK_VARIABLE_BYTES = 128 * 1024
 
 # Placeholders written by versions.py (local runs) and build/runtime/Dockerfile (builds without a commit arg).
 _UNKNOWN_COMMITS = frozenset({"No commit", "unknown"})
 
 
-def _scrub_bot_token(url: str) -> str:
-    return _BOT_TOKEN_RE.sub(r"\1[REDACTED]\2", url)
+def _scrub_bot_token(value: str) -> str:
+    return _BOT_TOKEN_RE.sub(r"\1[REDACTED]", value)
+
+
+def _scrub_string_fields(fields: dict[str, Any]) -> None:
+    for key, value in fields.items():
+        if isinstance(value, str):
+            fields[key] = _scrub_bot_token(value)
 
 
 def _before_send_span(span: SpanJSON, _hint: dict[str, Any]) -> SpanJSON:
     """Redact Telegram bot tokens before Sentry serializes streamed spans."""
     span["name"] = _scrub_bot_token(span["name"])
-    attributes = span.get("attributes") or {}
-    for key, value in attributes.items():
-        if isinstance(value, str):
-            attributes[key] = _scrub_bot_token(value)
+    _scrub_string_fields(span.get("attributes") or {})
     return span
 
 
+def _before_send_log(log_record: Log, _hint: Hint) -> Log:
+    log_record["body"] = _scrub_bot_token(log_record["body"])
+    _scrub_string_fields(log_record["attributes"])
+    return log_record
+
+
 def _before_breadcrumb(crumb: Breadcrumb, _hint: BreadcrumbHint) -> Breadcrumb:
-    """Redact token-bearing URLs in HTTP breadcrumbs copied to error events."""
+    if isinstance(message := crumb.get("message"), str):
+        crumb["message"] = _scrub_bot_token(message)
     data = crumb.get("data")
-    if isinstance(data, dict) and isinstance(url := data.get("url"), str):
-        crumb["data"] = {**data, "url": _scrub_bot_token(url)}
+    if isinstance(data, dict):
+        crumb["data"] = scrubbed_data = data.copy()
+        _scrub_string_fields(scrubbed_data)
     return crumb
+
+
+def _limit_stack_variables(event: Event) -> None:
+    remaining = _MAX_STACK_VARIABLE_BYTES
+    exceptions = event.get("exception", {}).get("values", [])
+    for exception in reversed(exceptions):
+        frames = exception.get("stacktrace", {}).get("frames", [])
+        for frame in reversed(frames):
+            variables = frame.pop("vars", {})
+            _scrub_string_fields(variables)
+            kept = {}
+            for name, value in variables.items():
+                size = len(json.dumps({name: value}, separators=(",", ":")))
+                if size <= remaining:
+                    kept[name] = value
+                    remaining -= size
+            if kept:
+                frame["vars"] = kept
 
 
 def _before_send(event: Event, hint: dict[str, Any]) -> Event | None:
@@ -107,6 +138,7 @@ def _before_send(event: Event, hint: dict[str, Any]) -> Event | None:
                         "model": context.model_name,
                         "error_type": type(error).__name__,
                     }
+    _limit_stack_variables(event)
     return event
 
 
@@ -148,6 +180,7 @@ def init_sentry() -> None:
         default_integrations=False,
         # Preserve the sanitized message-only AI failure events.
         attach_stacktrace=False,
+        max_value_length=4096,
         traces_sample_rate=CONFIG.sentry_traces_sample_rate,
         profile_session_sample_rate=CONFIG.sentry_profile_session_sample_rate,
         profile_lifecycle="trace",
@@ -156,6 +189,7 @@ def init_sentry() -> None:
             "stack_frame_variables": {"mode": "denylist", "terms": ["api_key"]},
         },
         before_breadcrumb=_before_breadcrumb,
+        before_send_log=_before_send_log,
         before_send_span=_before_send_span,
         before_send=_before_send,
     )

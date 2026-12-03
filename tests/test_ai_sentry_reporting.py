@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import logging
 from collections.abc import Awaitable, Callable, Iterator
 from datetime import UTC, datetime
 from typing import Any, Literal
@@ -42,6 +43,7 @@ from sophie_bot.modules.ai.utils.ai_errors import (
     AIErrorContext,
     AIRequestFailed,
     ai_error_scope,
+    ai_request_failed_from_error,
     ai_request_failed_message,
     capture_ai_error,
     ensure_sentry_event_id,
@@ -408,6 +410,7 @@ def runtime_trace_transport(monkeypatch: pytest.MonkeyPatch) -> Iterator[_TraceC
 
     monkeypatch.setattr(sentry_sdk, "init", init_with_capture)
     monkeypatch.setattr(sentry.CONFIG, "sentry_url", "https://public@sentry.invalid/1")
+    monkeypatch.setattr(sentry.CONFIG, "sentry_enable_logs", True)
     monkeypatch.setattr(sentry.CONFIG, "sentry_traces_sample_rate", 1.0)
     sentry.init_sentry()
     try:
@@ -456,13 +459,46 @@ def test_runtime_sentry_redacts_telegram_token_in_streamed_spans(
     assert token not in str(spans)
 
 
+def test_ai_exception_with_large_history_fits_sentry_event_limit(
+    runtime_trace_transport: _TraceCaptureTransport,
+) -> None:
+    def project_history(remaining_attempts: int) -> None:
+        rendered_history = "x" * (4096 if remaining_attempts else 2 * 1024 * 1024)
+        context_limit = 8192
+        if remaining_attempts:
+            project_history(remaining_attempts - 1)
+        raise ValueError(f"AI history of {len(rendered_history)} characters exceeds {context_limit}")
+
+    with pytest.raises(ValueError) as raised:
+        project_history(40)
+
+    failure = ai_request_failed_from_error(raised.value, AIErrorContext(operation="response"))
+    reply = ai_request_failed_message(error=failure)
+
+    (event,) = [event for kind, event in runtime_trace_transport.payloads if kind == "event"]
+    assert str(event["event_id"]) in reply["text"]
+    assert event["tags"]["ai.operation"] == "response"
+    (exception,) = event["exception"]["values"]
+    assert exception["type"] == "ValueError"
+    frames = exception["stacktrace"]["frames"]
+    assert frames[-1]["function"].endswith("project_history")
+    assert str(frames[-1]["vars"]["context_limit"]) == "8192"
+    history = frames[-1]["vars"]["rendered_history"]
+    assert history.endswith("...") and len(history) <= 4096
+    locals_size = sum(len(json.dumps(frame["vars"], separators=(",", ":"))) for frame in frames if "vars" in frame)
+    assert locals_size <= 128 * 1024
+    assert len(json.dumps(event).encode()) < 1024 * 1024
+
+
 async def _respond_to_synthetic_telegram_request(_request: web.Request) -> web.Response:
     return web.Response(text="OK")
 
 
-async def test_runtime_sentry_redacts_telegram_token_in_http_breadcrumbs(
+async def test_runtime_sentry_redacts_telegram_token_in_http_breadcrumbs_and_logs(
     runtime_trace_transport: _TraceCaptureTransport,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
+    caplog.set_level(logging.INFO, logger="aiohttp.access")
     token = "123456:fake-test-telegram-token"
     app = web.Application()
     app.router.add_get("/{tail:.*}", _respond_to_synthetic_telegram_request)
@@ -482,6 +518,18 @@ async def test_runtime_sentry_redacts_telegram_token_in_http_breadcrumbs(
     assert breadcrumb["data"]["url"].endswith("/bot[REDACTED]/sendMessage")
     assert breadcrumb["data"]["http.method"] == "GET"
     assert breadcrumb["data"]["http.response.status_code"] == 200
+    (access_breadcrumb,) = [crumb for crumb in event["breadcrumbs"]["values"] if crumb["category"] == "aiohttp.access"]
+    assert "GET /bot[REDACTED]/sendMessage" in access_breadcrumb["message"]
+    assert "GET /bot[REDACTED]/sendMessage" in access_breadcrumb["data"]["first_request_line"]
+    (access_log,) = [
+        item
+        for kind, batch in runtime_trace_transport.payloads
+        if kind == "log"
+        for item in batch["items"]
+        if item["attributes"]["logger.name"]["value"] == "aiohttp.access"
+    ]
+    assert "GET /bot[REDACTED]/sendMessage" in access_log["body"]
+    assert "GET /bot[REDACTED]/sendMessage" in access_log["attributes"]["first_request_line"]["value"]
     assert token not in json.dumps(runtime_trace_transport.payloads)
 
 
