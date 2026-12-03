@@ -7,7 +7,7 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 COPY . .
 ARG VITE_TELEGRAM_BOT_NAME
-RUN bun run build
+RUN VITE_TELEGRAM_BOT_NAME="$VITE_TELEGRAM_BOT_NAME" bun run build
 
 FROM bun AS runtime
 WORKDIR /app

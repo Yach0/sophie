@@ -27,6 +27,10 @@ dashboard_check:
       changes:
         paths:
           - dashboard/**/*
+          - sophie_bot/**/*
+          - tools/openapi_gen/**/*
+          - pyproject.toml
+          - uv.lock
           - build/dashboard.yml
           - deploy/dashboard.yml
           - deploy/templates/sophie-dashboard.container.j2
