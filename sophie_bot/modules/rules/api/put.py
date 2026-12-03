@@ -4,6 +4,8 @@ from fastapi import APIRouter
 
 from sophie_bot.db.models.notes import CURRENT_SAVEABLE_VERSION, Saveable
 from sophie_bot.db.models.rules import RulesModel
+from sophie_bot.modules.logging.events import LogEvent
+from sophie_bot.modules.logging.utils import log_event
 from sophie_bot.utils.api.dependencies import ChangeInfoAdminDep, ChatDep
 
 from .schemas import RulesPayload, RulesResponse
@@ -11,14 +13,15 @@ from .schemas import RulesPayload, RulesResponse
 router = APIRouter()
 
 
-@router.put("/{chat_iid}", response_model=RulesResponse)
+@router.put("/chats/{chat_iid}/rules", response_model=RulesResponse)
 async def set_rules(
     chat: ChatDep,
     payload: RulesPayload,
-    _user: ChangeInfoAdminDep,
-):
+    user: ChangeInfoAdminDep,
+) -> RulesResponse:
     if not payload.text and not payload.rich_message and not payload.file and not payload.files and not payload.buttons:
         await RulesModel.del_rules(chat.iid)
+        await log_event(chat, user, LogEvent.RULES_UPDATED, {"cleared": True})
         return RulesResponse()
 
     saveable = Saveable(
@@ -32,4 +35,5 @@ async def set_rules(
         version=CURRENT_SAVEABLE_VERSION,
     )
     rules = await RulesModel.set_rules(chat.iid, saveable)
+    await log_event(chat, user, LogEvent.RULES_UPDATED)
     return RulesResponse.model_validate(rules)

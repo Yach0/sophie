@@ -116,7 +116,7 @@ async def test_module_hooks_and_transports_use_runtime_registry(
     assemble_api_modules(app, registry)
 
     assert calls == ["initialize", "handler:alpha", "setup:alpha"]
-    assert app.url_path_for("alpha_endpoint") == "/alpha"
+    assert app.url_path_for("alpha_endpoint") == "/v1/alpha"
     assert len(app.routes) == route_count
     await services.redis.aclose()
 

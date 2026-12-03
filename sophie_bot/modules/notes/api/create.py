@@ -14,7 +14,7 @@ from .schemas import NoteCreate, NoteResponse
 router = APIRouter()
 
 
-@router.post("/{chat_iid}", response_model=NoteResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=NoteResponse, status_code=status.HTTP_201_CREATED)
 async def create_note(
     chat: ChatDep,
     note_data: NoteCreate,
@@ -25,7 +25,7 @@ async def create_note(
 
     existing = await NoteModel.get_by_notenames(chat.iid, note_data.names)
     if existing:
-        raise HTTPException(status_code=400, detail=f"One of the names is already taken: {existing.names}")
+        raise HTTPException(status_code=409, detail=f"One of the names is already taken: {existing.names}")
 
     note = NoteModel(
         chat_id=chat.tid,

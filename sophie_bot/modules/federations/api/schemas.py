@@ -60,5 +60,13 @@ class FederationBanResponse(BaseModel):
     origin_fed: str | None
 
 
+class FederationBansPageResponse(BaseModel):
+    items: list[FederationBanResponse]
+    total: int
+    limit: int
+    offset: int
+    has_more: bool
+
+
 class FederationLogChannelUpdate(BaseModel):
     chat_iid: PydanticObjectId

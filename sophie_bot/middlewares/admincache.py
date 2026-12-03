@@ -4,10 +4,11 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from aiogram import BaseMiddleware
+from aiogram.exceptions import TelegramAPIError
 from aiogram.types import TelegramObject, Update
 
 from sophie_bot.middlewares.request_context import RequestContext
-from sophie_bot.modules.utils_.admin import ensure_admin_snapshot
+from sophie_bot.modules.utils_.admin import AdminSnapshotBusyError, ensure_admin_snapshot
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.logger import log
 
@@ -30,9 +31,8 @@ class AdmincacheMiddleware(BaseMiddleware):
         elif chat.tid > 0:
             log.debug("AdmincacheMiddleware: Not a group chat, skipping", chat_id=chat.tid)
         else:
-            await ensure_admin_snapshot(
-                chat,
-                bot=services.bot,
-                redis=services.redis,
-            )
+            try:
+                await ensure_admin_snapshot(chat, bot=services.bot, redis=services.redis)
+            except (AdminSnapshotBusyError, TelegramAPIError, TimeoutError) as error:
+                log.warning("Failed to refresh bot admin cache", chat_id=chat.tid, error=str(error))
         return await handler(event, data)

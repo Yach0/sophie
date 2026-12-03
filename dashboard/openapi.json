@@ -318,6 +318,28 @@
         "title": "AntifloodSettingsResponse",
         "type": "object"
       },
+      "ApiErrorResponse": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "detail"
+        ],
+        "title": "ApiErrorResponse",
+        "type": "object"
+      },
       "Audio": {
         "additionalProperties": true,
         "description": "This object represents an audio file to be treated as music by the Telegram clients.\n\nSource: https://core.telegram.org/bots/api#audio",
@@ -1075,6 +1097,92 @@
         "title": "ChatOverride",
         "type": "object"
       },
+      "ChatResponse": {
+        "properties": {
+          "chat_iid": {
+            "$ref": "#/components/schemas/PydanticObjectId"
+          },
+          "chat_tid": {
+            "title": "Chat Tid",
+            "type": "integer"
+          },
+          "permissions": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChatMemberOwner"
+              },
+              {
+                "$ref": "#/components/schemas/ChatMemberAdministrator"
+              },
+              {
+                "$ref": "#/components/schemas/ChatMemberMember"
+              },
+              {
+                "$ref": "#/components/schemas/ChatMemberRestricted"
+              },
+              {
+                "$ref": "#/components/schemas/ChatMemberLeft"
+              },
+              {
+                "$ref": "#/components/schemas/ChatMemberBanned"
+              }
+            ],
+            "title": "Permissions"
+          },
+          "photo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo Url"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username"
+          }
+        },
+        "required": [
+          "chat_tid",
+          "chat_iid",
+          "title",
+          "username",
+          "photo_url",
+          "permissions"
+        ],
+        "title": "ChatResponse",
+        "type": "object"
+      },
+      "ChatSyncRequest": {
+        "properties": {
+          "chat_iid": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PydanticObjectId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "title": "ChatSyncRequest",
+        "type": "object"
+      },
       "ContentType": {
         "description": "This object represents a type of content in message",
         "enum": [
@@ -1179,6 +1287,65 @@
           "text"
         ],
         "title": "CopyTextButton",
+        "type": "object"
+      },
+      "CurrentUserResponse": {
+        "properties": {
+          "first_name": {
+            "title": "First Name",
+            "type": "string"
+          },
+          "is_operator": {
+            "title": "Is Operator",
+            "type": "boolean"
+          },
+          "last_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Name"
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Scopes",
+            "type": "array"
+          },
+          "user_iid": {
+            "$ref": "#/components/schemas/PydanticObjectId"
+          },
+          "user_tid": {
+            "title": "User Tid",
+            "type": "integer"
+          },
+          "username": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Username"
+          }
+        },
+        "required": [
+          "user_iid",
+          "user_tid",
+          "first_name",
+          "last_name",
+          "username",
+          "is_operator",
+          "scopes"
+        ],
+        "title": "CurrentUserResponse",
         "type": "object"
       },
       "DetectionLevel": {
@@ -1499,6 +1666,42 @@
           "origin_fed"
         ],
         "title": "FederationBanResponse",
+        "type": "object"
+      },
+      "FederationBansPageResponse": {
+        "properties": {
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FederationBanResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset",
+          "has_more"
+        ],
+        "title": "FederationBansPageResponse",
         "type": "object"
       },
       "FederationChatAdd": {
@@ -2000,89 +2203,6 @@
         "title": "FiltersResponse",
         "type": "object"
       },
-      "GroupResponse": {
-        "properties": {
-          "chat_iid": {
-            "$ref": "#/components/schemas/PydanticObjectId"
-          },
-          "chat_tid": {
-            "title": "Chat Tid",
-            "type": "integer"
-          },
-          "permissions": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ChatMemberOwner"
-              },
-              {
-                "$ref": "#/components/schemas/ChatMemberAdministrator"
-              },
-              {
-                "$ref": "#/components/schemas/ChatMemberMember"
-              },
-              {
-                "$ref": "#/components/schemas/ChatMemberRestricted"
-              },
-              {
-                "$ref": "#/components/schemas/ChatMemberLeft"
-              },
-              {
-                "$ref": "#/components/schemas/ChatMemberBanned"
-              }
-            ],
-            "title": "Permissions"
-          },
-          "photo_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Photo Url"
-          },
-          "title": {
-            "title": "Title",
-            "type": "string"
-          },
-          "username": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Username"
-          }
-        },
-        "required": [
-          "chat_tid",
-          "chat_iid",
-          "title",
-          "username",
-          "photo_url",
-          "permissions"
-        ],
-        "title": "GroupResponse",
-        "type": "object"
-      },
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "title": "Detail",
-            "type": "array"
-          }
-        },
-        "title": "HTTPValidationError",
-        "type": "object"
-      },
       "ImportResult": {
         "properties": {
           "deleted": {
@@ -2375,6 +2495,42 @@
           "url"
         ],
         "title": "LoginUrl",
+        "type": "object"
+      },
+      "LogsPageResponse": {
+        "properties": {
+          "has_more": {
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/LogResponse"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset",
+          "has_more"
+        ],
+        "title": "LogsPageResponse",
         "type": "object"
       },
       "MediaFormat": {
@@ -3196,6 +3352,198 @@
         "title": "NoteResponse",
         "type": "object"
       },
+      "NoteSettingsResponse": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "NoteSettingsResponse",
+        "type": "object"
+      },
+      "NoteSettingsUpdate": {
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "NoteSettingsUpdate",
+        "type": "object"
+      },
+      "NoteSummaryResponse": {
+        "properties": {
+          "ai_description": {
+            "title": "Ai Description",
+            "type": "boolean"
+          },
+          "buttons": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/Button"
+              },
+              "type": "array"
+            },
+            "title": "Buttons",
+            "type": "array"
+          },
+          "created_date": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created Date"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "edited_date": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Edited Date"
+          },
+          "file": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoteFile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/NoteFile"
+            },
+            "title": "Files",
+            "type": "array"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PydanticObjectId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Names",
+            "type": "array"
+          },
+          "note_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note Group"
+          },
+          "parse_mode": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SaveableParseMode"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": false,
+            "title": "Preview"
+          },
+          "rich_message": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RichMessage-Output"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": "",
+            "title": "Text"
+          },
+          "version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": 1,
+            "title": "Version"
+          }
+        },
+        "required": [
+          "file",
+          "parse_mode",
+          "names",
+          "description",
+          "ai_description",
+          "note_group",
+          "created_date",
+          "edited_date"
+        ],
+        "title": "NoteSummaryResponse",
+        "type": "object"
+      },
       "NoteUpdate": {
         "properties": {
           "ai_description": {
@@ -3336,7 +3684,7 @@
         "properties": {
           "notes": {
             "items": {
-              "$ref": "#/components/schemas/NoteResponse"
+              "$ref": "#/components/schemas/NoteSummaryResponse"
             },
             "title": "Notes",
             "type": "array"
@@ -3436,32 +3784,6 @@
           "token"
         ],
         "title": "OperatorLoginRequest",
-        "type": "object"
-      },
-      "PMNotesStateResponse": {
-        "properties": {
-          "enabled": {
-            "title": "Enabled",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "enabled"
-        ],
-        "title": "PMNotesStateResponse",
-        "type": "object"
-      },
-      "PMNotesStateUpdate": {
-        "properties": {
-          "enabled": {
-            "title": "Enabled",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "enabled"
-        ],
-        "title": "PMNotesStateUpdate",
         "type": "object"
       },
       "PhotoSize": {
@@ -3636,6 +3958,24 @@
         "title": "ProviderUpdate",
         "type": "object"
       },
+      "PublicConfigResponse": {
+        "properties": {
+          "environment": {
+            "title": "Environment",
+            "type": "string"
+          },
+          "telegram_bot_username": {
+            "title": "Telegram Bot Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "telegram_bot_username",
+          "environment"
+        ],
+        "title": "PublicConfigResponse",
+        "type": "object"
+      },
       "PydanticObjectId": {
         "example": "5eb7cf5a86d9755df3a6c593",
         "maxLength": 24,
@@ -3646,13 +3986,17 @@
       "RefreshRequest": {
         "properties": {
           "refresh_token": {
-            "title": "Refresh Token",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refresh Token"
           }
         },
-        "required": [
-          "refresh_token"
-        ],
         "title": "RefreshRequest",
         "type": "object"
       },
@@ -9415,6 +9759,32 @@
         "title": "StickerSetResponse",
         "type": "object"
       },
+      "StoredAction": {
+        "description": "Persisted action name and JSON data shared by action-owning models.",
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "StoredAction",
+        "type": "object"
+      },
       "SwitchInlineQueryChosenChat": {
         "additionalProperties": true,
         "description": "This object represents an inline button that switches the current user to inline mode in a chosen chat, with an optional default inline query.\n\nSource: https://core.telegram.org/bots/api#switchinlinequerychosenchat",
@@ -9784,46 +10154,6 @@
         "title": "User",
         "type": "object"
       },
-      "ValidationError": {
-        "properties": {
-          "ctx": {
-            "title": "Context",
-            "type": "object"
-          },
-          "input": {
-            "title": "Input"
-          },
-          "loc": {
-            "items": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "integer"
-                }
-              ]
-            },
-            "title": "Location",
-            "type": "array"
-          },
-          "msg": {
-            "title": "Message",
-            "type": "string"
-          },
-          "type": {
-            "title": "Error Type",
-            "type": "string"
-          }
-        },
-        "required": [
-          "loc",
-          "msg",
-          "type"
-        ],
-        "title": "ValidationError",
-        "type": "object"
-      },
       "Video": {
         "additionalProperties": true,
         "description": "This object represents a video file.\n\nSource: https://core.telegram.org/bots/api#video",
@@ -10090,13 +10420,16 @@
       },
       "WarnSettingsResponse": {
         "properties": {
-          "actions": {
-            "items": {
-              "additionalProperties": true,
-              "type": "object"
-            },
-            "title": "Actions",
-            "type": "array"
+          "expiration_seconds": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiration Seconds"
           },
           "max_warns": {
             "title": "Max Warns",
@@ -10104,16 +10437,14 @@
           },
           "on_each_warn_actions": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/StoredAction"
             },
             "title": "On Each Warn Actions",
             "type": "array"
           },
           "on_max_warn_actions": {
             "items": {
-              "additionalProperties": true,
-              "type": "object"
+              "$ref": "#/components/schemas/StoredAction"
             },
             "title": "On Max Warn Actions",
             "type": "array"
@@ -10121,7 +10452,7 @@
         },
         "required": [
           "max_warns",
-          "actions",
+          "expiration_seconds",
           "on_each_warn_actions",
           "on_max_warn_actions"
         ],
@@ -10130,6 +10461,19 @@
       },
       "WarnSettingsUpdate": {
         "properties": {
+          "expiration_seconds": {
+            "anyOf": [
+              {
+                "maximum": 315360000.0,
+                "minimum": 60.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiration Seconds"
+          },
           "max_warns": {
             "anyOf": [
               {
@@ -10142,6 +10486,36 @@
               }
             ],
             "title": "Max Warns"
+          },
+          "on_each_warn_actions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StoredAction"
+                },
+                "maxItems": 2,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Each Warn Actions"
+          },
+          "on_max_warn_actions": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/StoredAction"
+                },
+                "maxItems": 2,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "On Max Warn Actions"
           }
         },
         "title": "WarnSettingsUpdate",
@@ -10164,6 +10538,11 @@
       }
     },
     "securitySchemes": {
+      "APIKeyCookie": {
+        "in": "cookie",
+        "name": "sophie_access",
+        "type": "apiKey"
+      },
       "HTTPBearer": {
         "scheme": "bearer",
         "type": "http"
@@ -10172,14 +10551,357 @@
   },
   "info": {
     "title": "Sophie API",
-    "version": "0.1.0"
+    "version": "1.0.0"
   },
   "openapi": "3.1.0",
   "paths": {
-    "/actions": {
+    "/health": {
+      "get": {
+        "operationId": "health_check_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Health Check Health Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Check",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/v1/auth/login/operator": {
+      "post": {
+        "operationId": "login_operator_v1_auth_login_operator_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OperatorLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Login Operator",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/login/tma": {
+      "post": {
+        "operationId": "login_tma_v1_auth_login_tma_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TMALoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Login Tma",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/login/widget": {
+      "post": {
+        "operationId": "login_widget_v1_auth_login_widget_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TelegramLoginWidgetData"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Login Widget",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/logout": {
+      "post": {
+        "operationId": "logout_v1_auth_logout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RefreshRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Logout",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/logout-all": {
+      "post": {
+        "operationId": "logout_all_v1_auth_logout_all_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Logout All",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/me": {
+      "get": {
+        "operationId": "get_me_v1_auth_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurrentUserResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Get Me",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/refresh": {
+      "post": {
+        "description": "Rotate a refresh token supplied in the request body or the refresh cookie.",
+        "operationId": "refresh_token_v1_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/RefreshRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Refresh token was already rotated"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Refresh Token",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/auth/widget/nonce": {
+      "post": {
+        "operationId": "issue_widget_nonce_v1_auth_widget_nonce_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Issue Widget Nonce",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/v1/catalog/actions": {
       "get": {
         "description": "List all available modern actions.",
-        "operationId": "list_all_actions_actions_get",
+        "operationId": "list_all_actions_v1_catalog_actions_get",
         "responses": {
           "200": {
             "content": {
@@ -10190,11 +10912,24 @@
               }
             },
             "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "List All Actions",
@@ -10203,10 +10938,10 @@
         ]
       }
     },
-    "/actions/button": {
+    "/v1/catalog/actions/button": {
       "get": {
         "description": "List actions that can be used as button actions.",
-        "operationId": "list_button_actions_actions_button_get",
+        "operationId": "list_button_actions_v1_catalog_actions_button_get",
         "responses": {
           "200": {
             "content": {
@@ -10217,11 +10952,24 @@
               }
             },
             "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "List Button Actions",
@@ -10230,10 +10978,10 @@
         ]
       }
     },
-    "/actions/filter": {
+    "/v1/catalog/actions/filter": {
       "get": {
         "description": "List actions that can be used as filter actions.",
-        "operationId": "list_filter_actions_actions_filter_get",
+        "operationId": "list_filter_actions_v1_catalog_actions_filter_get",
         "responses": {
           "200": {
             "content": {
@@ -10244,11 +10992,24 @@
               }
             },
             "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "List Filter Actions",
@@ -10257,10 +11018,10 @@
         ]
       }
     },
-    "/actions/flood": {
+    "/v1/catalog/actions/flood": {
       "get": {
         "description": "List actions that can be used as antiflood actions.",
-        "operationId": "list_flood_actions_actions_flood_get",
+        "operationId": "list_flood_actions_v1_catalog_actions_flood_get",
         "responses": {
           "200": {
             "content": {
@@ -10271,11 +11032,24 @@
               }
             },
             "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "List Flood Actions",
@@ -10284,10 +11058,219 @@
         ]
       }
     },
-    "/antiflood/{chat_iid}": {
+    "/v1/catalog/disableable": {
+      "get": {
+        "operationId": "get_disableable_commands_v1_catalog_disableable_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisableableResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Get Disableable Commands",
+        "tags": [
+          "disabling"
+        ]
+      }
+    },
+    "/v1/catalog/filter-actions": {
+      "get": {
+        "operationId": "list_filter_actions_v1_catalog_filter_actions_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilterActionsCatalogResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "List Filter Actions",
+        "tags": [
+          "filters"
+        ]
+      }
+    },
+    "/v1/catalog/lockable": {
+      "get": {
+        "operationId": "get_lockable_types_v1_catalog_lockable_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LockableResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Get Lockable Types",
+        "tags": [
+          "locks"
+        ]
+      }
+    },
+    "/v1/chats": {
+      "get": {
+        "operationId": "get_user_chats_v1_chats_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ChatResponse"
+                  },
+                  "title": "Response Get User Chats V1 Chats Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Get User Chats",
+        "tags": [
+          "chats"
+        ]
+      }
+    },
+    "/v1/chats/sync": {
+      "post": {
+        "operationId": "sync_chats_v1_chats_sync_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ChatSyncRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Data"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Sync Chats",
+        "tags": [
+          "chats"
+        ]
+      }
+    },
+    "/v1/chats/{chat_iid}/antiflood": {
       "delete": {
         "description": "Disable antiflood for a chat (deletes settings).",
-        "operationId": "disable_antiflood_antiflood__chat_iid__delete",
+        "operationId": "disable_antiflood_v1_chats__chat_iid__antiflood_delete",
         "parameters": [
           {
             "in": "path",
@@ -10302,20 +11285,23 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Disable Antiflood",
@@ -10325,7 +11311,7 @@
       },
       "get": {
         "description": "Get antiflood settings for a chat.",
-        "operationId": "get_antiflood_settings_antiflood__chat_iid__get",
+        "operationId": "get_antiflood_settings_v1_chats__chat_iid__antiflood_get",
         "parameters": [
           {
             "in": "path",
@@ -10347,20 +11333,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Get Antiflood Settings",
@@ -10370,7 +11359,7 @@
       },
       "put": {
         "description": "Update antiflood settings for a chat.",
-        "operationId": "update_antiflood_settings_antiflood__chat_iid__put",
+        "operationId": "update_antiflood_settings_v1_chats__chat_iid__antiflood_put",
         "parameters": [
           {
             "in": "path",
@@ -10402,20 +11391,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Update Antiflood Settings",
@@ -10424,287 +11416,9 @@
         ]
       }
     },
-    "/auth/login/operator": {
-      "post": {
-        "operationId": "login_operator_auth_login_operator_post",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 100,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "window",
-            "required": false,
-            "schema": {
-              "default": 60,
-              "title": "Window",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OperatorLoginRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Token"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Login Operator",
-        "tags": [
-          "auth"
-        ]
-      }
-    },
-    "/auth/login/tma": {
-      "post": {
-        "operationId": "login_tma_auth_login_tma_post",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 100,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "window",
-            "required": false,
-            "schema": {
-              "default": 60,
-              "title": "Window",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TMALoginRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Token"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Login Tma",
-        "tags": [
-          "auth"
-        ]
-      }
-    },
-    "/auth/login/widget": {
-      "post": {
-        "operationId": "login_widget_auth_login_widget_post",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 100,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "window",
-            "required": false,
-            "schema": {
-              "default": 60,
-              "title": "Window",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/TelegramLoginWidgetData"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Token"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Login Widget",
-        "tags": [
-          "auth"
-        ]
-      }
-    },
-    "/auth/refresh": {
-      "post": {
-        "operationId": "refresh_token_auth_refresh_post",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 100,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "window",
-            "required": false,
-            "schema": {
-              "default": 60,
-              "title": "Window",
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RefreshRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Token"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Refresh Token",
-        "tags": [
-          "auth"
-        ]
-      }
-    },
-    "/disabling/disableable": {
+    "/v1/chats/{chat_iid}/disabling": {
       "get": {
-        "operationId": "get_disableable_commands_disabling_disableable_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DisableableResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Disableable Commands",
-        "tags": [
-          "disabling"
-        ]
-      }
-    },
-    "/disabling/disabled/{chat_iid}": {
-      "get": {
-        "operationId": "get_disabled_commands_disabling_disabled__chat_iid__get",
+        "operationId": "get_disabled_commands_v1_chats__chat_iid__disabling_get",
         "parameters": [
           {
             "in": "path",
@@ -10726,20 +11440,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Get Disabled Commands",
@@ -10748,7 +11465,7 @@
         ]
       },
       "put": {
-        "operationId": "set_disabled_commands_disabling_disabled__chat_iid__put",
+        "operationId": "set_disabled_commands_v1_chats__chat_iid__disabling_put",
         "parameters": [
           {
             "in": "path",
@@ -10780,20 +11497,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Set Disabled Commands",
@@ -10802,9 +11522,1308 @@
         ]
       }
     },
-    "/federations/": {
+    "/v1/chats/{chat_iid}/filters": {
       "get": {
-        "operationId": "list_federations_federations__get",
+        "operationId": "list_filters_v1_chats__chat_iid__filters_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FiltersResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "List Filters",
+        "tags": [
+          "filters"
+        ]
+      },
+      "post": {
+        "operationId": "create_filter_v1_chats__chat_iid__filters_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FilterCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilterResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Create Filter",
+        "tags": [
+          "filters"
+        ]
+      }
+    },
+    "/v1/chats/{chat_iid}/filters/{filter_id}": {
+      "delete": {
+        "operationId": "delete_filter_v1_chats__chat_iid__filters__filter_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filter_id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          },
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Delete Filter",
+        "tags": [
+          "filters"
+        ]
+      },
+      "get": {
+        "operationId": "get_filter_v1_chats__chat_iid__filters__filter_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filter_id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          },
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilterResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Get Filter",
+        "tags": [
+          "filters"
+        ]
+      },
+      "patch": {
+        "operationId": "update_filter_v1_chats__chat_iid__filters__filter_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "filter_id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          },
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FilterUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FilterResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Update Filter",
+        "tags": [
+          "filters"
+        ]
+      }
+    },
+    "/v1/chats/{chat_iid}/locks": {
+      "get": {
+        "operationId": "get_locked_types_v1_chats__chat_iid__locks_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocksResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Get Locked Types",
+        "tags": [
+          "locks"
+        ]
+      },
+      "put": {
+        "operationId": "set_locked_types_v1_chats__chat_iid__locks_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocksPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocksResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Set Locked Types",
+        "tags": [
+          "locks"
+        ]
+      }
+    },
+    "/v1/chats/{chat_iid}/logs": {
+      "get": {
+        "operationId": "get_chat_logs_v1_chats__chat_iid__logs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogsPageResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Get Chat Logs",
+        "tags": [
+          "logging"
+        ]
+      }
+    },
+    "/v1/chats/{chat_iid}/moderator": {
+      "get": {
+        "operationId": "get_moderator_settings_v1_chats__chat_iid__moderator_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModeratorSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Get Moderator Settings",
+        "tags": [
+          "ai_moderator"
+        ]
+      },
+      "patch": {
+        "operationId": "update_moderator_settings_v1_chats__chat_iid__moderator_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModeratorSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModeratorSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Update Moderator Settings",
+        "tags": [
+          "ai_moderator"
+        ]
+      }
+    },
+    "/v1/chats/{chat_iid}/notes": {
+      "get": {
+        "operationId": "list_notes_v1_chats__chat_iid__notes_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotesListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "List Notes",
+        "tags": [
+          "notes"
+        ]
+      },
+      "post": {
+        "operationId": "create_note_v1_chats__chat_iid__notes_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Create Note",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/v1/chats/{chat_iid}/notes/settings": {
+      "get": {
+        "operationId": "get_note_settings_v1_chats__chat_iid__notes_settings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Get Note Settings",
+        "tags": [
+          "notes"
+        ]
+      },
+      "patch": {
+        "operationId": "update_note_settings_v1_chats__chat_iid__notes_settings_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Update Note Settings",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/v1/chats/{chat_iid}/notes/{note_id}": {
+      "delete": {
+        "operationId": "delete_note_v1_chats__chat_iid__notes__note_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          },
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Delete Note",
+        "tags": [
+          "notes"
+        ]
+      },
+      "get": {
+        "operationId": "get_note_v1_chats__chat_iid__notes__note_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          },
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Get Note",
+        "tags": [
+          "notes"
+        ]
+      },
+      "patch": {
+        "operationId": "update_note_v1_chats__chat_iid__notes__note_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "note_id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          },
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NoteUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Update Note",
+        "tags": [
+          "notes"
+        ]
+      }
+    },
+    "/v1/chats/{chat_iid}/rules": {
+      "get": {
+        "operationId": "get_rules_v1_chats__chat_iid__rules_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Get Rules",
+        "tags": [
+          "rules"
+        ]
+      },
+      "put": {
+        "operationId": "set_rules_v1_chats__chat_iid__rules_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RulesPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulesResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Set Rules",
+        "tags": [
+          "rules"
+        ]
+      }
+    },
+    "/v1/chats/{chat_iid}/users/{user_tid}/warns": {
+      "get": {
+        "operationId": "get_user_warns_v1_chats__chat_iid__users__user_tid__warns_get",
+        "parameters": [
+          {
+            "description": "Telegram user ID",
+            "in": "path",
+            "name": "user_tid",
+            "required": true,
+            "schema": {
+              "description": "Telegram user ID",
+              "title": "User Tid",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WarnResponse"
+                  },
+                  "title": "Response Get User Warns V1 Chats  Chat Iid  Users  User Tid  Warns Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Get User Warns",
+        "tags": [
+          "warns"
+        ]
+      }
+    },
+    "/v1/chats/{chat_iid}/warns/settings": {
+      "get": {
+        "operationId": "get_warn_settings_v1_chats__chat_iid__warns_settings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarnSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Get Warn Settings",
+        "tags": [
+          "warns"
+        ]
+      },
+      "patch": {
+        "operationId": "update_warn_settings_v1_chats__chat_iid__warns_settings_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WarnSettingsUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarnSettingsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Update Warn Settings",
+        "tags": [
+          "warns"
+        ]
+      }
+    },
+    "/v1/chats/{chat_iid}/warns/{warn_iid}": {
+      "delete": {
+        "operationId": "delete_warn_v1_chats__chat_iid__warns__warn_iid__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "warn_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          },
+          {
+            "in": "path",
+            "name": "chat_iid",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/PydanticObjectId"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
+          }
+        ],
+        "summary": "Delete Warn",
+        "tags": [
+          "warns"
+        ]
+      }
+    },
+    "/v1/config": {
+      "get": {
+        "operationId": "get_public_config_v1_config_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicConfigResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Get Public Config",
+        "tags": [
+          "config"
+        ]
+      }
+    },
+    "/v1/federations": {
+      "get": {
+        "operationId": "list_federations_v1_federations_get",
         "responses": {
           "200": {
             "content": {
@@ -10813,17 +12832,30 @@
                   "items": {
                     "$ref": "#/components/schemas/FederationSummaryResponse"
                   },
-                  "title": "Response List Federations Federations  Get",
+                  "title": "Response List Federations V1 Federations Get",
                   "type": "array"
                 }
               }
             },
             "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "List Federations",
@@ -10832,7 +12864,7 @@
         ]
       },
       "post": {
-        "operationId": "create_federation_federations__post",
+        "operationId": "create_federation_v1_federations_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -10854,20 +12886,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Create Federation",
@@ -10876,9 +12911,9 @@
         ]
       }
     },
-    "/federations/{fed_id}": {
+    "/v1/federations/{fed_id}": {
       "delete": {
-        "operationId": "delete_federation_federations__fed_id__delete",
+        "operationId": "delete_federation_v1_federations__fed_id__delete",
         "parameters": [
           {
             "in": "path",
@@ -10894,20 +12929,23 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Delete Federation",
@@ -10916,7 +12954,7 @@
         ]
       },
       "get": {
-        "operationId": "get_federation_federations__fed_id__get",
+        "operationId": "get_federation_v1_federations__fed_id__get",
         "parameters": [
           {
             "in": "path",
@@ -10939,20 +12977,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Get Federation",
@@ -10961,7 +13002,7 @@
         ]
       },
       "patch": {
-        "operationId": "update_federation_federations__fed_id__patch",
+        "operationId": "update_federation_v1_federations__fed_id__patch",
         "parameters": [
           {
             "in": "path",
@@ -10994,20 +13035,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Update Federation",
@@ -11016,9 +13060,9 @@
         ]
       }
     },
-    "/federations/{fed_id}/bans": {
+    "/v1/federations/{fed_id}/bans": {
       "get": {
-        "operationId": "list_federation_bans_federations__fed_id__bans_get",
+        "operationId": "list_federation_bans_v1_federations__fed_id__bans_get",
         "parameters": [
           {
             "in": "path",
@@ -11062,30 +13106,29 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/FederationBanResponse"
-                  },
-                  "title": "Response List Federation Bans Federations  Fed Id  Bans Get",
-                  "type": "array"
+                  "$ref": "#/components/schemas/FederationBansPageResponse"
                 }
               }
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "List Federation Bans",
@@ -11094,7 +13137,7 @@
         ]
       },
       "post": {
-        "operationId": "ban_user_federations__fed_id__bans_post",
+        "operationId": "ban_user_v1_federations__fed_id__bans_post",
         "parameters": [
           {
             "in": "path",
@@ -11127,20 +13170,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Ban User",
@@ -11149,9 +13195,9 @@
         ]
       }
     },
-    "/federations/{fed_id}/bans/{user_id}": {
+    "/v1/federations/{fed_id}/bans/{user_id}": {
       "delete": {
-        "operationId": "unban_user_federations__fed_id__bans__user_id__delete",
+        "operationId": "unban_user_v1_federations__fed_id__bans__user_id__delete",
         "parameters": [
           {
             "in": "path",
@@ -11176,20 +13222,23 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Unban User",
@@ -11198,9 +13247,9 @@
         ]
       }
     },
-    "/federations/{fed_id}/chats": {
+    "/v1/federations/{fed_id}/chats": {
       "get": {
-        "operationId": "list_federation_chats_federations__fed_id__chats_get",
+        "operationId": "list_federation_chats_v1_federations__fed_id__chats_get",
         "parameters": [
           {
             "in": "path",
@@ -11220,27 +13269,30 @@
                   "items": {
                     "$ref": "#/components/schemas/FederationChatResponse"
                   },
-                  "title": "Response List Federation Chats Federations  Fed Id  Chats Get",
+                  "title": "Response List Federation Chats V1 Federations  Fed Id  Chats Get",
                   "type": "array"
                 }
               }
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "List Federation Chats",
@@ -11249,7 +13301,7 @@
         ]
       },
       "post": {
-        "operationId": "add_chat_to_federation_federations__fed_id__chats_post",
+        "operationId": "add_chat_to_federation_v1_federations__fed_id__chats_post",
         "parameters": [
           {
             "in": "path",
@@ -11275,20 +13327,23 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Add Chat To Federation",
@@ -11297,9 +13352,9 @@
         ]
       }
     },
-    "/federations/{fed_id}/chats/{chat_iid}": {
+    "/v1/federations/{fed_id}/chats/{chat_iid}": {
       "delete": {
-        "operationId": "remove_chat_from_federation_federations__fed_id__chats__chat_iid__delete",
+        "operationId": "remove_chat_from_federation_v1_federations__fed_id__chats__chat_iid__delete",
         "parameters": [
           {
             "in": "path",
@@ -11323,20 +13378,23 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Remove Chat From Federation",
@@ -11345,9 +13403,9 @@
         ]
       }
     },
-    "/federations/{fed_id}/log_channel": {
+    "/v1/federations/{fed_id}/log-channel": {
       "delete": {
-        "operationId": "unset_federation_log_channel_federations__fed_id__log_channel_delete",
+        "operationId": "unset_federation_log_channel_v1_federations__fed_id__log_channel_delete",
         "parameters": [
           {
             "in": "path",
@@ -11363,20 +13421,23 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Unset Federation Log Channel",
@@ -11385,7 +13446,7 @@
         ]
       },
       "post": {
-        "operationId": "set_federation_log_channel_federations__fed_id__log_channel_post",
+        "operationId": "set_federation_log_channel_v1_federations__fed_id__log_channel_post",
         "parameters": [
           {
             "in": "path",
@@ -11411,20 +13472,23 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Set Federation Log Channel",
@@ -11433,9 +13497,9 @@
         ]
       }
     },
-    "/federations/{fed_id}/subscriptions": {
+    "/v1/federations/{fed_id}/subscriptions": {
       "get": {
-        "operationId": "list_federation_subscriptions_federations__fed_id__subscriptions_get",
+        "operationId": "list_federation_subscriptions_v1_federations__fed_id__subscriptions_get",
         "parameters": [
           {
             "in": "path",
@@ -11455,27 +13519,30 @@
                   "items": {
                     "$ref": "#/components/schemas/FederationSubscriptionResponse"
                   },
-                  "title": "Response List Federation Subscriptions Federations  Fed Id  Subscriptions Get",
+                  "title": "Response List Federation Subscriptions V1 Federations  Fed Id  Subscriptions Get",
                   "type": "array"
                 }
               }
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "List Federation Subscriptions",
@@ -11484,7 +13551,7 @@
         ]
       },
       "post": {
-        "operationId": "subscribe_federation_federations__fed_id__subscriptions_post",
+        "operationId": "subscribe_federation_v1_federations__fed_id__subscriptions_post",
         "parameters": [
           {
             "in": "path",
@@ -11510,20 +13577,23 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Subscribe Federation",
@@ -11532,9 +13602,9 @@
         ]
       }
     },
-    "/federations/{fed_id}/subscriptions/{target_fed_id}": {
+    "/v1/federations/{fed_id}/subscriptions/{target_fed_id}": {
       "delete": {
-        "operationId": "unsubscribe_federation_federations__fed_id__subscriptions__target_fed_id__delete",
+        "operationId": "unsubscribe_federation_v1_federations__fed_id__subscriptions__target_fed_id__delete",
         "parameters": [
           {
             "in": "path",
@@ -11559,20 +13629,23 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Unsubscribe Federation",
@@ -11581,1012 +13654,10 @@
         ]
       }
     },
-    "/filters/actions": {
-      "get": {
-        "operationId": "list_filter_actions_filters_actions_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FilterActionsCatalogResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "List Filter Actions",
-        "tags": [
-          "filters"
-        ]
-      }
-    },
-    "/filters/{chat_iid}": {
-      "get": {
-        "operationId": "list_filters_filters__chat_iid__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FiltersResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "List Filters",
-        "tags": [
-          "filters"
-        ]
-      },
-      "post": {
-        "operationId": "create_filter_filters__chat_iid__post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FilterCreate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FilterResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Create Filter",
-        "tags": [
-          "filters"
-        ]
-      }
-    },
-    "/filters/{chat_iid}/{filter_id}": {
-      "delete": {
-        "operationId": "delete_filter_filters__chat_iid___filter_id__delete",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          },
-          {
-            "in": "path",
-            "name": "filter_id",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Delete Filter",
-        "tags": [
-          "filters"
-        ]
-      },
-      "get": {
-        "operationId": "get_filter_filters__chat_iid___filter_id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          },
-          {
-            "in": "path",
-            "name": "filter_id",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FilterResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Filter",
-        "tags": [
-          "filters"
-        ]
-      },
-      "patch": {
-        "operationId": "update_filter_filters__chat_iid___filter_id__patch",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          },
-          {
-            "in": "path",
-            "name": "filter_id",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FilterUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FilterResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Update Filter",
-        "tags": [
-          "filters"
-        ]
-      }
-    },
-    "/groups": {
-      "get": {
-        "operationId": "get_user_groups_groups_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/GroupResponse"
-                  },
-                  "title": "Response Get User Groups Groups Get",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get User Groups",
-        "tags": [
-          "groups"
-        ]
-      }
-    },
-    "/health": {
-      "get": {
-        "operationId": "health_check_health_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": {
-                    "type": "string"
-                  },
-                  "title": "Response Health Check Health Get",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Health Check",
-        "tags": [
-          "health"
-        ]
-      }
-    },
-    "/locks/lockable": {
-      "get": {
-        "operationId": "get_lockable_types_locks_lockable_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LockableResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Lockable Types",
-        "tags": [
-          "locks"
-        ]
-      }
-    },
-    "/locks/locked/{chat_iid}": {
-      "get": {
-        "operationId": "get_locked_types_locks_locked__chat_iid__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LocksResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Locked Types",
-        "tags": [
-          "locks"
-        ]
-      },
-      "put": {
-        "operationId": "set_locked_types_locks_locked__chat_iid__put",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/LocksPayload"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/LocksResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Set Locked Types",
-        "tags": [
-          "locks"
-        ]
-      }
-    },
-    "/logging/{chat_iid}": {
-      "get": {
-        "operationId": "get_chat_logs_logging__chat_iid__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 50,
-              "maximum": 100,
-              "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "offset",
-            "required": false,
-            "schema": {
-              "default": 0,
-              "minimum": 0,
-              "title": "Offset",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/LogResponse"
-                  },
-                  "title": "Response Get Chat Logs Logging  Chat Iid  Get",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Chat Logs",
-        "tags": [
-          "logging"
-        ]
-      }
-    },
-    "/moderator/{chat_iid}": {
-      "get": {
-        "operationId": "get_moderator_settings_moderator__chat_iid__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ModeratorSettingsResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Moderator Settings",
-        "tags": [
-          "ai_moderator"
-        ]
-      },
-      "patch": {
-        "operationId": "update_moderator_settings_moderator__chat_iid__patch",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ModeratorSettingsUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ModeratorSettingsResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Update Moderator Settings",
-        "tags": [
-          "ai_moderator"
-        ]
-      }
-    },
-    "/notes/pmnotes/{chat_iid}": {
-      "get": {
-        "operationId": "get_pmnotes_state_notes_pmnotes__chat_iid__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PMNotesStateResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Pmnotes State",
-        "tags": [
-          "notes"
-        ]
-      },
-      "patch": {
-        "operationId": "update_pmnotes_state_notes_pmnotes__chat_iid__patch",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/PMNotesStateUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PMNotesStateResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Update Pmnotes State",
-        "tags": [
-          "notes"
-        ]
-      }
-    },
-    "/notes/{chat_iid}": {
-      "get": {
-        "operationId": "list_notes_notes__chat_iid__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NotesListResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "List Notes",
-        "tags": [
-          "notes"
-        ]
-      },
-      "post": {
-        "operationId": "create_note_notes__chat_iid__post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NoteCreate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NoteResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Create Note",
-        "tags": [
-          "notes"
-        ]
-      }
-    },
-    "/notes/{chat_iid}/{note_id}": {
-      "delete": {
-        "operationId": "delete_note_notes__chat_iid___note_id__delete",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "note_id",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          },
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Delete Note",
-        "tags": [
-          "notes"
-        ]
-      },
-      "get": {
-        "operationId": "get_note_notes__chat_iid___note_id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "note_id",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          },
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NoteResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Note",
-        "tags": [
-          "notes"
-        ]
-      },
-      "patch": {
-        "operationId": "update_note_notes__chat_iid___note_id__patch",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "note_id",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          },
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NoteUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/NoteResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Update Note",
-        "tags": [
-          "notes"
-        ]
-      }
-    },
-    "/op/ai/catalog/export": {
+    "/v1/operator/ai/catalog/export": {
       "get": {
         "description": "The catalog's models as one JSON document, to import into another instance.\n\nProviders are not exported: their keys and endpoints are per-instance, so each keeps its own.",
-        "operationId": "export_catalog_op_ai_catalog_export_get",
+        "operationId": "export_catalog_v1_operator_ai_catalog_export_get",
         "responses": {
           "200": {
             "content": {
@@ -12597,11 +13668,24 @@
               }
             },
             "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Export Catalog",
@@ -12610,10 +13694,10 @@
         ]
       }
     },
-    "/op/ai/catalog/import": {
+    "/v1/operator/ai/catalog/import": {
       "post": {
         "description": "Apply an exported set of models.\n\nDefault is a merge: models are upserted by name and anything not in the file is left alone.\n``replace=true`` deletes any model not present in the file first, making the target an exact copy.\nProviders are never touched \u2014 a model referencing a provider the target lacks simply will not\nresolve until that provider is configured here.",
-        "operationId": "import_catalog_op_ai_catalog_import_post",
+        "operationId": "import_catalog_v1_operator_ai_catalog_import_post",
         "parameters": [
           {
             "in": "query",
@@ -12647,20 +13731,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Import Catalog",
@@ -12669,9 +13756,9 @@
         ]
       }
     },
-    "/op/ai/catalog/meta": {
+    "/v1/operator/ai/catalog/meta": {
       "get": {
-        "operationId": "get_meta_op_ai_catalog_meta_get",
+        "operationId": "get_meta_v1_operator_ai_catalog_meta_get",
         "responses": {
           "200": {
             "content": {
@@ -12682,11 +13769,24 @@
               }
             },
             "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Get Meta",
@@ -12695,9 +13795,9 @@
         ]
       }
     },
-    "/op/ai/catalog/models": {
+    "/v1/operator/ai/catalog/models": {
       "get": {
-        "operationId": "list_models_op_ai_catalog_models_get",
+        "operationId": "list_models_v1_operator_ai_catalog_models_get",
         "responses": {
           "200": {
             "content": {
@@ -12706,17 +13806,30 @@
                   "items": {
                     "$ref": "#/components/schemas/ModelResponse"
                   },
-                  "title": "Response List Models Op Ai Catalog Models Get",
+                  "title": "Response List Models V1 Operator Ai Catalog Models Get",
                   "type": "array"
                 }
               }
             },
             "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "List Models",
@@ -12725,7 +13838,7 @@
         ]
       },
       "post": {
-        "operationId": "create_model_op_ai_catalog_models_post",
+        "operationId": "create_model_v1_operator_ai_catalog_models_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -12747,20 +13860,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Create Model",
@@ -12769,9 +13885,9 @@
         ]
       }
     },
-    "/op/ai/catalog/models/{name}": {
+    "/v1/operator/ai/catalog/models/{name}": {
       "delete": {
-        "operationId": "delete_model_op_ai_catalog_models__name__delete",
+        "operationId": "delete_model_v1_operator_ai_catalog_models__name__delete",
         "parameters": [
           {
             "in": "path",
@@ -12787,20 +13903,23 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Delete Model",
@@ -12809,7 +13928,7 @@
         ]
       },
       "put": {
-        "operationId": "update_model_op_ai_catalog_models__name__put",
+        "operationId": "update_model_v1_operator_ai_catalog_models__name__put",
         "parameters": [
           {
             "in": "path",
@@ -12842,20 +13961,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Update Model",
@@ -12864,10 +13986,10 @@
         ]
       }
     },
-    "/op/ai/catalog/openrouter/models": {
+    "/v1/operator/ai/catalog/openrouter/models": {
       "get": {
         "description": "Proxy OpenRouter's model list using the configured catalog provider.",
-        "operationId": "list_openrouter_models_op_ai_catalog_openrouter_models_get",
+        "operationId": "list_openrouter_models_v1_operator_ai_catalog_openrouter_models_get",
         "responses": {
           "200": {
             "content": {
@@ -12876,17 +13998,30 @@
                   "items": {
                     "$ref": "#/components/schemas/OpenRouterModelInfo"
                   },
-                  "title": "Response List Openrouter Models Op Ai Catalog Openrouter Models Get",
+                  "title": "Response List Openrouter Models V1 Operator Ai Catalog Openrouter Models Get",
                   "type": "array"
                 }
               }
             },
             "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "List Openrouter Models",
@@ -12895,9 +14030,9 @@
         ]
       }
     },
-    "/op/ai/catalog/providers": {
+    "/v1/operator/ai/catalog/providers": {
       "get": {
-        "operationId": "list_providers_op_ai_catalog_providers_get",
+        "operationId": "list_providers_v1_operator_ai_catalog_providers_get",
         "responses": {
           "200": {
             "content": {
@@ -12906,17 +14041,30 @@
                   "items": {
                     "$ref": "#/components/schemas/ProviderResponse"
                   },
-                  "title": "Response List Providers Op Ai Catalog Providers Get",
+                  "title": "Response List Providers V1 Operator Ai Catalog Providers Get",
                   "type": "array"
                 }
               }
             },
             "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "List Providers",
@@ -12925,7 +14073,7 @@
         ]
       },
       "post": {
-        "operationId": "create_provider_op_ai_catalog_providers_post",
+        "operationId": "create_provider_v1_operator_ai_catalog_providers_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -12947,20 +14095,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Create Provider",
@@ -12969,9 +14120,9 @@
         ]
       }
     },
-    "/op/ai/catalog/providers/{name}": {
+    "/v1/operator/ai/catalog/providers/{name}": {
       "delete": {
-        "operationId": "delete_provider_op_ai_catalog_providers__name__delete",
+        "operationId": "delete_provider_v1_operator_ai_catalog_providers__name__delete",
         "parameters": [
           {
             "in": "path",
@@ -12987,20 +14138,23 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Delete Provider",
@@ -13009,7 +14163,7 @@
         ]
       },
       "put": {
-        "operationId": "update_provider_op_ai_catalog_providers__name__put",
+        "operationId": "update_provider_v1_operator_ai_catalog_providers__name__put",
         "parameters": [
           {
             "in": "path",
@@ -13042,20 +14196,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Update Provider",
@@ -13064,10 +14221,10 @@
         ]
       }
     },
-    "/op/ai/catalog/providers/{name}/models": {
+    "/v1/operator/ai/catalog/providers/{name}/models": {
       "get": {
         "description": "List the models a configured provider offers, from its OpenAI-compatible ``/models`` endpoint.\n\nOpenRouter providers go to OpenRouter; an OpenAI-compatible provider is queried at its own\n``base_url`` with its stored key, so the picker can offer that provider's models too.",
-        "operationId": "list_provider_models_op_ai_catalog_providers__name__models_get",
+        "operationId": "list_provider_models_v1_operator_ai_catalog_providers__name__models_get",
         "parameters": [
           {
             "in": "path",
@@ -13087,27 +14244,30 @@
                   "items": {
                     "$ref": "#/components/schemas/OpenRouterModelInfo"
                   },
-                  "title": "Response List Provider Models Op Ai Catalog Providers  Name  Models Get",
+                  "title": "Response List Provider Models V1 Operator Ai Catalog Providers  Name  Models Get",
                   "type": "array"
                 }
               }
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "List Provider Models",
@@ -13116,10 +14276,10 @@
         ]
       }
     },
-    "/op/ai/catalog/reload": {
+    "/v1/operator/ai/catalog/reload": {
       "post": {
         "description": "Force this process to rebuild its snapshot now, rather than on the next version check.",
-        "operationId": "reload_catalog_op_ai_catalog_reload_post",
+        "operationId": "reload_catalog_v1_operator_ai_catalog_reload_post",
         "responses": {
           "200": {
             "content": {
@@ -13130,11 +14290,24 @@
               }
             },
             "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Reload Catalog",
@@ -13143,9 +14316,9 @@
         ]
       }
     },
-    "/op/ai/catalog/resolution": {
+    "/v1/operator/ai/catalog/resolution": {
       "get": {
-        "operationId": "get_resolution_op_ai_catalog_resolution_get",
+        "operationId": "get_resolution_v1_operator_ai_catalog_resolution_get",
         "responses": {
           "200": {
             "content": {
@@ -13156,11 +14329,24 @@
               }
             },
             "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Get Resolution",
@@ -13169,9 +14355,9 @@
         ]
       }
     },
-    "/op/ai/catalog/status": {
+    "/v1/operator/ai/catalog/status": {
       "get": {
-        "operationId": "get_status_op_ai_catalog_status_get",
+        "operationId": "get_status_v1_operator_ai_catalog_status_get",
         "responses": {
           "200": {
             "content": {
@@ -13182,11 +14368,24 @@
               }
             },
             "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Get Status",
@@ -13195,9 +14394,9 @@
         ]
       }
     },
-    "/op/feature-flags": {
+    "/v1/operator/feature-flags": {
       "get": {
-        "operationId": "list_feature_flags_op_feature_flags_get",
+        "operationId": "list_feature_flags_v1_operator_feature_flags_get",
         "responses": {
           "200": {
             "content": {
@@ -13206,17 +14405,30 @@
                   "items": {
                     "$ref": "#/components/schemas/FeatureFlag"
                   },
-                  "title": "Response List Feature Flags Op Feature Flags Get",
+                  "title": "Response List Feature Flags V1 Operator Feature Flags Get",
                   "type": "array"
                 }
               }
             },
             "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "List Feature Flags",
@@ -13225,10 +14437,10 @@
         ]
       }
     },
-    "/op/feature-flags/chat-overrides": {
+    "/v1/operator/feature-flags/chat-overrides": {
       "get": {
         "description": "Every manual/rollout per-chat override, or just one chat's when ``chat_tid`` is given.",
-        "operationId": "list_feature_chat_overrides_op_feature_flags_chat_overrides_get",
+        "operationId": "list_feature_chat_overrides_v1_operator_feature_flags_chat_overrides_get",
         "parameters": [
           {
             "in": "query",
@@ -13255,27 +14467,30 @@
                   "items": {
                     "$ref": "#/components/schemas/ChatOverride"
                   },
-                  "title": "Response List Feature Chat Overrides Op Feature Flags Chat Overrides Get",
+                  "title": "Response List Feature Chat Overrides V1 Operator Feature Flags Chat Overrides Get",
                   "type": "array"
                 }
               }
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "List Feature Chat Overrides",
@@ -13284,10 +14499,10 @@
         ]
       }
     },
-    "/op/feature-flags/role-overrides": {
+    "/v1/operator/feature-flags/role-overrides": {
       "get": {
         "description": "List explicit role overrides, optionally for one bot instance role.",
-        "operationId": "list_feature_role_overrides_op_feature_flags_role_overrides_get",
+        "operationId": "list_feature_role_overrides_v1_operator_feature_flags_role_overrides_get",
         "parameters": [
           {
             "in": "query",
@@ -13314,27 +14529,30 @@
                   "items": {
                     "$ref": "#/components/schemas/RoleOverride"
                   },
-                  "title": "Response List Feature Role Overrides Op Feature Flags Role Overrides Get",
+                  "title": "Response List Feature Role Overrides V1 Operator Feature Flags Role Overrides Get",
                   "type": "array"
                 }
               }
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "List Feature Role Overrides",
@@ -13343,9 +14561,9 @@
         ]
       }
     },
-    "/op/feature-flags/rollouts": {
+    "/v1/operator/feature-flags/rollouts": {
       "get": {
-        "operationId": "list_feature_rollouts_op_feature_flags_rollouts_get",
+        "operationId": "list_feature_rollouts_v1_operator_feature_flags_rollouts_get",
         "responses": {
           "200": {
             "content": {
@@ -13354,17 +14572,30 @@
                   "items": {
                     "$ref": "#/components/schemas/RolloutInfo"
                   },
-                  "title": "Response List Feature Rollouts Op Feature Flags Rollouts Get",
+                  "title": "Response List Feature Rollouts V1 Operator Feature Flags Rollouts Get",
                   "type": "array"
                 }
               }
             },
             "description": "Successful Response"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "List Feature Rollouts",
@@ -13373,10 +14604,10 @@
         ]
       }
     },
-    "/op/feature-flags/{feature}": {
+    "/v1/operator/feature-flags/{feature}": {
       "delete": {
         "description": "Clear the global override, reverting the flag to its built-in default.",
-        "operationId": "reset_feature_flag_op_feature_flags__feature__delete",
+        "operationId": "reset_feature_flag_v1_operator_feature_flags__feature__delete",
         "parameters": [
           {
             "in": "path",
@@ -13399,20 +14630,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Reset Feature Flag",
@@ -13421,7 +14655,7 @@
         ]
       },
       "put": {
-        "operationId": "set_feature_flag_op_feature_flags__feature__put",
+        "operationId": "set_feature_flag_v1_operator_feature_flags__feature__put",
         "parameters": [
           {
             "in": "path",
@@ -13454,20 +14688,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Set Feature Flag",
@@ -13476,9 +14713,9 @@
         ]
       }
     },
-    "/op/feature-flags/{feature}/chat/{chat_tid}": {
+    "/v1/operator/feature-flags/{feature}/chat/{chat_tid}": {
       "delete": {
-        "operationId": "delete_feature_chat_override_op_feature_flags__feature__chat__chat_tid__delete",
+        "operationId": "delete_feature_chat_override_v1_operator_feature_flags__feature__chat__chat_tid__delete",
         "parameters": [
           {
             "in": "path",
@@ -13503,20 +14740,23 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Delete Feature Chat Override",
@@ -13525,7 +14765,7 @@
         ]
       },
       "put": {
-        "operationId": "set_feature_chat_override_op_feature_flags__feature__chat__chat_tid__put",
+        "operationId": "set_feature_chat_override_v1_operator_feature_flags__feature__chat__chat_tid__put",
         "parameters": [
           {
             "in": "path",
@@ -13567,20 +14807,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Set Feature Chat Override",
@@ -13589,9 +14832,9 @@
         ]
       }
     },
-    "/op/feature-flags/{feature}/role/{role}": {
+    "/v1/operator/feature-flags/{feature}/role/{role}": {
       "delete": {
-        "operationId": "delete_feature_role_override_op_feature_flags__feature__role__role__delete",
+        "operationId": "delete_feature_role_override_v1_operator_feature_flags__feature__role__role__delete",
         "parameters": [
           {
             "in": "path",
@@ -13615,20 +14858,23 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Delete Feature Role Override",
@@ -13637,7 +14883,7 @@
         ]
       },
       "get": {
-        "operationId": "get_feature_role_override_op_feature_flags__feature__role__role__get",
+        "operationId": "get_feature_role_override_v1_operator_feature_flags__feature__role__role__get",
         "parameters": [
           {
             "in": "path",
@@ -13668,20 +14914,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Get Feature Role Override",
@@ -13690,7 +14939,7 @@
         ]
       },
       "put": {
-        "operationId": "set_feature_role_override_op_feature_flags__feature__role__role__put",
+        "operationId": "set_feature_role_override_v1_operator_feature_flags__feature__role__role__put",
         "parameters": [
           {
             "in": "path",
@@ -13731,20 +14980,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Set Feature Role Override",
@@ -13753,9 +15005,9 @@
         ]
       }
     },
-    "/op/feature-flags/{feature}/rollout": {
+    "/v1/operator/feature-flags/{feature}/rollout": {
       "delete": {
-        "operationId": "delete_feature_rollout_op_feature_flags__feature__rollout_delete",
+        "operationId": "delete_feature_rollout_v1_operator_feature_flags__feature__rollout_delete",
         "parameters": [
           {
             "in": "path",
@@ -13771,20 +15023,23 @@
           "204": {
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Delete Feature Rollout",
@@ -13793,7 +15048,7 @@
         ]
       },
       "put": {
-        "operationId": "set_feature_rollout_op_feature_flags__feature__rollout_put",
+        "operationId": "set_feature_rollout_v1_operator_feature_flags__feature__rollout_put",
         "parameters": [
           {
             "in": "path",
@@ -13826,20 +15081,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Set Feature Rollout",
@@ -13848,9 +15106,9 @@
         ]
       }
     },
-    "/op/feature-flags/{feature}/rollout/bump": {
+    "/v1/operator/feature-flags/{feature}/rollout/bump": {
       "post": {
-        "operationId": "bump_feature_rollout_op_feature_flags__feature__rollout_bump_post",
+        "operationId": "bump_feature_rollout_v1_operator_feature_flags__feature__rollout_bump_post",
         "parameters": [
           {
             "in": "path",
@@ -13883,20 +15141,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Bump Feature Rollout",
@@ -13905,132 +15166,10 @@
         ]
       }
     },
-    "/rules/{chat_iid}": {
-      "get": {
-        "operationId": "get_rules_rules__chat_iid__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RulesResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Rules",
-        "tags": [
-          "rules"
-        ]
-      },
-      "put": {
-        "operationId": "set_rules_rules__chat_iid__put",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RulesPayload"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RulesResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Set Rules",
-        "tags": [
-          "rules"
-        ]
-      }
-    },
-    "/telegram/custom-emojis/resolve": {
+    "/v1/telegram/custom-emojis/resolve": {
       "post": {
         "description": "Resolve a list of Telegram custom emoji IDs into renderable metadata.",
-        "operationId": "resolve_custom_emojis_telegram_custom_emojis_resolve_post",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 100,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "window",
-            "required": false,
-            "schema": {
-              "default": 60,
-              "title": "Window",
-              "type": "integer"
-            }
-          }
-        ],
+        "operationId": "resolve_custom_emojis_v1_telegram_custom_emojis_resolve_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14052,20 +15191,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Resolve custom emoji IDs",
@@ -14074,10 +15216,10 @@
         ]
       }
     },
-    "/telegram/media/proxy/{file_id}": {
+    "/v1/telegram/media/proxy/{file_id}": {
       "get": {
         "description": "Fetch and proxy a Telegram media file. Returns the raw bytes with appropriate content type.",
-        "operationId": "proxy_media_telegram_media_proxy__file_id__get",
+        "operationId": "proxy_media_v1_telegram_media_proxy__file_id__get",
         "parameters": [
           {
             "description": "Telegram file ID to fetch",
@@ -14089,51 +15231,55 @@
               "title": "File Id",
               "type": "string"
             }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 100,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "window",
-            "required": false,
-            "schema": {
-              "default": 60,
-              "title": "Window",
-              "type": "integer"
-            }
           }
         ],
         "responses": {
           "200": {
             "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
+              "application/octet-stream": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "application/x-tgsticker": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              },
+              "video/webm": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Telegram media bytes"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorResponse"
+                }
+              }
+            },
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Proxy Telegram media asset",
@@ -14142,32 +15288,10 @@
         ]
       }
     },
-    "/telegram/media/resolve": {
+    "/v1/telegram/media/resolve": {
       "post": {
         "description": "Unified endpoint to resolve custom emojis, stickers, and other Telegram media.",
-        "operationId": "resolve_media_telegram_media_resolve_post",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 100,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "window",
-            "required": false,
-            "schema": {
-              "default": 60,
-              "title": "Window",
-              "type": "integer"
-            }
-          }
-        ],
+        "operationId": "resolve_media_v1_telegram_media_resolve_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14189,20 +15313,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Resolve all media types",
@@ -14211,10 +15338,10 @@
         ]
       }
     },
-    "/telegram/sticker-set/{set_name}": {
+    "/v1/telegram/sticker-set/{set_name}": {
       "get": {
         "description": "Fetch and resolve a Telegram sticker set by name. Returns all stickers with their metadata.",
-        "operationId": "resolve_sticker_set_telegram_sticker_set__set_name__get",
+        "operationId": "resolve_sticker_set_v1_telegram_sticker_set__set_name__get",
         "parameters": [
           {
             "description": "Name of the sticker set to resolve",
@@ -14225,26 +15352,6 @@
               "description": "Name of the sticker set to resolve",
               "title": "Set Name",
               "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 100,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "window",
-            "required": false,
-            "schema": {
-              "default": 60,
-              "title": "Window",
-              "type": "integer"
             }
           }
         ],
@@ -14259,20 +15366,23 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Resolve sticker set",
@@ -14281,32 +15391,10 @@
         ]
       }
     },
-    "/telegram/stickers/resolve": {
+    "/v1/telegram/stickers/resolve": {
       "post": {
         "description": "Resolve a list of Telegram sticker file IDs into renderable metadata.",
-        "operationId": "resolve_stickers_telegram_stickers_resolve_post",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 100,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "window",
-            "required": false,
-            "schema": {
-              "default": 60,
-              "title": "Window",
-              "type": "integer"
-            }
-          }
-        ],
+        "operationId": "resolve_stickers_v1_telegram_stickers_resolve_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14328,243 +15416,28 @@
             },
             "description": "Successful Response"
           },
-          "422": {
+          "default": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
+                  "$ref": "#/components/schemas/ApiErrorResponse"
                 }
               }
             },
-            "description": "Validation Error"
+            "description": "Default Response"
           }
         },
         "security": [
           {
             "HTTPBearer": []
+          },
+          {
+            "APIKeyCookie": []
           }
         ],
         "summary": "Resolve sticker file IDs",
         "tags": [
           "telegram-media"
-        ]
-      }
-    },
-    "/warns/settings/{chat_iid}": {
-      "get": {
-        "operationId": "get_warn_settings_warns_settings__chat_iid__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WarnSettingsResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get Warn Settings",
-        "tags": [
-          "warns"
-        ]
-      },
-      "patch": {
-        "operationId": "update_warn_settings_warns_settings__chat_iid__patch",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/WarnSettingsUpdate"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/WarnSettingsResponse"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Update Warn Settings",
-        "tags": [
-          "warns"
-        ]
-      }
-    },
-    "/warns/{chat_iid}/{target_id}": {
-      "delete": {
-        "operationId": "delete_warn_warns__chat_iid___warn_iid__delete",
-        "parameters": [
-          {
-            "description": "Warning document ID",
-            "in": "path",
-            "name": "target_id",
-            "required": true,
-            "schema": {
-              "description": "Warning document ID",
-              "title": "Target Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Delete Warn Warns  Chat Iid   Warn Iid  Delete",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Delete Warn",
-        "tags": [
-          "warns"
-        ]
-      },
-      "get": {
-        "operationId": "get_user_warns_warns__chat_iid___user_tid__get",
-        "parameters": [
-          {
-            "description": "Telegram user ID",
-            "in": "path",
-            "name": "target_id",
-            "required": true,
-            "schema": {
-              "description": "Telegram user ID",
-              "title": "Target Id",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "path",
-            "name": "chat_iid",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/PydanticObjectId"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "items": {
-                    "$ref": "#/components/schemas/WarnResponse"
-                  },
-                  "title": "Response Get User Warns Warns  Chat Iid   User Tid  Get",
-                  "type": "array"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "HTTPBearer": []
-          }
-        ],
-        "summary": "Get User Warns",
-        "tags": [
-          "warns"
         ]
       }
     }

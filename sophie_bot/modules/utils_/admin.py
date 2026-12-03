@@ -1,13 +1,16 @@
 from __future__ import annotations
 
+from asyncio import sleep, timeout
 from datetime import UTC, datetime
 from typing import Literal
+from uuid import uuid4
 
 from aiogram import Bot
 from aiogram.enums import ChatMemberStatus
-from aiogram.exceptions import TelegramAPIError, TelegramBadRequest
+from aiogram.exceptions import TelegramBadRequest
 from beanie import PydanticObjectId
 from redis.asyncio import Redis
+from redis.exceptions import WatchError
 
 from sophie_bot.config import CONFIG
 from sophie_bot.constants import CACHE_ADMIN_TTL_SECONDS, TELEGRAM_ANONYMOUS_ADMIN_BOT_ID
@@ -29,6 +32,11 @@ AdminPermission = Literal[
 ]
 ChatRef = int | PydanticObjectId | ChatModel
 REFRESH_MARKER_PREFIX = "admincache:refreshed:"
+REFRESH_LOCK_PREFIX = "admincache:refreshing:"
+
+
+class AdminSnapshotBusyError(Exception):
+    """Another request is still refreshing this snapshot."""
 
 
 async def _resolve_model(ref: ChatRef) -> ChatModel | None:
@@ -140,31 +148,54 @@ async def refresh_admin_snapshot(chat: ChatModel, *, bot: Bot) -> None:
     await update_chat_members(chat, bot=bot)
 
 
-async def ensure_admin_snapshot(chat: ChatModel, *, bot: Bot, redis: Redis) -> None:
-    oldest_admin = await ChatAdminModel.find(ChatAdminModel.chat.id == chat.iid).sort("last_updated").first_or_none()
-    if oldest_admin is not None:
-        last_updated = oldest_admin.last_updated
-        if last_updated.tzinfo is None:
-            last_updated = last_updated.replace(tzinfo=UTC)
-        if (datetime.now(UTC) - last_updated).total_seconds() <= CACHE_ADMIN_TTL_SECONDS:
-            return
-
-    claimed = await redis.set(
-        f"{REFRESH_MARKER_PREFIX}{chat.iid}",
-        "1",
-        ex=CACHE_ADMIN_TTL_SECONDS,
-        nx=True,
-    )
-    if not claimed:
+async def ensure_admin_snapshot(chat: ChatModel, *, bot: Bot, redis: Redis, force: bool = False) -> None:
+    if not force and await _snapshot_is_fresh(chat, redis, check_empty=False):
         return
+    marker = f"{REFRESH_MARKER_PREFIX}{chat.iid}"
+    lock = f"{REFRESH_LOCK_PREFIX}{chat.iid}"
+    owner = uuid4().hex
     try:
-        await refresh_admin_snapshot(chat, bot=bot)
-    except TelegramAPIError as error:
-        log.warning(
-            "AdmincacheMiddleware: Failed to refresh admin cache",
-            chat_id=chat.tid,
-            error=str(error),
-        )
+        async with timeout(1):
+            while not await redis.set(lock, owner, ex=30, nx=True):
+                await sleep(0.05)
+    except TimeoutError as error:
+        raise AdminSnapshotBusyError from error
+
+    try:
+        if force:
+            if await redis.exists(f"{marker}:recent"):
+                return
+        elif await _snapshot_is_fresh(chat, redis, check_empty=True):
+            return
+        await redis.delete(marker, f"{marker}:recent")
+        async with timeout(15):
+            await refresh_admin_snapshot(chat, bot=bot)
+        async with redis.pipeline() as pipe:
+            pipe.set(marker, "ready", ex=CACHE_ADMIN_TTL_SECONDS)
+            pipe.set(f"{marker}:recent", "ready", ex=10)
+            await pipe.execute()
+    finally:
+        # If the lease expired, a different request may own the lock by now.
+        async with redis.pipeline() as pipe:
+            try:
+                await pipe.watch(lock)
+                value = await pipe.get(lock)
+                if value in (owner, owner.encode()):
+                    pipe.multi()
+                    pipe.delete(lock)
+                    await pipe.execute()
+            except WatchError:
+                pass
+
+
+async def _snapshot_is_fresh(chat: ChatModel, redis: Redis, *, check_empty: bool) -> bool:
+    oldest_admin = await ChatAdminModel.find(ChatAdminModel.chat.id == chat.iid).sort("last_updated").first_or_none()
+    if oldest_admin is None:
+        return check_empty and await redis.get(f"{REFRESH_MARKER_PREFIX}{chat.iid}") in (b"ready", "ready")
+    last_updated = oldest_admin.last_updated
+    if last_updated.tzinfo is None:
+        last_updated = last_updated.replace(tzinfo=UTC)
+    return (datetime.now(UTC) - last_updated).total_seconds() <= CACHE_ADMIN_TTL_SECONDS
 
 
 async def get_admins_rights(chat: ChatRef, *, bot: Bot) -> None:

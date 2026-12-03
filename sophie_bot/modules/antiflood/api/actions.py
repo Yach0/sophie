@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from sophie_bot.services.rest import ServicesDep
 from sophie_bot.utils.api.auth import get_current_user
 
-router = APIRouter(prefix="/actions", tags=["actions"], dependencies=[Depends(get_current_user)])
+router = APIRouter(prefix="/catalog/actions", tags=["actions"], dependencies=[Depends(get_current_user)])
 
 
 class ActionInfo(BaseModel):

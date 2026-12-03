@@ -12,7 +12,7 @@ from .schemas import FilterActionsCatalogResponse, FilterCatalogLimits
 from .utils import build_filter_action_catalog
 
 router = APIRouter(
-    prefix="/filters/actions",
+    prefix="/catalog/filter-actions",
     tags=["filters"],
     dependencies=[Depends(require_filters_feature)],
 )

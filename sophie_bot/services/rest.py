@@ -1,18 +1,25 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
+from http import HTTPStatus
 from typing import Annotated, cast
 
 import structlog
 from fastapi import APIRouter, Depends, FastAPI, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from redis.exceptions import RedisError
+from starlette.exceptions import HTTPException
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
+from starlette.requests import ClientDisconnect
 from starlette.responses import Response
-from starlette.types import ASGIApp
+from starlette.types import ASGIApp, ExceptionHandler
 
 from sophie_bot.config import CONFIG, Config
 from sophie_bot.services.application import ApplicationServices
+from sophie_bot.utils.api.errors import ApiErrorResponse
 from sophie_bot.utils.api.rate_limiter import get_client_ip
 
 logger = structlog.get_logger(__name__)
@@ -73,6 +80,40 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         return response
 
 
+def api_error(
+    status_code: int,
+    detail: object,
+    *,
+    headers: Mapping[str, str] | None = None,
+    code: str | None = None,
+    message: str | None = None,
+) -> JSONResponse:
+    try:
+        status = HTTPStatus(status_code)
+        status_code_name = status.name.lower()
+        reason = status.phrase
+    except ValueError:
+        status_code_name = f"http_{status_code}"
+        reason = "HTTP error"
+    return JSONResponse(
+        status_code=status_code,
+        content=ApiErrorResponse(
+            code=code or status_code_name,
+            message=message or (detail if isinstance(detail, str) else reason),
+            detail=jsonable_encoder(detail),
+        ).model_dump(mode="json"),
+        headers=headers,
+    )
+
+
+async def handle_http_error(_request: Request, error: HTTPException) -> Response:
+    return api_error(error.status_code, error.detail, headers=error.headers)
+
+
+async def handle_validation_error(_request: Request, error: RequestValidationError) -> Response:
+    return api_error(422, error.errors(), code="validation_error", message="Request validation failed")
+
+
 class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
     """Middleware to limit request body size to prevent DoS attacks.
 
@@ -86,27 +127,27 @@ class RequestSizeLimitMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         content_length = request.headers.get("content-length")
-        if content_length:
+        if content_length is not None:
             try:
-                if int(content_length) > self.max_size:
-                    return JSONResponse(
-                        status_code=413,
-                        content={"detail": "Request body too large"},
-                    )
+                declared_size = int(content_length)
+                if declared_size < 0:
+                    raise ValueError
             except ValueError:
-                return JSONResponse(
-                    status_code=400,
-                    content={"detail": "Invalid Content-Length header"},
-                )
-        elif request.method in ("POST", "PUT", "PATCH"):
-            # No Content-Length header (chunked encoding) — read and check actual size
-            body = await request.body()
-            if len(body) > self.max_size:
-                return JSONResponse(
-                    status_code=413,
-                    content={"detail": "Request body too large"},
-                )
+                return api_error(400, "Invalid Content-Length header")
+            if declared_size > self.max_size:
+                return api_error(413, "Request body too large")
 
+        body = bytearray()
+        try:
+            async for chunk in request.stream():
+                if len(body) + len(chunk) > self.max_size:
+                    return api_error(413, "Request body too large")
+                body.extend(chunk)
+        except ClientDisconnect:
+            return api_error(400, "Request body was interrupted")
+
+        # Starlette replays the cached body to downstream ASGI consumers.
+        request._body = bytes(body)
         return await call_next(request)
 
 
@@ -147,11 +188,7 @@ class GlobalRateLimitMiddleware(BaseHTTPMiddleware):
                     client_ip=client_ip,
                     path=request.url.path,
                 )
-                return JSONResponse(
-                    status_code=429,
-                    content={"detail": "Too many requests"},
-                    headers={"Retry-After": str(max(ttl, 1))},
-                )
+                return api_error(429, "Too many requests", headers={"Retry-After": str(max(ttl, 1))})
         except RedisError:
             # Fail-open: allow the request through rather than blocking all
             # traffic. Track failure count for operator alerting.
@@ -165,29 +202,45 @@ class GlobalRateLimitMiddleware(BaseHTTPMiddleware):
 
 
 def create_app(config: Config = CONFIG) -> FastAPI:
-    app = FastAPI(title="Sophie API")
+    production = config.environment == "production"
+    app = FastAPI(
+        title="Sophie API",
+        version="1.0.0",
+        docs_url=None if production else "/docs",
+        redoc_url=None if production else "/redoc",
+        openapi_url=None if production else "/openapi.json",
+    )
+    app.state.config = config
+    app.add_exception_handler(HTTPException, cast(ExceptionHandler, handle_http_error))
+    app.add_exception_handler(RequestValidationError, cast(ExceptionHandler, handle_validation_error))
 
     app.include_router(health_router)
 
     # I18n middleware
     app.add_middleware(I18nMiddleware)  # type: ignore[arg-type]
 
-    # Security headers middleware
-    app.add_middleware(SecurityHeadersMiddleware)  # type: ignore[arg-type]
-
-    # Global rate limiting middleware
-    app.add_middleware(GlobalRateLimitMiddleware)  # type: ignore[arg-type]
-
-    # Request size limit middleware
     app.add_middleware(RequestSizeLimitMiddleware, max_size=MAX_REQUEST_SIZE)  # type: ignore[arg-type]
+    app.add_middleware(GlobalRateLimitMiddleware)  # type: ignore[arg-type]
 
     # CORS middleware
     app.add_middleware(
         CORSMiddleware,  # type: ignore[arg-type]
-        allow_origins=config.api_cors_origins,
+        allow_origins=[origin for origin in config.api_cors_origins if origin != "*"],
+        allow_origin_regex=r"https?://(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?"
+        if "*" in config.api_cors_origins
+        else None,
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-        allow_headers=["Authorization", "Content-Type", "Accept", "Accept-Language"],
+        allow_headers=[
+            "Authorization",
+            "Content-Type",
+            "Accept",
+            "Accept-Language",
+            "X-Requested-With",
+            "X-Sophie-Embed",
+        ],
     )
+
+    app.add_middleware(SecurityHeadersMiddleware)  # type: ignore[arg-type]
 
     return app

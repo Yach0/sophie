@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
 from typing import Any
 
 from aiogram.dispatcher.event.handler import CallbackType
@@ -10,7 +9,6 @@ from ass_tg.types import OptionalArg, TextArg
 from sophie_bot.args.users import SophieUserArg
 from sophie_bot.constants import TELEGRAM_ANONYMOUS_ADMIN_BOT_ID
 from sophie_bot.db.models import ChatModel, Federation
-from sophie_bot.db.models.federations import FederationTask
 from sophie_bot.db.models.federations_enums import FederationTaskType
 from sophie_bot.filters.cmd import CMDFilter
 from sophie_bot.modules.ai.utils.ai_restriction_reasons import generate_restriction_reason
@@ -19,6 +17,7 @@ from sophie_bot.modules.federations.handlers.base import FederationCommandHandle
 from sophie_bot.modules.federations.services import FederationBanService
 from sophie_bot.modules.federations.services.common import normalize_chat_iids
 from sophie_bot.modules.federations.services.permissions import FederationPermissionService
+from sophie_bot.modules.federations.services.propagation import schedule_ban_propagation
 from sophie_bot.modules.federations.utils.ban_docs import build_ban_reply_doc
 from sophie_bot.modules.restrictions.utils.logging import extract_offending_message_text
 from sophie_bot.modules.restrictions.utils.restrictions import (
@@ -167,22 +166,17 @@ class FederationBanHandler(FederationCommandHandler):
             self.services.deletions.schedule(self.event.chat.id, messages_to_delete)
 
         # Propagate the ban across the rest of the federation + subscriber chain in the scheduler.
-        await FederationTask(
-            fed_id=federation.fed_id,
-            task_type=FederationTaskType.BAN,
-            target_user_id=user_tid,
-            user=banner.iid,
-            chat=current_chat.iid,
+        await schedule_ban_propagation(
+            ban,
+            banner,
+            FederationTaskType.BAN,
+            chat=current_chat,
             current_chat_iid=current_chat.iid if chat_part_of_federation else None,
             reply_chat_id=self.event.chat.id,
             reply_message_id=reply_msg.message_id if reply_msg else None,
-            reason=reason,
-            original_message_text=original_message_text,
             silent=silent,
             banner_anonymous=banner_is_anonymous,
-            ban_id=ban.id,
-            created_at=datetime.now(UTC),
-        ).insert()
+        )
 
     async def _resolve_banner(self, current_chat: ChatModel) -> tuple[ChatModel, bool] | None:
         """Resolve the real user behind the command as the banner.

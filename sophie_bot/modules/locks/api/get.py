@@ -10,10 +10,10 @@ from .schemas import LocksResponse
 router = APIRouter()
 
 
-@router.get("/locked/{chat_iid}", response_model=LocksResponse)
+@router.get("/chats/{chat_iid}/locks", response_model=LocksResponse)
 async def get_locked_types(
     chat: ChatDep,
     _user: ReadAdminDep,
-):
+) -> LocksResponse:
     locked_types = await LocksModel.get_locked_types(chat.iid)
     return LocksResponse(locked=sorted(locked_types))

@@ -128,6 +128,7 @@ FeatureType: TypeAlias = Literal[  # noqa: UP040
     "ai_research_service_tier",
     "ai_entertainment_monthly_credits",
     "connection_webapp_notice",
+    "rest_api_v1",
 ]
 
 
@@ -398,6 +399,7 @@ _FEATURE_DEFINITIONS: Final[dict[FeatureType, FeatureDefinition]] = {
     "ai_entertainment_monthly_credits": _feature(200000),
     # Announces the /connection deprecation; stays off until the replacement webapp is deployed.
     "connection_webapp_notice": _feature(False),
+    "rest_api_v1": _feature(True),
 }
 
 _DEFAULT_STATES: Final[dict[FeatureType, FeatureValue]] = {

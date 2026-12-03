@@ -227,7 +227,7 @@ async def test_note_update_keeps_rich_message_typed_and_clears_legacy_media(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     note_id = PydanticObjectId()
-    note = SimpleNamespace(id=note_id, chat_tid=-100, rich_message=None, names=("rich",), save=AsyncMock())
+    note = SimpleNamespace(id=note_id, chat=None, chat_tid=-100, rich_message=None, names=("rich",), save=AsyncMock())
     rich_message = types.RichMessage(blocks=[types.RichBlockParagraph(text="Updated")])
     monkeypatch.setattr(update_module.NoteModel, "get", AsyncMock(return_value=note))
     monkeypatch.setattr(update_module, "log_event", AsyncMock())

@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 from aiogram import Dispatcher, Router
 from fastapi import APIRouter, FastAPI
 
+from sophie_bot.utils.api.errors import ApiErrorResponse
 from sophie_bot.utils.logger import log
 
 if TYPE_CHECKING:
@@ -170,10 +171,7 @@ def assemble_api_modules(app: FastAPI, registry: LoadedModuleRegistry) -> None:
     for module in registry.modules.values():
         factory = get_module_manifest(module).api_router_factory
         if callable(factory):
-            template = factory.__call__()
-            parent = APIRouter()
-            parent.include_router(template)
-            app.include_router(parent)
+            app.include_router(factory(), prefix="/v1", responses={"default": {"model": ApiErrorResponse}})
     app.state.module_routes_assembled = True
 
 

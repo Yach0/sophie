@@ -1,17 +1,22 @@
-from collections.abc import Iterator
+import json
+from collections.abc import AsyncIterator, Iterator
 from contextlib import contextmanager
 from types import SimpleNamespace
 from typing import ClassVar, Self
 
 import pytest
 from fakeredis import FakeAsyncRedis
+from fastapi import Request
+from httpx2 import ASGITransport, AsyncClient
 from redis.exceptions import RedisError
 from starlette.responses import Response
 from starlette.types import Receive, Scope, Send
 
+from sophie_bot.config import CONFIG
 from sophie_bot.services.rest import (
     GLOBAL_RATE_LIMIT,
     GLOBAL_RATE_WINDOW,
+    MAX_REQUEST_SIZE,
     GlobalRateLimitMiddleware,
     I18nMiddleware,
     RequestSizeLimitMiddleware,
@@ -31,13 +36,13 @@ def make_request(
     path: str = "/api/test",
     services: object | None = None,
 ) -> SimpleNamespace:
-    async def request_body() -> bytes:
-        return body
+    async def request_stream() -> AsyncIterator[bytes]:
+        yield body
 
     return SimpleNamespace(
         headers=headers or {},
         method=method,
-        body=request_body,
+        stream=request_stream,
         url=SimpleNamespace(path=path),
         client=SimpleNamespace(host="203.0.113.55"),
         app=SimpleNamespace(
@@ -59,7 +64,7 @@ async def test_request_size_limit_rejects_large_content_length() -> None:
     response = await middleware.dispatch(make_request(headers={"content-length": "6"}), ok_response)
 
     assert response.status_code == 413
-    assert response.body == b'{"detail":"Request body too large"}'
+    assert json.loads(response.body)["detail"] == "Request body too large"
 
 
 @pytest.mark.asyncio
@@ -69,7 +74,7 @@ async def test_request_size_limit_rejects_invalid_content_length() -> None:
     response = await middleware.dispatch(make_request(headers={"content-length": "invalid"}), ok_response)
 
     assert response.status_code == 400
-    assert response.body == b'{"detail":"Invalid Content-Length header"}'
+    assert json.loads(response.body)["detail"] == "Invalid Content-Length header"
 
 
 @pytest.mark.asyncio
@@ -79,7 +84,7 @@ async def test_request_size_limit_checks_chunked_body_size() -> None:
     response = await middleware.dispatch(make_request(method="POST", body=b"too-large"), ok_response)
 
     assert response.status_code == 413
-    assert response.body == b'{"detail":"Request body too large"}'
+    assert json.loads(response.body)["detail"] == "Request body too large"
 
 
 @pytest.mark.asyncio
@@ -232,7 +237,7 @@ async def test_global_rate_limit_rejects_request_over_limit() -> None:
 
     assert response.status_code == 429
     assert response.headers["Retry-After"] == "9"
-    assert response.body == b'{"detail":"Too many requests"}'
+    assert json.loads(response.body)["detail"] == "Too many requests"
     assert fake_redis.ttl_keys == ["global_rate_limit:203.0.113.55"]
 
 
@@ -295,3 +300,56 @@ def test_create_app_adds_expected_middleware_and_health_route() -> None:
     assert GlobalRateLimitMiddleware in middleware_classes
     assert RequestSizeLimitMiddleware in middleware_classes
     assert app.url_path_for("health_check") == "/health"
+
+
+@pytest.mark.asyncio
+async def test_size_middleware_replays_valid_chunks_and_stops_oversize_streams() -> None:
+    app = create_app()
+    app.state.services = SimpleNamespace(
+        redis=FakeRedis(FakePipeline(1)),
+        locales=SimpleNamespace(default_locale="en", i18n=FakeI18n()),
+    )
+
+    @app.post("/content")
+    async def read_content(request: Request) -> dict[str, int]:
+        return {"length": len(await request.body())}
+
+    async def valid_chunks() -> AsyncIterator[bytes]:
+        yield b"first"
+        yield b"second"
+
+    async def oversized_chunks() -> AsyncIterator[bytes]:
+        yield b"x" * MAX_REQUEST_SIZE
+        yield b"x"
+        pytest.fail("The middleware read another chunk after exceeding its size limit")
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://panel.test") as client:
+        assert (await client.post("/content", content=valid_chunks())).json() == {"length": 11}
+        rejected = await client.post("/content", content=oversized_chunks())
+        assert rejected.status_code == 413
+        assert rejected.headers["X-Content-Type-Options"] == "nosniff"
+        assert rejected.json()["code"] == "content_too_large"
+
+
+@pytest.mark.asyncio
+async def test_production_docs_disabled_and_early_errors_include_security_headers() -> None:
+    app = create_app(
+        CONFIG.model_copy(update={"environment": "production", "api_cors_origins": ["https://panel.test"]})
+    )
+    app.state.services = SimpleNamespace(
+        redis=FakeRedis(FakePipeline(1)),
+        locales=SimpleNamespace(default_locale="en", i18n=FakeI18n()),
+    )
+    assert "/health" in app.openapi()["paths"]
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="https://panel.test") as client:
+        for path in ("/docs", "/redoc", "/openapi.json"):
+            assert (await client.get(path)).status_code == 404
+        invalid = await client.post("/health", headers={"Content-Length": "-1"})
+        assert invalid.status_code == 400
+        assert invalid.headers["X-Content-Type-Options"] == "nosniff"
+        assert invalid.json()["message"] == "Invalid Content-Length header"
+
+        app.state.services.redis = FakeRedis(FakePipeline(GLOBAL_RATE_LIMIT + 1))
+        limited = await client.get("/docs")
+        assert limited.status_code == 429
+        assert limited.headers["X-Content-Type-Options"] == "nosniff"

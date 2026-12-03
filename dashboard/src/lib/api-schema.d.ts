@@ -4,448 +4,6 @@
  */
 
 export interface paths {
-    "/actions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List All Actions
-         * @description List all available modern actions.
-         */
-        get: operations["list_all_actions_actions_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/actions/button": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Button Actions
-         * @description List actions that can be used as button actions.
-         */
-        get: operations["list_button_actions_actions_button_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/actions/filter": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Filter Actions
-         * @description List actions that can be used as filter actions.
-         */
-        get: operations["list_filter_actions_actions_filter_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/actions/flood": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List Flood Actions
-         * @description List actions that can be used as antiflood actions.
-         */
-        get: operations["list_flood_actions_actions_flood_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/antiflood/{chat_iid}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Antiflood Settings
-         * @description Get antiflood settings for a chat.
-         */
-        get: operations["get_antiflood_settings_antiflood__chat_iid__get"];
-        /**
-         * Update Antiflood Settings
-         * @description Update antiflood settings for a chat.
-         */
-        put: operations["update_antiflood_settings_antiflood__chat_iid__put"];
-        post?: never;
-        /**
-         * Disable Antiflood
-         * @description Disable antiflood for a chat (deletes settings).
-         */
-        delete: operations["disable_antiflood_antiflood__chat_iid__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/login/operator": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Login Operator */
-        post: operations["login_operator_auth_login_operator_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/login/tma": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Login Tma */
-        post: operations["login_tma_auth_login_tma_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/login/widget": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Login Widget */
-        post: operations["login_widget_auth_login_widget_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/auth/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Refresh Token */
-        post: operations["refresh_token_auth_refresh_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/disabling/disableable": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Disableable Commands */
-        get: operations["get_disableable_commands_disabling_disableable_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/disabling/disabled/{chat_iid}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Disabled Commands */
-        get: operations["get_disabled_commands_disabling_disabled__chat_iid__get"];
-        /** Set Disabled Commands */
-        put: operations["set_disabled_commands_disabling_disabled__chat_iid__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/federations/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Federations */
-        get: operations["list_federations_federations__get"];
-        put?: never;
-        /** Create Federation */
-        post: operations["create_federation_federations__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/federations/{fed_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Federation */
-        get: operations["get_federation_federations__fed_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Federation */
-        delete: operations["delete_federation_federations__fed_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Federation */
-        patch: operations["update_federation_federations__fed_id__patch"];
-        trace?: never;
-    };
-    "/federations/{fed_id}/bans": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Federation Bans */
-        get: operations["list_federation_bans_federations__fed_id__bans_get"];
-        put?: never;
-        /** Ban User */
-        post: operations["ban_user_federations__fed_id__bans_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/federations/{fed_id}/bans/{user_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Unban User */
-        delete: operations["unban_user_federations__fed_id__bans__user_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/federations/{fed_id}/chats": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Federation Chats */
-        get: operations["list_federation_chats_federations__fed_id__chats_get"];
-        put?: never;
-        /** Add Chat To Federation */
-        post: operations["add_chat_to_federation_federations__fed_id__chats_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/federations/{fed_id}/chats/{chat_iid}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Remove Chat From Federation */
-        delete: operations["remove_chat_from_federation_federations__fed_id__chats__chat_iid__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/federations/{fed_id}/log_channel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Set Federation Log Channel */
-        post: operations["set_federation_log_channel_federations__fed_id__log_channel_post"];
-        /** Unset Federation Log Channel */
-        delete: operations["unset_federation_log_channel_federations__fed_id__log_channel_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/federations/{fed_id}/subscriptions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Federation Subscriptions */
-        get: operations["list_federation_subscriptions_federations__fed_id__subscriptions_get"];
-        put?: never;
-        /** Subscribe Federation */
-        post: operations["subscribe_federation_federations__fed_id__subscriptions_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/federations/{fed_id}/subscriptions/{target_fed_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Unsubscribe Federation */
-        delete: operations["unsubscribe_federation_federations__fed_id__subscriptions__target_fed_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/filters/actions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Filter Actions */
-        get: operations["list_filter_actions_filters_actions_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/filters/{chat_iid}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Filters */
-        get: operations["list_filters_filters__chat_iid__get"];
-        put?: never;
-        /** Create Filter */
-        post: operations["create_filter_filters__chat_iid__post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/filters/{chat_iid}/{filter_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Filter */
-        get: operations["get_filter_filters__chat_iid___filter_id__get"];
-        put?: never;
-        post?: never;
-        /** Delete Filter */
-        delete: operations["delete_filter_filters__chat_iid___filter_id__delete"];
-        options?: never;
-        head?: never;
-        /** Update Filter */
-        patch: operations["update_filter_filters__chat_iid___filter_id__patch"];
-        trace?: never;
-    };
-    "/groups": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get User Groups */
-        get: operations["get_user_groups_groups_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/health": {
         parameters: {
             query?: never;
@@ -463,7 +21,260 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/locks/lockable": {
+    "/v1/auth/login/operator": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login Operator */
+        post: operations["login_operator_v1_auth_login_operator_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/login/tma": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login Tma */
+        post: operations["login_tma_v1_auth_login_tma_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/login/widget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login Widget */
+        post: operations["login_widget_v1_auth_login_widget_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logout */
+        post: operations["logout_v1_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/logout-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logout All */
+        post: operations["logout_all_v1_auth_logout_all_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Me */
+        get: operations["get_me_v1_auth_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh Token
+         * @description Rotate a refresh token supplied in the request body or the refresh cookie.
+         */
+        post: operations["refresh_token_v1_auth_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/widget/nonce": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Issue Widget Nonce */
+        post: operations["issue_widget_nonce_v1_auth_widget_nonce_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List All Actions
+         * @description List all available modern actions.
+         */
+        get: operations["list_all_actions_v1_catalog_actions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/actions/button": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Button Actions
+         * @description List actions that can be used as button actions.
+         */
+        get: operations["list_button_actions_v1_catalog_actions_button_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/actions/filter": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Filter Actions
+         * @description List actions that can be used as filter actions.
+         */
+        get: operations["list_filter_actions_v1_catalog_actions_filter_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/actions/flood": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Flood Actions
+         * @description List actions that can be used as antiflood actions.
+         */
+        get: operations["list_flood_actions_v1_catalog_actions_flood_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/disableable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Disableable Commands */
+        get: operations["get_disableable_commands_v1_catalog_disableable_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/filter-actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Filter Actions */
+        get: operations["list_filter_actions_v1_catalog_filter_actions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/catalog/lockable": {
         parameters: {
             query?: never;
             header?: never;
@@ -471,7 +282,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get Lockable Types */
-        get: operations["get_lockable_types_locks_lockable_get"];
+        get: operations["get_lockable_types_v1_catalog_lockable_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -480,7 +291,124 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/locks/locked/{chat_iid}": {
+    "/v1/chats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get User Chats */
+        get: operations["get_user_chats_v1_chats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sync Chats */
+        post: operations["sync_chats_v1_chats_sync_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chat_iid}/antiflood": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Antiflood Settings
+         * @description Get antiflood settings for a chat.
+         */
+        get: operations["get_antiflood_settings_v1_chats__chat_iid__antiflood_get"];
+        /**
+         * Update Antiflood Settings
+         * @description Update antiflood settings for a chat.
+         */
+        put: operations["update_antiflood_settings_v1_chats__chat_iid__antiflood_put"];
+        post?: never;
+        /**
+         * Disable Antiflood
+         * @description Disable antiflood for a chat (deletes settings).
+         */
+        delete: operations["disable_antiflood_v1_chats__chat_iid__antiflood_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chat_iid}/disabling": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Disabled Commands */
+        get: operations["get_disabled_commands_v1_chats__chat_iid__disabling_get"];
+        /** Set Disabled Commands */
+        put: operations["set_disabled_commands_v1_chats__chat_iid__disabling_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chat_iid}/filters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Filters */
+        get: operations["list_filters_v1_chats__chat_iid__filters_get"];
+        put?: never;
+        /** Create Filter */
+        post: operations["create_filter_v1_chats__chat_iid__filters_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chat_iid}/filters/{filter_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Filter */
+        get: operations["get_filter_v1_chats__chat_iid__filters__filter_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Filter */
+        delete: operations["delete_filter_v1_chats__chat_iid__filters__filter_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Filter */
+        patch: operations["update_filter_v1_chats__chat_iid__filters__filter_id__patch"];
+        trace?: never;
+    };
+    "/v1/chats/{chat_iid}/locks": {
         parameters: {
             query?: never;
             header?: never;
@@ -488,9 +416,9 @@ export interface paths {
             cookie?: never;
         };
         /** Get Locked Types */
-        get: operations["get_locked_types_locks_locked__chat_iid__get"];
+        get: operations["get_locked_types_v1_chats__chat_iid__locks_get"];
         /** Set Locked Types */
-        put: operations["set_locked_types_locks_locked__chat_iid__put"];
+        put: operations["set_locked_types_v1_chats__chat_iid__locks_put"];
         post?: never;
         delete?: never;
         options?: never;
@@ -498,7 +426,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/logging/{chat_iid}": {
+    "/v1/chats/{chat_iid}/logs": {
         parameters: {
             query?: never;
             header?: never;
@@ -506,7 +434,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get Chat Logs */
-        get: operations["get_chat_logs_logging__chat_iid__get"];
+        get: operations["get_chat_logs_v1_chats__chat_iid__logs_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -515,7 +443,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/moderator/{chat_iid}": {
+    "/v1/chats/{chat_iid}/moderator": {
         parameters: {
             query?: never;
             header?: never;
@@ -523,35 +451,17 @@ export interface paths {
             cookie?: never;
         };
         /** Get Moderator Settings */
-        get: operations["get_moderator_settings_moderator__chat_iid__get"];
+        get: operations["get_moderator_settings_v1_chats__chat_iid__moderator_get"];
         put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
         /** Update Moderator Settings */
-        patch: operations["update_moderator_settings_moderator__chat_iid__patch"];
+        patch: operations["update_moderator_settings_v1_chats__chat_iid__moderator_patch"];
         trace?: never;
     };
-    "/notes/pmnotes/{chat_iid}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Pmnotes State */
-        get: operations["get_pmnotes_state_notes_pmnotes__chat_iid__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Pmnotes State */
-        patch: operations["update_pmnotes_state_notes_pmnotes__chat_iid__patch"];
-        trace?: never;
-    };
-    "/notes/{chat_iid}": {
+    "/v1/chats/{chat_iid}/notes": {
         parameters: {
             query?: never;
             header?: never;
@@ -559,17 +469,35 @@ export interface paths {
             cookie?: never;
         };
         /** List Notes */
-        get: operations["list_notes_notes__chat_iid__get"];
+        get: operations["list_notes_v1_chats__chat_iid__notes_get"];
         put?: never;
         /** Create Note */
-        post: operations["create_note_notes__chat_iid__post"];
+        post: operations["create_note_v1_chats__chat_iid__notes_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/notes/{chat_iid}/{note_id}": {
+    "/v1/chats/{chat_iid}/notes/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Note Settings */
+        get: operations["get_note_settings_v1_chats__chat_iid__notes_settings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Note Settings */
+        patch: operations["update_note_settings_v1_chats__chat_iid__notes_settings_patch"];
+        trace?: never;
+    };
+    "/v1/chats/{chat_iid}/notes/{note_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -577,18 +505,265 @@ export interface paths {
             cookie?: never;
         };
         /** Get Note */
-        get: operations["get_note_notes__chat_iid___note_id__get"];
+        get: operations["get_note_v1_chats__chat_iid__notes__note_id__get"];
         put?: never;
         post?: never;
         /** Delete Note */
-        delete: operations["delete_note_notes__chat_iid___note_id__delete"];
+        delete: operations["delete_note_v1_chats__chat_iid__notes__note_id__delete"];
         options?: never;
         head?: never;
         /** Update Note */
-        patch: operations["update_note_notes__chat_iid___note_id__patch"];
+        patch: operations["update_note_v1_chats__chat_iid__notes__note_id__patch"];
         trace?: never;
     };
-    "/op/ai/catalog/export": {
+    "/v1/chats/{chat_iid}/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Rules */
+        get: operations["get_rules_v1_chats__chat_iid__rules_get"];
+        /** Set Rules */
+        put: operations["set_rules_v1_chats__chat_iid__rules_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chat_iid}/users/{user_tid}/warns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get User Warns */
+        get: operations["get_user_warns_v1_chats__chat_iid__users__user_tid__warns_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/chats/{chat_iid}/warns/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Warn Settings */
+        get: operations["get_warn_settings_v1_chats__chat_iid__warns_settings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Warn Settings */
+        patch: operations["update_warn_settings_v1_chats__chat_iid__warns_settings_patch"];
+        trace?: never;
+    };
+    "/v1/chats/{chat_iid}/warns/{warn_iid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Warn */
+        delete: operations["delete_warn_v1_chats__chat_iid__warns__warn_iid__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Public Config */
+        get: operations["get_public_config_v1_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/federations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Federations */
+        get: operations["list_federations_v1_federations_get"];
+        put?: never;
+        /** Create Federation */
+        post: operations["create_federation_v1_federations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/federations/{fed_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Federation */
+        get: operations["get_federation_v1_federations__fed_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Federation */
+        delete: operations["delete_federation_v1_federations__fed_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Federation */
+        patch: operations["update_federation_v1_federations__fed_id__patch"];
+        trace?: never;
+    };
+    "/v1/federations/{fed_id}/bans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Federation Bans */
+        get: operations["list_federation_bans_v1_federations__fed_id__bans_get"];
+        put?: never;
+        /** Ban User */
+        post: operations["ban_user_v1_federations__fed_id__bans_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/federations/{fed_id}/bans/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unban User */
+        delete: operations["unban_user_v1_federations__fed_id__bans__user_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/federations/{fed_id}/chats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Federation Chats */
+        get: operations["list_federation_chats_v1_federations__fed_id__chats_get"];
+        put?: never;
+        /** Add Chat To Federation */
+        post: operations["add_chat_to_federation_v1_federations__fed_id__chats_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/federations/{fed_id}/chats/{chat_iid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Chat From Federation */
+        delete: operations["remove_chat_from_federation_v1_federations__fed_id__chats__chat_iid__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/federations/{fed_id}/log-channel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Set Federation Log Channel */
+        post: operations["set_federation_log_channel_v1_federations__fed_id__log_channel_post"];
+        /** Unset Federation Log Channel */
+        delete: operations["unset_federation_log_channel_v1_federations__fed_id__log_channel_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/federations/{fed_id}/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Federation Subscriptions */
+        get: operations["list_federation_subscriptions_v1_federations__fed_id__subscriptions_get"];
+        put?: never;
+        /** Subscribe Federation */
+        post: operations["subscribe_federation_v1_federations__fed_id__subscriptions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/federations/{fed_id}/subscriptions/{target_fed_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unsubscribe Federation */
+        delete: operations["unsubscribe_federation_v1_federations__fed_id__subscriptions__target_fed_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/operator/ai/catalog/export": {
         parameters: {
             query?: never;
             header?: never;
@@ -601,7 +776,7 @@ export interface paths {
          *
          *     Providers are not exported: their keys and endpoints are per-instance, so each keeps its own.
          */
-        get: operations["export_catalog_op_ai_catalog_export_get"];
+        get: operations["export_catalog_v1_operator_ai_catalog_export_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -610,7 +785,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/op/ai/catalog/import": {
+    "/v1/operator/ai/catalog/import": {
         parameters: {
             query?: never;
             header?: never;
@@ -628,14 +803,14 @@ export interface paths {
          *     Providers are never touched — a model referencing a provider the target lacks simply will not
          *     resolve until that provider is configured here.
          */
-        post: operations["import_catalog_op_ai_catalog_import_post"];
+        post: operations["import_catalog_v1_operator_ai_catalog_import_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/op/ai/catalog/meta": {
+    "/v1/operator/ai/catalog/meta": {
         parameters: {
             query?: never;
             header?: never;
@@ -643,7 +818,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get Meta */
-        get: operations["get_meta_op_ai_catalog_meta_get"];
+        get: operations["get_meta_v1_operator_ai_catalog_meta_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -652,7 +827,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/op/ai/catalog/models": {
+    "/v1/operator/ai/catalog/models": {
         parameters: {
             query?: never;
             header?: never;
@@ -660,17 +835,17 @@ export interface paths {
             cookie?: never;
         };
         /** List Models */
-        get: operations["list_models_op_ai_catalog_models_get"];
+        get: operations["list_models_v1_operator_ai_catalog_models_get"];
         put?: never;
         /** Create Model */
-        post: operations["create_model_op_ai_catalog_models_post"];
+        post: operations["create_model_v1_operator_ai_catalog_models_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/op/ai/catalog/models/{name}": {
+    "/v1/operator/ai/catalog/models/{name}": {
         parameters: {
             query?: never;
             header?: never;
@@ -679,16 +854,16 @@ export interface paths {
         };
         get?: never;
         /** Update Model */
-        put: operations["update_model_op_ai_catalog_models__name__put"];
+        put: operations["update_model_v1_operator_ai_catalog_models__name__put"];
         post?: never;
         /** Delete Model */
-        delete: operations["delete_model_op_ai_catalog_models__name__delete"];
+        delete: operations["delete_model_v1_operator_ai_catalog_models__name__delete"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/op/ai/catalog/openrouter/models": {
+    "/v1/operator/ai/catalog/openrouter/models": {
         parameters: {
             query?: never;
             header?: never;
@@ -699,7 +874,7 @@ export interface paths {
          * List Openrouter Models
          * @description Proxy OpenRouter's model list using the configured catalog provider.
          */
-        get: operations["list_openrouter_models_op_ai_catalog_openrouter_models_get"];
+        get: operations["list_openrouter_models_v1_operator_ai_catalog_openrouter_models_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -708,7 +883,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/op/ai/catalog/providers": {
+    "/v1/operator/ai/catalog/providers": {
         parameters: {
             query?: never;
             header?: never;
@@ -716,17 +891,17 @@ export interface paths {
             cookie?: never;
         };
         /** List Providers */
-        get: operations["list_providers_op_ai_catalog_providers_get"];
+        get: operations["list_providers_v1_operator_ai_catalog_providers_get"];
         put?: never;
         /** Create Provider */
-        post: operations["create_provider_op_ai_catalog_providers_post"];
+        post: operations["create_provider_v1_operator_ai_catalog_providers_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/op/ai/catalog/providers/{name}": {
+    "/v1/operator/ai/catalog/providers/{name}": {
         parameters: {
             query?: never;
             header?: never;
@@ -735,16 +910,16 @@ export interface paths {
         };
         get?: never;
         /** Update Provider */
-        put: operations["update_provider_op_ai_catalog_providers__name__put"];
+        put: operations["update_provider_v1_operator_ai_catalog_providers__name__put"];
         post?: never;
         /** Delete Provider */
-        delete: operations["delete_provider_op_ai_catalog_providers__name__delete"];
+        delete: operations["delete_provider_v1_operator_ai_catalog_providers__name__delete"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/op/ai/catalog/providers/{name}/models": {
+    "/v1/operator/ai/catalog/providers/{name}/models": {
         parameters: {
             query?: never;
             header?: never;
@@ -758,7 +933,7 @@ export interface paths {
          *     OpenRouter providers go to OpenRouter; an OpenAI-compatible provider is queried at its own
          *     ``base_url`` with its stored key, so the picker can offer that provider's models too.
          */
-        get: operations["list_provider_models_op_ai_catalog_providers__name__models_get"];
+        get: operations["list_provider_models_v1_operator_ai_catalog_providers__name__models_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -767,7 +942,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/op/ai/catalog/reload": {
+    "/v1/operator/ai/catalog/reload": {
         parameters: {
             query?: never;
             header?: never;
@@ -780,14 +955,14 @@ export interface paths {
          * Reload Catalog
          * @description Force this process to rebuild its snapshot now, rather than on the next version check.
          */
-        post: operations["reload_catalog_op_ai_catalog_reload_post"];
+        post: operations["reload_catalog_v1_operator_ai_catalog_reload_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/op/ai/catalog/resolution": {
+    "/v1/operator/ai/catalog/resolution": {
         parameters: {
             query?: never;
             header?: never;
@@ -795,7 +970,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get Resolution */
-        get: operations["get_resolution_op_ai_catalog_resolution_get"];
+        get: operations["get_resolution_v1_operator_ai_catalog_resolution_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -804,7 +979,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/op/ai/catalog/status": {
+    "/v1/operator/ai/catalog/status": {
         parameters: {
             query?: never;
             header?: never;
@@ -812,7 +987,7 @@ export interface paths {
             cookie?: never;
         };
         /** Get Status */
-        get: operations["get_status_op_ai_catalog_status_get"];
+        get: operations["get_status_v1_operator_ai_catalog_status_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -821,7 +996,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/op/feature-flags": {
+    "/v1/operator/feature-flags": {
         parameters: {
             query?: never;
             header?: never;
@@ -829,7 +1004,7 @@ export interface paths {
             cookie?: never;
         };
         /** List Feature Flags */
-        get: operations["list_feature_flags_op_feature_flags_get"];
+        get: operations["list_feature_flags_v1_operator_feature_flags_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -838,7 +1013,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/op/feature-flags/chat-overrides": {
+    "/v1/operator/feature-flags/chat-overrides": {
         parameters: {
             query?: never;
             header?: never;
@@ -849,7 +1024,7 @@ export interface paths {
          * List Feature Chat Overrides
          * @description Every manual/rollout per-chat override, or just one chat's when ``chat_tid`` is given.
          */
-        get: operations["list_feature_chat_overrides_op_feature_flags_chat_overrides_get"];
+        get: operations["list_feature_chat_overrides_v1_operator_feature_flags_chat_overrides_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -858,7 +1033,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/op/feature-flags/role-overrides": {
+    "/v1/operator/feature-flags/role-overrides": {
         parameters: {
             query?: never;
             header?: never;
@@ -869,7 +1044,7 @@ export interface paths {
          * List Feature Role Overrides
          * @description List explicit role overrides, optionally for one bot instance role.
          */
-        get: operations["list_feature_role_overrides_op_feature_flags_role_overrides_get"];
+        get: operations["list_feature_role_overrides_v1_operator_feature_flags_role_overrides_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -878,7 +1053,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/op/feature-flags/rollouts": {
+    "/v1/operator/feature-flags/rollouts": {
         parameters: {
             query?: never;
             header?: never;
@@ -886,7 +1061,7 @@ export interface paths {
             cookie?: never;
         };
         /** List Feature Rollouts */
-        get: operations["list_feature_rollouts_op_feature_flags_rollouts_get"];
+        get: operations["list_feature_rollouts_v1_operator_feature_flags_rollouts_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -895,7 +1070,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/op/feature-flags/{feature}": {
+    "/v1/operator/feature-flags/{feature}": {
         parameters: {
             query?: never;
             header?: never;
@@ -904,19 +1079,19 @@ export interface paths {
         };
         get?: never;
         /** Set Feature Flag */
-        put: operations["set_feature_flag_op_feature_flags__feature__put"];
+        put: operations["set_feature_flag_v1_operator_feature_flags__feature__put"];
         post?: never;
         /**
          * Reset Feature Flag
          * @description Clear the global override, reverting the flag to its built-in default.
          */
-        delete: operations["reset_feature_flag_op_feature_flags__feature__delete"];
+        delete: operations["reset_feature_flag_v1_operator_feature_flags__feature__delete"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/op/feature-flags/{feature}/chat/{chat_tid}": {
+    "/v1/operator/feature-flags/{feature}/chat/{chat_tid}": {
         parameters: {
             query?: never;
             header?: never;
@@ -925,16 +1100,16 @@ export interface paths {
         };
         get?: never;
         /** Set Feature Chat Override */
-        put: operations["set_feature_chat_override_op_feature_flags__feature__chat__chat_tid__put"];
+        put: operations["set_feature_chat_override_v1_operator_feature_flags__feature__chat__chat_tid__put"];
         post?: never;
         /** Delete Feature Chat Override */
-        delete: operations["delete_feature_chat_override_op_feature_flags__feature__chat__chat_tid__delete"];
+        delete: operations["delete_feature_chat_override_v1_operator_feature_flags__feature__chat__chat_tid__delete"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/op/feature-flags/{feature}/role/{role}": {
+    "/v1/operator/feature-flags/{feature}/role/{role}": {
         parameters: {
             query?: never;
             header?: never;
@@ -942,18 +1117,18 @@ export interface paths {
             cookie?: never;
         };
         /** Get Feature Role Override */
-        get: operations["get_feature_role_override_op_feature_flags__feature__role__role__get"];
+        get: operations["get_feature_role_override_v1_operator_feature_flags__feature__role__role__get"];
         /** Set Feature Role Override */
-        put: operations["set_feature_role_override_op_feature_flags__feature__role__role__put"];
+        put: operations["set_feature_role_override_v1_operator_feature_flags__feature__role__role__put"];
         post?: never;
         /** Delete Feature Role Override */
-        delete: operations["delete_feature_role_override_op_feature_flags__feature__role__role__delete"];
+        delete: operations["delete_feature_role_override_v1_operator_feature_flags__feature__role__role__delete"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/op/feature-flags/{feature}/rollout": {
+    "/v1/operator/feature-flags/{feature}/rollout": {
         parameters: {
             query?: never;
             header?: never;
@@ -962,16 +1137,16 @@ export interface paths {
         };
         get?: never;
         /** Set Feature Rollout */
-        put: operations["set_feature_rollout_op_feature_flags__feature__rollout_put"];
+        put: operations["set_feature_rollout_v1_operator_feature_flags__feature__rollout_put"];
         post?: never;
         /** Delete Feature Rollout */
-        delete: operations["delete_feature_rollout_op_feature_flags__feature__rollout_delete"];
+        delete: operations["delete_feature_rollout_v1_operator_feature_flags__feature__rollout_delete"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/op/feature-flags/{feature}/rollout/bump": {
+    "/v1/operator/feature-flags/{feature}/rollout/bump": {
         parameters: {
             query?: never;
             header?: never;
@@ -981,32 +1156,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Bump Feature Rollout */
-        post: operations["bump_feature_rollout_op_feature_flags__feature__rollout_bump_post"];
+        post: operations["bump_feature_rollout_v1_operator_feature_flags__feature__rollout_bump_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/rules/{chat_iid}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Rules */
-        get: operations["get_rules_rules__chat_iid__get"];
-        /** Set Rules */
-        put: operations["set_rules_rules__chat_iid__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/telegram/custom-emojis/resolve": {
+    "/v1/telegram/custom-emojis/resolve": {
         parameters: {
             query?: never;
             header?: never;
@@ -1019,14 +1176,14 @@ export interface paths {
          * Resolve custom emoji IDs
          * @description Resolve a list of Telegram custom emoji IDs into renderable metadata.
          */
-        post: operations["resolve_custom_emojis_telegram_custom_emojis_resolve_post"];
+        post: operations["resolve_custom_emojis_v1_telegram_custom_emojis_resolve_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/telegram/media/proxy/{file_id}": {
+    "/v1/telegram/media/proxy/{file_id}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1037,7 +1194,7 @@ export interface paths {
          * Proxy Telegram media asset
          * @description Fetch and proxy a Telegram media file. Returns the raw bytes with appropriate content type.
          */
-        get: operations["proxy_media_telegram_media_proxy__file_id__get"];
+        get: operations["proxy_media_v1_telegram_media_proxy__file_id__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1046,7 +1203,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/telegram/media/resolve": {
+    "/v1/telegram/media/resolve": {
         parameters: {
             query?: never;
             header?: never;
@@ -1059,14 +1216,14 @@ export interface paths {
          * Resolve all media types
          * @description Unified endpoint to resolve custom emojis, stickers, and other Telegram media.
          */
-        post: operations["resolve_media_telegram_media_resolve_post"];
+        post: operations["resolve_media_v1_telegram_media_resolve_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/telegram/sticker-set/{set_name}": {
+    "/v1/telegram/sticker-set/{set_name}": {
         parameters: {
             query?: never;
             header?: never;
@@ -1077,7 +1234,7 @@ export interface paths {
          * Resolve sticker set
          * @description Fetch and resolve a Telegram sticker set by name. Returns all stickers with their metadata.
          */
-        get: operations["resolve_sticker_set_telegram_sticker_set__set_name__get"];
+        get: operations["resolve_sticker_set_v1_telegram_sticker_set__set_name__get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1086,7 +1243,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/telegram/stickers/resolve": {
+    "/v1/telegram/stickers/resolve": {
         parameters: {
             query?: never;
             header?: never;
@@ -1099,44 +1256,8 @@ export interface paths {
          * Resolve sticker file IDs
          * @description Resolve a list of Telegram sticker file IDs into renderable metadata.
          */
-        post: operations["resolve_stickers_telegram_stickers_resolve_post"];
+        post: operations["resolve_stickers_v1_telegram_stickers_resolve_post"];
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/warns/settings/{chat_iid}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Warn Settings */
-        get: operations["get_warn_settings_warns_settings__chat_iid__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Update Warn Settings */
-        patch: operations["update_warn_settings_warns_settings__chat_iid__patch"];
-        trace?: never;
-    };
-    "/warns/{chat_iid}/{target_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get User Warns */
-        get: operations["get_user_warns_warns__chat_iid___user_tid__get"];
-        put?: never;
-        post?: never;
-        /** Delete Warn */
-        delete: operations["delete_warn_warns__chat_iid___warn_iid__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1293,6 +1414,15 @@ export interface components {
             enabled: boolean;
             /** Message Count */
             message_count: number;
+        };
+        /** ApiErrorResponse */
+        ApiErrorResponse: {
+            /** Code */
+            code: string;
+            /** Detail */
+            detail: unknown;
+            /** Message */
+            message: string;
         };
         /**
          * Audio
@@ -1610,6 +1740,24 @@ export interface components {
             /** Value */
             value: boolean | string | number;
         };
+        /** ChatResponse */
+        ChatResponse: {
+            chat_iid: components["schemas"]["PydanticObjectId"];
+            /** Chat Tid */
+            chat_tid: number;
+            /** Permissions */
+            permissions: components["schemas"]["ChatMemberOwner"] | components["schemas"]["ChatMemberAdministrator"] | components["schemas"]["ChatMemberMember"] | components["schemas"]["ChatMemberRestricted"] | components["schemas"]["ChatMemberLeft"] | components["schemas"]["ChatMemberBanned"];
+            /** Photo Url */
+            photo_url: string | null;
+            /** Title */
+            title: string;
+            /** Username */
+            username: string | null;
+        };
+        /** ChatSyncRequest */
+        ChatSyncRequest: {
+            chat_iid?: components["schemas"]["PydanticObjectId"] | null;
+        };
         /**
          * ContentType
          * @description This object represents a type of content in message
@@ -1627,6 +1775,22 @@ export interface components {
             text: string;
         } & {
             [key: string]: unknown;
+        };
+        /** CurrentUserResponse */
+        CurrentUserResponse: {
+            /** First Name */
+            first_name: string;
+            /** Is Operator */
+            is_operator: boolean;
+            /** Last Name */
+            last_name: string | null;
+            /** Scopes */
+            scopes: string[];
+            user_iid: components["schemas"]["PydanticObjectId"];
+            /** User Tid */
+            user_tid: number;
+            /** Username */
+            username: string | null;
         };
         /**
          * DetectionLevel
@@ -1728,6 +1892,19 @@ export interface components {
             time: string;
             /** User Id */
             user_id: number;
+        };
+        /** FederationBansPageResponse */
+        FederationBansPageResponse: {
+            /** Has More */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["FederationBanResponse"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
         };
         /** FederationChatAdd */
         FederationChatAdd: {
@@ -1884,25 +2061,6 @@ export interface components {
             /** Filters */
             filters: components["schemas"]["FilterResponse"][];
         };
-        /** GroupResponse */
-        GroupResponse: {
-            chat_iid: components["schemas"]["PydanticObjectId"];
-            /** Chat Tid */
-            chat_tid: number;
-            /** Permissions */
-            permissions: components["schemas"]["ChatMemberOwner"] | components["schemas"]["ChatMemberAdministrator"] | components["schemas"]["ChatMemberMember"] | components["schemas"]["ChatMemberRestricted"] | components["schemas"]["ChatMemberLeft"] | components["schemas"]["ChatMemberBanned"];
-            /** Photo Url */
-            photo_url: string | null;
-            /** Title */
-            title: string;
-            /** Username */
-            username: string | null;
-        };
-        /** HTTPValidationError */
-        HTTPValidationError: {
-            /** Detail */
-            detail?: components["schemas"]["ValidationError"][];
-        };
         /** ImportResult */
         ImportResult: {
             /** Deleted */
@@ -2011,6 +2169,19 @@ export interface components {
             url: string;
         } & {
             [key: string]: unknown;
+        };
+        /** LogsPageResponse */
+        LogsPageResponse: {
+            /** Has More */
+            has_more: boolean;
+            /** Items */
+            items: components["schemas"]["LogResponse"][];
+            /** Limit */
+            limit: number;
+            /** Offset */
+            offset: number;
+            /** Total */
+            total: number;
         };
         /**
          * MediaFormat
@@ -2246,6 +2417,54 @@ export interface components {
              */
             version?: number | null;
         };
+        /** NoteSettingsResponse */
+        NoteSettingsResponse: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** NoteSettingsUpdate */
+        NoteSettingsUpdate: {
+            /** Enabled */
+            enabled: boolean;
+        };
+        /** NoteSummaryResponse */
+        NoteSummaryResponse: {
+            /** Ai Description */
+            ai_description: boolean;
+            /** Buttons */
+            buttons?: components["schemas"]["Button"][][];
+            /** Created Date */
+            created_date: string | null;
+            /** Description */
+            description: string | null;
+            /** Edited Date */
+            edited_date: string | null;
+            file: components["schemas"]["NoteFile"] | null;
+            /** Files */
+            files?: components["schemas"]["NoteFile"][];
+            id?: components["schemas"]["PydanticObjectId"] | null;
+            /** Names */
+            names: string[];
+            /** Note Group */
+            note_group: string | null;
+            parse_mode: components["schemas"]["SaveableParseMode"] | null;
+            /**
+             * Preview
+             * @default false
+             */
+            preview?: boolean | null;
+            rich_message?: components["schemas"]["RichMessage-Output"] | null;
+            /**
+             * Text
+             * @default
+             */
+            text?: string | null;
+            /**
+             * Version
+             * @default 1
+             */
+            version?: number | null;
+        };
         /** NoteUpdate */
         NoteUpdate: {
             /** Ai Description */
@@ -2271,7 +2490,7 @@ export interface components {
         /** NotesListResponse */
         NotesListResponse: {
             /** Notes */
-            notes: components["schemas"]["NoteResponse"][];
+            notes: components["schemas"]["NoteSummaryResponse"][];
             /**
              * Resolved Media
              * @description Resolved Telegram custom emoji and sticker metadata for all notes
@@ -2301,16 +2520,6 @@ export interface components {
         OperatorLoginRequest: {
             /** Token */
             token: string;
-        };
-        /** PMNotesStateResponse */
-        PMNotesStateResponse: {
-            /** Enabled */
-            enabled: boolean;
-        };
-        /** PMNotesStateUpdate */
-        PMNotesStateUpdate: {
-            /** Enabled */
-            enabled: boolean;
         };
         /**
          * PhotoSize
@@ -2375,12 +2584,19 @@ export interface components {
             enabled?: boolean | null;
             kind?: components["schemas"]["AIProviderKind"] | null;
         };
+        /** PublicConfigResponse */
+        PublicConfigResponse: {
+            /** Environment */
+            environment: string;
+            /** Telegram Bot Username */
+            telegram_bot_username: string;
+        };
         /** @example 5eb7cf5a86d9755df3a6c593 */
         PydanticObjectId: string;
         /** RefreshRequest */
         RefreshRequest: {
             /** Refresh Token */
-            refresh_token: string;
+            refresh_token?: string | null;
         };
         /** ResolveCustomEmojisRequest */
         ResolveCustomEmojisRequest: {
@@ -4677,6 +4893,18 @@ export interface components {
             title: string;
         };
         /**
+         * StoredAction
+         * @description Persisted action name and JSON data shared by action-owning models.
+         */
+        StoredAction: {
+            /** Data */
+            data?: {
+                [key: string]: unknown;
+            } | null;
+            /** Name */
+            name: string;
+        };
+        /**
          * SwitchInlineQueryChosenChat
          * @description This object represents an inline button that switches the current user to inline mode in a chosen chat, with an optional default inline query.
          *
@@ -4808,19 +5036,6 @@ export interface components {
         } & {
             [key: string]: unknown;
         };
-        /** ValidationError */
-        ValidationError: {
-            /** Context */
-            ctx?: Record<string, never>;
-            /** Input */
-            input?: unknown;
-            /** Location */
-            loc: (string | number)[];
-            /** Message */
-            msg: string;
-            /** Error Type */
-            type: string;
-        };
         /**
          * Video
          * @description This object represents a video file.
@@ -4911,25 +5126,25 @@ export interface components {
         };
         /** WarnSettingsResponse */
         WarnSettingsResponse: {
-            /** Actions */
-            actions: {
-                [key: string]: unknown;
-            }[];
+            /** Expiration Seconds */
+            expiration_seconds: number | null;
             /** Max Warns */
             max_warns: number;
             /** On Each Warn Actions */
-            on_each_warn_actions: {
-                [key: string]: unknown;
-            }[];
+            on_each_warn_actions: components["schemas"]["StoredAction"][];
             /** On Max Warn Actions */
-            on_max_warn_actions: {
-                [key: string]: unknown;
-            }[];
+            on_max_warn_actions: components["schemas"]["StoredAction"][];
         };
         /** WarnSettingsUpdate */
         WarnSettingsUpdate: {
+            /** Expiration Seconds */
+            expiration_seconds?: number | null;
             /** Max Warns */
             max_warns?: number | null;
+            /** On Each Warn Actions */
+            on_each_warn_actions?: components["schemas"]["StoredAction"][] | null;
+            /** On Max Warn Actions */
+            on_max_warn_actions?: components["schemas"]["StoredAction"][] | null;
         };
         /**
          * WebAppInfo
@@ -4952,7 +5167,284 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    list_all_actions_actions_get: {
+    health_check_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+        };
+    };
+    login_operator_v1_auth_login_operator_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OperatorLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Token"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    login_tma_v1_auth_login_tma_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TMALoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Token"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    login_widget_v1_auth_login_widget_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TelegramLoginWidgetData"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Token"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    logout_v1_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    logout_all_v1_auth_logout_all_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_me_v1_auth_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CurrentUserResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    refresh_token_v1_auth_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RefreshRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Token"];
+                };
+            };
+            /** @description Refresh token was already rotated */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    issue_widget_nonce_v1_auth_widget_nonce_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    list_all_actions_v1_catalog_actions_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -4970,9 +5462,18 @@ export interface operations {
                     "application/json": components["schemas"]["ActionsListResponse"];
                 };
             };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
         };
     };
-    list_button_actions_actions_button_get: {
+    list_button_actions_v1_catalog_actions_button_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -4990,9 +5491,18 @@ export interface operations {
                     "application/json": components["schemas"]["ActionsListResponse"];
                 };
             };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
         };
     };
-    list_filter_actions_actions_filter_get: {
+    list_filter_actions_v1_catalog_actions_filter_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -5010,9 +5520,18 @@ export interface operations {
                     "application/json": components["schemas"]["ActionsListResponse"];
                 };
             };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
         };
     };
-    list_flood_actions_actions_flood_get: {
+    list_flood_actions_v1_catalog_actions_flood_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -5030,9 +5549,165 @@ export interface operations {
                     "application/json": components["schemas"]["ActionsListResponse"];
                 };
             };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
         };
     };
-    get_antiflood_settings_antiflood__chat_iid__get: {
+    get_disableable_commands_v1_catalog_disableable_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DisableableResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    list_filter_actions_v1_catalog_filter_actions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FilterActionsCatalogResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_lockable_types_v1_catalog_lockable_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LockableResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_user_chats_v1_chats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatResponse"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    sync_chats_v1_chats_sync_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ChatSyncRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_antiflood_settings_v1_chats__chat_iid__antiflood_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -5052,18 +5727,18 @@ export interface operations {
                     "application/json": components["schemas"]["AntifloodSettingsResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    update_antiflood_settings_antiflood__chat_iid__put: {
+    update_antiflood_settings_v1_chats__chat_iid__antiflood_put: {
         parameters: {
             query?: never;
             header?: never;
@@ -5087,18 +5762,18 @@ export interface operations {
                     "application/json": components["schemas"]["AntifloodSettingsResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    disable_antiflood_antiflood__chat_iid__delete: {
+    disable_antiflood_v1_chats__chat_iid__antiflood_delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -5116,182 +5791,18 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    login_operator_auth_login_operator_post: {
-        parameters: {
-            query?: {
-                limit?: number;
-                window?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OperatorLoginRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Token"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    login_tma_auth_login_tma_post: {
-        parameters: {
-            query?: {
-                limit?: number;
-                window?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TMALoginRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Token"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    login_widget_auth_login_widget_post: {
-        parameters: {
-            query?: {
-                limit?: number;
-                window?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TelegramLoginWidgetData"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Token"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    refresh_token_auth_refresh_post: {
-        parameters: {
-            query?: {
-                limit?: number;
-                window?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RefreshRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Token"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_disableable_commands_disabling_disableable_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DisableableResponse"];
-                };
-            };
-        };
-    };
-    get_disabled_commands_disabling_disabled__chat_iid__get: {
+    get_disabled_commands_v1_chats__chat_iid__disabling_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -5311,18 +5822,18 @@ export interface operations {
                     "application/json": components["schemas"]["DisabledResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    set_disabled_commands_disabling_disabled__chat_iid__put: {
+    set_disabled_commands_v1_chats__chat_iid__disabling_put: {
         parameters: {
             query?: never;
             header?: never;
@@ -5346,537 +5857,18 @@ export interface operations {
                     "application/json": components["schemas"]["DisabledResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    list_federations_federations__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FederationSummaryResponse"][];
-                };
-            };
-        };
-    };
-    create_federation_federations__post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FederationCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FederationSummaryResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_federation_federations__fed_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                fed_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FederationDetailResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_federation_federations__fed_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                fed_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_federation_federations__fed_id__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                fed_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FederationUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FederationSummaryResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_federation_bans_federations__fed_id__bans_get: {
-        parameters: {
-            query?: {
-                /** @description Maximum number of bans to return */
-                limit?: number;
-                /** @description Number of bans to skip */
-                offset?: number;
-            };
-            header?: never;
-            path: {
-                fed_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FederationBanResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    ban_user_federations__fed_id__bans_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                fed_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FederationBanCreate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FederationBanResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    unban_user_federations__fed_id__bans__user_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                fed_id: string;
-                user_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_federation_chats_federations__fed_id__chats_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                fed_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FederationChatResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    add_chat_to_federation_federations__fed_id__chats_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                fed_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FederationChatAdd"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    remove_chat_from_federation_federations__fed_id__chats__chat_iid__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                fed_id: string;
-                chat_iid: components["schemas"]["PydanticObjectId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_federation_log_channel_federations__fed_id__log_channel_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                fed_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FederationLogChannelUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    unset_federation_log_channel_federations__fed_id__log_channel_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                fed_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_federation_subscriptions_federations__fed_id__subscriptions_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                fed_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FederationSubscriptionResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    subscribe_federation_federations__fed_id__subscriptions_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                fed_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["FederationSubscriptionAdd"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    unsubscribe_federation_federations__fed_id__subscriptions__target_fed_id__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                fed_id: string;
-                target_fed_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_filter_actions_filters_actions_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FilterActionsCatalogResponse"];
-                };
-            };
-        };
-    };
-    list_filters_filters__chat_iid__get: {
+    list_filters_v1_chats__chat_iid__filters_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -5896,18 +5888,18 @@ export interface operations {
                     "application/json": components["schemas"]["FiltersResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    create_filter_filters__chat_iid__post: {
+    create_filter_v1_chats__chat_iid__filters_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -5931,24 +5923,24 @@ export interface operations {
                     "application/json": components["schemas"]["FilterResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    get_filter_filters__chat_iid___filter_id__get: {
+    get_filter_v1_chats__chat_iid__filters__filter_id__get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                chat_iid: components["schemas"]["PydanticObjectId"];
                 filter_id: components["schemas"]["PydanticObjectId"];
+                chat_iid: components["schemas"]["PydanticObjectId"];
             };
             cookie?: never;
         };
@@ -5963,24 +5955,24 @@ export interface operations {
                     "application/json": components["schemas"]["FilterResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    delete_filter_filters__chat_iid___filter_id__delete: {
+    delete_filter_v1_chats__chat_iid__filters__filter_id__delete: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                chat_iid: components["schemas"]["PydanticObjectId"];
                 filter_id: components["schemas"]["PydanticObjectId"];
+                chat_iid: components["schemas"]["PydanticObjectId"];
             };
             cookie?: never;
         };
@@ -5993,24 +5985,24 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    update_filter_filters__chat_iid___filter_id__patch: {
+    update_filter_v1_chats__chat_iid__filters__filter_id__patch: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                chat_iid: components["schemas"]["PydanticObjectId"];
                 filter_id: components["schemas"]["PydanticObjectId"];
+                chat_iid: components["schemas"]["PydanticObjectId"];
             };
             cookie?: never;
         };
@@ -6029,80 +6021,18 @@ export interface operations {
                     "application/json": components["schemas"]["FilterResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    get_user_groups_groups_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GroupResponse"][];
-                };
-            };
-        };
-    };
-    health_check_health_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: string;
-                    };
-                };
-            };
-        };
-    };
-    get_lockable_types_locks_lockable_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LockableResponse"];
-                };
-            };
-        };
-    };
-    get_locked_types_locks_locked__chat_iid__get: {
+    get_locked_types_v1_chats__chat_iid__locks_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6122,18 +6052,18 @@ export interface operations {
                     "application/json": components["schemas"]["LocksResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    set_locked_types_locks_locked__chat_iid__put: {
+    set_locked_types_v1_chats__chat_iid__locks_put: {
         parameters: {
             query?: never;
             header?: never;
@@ -6157,18 +6087,18 @@ export interface operations {
                     "application/json": components["schemas"]["LocksResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    get_chat_logs_logging__chat_iid__get: {
+    get_chat_logs_v1_chats__chat_iid__logs_get: {
         parameters: {
             query?: {
                 limit?: number;
@@ -6188,21 +6118,21 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["LogResponse"][];
+                    "application/json": components["schemas"]["LogsPageResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    get_moderator_settings_moderator__chat_iid__get: {
+    get_moderator_settings_v1_chats__chat_iid__moderator_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6222,18 +6152,18 @@ export interface operations {
                     "application/json": components["schemas"]["ModeratorSettingsResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    update_moderator_settings_moderator__chat_iid__patch: {
+    update_moderator_settings_v1_chats__chat_iid__moderator_patch: {
         parameters: {
             query?: never;
             header?: never;
@@ -6257,84 +6187,18 @@ export interface operations {
                     "application/json": components["schemas"]["ModeratorSettingsResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    get_pmnotes_state_notes_pmnotes__chat_iid__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chat_iid: components["schemas"]["PydanticObjectId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PMNotesStateResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_pmnotes_state_notes_pmnotes__chat_iid__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chat_iid: components["schemas"]["PydanticObjectId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PMNotesStateUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PMNotesStateResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    list_notes_notes__chat_iid__get: {
+    list_notes_v1_chats__chat_iid__notes_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6354,18 +6218,18 @@ export interface operations {
                     "application/json": components["schemas"]["NotesListResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    create_note_notes__chat_iid__post: {
+    create_note_v1_chats__chat_iid__notes_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -6389,18 +6253,84 @@ export interface operations {
                     "application/json": components["schemas"]["NoteResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    get_note_notes__chat_iid___note_id__get: {
+    get_note_settings_v1_chats__chat_iid__notes_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_iid: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteSettingsResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    update_note_settings_v1_chats__chat_iid__notes_settings_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_iid: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NoteSettingsResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_note_v1_chats__chat_iid__notes__note_id__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6421,18 +6351,18 @@ export interface operations {
                     "application/json": components["schemas"]["NoteResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    delete_note_notes__chat_iid___note_id__delete: {
+    delete_note_v1_chats__chat_iid__notes__note_id__delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -6451,18 +6381,18 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    update_note_notes__chat_iid___note_id__patch: {
+    update_note_v1_chats__chat_iid__notes__note_id__patch: {
         parameters: {
             query?: never;
             header?: never;
@@ -6487,18 +6417,750 @@ export interface operations {
                     "application/json": components["schemas"]["NoteResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    export_catalog_op_ai_catalog_export_get: {
+    get_rules_v1_chats__chat_iid__rules_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_iid: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulesResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    set_rules_v1_chats__chat_iid__rules_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_iid: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RulesPayload"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RulesResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_user_warns_v1_chats__chat_iid__users__user_tid__warns_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Telegram user ID */
+                user_tid: number;
+                chat_iid: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarnResponse"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_warn_settings_v1_chats__chat_iid__warns_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_iid: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarnSettingsResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    update_warn_settings_v1_chats__chat_iid__warns_settings_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                chat_iid: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WarnSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WarnSettingsResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_warn_v1_chats__chat_iid__warns__warn_iid__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                warn_iid: components["schemas"]["PydanticObjectId"];
+                chat_iid: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_public_config_v1_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicConfigResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    list_federations_v1_federations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FederationSummaryResponse"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    create_federation_v1_federations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FederationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FederationSummaryResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    get_federation_v1_federations__fed_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fed_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FederationDetailResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_federation_v1_federations__fed_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fed_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    update_federation_v1_federations__fed_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fed_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FederationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FederationSummaryResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    list_federation_bans_v1_federations__fed_id__bans_get: {
+        parameters: {
+            query?: {
+                /** @description Maximum number of bans to return */
+                limit?: number;
+                /** @description Number of bans to skip */
+                offset?: number;
+            };
+            header?: never;
+            path: {
+                fed_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FederationBansPageResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    ban_user_v1_federations__fed_id__bans_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fed_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FederationBanCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FederationBanResponse"];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    unban_user_v1_federations__fed_id__bans__user_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fed_id: string;
+                user_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    list_federation_chats_v1_federations__fed_id__chats_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fed_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FederationChatResponse"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    add_chat_to_federation_v1_federations__fed_id__chats_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fed_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FederationChatAdd"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    remove_chat_from_federation_v1_federations__fed_id__chats__chat_iid__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fed_id: string;
+                chat_iid: components["schemas"]["PydanticObjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    set_federation_log_channel_v1_federations__fed_id__log_channel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fed_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FederationLogChannelUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    unset_federation_log_channel_v1_federations__fed_id__log_channel_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fed_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    list_federation_subscriptions_v1_federations__fed_id__subscriptions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fed_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FederationSubscriptionResponse"][];
+                };
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    subscribe_federation_v1_federations__fed_id__subscriptions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fed_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FederationSubscriptionAdd"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    unsubscribe_federation_v1_federations__fed_id__subscriptions__target_fed_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fed_id: string;
+                target_fed_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
+        };
+    };
+    export_catalog_v1_operator_ai_catalog_export_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6516,9 +7178,18 @@ export interface operations {
                     "application/json": components["schemas"]["CatalogExport"];
                 };
             };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
         };
     };
-    import_catalog_op_ai_catalog_import_post: {
+    import_catalog_v1_operator_ai_catalog_import_post: {
         parameters: {
             query?: {
                 replace?: boolean;
@@ -6542,18 +7213,18 @@ export interface operations {
                     "application/json": components["schemas"]["ImportResult"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    get_meta_op_ai_catalog_meta_get: {
+    get_meta_v1_operator_ai_catalog_meta_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6571,9 +7242,18 @@ export interface operations {
                     "application/json": components["schemas"]["CatalogMeta"];
                 };
             };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
         };
     };
-    list_models_op_ai_catalog_models_get: {
+    list_models_v1_operator_ai_catalog_models_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6591,9 +7271,18 @@ export interface operations {
                     "application/json": components["schemas"]["ModelResponse"][];
                 };
             };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
         };
     };
-    create_model_op_ai_catalog_models_post: {
+    create_model_v1_operator_ai_catalog_models_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -6615,18 +7304,18 @@ export interface operations {
                     "application/json": components["schemas"]["ModelResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    update_model_op_ai_catalog_models__name__put: {
+    update_model_v1_operator_ai_catalog_models__name__put: {
         parameters: {
             query?: never;
             header?: never;
@@ -6650,18 +7339,18 @@ export interface operations {
                     "application/json": components["schemas"]["ModelResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    delete_model_op_ai_catalog_models__name__delete: {
+    delete_model_v1_operator_ai_catalog_models__name__delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -6679,18 +7368,18 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    list_openrouter_models_op_ai_catalog_openrouter_models_get: {
+    list_openrouter_models_v1_operator_ai_catalog_openrouter_models_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6708,9 +7397,18 @@ export interface operations {
                     "application/json": components["schemas"]["OpenRouterModelInfo"][];
                 };
             };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
         };
     };
-    list_providers_op_ai_catalog_providers_get: {
+    list_providers_v1_operator_ai_catalog_providers_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6728,9 +7426,18 @@ export interface operations {
                     "application/json": components["schemas"]["ProviderResponse"][];
                 };
             };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
         };
     };
-    create_provider_op_ai_catalog_providers_post: {
+    create_provider_v1_operator_ai_catalog_providers_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -6752,18 +7459,18 @@ export interface operations {
                     "application/json": components["schemas"]["ProviderResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    update_provider_op_ai_catalog_providers__name__put: {
+    update_provider_v1_operator_ai_catalog_providers__name__put: {
         parameters: {
             query?: never;
             header?: never;
@@ -6787,18 +7494,18 @@ export interface operations {
                     "application/json": components["schemas"]["ProviderResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    delete_provider_op_ai_catalog_providers__name__delete: {
+    delete_provider_v1_operator_ai_catalog_providers__name__delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -6816,18 +7523,18 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    list_provider_models_op_ai_catalog_providers__name__models_get: {
+    list_provider_models_v1_operator_ai_catalog_providers__name__models_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6847,18 +7554,18 @@ export interface operations {
                     "application/json": components["schemas"]["OpenRouterModelInfo"][];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    reload_catalog_op_ai_catalog_reload_post: {
+    reload_catalog_v1_operator_ai_catalog_reload_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -6876,9 +7583,18 @@ export interface operations {
                     "application/json": components["schemas"]["CatalogStatus"];
                 };
             };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
         };
     };
-    get_resolution_op_ai_catalog_resolution_get: {
+    get_resolution_v1_operator_ai_catalog_resolution_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6896,9 +7612,18 @@ export interface operations {
                     "application/json": components["schemas"]["CatalogResolution"];
                 };
             };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
         };
     };
-    get_status_op_ai_catalog_status_get: {
+    get_status_v1_operator_ai_catalog_status_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6916,9 +7641,18 @@ export interface operations {
                     "application/json": components["schemas"]["CatalogStatus"];
                 };
             };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
         };
     };
-    list_feature_flags_op_feature_flags_get: {
+    list_feature_flags_v1_operator_feature_flags_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -6936,9 +7670,18 @@ export interface operations {
                     "application/json": components["schemas"]["FeatureFlag"][];
                 };
             };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
         };
     };
-    list_feature_chat_overrides_op_feature_flags_chat_overrides_get: {
+    list_feature_chat_overrides_v1_operator_feature_flags_chat_overrides_get: {
         parameters: {
             query?: {
                 chat_tid?: number | null;
@@ -6958,18 +7701,18 @@ export interface operations {
                     "application/json": components["schemas"]["ChatOverride"][];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    list_feature_role_overrides_op_feature_flags_role_overrides_get: {
+    list_feature_role_overrides_v1_operator_feature_flags_role_overrides_get: {
         parameters: {
             query?: {
                 role?: components["schemas"]["FeatureRole"] | null;
@@ -6989,18 +7732,18 @@ export interface operations {
                     "application/json": components["schemas"]["RoleOverride"][];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    list_feature_rollouts_op_feature_flags_rollouts_get: {
+    list_feature_rollouts_v1_operator_feature_flags_rollouts_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -7018,9 +7761,18 @@ export interface operations {
                     "application/json": components["schemas"]["RolloutInfo"][];
                 };
             };
+            /** @description Default Response */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponse"];
+                };
+            };
         };
     };
-    set_feature_flag_op_feature_flags__feature__put: {
+    set_feature_flag_v1_operator_feature_flags__feature__put: {
         parameters: {
             query?: never;
             header?: never;
@@ -7044,18 +7796,18 @@ export interface operations {
                     "application/json": components["schemas"]["FeatureFlag"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    reset_feature_flag_op_feature_flags__feature__delete: {
+    reset_feature_flag_v1_operator_feature_flags__feature__delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -7075,18 +7827,18 @@ export interface operations {
                     "application/json": components["schemas"]["FeatureFlag"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    set_feature_chat_override_op_feature_flags__feature__chat__chat_tid__put: {
+    set_feature_chat_override_v1_operator_feature_flags__feature__chat__chat_tid__put: {
         parameters: {
             query?: never;
             header?: never;
@@ -7111,18 +7863,18 @@ export interface operations {
                     "application/json": components["schemas"]["ChatOverride"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    delete_feature_chat_override_op_feature_flags__feature__chat__chat_tid__delete: {
+    delete_feature_chat_override_v1_operator_feature_flags__feature__chat__chat_tid__delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -7141,18 +7893,18 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    get_feature_role_override_op_feature_flags__feature__role__role__get: {
+    get_feature_role_override_v1_operator_feature_flags__feature__role__role__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -7173,18 +7925,18 @@ export interface operations {
                     "application/json": components["schemas"]["RoleOverride"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    set_feature_role_override_op_feature_flags__feature__role__role__put: {
+    set_feature_role_override_v1_operator_feature_flags__feature__role__role__put: {
         parameters: {
             query?: never;
             header?: never;
@@ -7209,18 +7961,18 @@ export interface operations {
                     "application/json": components["schemas"]["RoleOverride"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    delete_feature_role_override_op_feature_flags__feature__role__role__delete: {
+    delete_feature_role_override_v1_operator_feature_flags__feature__role__role__delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -7239,18 +7991,18 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    set_feature_rollout_op_feature_flags__feature__rollout_put: {
+    set_feature_rollout_v1_operator_feature_flags__feature__rollout_put: {
         parameters: {
             query?: never;
             header?: never;
@@ -7274,18 +8026,18 @@ export interface operations {
                     "application/json": components["schemas"]["RolloutInfo"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    delete_feature_rollout_op_feature_flags__feature__rollout_delete: {
+    delete_feature_rollout_v1_operator_feature_flags__feature__rollout_delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -7303,18 +8055,18 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    bump_feature_rollout_op_feature_flags__feature__rollout_bump_post: {
+    bump_feature_rollout_v1_operator_feature_flags__feature__rollout_bump_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -7338,89 +8090,20 @@ export interface operations {
                     "application/json": components["schemas"]["RolloutInfo"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    get_rules_rules__chat_iid__get: {
+    resolve_custom_emojis_v1_telegram_custom_emojis_resolve_post: {
         parameters: {
             query?: never;
-            header?: never;
-            path: {
-                chat_iid: components["schemas"]["PydanticObjectId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RulesResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    set_rules_rules__chat_iid__put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chat_iid: components["schemas"]["PydanticObjectId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RulesPayload"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RulesResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    resolve_custom_emojis_telegram_custom_emojis_resolve_post: {
-        parameters: {
-            query?: {
-                limit?: number;
-                window?: number;
-            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -7440,23 +8123,20 @@ export interface operations {
                     "application/json": components["schemas"]["ResolveCustomEmojisResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    proxy_media_telegram_media_proxy__file_id__get: {
+    proxy_media_v1_telegram_media_proxy__file_id__get: {
         parameters: {
-            query?: {
-                limit?: number;
-                window?: number;
-            };
+            query?: never;
             header?: never;
             path: {
                 /** @description Telegram file ID to fetch */
@@ -7466,32 +8146,32 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description Telegram media bytes */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/octet-stream": string;
+                    "application/x-tgsticker": string;
+                    "image/webp": string;
+                    "video/webm": string;
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    resolve_media_telegram_media_resolve_post: {
+    resolve_media_v1_telegram_media_resolve_post: {
         parameters: {
-            query?: {
-                limit?: number;
-                window?: number;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -7511,23 +8191,20 @@ export interface operations {
                     "application/json": components["schemas"]["ResolveMediaResponseModel"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    resolve_sticker_set_telegram_sticker_set__set_name__get: {
+    resolve_sticker_set_v1_telegram_sticker_set__set_name__get: {
         parameters: {
-            query?: {
-                limit?: number;
-                window?: number;
-            };
+            query?: never;
             header?: never;
             path: {
                 /** @description Name of the sticker set to resolve */
@@ -7546,23 +8223,20 @@ export interface operations {
                     "application/json": components["schemas"]["StickerSetResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };
     };
-    resolve_stickers_telegram_stickers_resolve_post: {
+    resolve_stickers_v1_telegram_stickers_resolve_post: {
         parameters: {
-            query?: {
-                limit?: number;
-                window?: number;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -7582,147 +8256,13 @@ export interface operations {
                     "application/json": components["schemas"]["ResolveStickersResponse"];
                 };
             };
-            /** @description Validation Error */
-            422: {
+            /** @description Default Response */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_warn_settings_warns_settings__chat_iid__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chat_iid: components["schemas"]["PydanticObjectId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WarnSettingsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    update_warn_settings_warns_settings__chat_iid__patch: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                chat_iid: components["schemas"]["PydanticObjectId"];
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["WarnSettingsUpdate"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WarnSettingsResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_user_warns_warns__chat_iid___user_tid__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Telegram user ID */
-                target_id: number;
-                chat_iid: components["schemas"]["PydanticObjectId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WarnResponse"][];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_warn_warns__chat_iid___warn_iid__delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description Warning document ID */
-                target_id: string;
-                chat_iid: components["schemas"]["PydanticObjectId"];
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ApiErrorResponse"];
                 };
             };
         };

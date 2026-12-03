@@ -17,6 +17,15 @@ class LogEvent(str, Enum):
     NOTE_UPDATED = "note_updated"
     ALL_NOTES_DELETED = "all_notes_deleted"
 
+    MODERATOR_SETTINGS_UPDATED = "moderator_settings_updated"
+    NOTE_SETTINGS_UPDATED = "note_settings_updated"
+    RULES_UPDATED = "rules_updated"
+    COMMAND_DISABLING_UPDATED = "command_disabling_updated"
+    LOCKS_UPDATED = "locks_updated"
+    ANTIFLOOD_UPDATED = "antiflood_updated"
+    ANTIFLOOD_DISABLED = "antiflood_disabled"
+    WARN_SETTINGS_UPDATED = "warn_settings_updated"
+
     # Restrictions
     USER_RESTRICTED = "user_restricted"
     USER_UNRESTRICTED = "user_unrestricted"
@@ -50,6 +59,14 @@ LOG_EVENT_STRINGS: dict[str, LazyProxy] = {
     LogEvent.NOTE_DELETED: l_("Note deleted"),
     LogEvent.NOTE_UPDATED: l_("Note updated"),
     LogEvent.ALL_NOTES_DELETED: l_("All notes deleted"),
+    LogEvent.MODERATOR_SETTINGS_UPDATED: l_("Moderator settings updated"),
+    LogEvent.NOTE_SETTINGS_UPDATED: l_("Note settings updated"),
+    LogEvent.RULES_UPDATED: l_("Rules updated"),
+    LogEvent.COMMAND_DISABLING_UPDATED: l_("Disabled commands updated"),
+    LogEvent.LOCKS_UPDATED: l_("Locks updated"),
+    LogEvent.ANTIFLOOD_UPDATED: l_("Antiflood settings updated"),
+    LogEvent.ANTIFLOOD_DISABLED: l_("Antiflood disabled"),
+    LogEvent.WARN_SETTINGS_UPDATED: l_("Warning settings updated"),
     LogEvent.USER_RESTRICTED: l_("User restricted"),
     LogEvent.USER_UNRESTRICTED: l_("User unrestricted"),
     LogEvent.USER_BANNED: l_("User banned"),

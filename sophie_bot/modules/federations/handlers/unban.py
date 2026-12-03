@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from datetime import UTC, datetime
 from typing import Any
 
 from aiogram.dispatcher.event.handler import CallbackType
@@ -11,13 +10,13 @@ from stfu_tg import Code, Doc, KeyValue, Template, Title, UserLink
 
 from sophie_bot.args.users import SophieUserArg
 from sophie_bot.db.models import ChatModel, Federation
-from sophie_bot.db.models.federations import FederationTask
 from sophie_bot.db.models.federations_enums import FederationTaskType
 from sophie_bot.filters.cmd import CMDFilter
 from sophie_bot.modules.federations.handlers.base import FederationCommandHandler
 from sophie_bot.modules.federations.services import FederationBanService, FederationManageService
 from sophie_bot.modules.federations.services.common import normalize_chat_iids
 from sophie_bot.modules.federations.services.permissions import FederationPermissionService
+from sophie_bot.modules.federations.services.propagation import banned_chat_iids, schedule_ban_propagation
 from sophie_bot.modules.federations.utils.ban_docs import build_unban_reply_doc
 from sophie_bot.modules.restrictions.utils.restrictions import (
     execute_restriction,
@@ -76,6 +75,7 @@ class FederationUnbanHandler(FederationCommandHandler):
         if not ban:
             await self._reply_user_not_banned()
             return
+        unban_chat_iids = banned_chat_iids(ban)
 
         # Attempt unban (removes the DB record - the FedBan middleware stops blocking immediately)
         was_unbanned, subscription_ban = await FederationBanService.unban_user(
@@ -89,10 +89,6 @@ class FederationUnbanHandler(FederationCommandHandler):
             else:
                 await self.event.reply(_("Failed to unban user."))
             return
-
-        # Snapshot the chats the user was actually banned in before the record is gone;
-        # the scheduler clears the user from each of them.
-        unban_chat_iids = normalize_chat_iids([chat.to_ref() for chat in ban.banned_chats]) if ban.banned_chats else []
 
         from_user = self.event.from_user
         banner = await ChatModel.get_by_tid(from_user.id)
@@ -134,18 +130,16 @@ class FederationUnbanHandler(FederationCommandHandler):
         )
 
         # Propagate the unban across the chats the user was banned in via the scheduler.
-        await FederationTask(
-            fed_id=federation.fed_id,
-            task_type=FederationTaskType.UNBAN,
-            target_user_id=user.tid,
-            user=banner.iid,
-            chat=current_chat.iid,
+        await schedule_ban_propagation(
+            ban,
+            banner,
+            FederationTaskType.UNBAN,
+            chat=current_chat,
             current_chat_iid=current_chat.iid if chat_part_of_federation else None,
             reply_chat_id=self.event.chat.id,
             reply_message_id=reply_msg.message_id if reply_msg else None,
             unban_chat_iids=unban_chat_iids,
-            created_at=datetime.now(UTC),
-        ).insert()
+        )
 
     async def _check_permissions(self, federation: Federation) -> bool:
         """Check if user has permission to unban in this federation."""

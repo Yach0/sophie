@@ -246,7 +246,7 @@ async def test_explicit_override_survives_mode_changes_and_category_edits(
     for mode in (AIMode.entertainment, AIMode.support, AIMode.moderation):
         await AIModeModel.set_mode(chat, mode)
         response = await moderator_api.update_moderator_settings(
-            chat.iid, ModeratorSettingsUpdate(pii=DetectionLevel.HIGH), _user_model
+            chat, ModeratorSettingsUpdate(pii=DetectionLevel.HIGH), _user_model
         )
         assert response.enabled is enabled
         settings = await get_moderator_settings(chat.iid)
@@ -262,10 +262,10 @@ async def test_rest_settings_use_mode_default_after_category_only_update(
     chat = await ChatModel.get_by_tid(group.id)
     assert chat is not None
     await AIModeModel.set_mode(chat, mode)
-    before = await moderator_api.get_moderator_settings(chat.iid, _user_model)
+    before = await moderator_api.get_moderator_settings(chat, _user_model)
     assert before.enabled is expected
     after = await moderator_api.update_moderator_settings(
-        chat.iid, ModeratorSettingsUpdate(pii=DetectionLevel.HIGH), _user_model
+        chat, ModeratorSettingsUpdate(pii=DetectionLevel.HIGH), _user_model
     )
     assert after.enabled is expected
     settings = await get_moderator_settings(chat.iid)
@@ -338,10 +338,10 @@ async def test_interleaved_settings_writes_preserve_other_fields(
     if writer == "enabled":
         await AIModeratorModel.set_state(chat, new_state)
     elif writer == "rest_enabled":
-        await moderator_api.update_moderator_settings(chat.iid, ModeratorSettingsUpdate(enabled=new_state), user_model)
+        await moderator_api.update_moderator_settings(chat, ModeratorSettingsUpdate(enabled=new_state), user_model)
     elif writer == "rest_category":
         await moderator_api.update_moderator_settings(
-            chat.iid, ModeratorSettingsUpdate(pii=DetectionLevel.HIGH), user_model
+            chat, ModeratorSettingsUpdate(pii=DetectionLevel.HIGH), user_model
         )
     else:
         await set_category_level(chat, ModerationCategory.PII, DetectionLevel.HIGH)
@@ -380,10 +380,10 @@ async def test_first_write_race_keeps_one_record_and_both_updates(
         if writer == "enabled":
             await AIModeratorModel.set_state(chat, False)
         elif writer == "rest_enabled":
-            await moderator_api.update_moderator_settings(chat.iid, ModeratorSettingsUpdate(enabled=False), user_model)
+            await moderator_api.update_moderator_settings(chat, ModeratorSettingsUpdate(enabled=False), user_model)
         elif writer == "rest_category":
             await moderator_api.update_moderator_settings(
-                chat.iid, ModeratorSettingsUpdate(pii=DetectionLevel.HIGH), user_model
+                chat, ModeratorSettingsUpdate(pii=DetectionLevel.HIGH), user_model
             )
         else:
             await set_category_level(chat, ModerationCategory.PII, DetectionLevel.HIGH)

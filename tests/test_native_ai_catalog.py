@@ -4,7 +4,7 @@ import importlib
 import json
 from collections.abc import AsyncIterator
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
 import httpx
 import httpx2
@@ -33,6 +33,7 @@ from tests.test_ai_media_pathways import _download, _media_message
 from tests.utils.native_catalog import select_native_models
 
 pytestmark = pytest.mark.usefixtures("native_catalog")
+ACTOR = Mock(spec=ChatModel, tid=123)
 
 
 async def test_provider_rotation_during_reload_invalidates_snapshot(
@@ -282,6 +283,7 @@ async def test_operator_priority_selects_native_endpoint(
             roles=[AIModelRole(mode=AIMode.support, purpose=purpose, priority=-1)],
         ),
         services=test_services,
+        actor=ACTOR,
     )
     matrix = await catalog_api.get_resolution(services=test_services)
     assert matrix.per_mode["support"][purpose].model == "operator/native-model"
@@ -312,6 +314,7 @@ async def test_legacy_chat_provider_pin_keeps_native_policy_until_cleared(
             roles=[AIModelRole(mode=AIMode.support, purpose="moderation", priority=10)],
         ),
         services=test_services,
+        actor=ACTOR,
     )
     chat = await ChatModel.upsert_group(Chat(id=-100987654321, type="supergroup", title="Pinned moderation"))
     await AIModeModel.set_mode(chat, AIMode.support)
@@ -339,10 +342,11 @@ async def test_native_selection_rejects_chat_providers(test_services: Applicatio
             roles=[AIModelRole(mode="support", purpose="transcription", priority=-1)],
         ),
         services=test_services,
+        actor=ACTOR,
     )
     # A configured chat provider cannot turn a native purpose into a chat prompt.
     await catalog_api.create_provider(
-        catalog_api.ProviderCreate(name="openrouter", kind="openrouter"), services=test_services
+        catalog_api.ProviderCreate(name="openrouter", kind="openrouter"), services=test_services, actor=ACTOR
     )
     with pytest.raises(ValueError, match="requires a native"):
         await transcription.transcribe_audio(b"audio", "audio.ogg", "audio/ogg", redis=test_services.redis)

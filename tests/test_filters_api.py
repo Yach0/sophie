@@ -100,10 +100,6 @@ async def test_create_filter_creates_modern_filter(handler: str) -> None:
 
     with (
         patch(
-            "sophie_bot.modules.filters.api.utils.ChatModel.get_by_iid",
-            new=AsyncMock(return_value=chat),
-        ),
-        patch(
             "sophie_bot.modules.filters.api.utils.FiltersModel.get_by_keyword",
             new=AsyncMock(return_value=None),
         ),
@@ -116,7 +112,7 @@ async def test_create_filter_creates_modern_filter(handler: str) -> None:
             new=AsyncMock(),
         ),
     ):
-        response = await create_filter(chat_iid, payload, user, _services())
+        response = await create_filter(chat, payload, user, _services())
 
     assert response.handler == handler
     assert response.version == 2
@@ -141,16 +137,12 @@ async def test_create_filter_rejects_non_filter_action() -> None:
 
     with (
         patch(
-            "sophie_bot.modules.filters.api.utils.ChatModel.get_by_iid",
-            new=AsyncMock(return_value=chat),
-        ),
-        patch(
             "sophie_bot.modules.filters.api.utils.FiltersModel.get_by_keyword",
             new=AsyncMock(return_value=None),
         ),
         pytest.raises(HTTPException) as exc_info,
     ):
-        await create_filter(chat_iid, payload, user, services)
+        await create_filter(chat, payload, user, services)
 
     assert exc_info.value.status_code == 422
 
@@ -172,17 +164,13 @@ async def test_update_filter_updates_modern_filter(handler: str) -> None:
         effective_version=2,
         save=AsyncMock(),
     )
-    filter_item.chat.id = chat_iid
+    filter_item.chat.to_ref.return_value.id = chat_iid
     payload = FilterUpdate(
         handler=handler,
         actions=[FilterActionPayload(name="dummy", data={"label": "done"})],
     )
 
     with (
-        patch(
-            "sophie_bot.modules.filters.api.utils.ChatModel.get_by_iid",
-            new=AsyncMock(return_value=chat),
-        ),
         patch(
             "sophie_bot.modules.filters.api.filters.FiltersModel.get_by_id",
             new=AsyncMock(return_value=filter_item),
@@ -201,7 +189,7 @@ async def test_update_filter_updates_modern_filter(handler: str) -> None:
         ),
     ):
         response = await update_filter(
-            chat_iid,
+            chat,
             filter_id,
             payload,
             user,
@@ -223,13 +211,9 @@ async def test_filter_api_rejects_malformed_regex(operation: str, handler: str) 
     filter_id = PydanticObjectId()
     chat = MagicMock(iid=chat_iid)
     filter_item = MagicMock(id=filter_id, handler="original", save=AsyncMock())
-    filter_item.chat.id = chat_iid
+    filter_item.chat.to_ref.return_value.id = chat_iid
 
     with (
-        patch(
-            "sophie_bot.modules.filters.api.utils.ChatModel.get_by_iid",
-            new=AsyncMock(return_value=chat),
-        ),
         patch(
             "sophie_bot.modules.filters.api.utils.FiltersModel.get_by_keyword",
             new=AsyncMock(return_value=None),
@@ -243,13 +227,13 @@ async def test_filter_api_rejects_malformed_regex(operation: str, handler: str) 
     ):
         if operation == "create":
             await create_filter(
-                chat_iid,
+                chat,
                 FilterCreate(handler=handler, actions=[FilterActionPayload(name="dummy", data={})]),
                 MagicMock(),
                 _services(),
             )
         else:
-            await update_filter(chat_iid, filter_id, FilterUpdate(handler=handler), MagicMock(), _services())
+            await update_filter(chat, filter_id, FilterUpdate(handler=handler), MagicMock(), _services())
 
     assert exc_info.value.status_code == 400
     assert exc_info.value.detail == "Provided regex pattern is invalid"
@@ -305,13 +289,9 @@ async def test_delete_filter_removes_existing_filter() -> None:
     user = MagicMock(tid=77)
     chat = MagicMock(iid=chat_iid, tid=-100789)
     filter_item = MagicMock(handler="spam", delete=AsyncMock())
-    filter_item.chat.id = chat_iid
+    filter_item.chat.to_ref.return_value.id = chat_iid
 
     with (
-        patch(
-            "sophie_bot.modules.filters.api.utils.ChatModel.get_by_iid",
-            new=AsyncMock(return_value=chat),
-        ),
         patch(
             "sophie_bot.modules.filters.api.filters.FiltersModel.get_by_id",
             new=AsyncMock(return_value=filter_item),
@@ -321,7 +301,7 @@ async def test_delete_filter_removes_existing_filter() -> None:
             new=AsyncMock(),
         ),
     ):
-        response = await delete_filter(chat_iid, filter_id, user)
+        response = await delete_filter(chat, filter_id, user)
 
     assert response.status_code == 204
     filter_item.delete.assert_awaited_once()

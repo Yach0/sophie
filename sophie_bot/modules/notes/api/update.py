@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from beanie import PydanticObjectId
+from beanie.odm.operators.find.comparison import In
 from fastapi import APIRouter, HTTPException
 
 from sophie_bot.db.models.notes import CURRENT_SAVEABLE_VERSION, NoteModel, normalize_notenames
@@ -12,20 +13,19 @@ from sophie_bot.modules.notes.utils.rich import rich_message_to_html_fallback, v
 from sophie_bot.utils.api.dependencies import ChangeInfoAdminDep, ChatDep
 
 from .schemas import NoteResponse, NoteUpdate
+from .utils import get_chat_note
 
 router = APIRouter()
 
 
-@router.patch("/{chat_iid}/{note_id}", response_model=NoteResponse)
+@router.patch("/{note_id}", response_model=NoteResponse)
 async def update_note(
     chat: ChatDep,
     note_id: PydanticObjectId,
     note_data: NoteUpdate,
     user: ChangeInfoAdminDep,
 ) -> NoteResponse:
-    note = await NoteModel.get(note_id)
-    if not note or note.chat_tid != chat.tid:
-        raise HTTPException(status_code=404, detail="Note not found")
+    note = await get_chat_note(chat, note_id)
 
     update_dict = note_data.model_dump(exclude_unset=True)
     rich_message = note_data.rich_message
@@ -70,9 +70,13 @@ async def update_note(
 
         update_dict["names"] = normalize_notenames(update_dict["names"])
 
-        existing = await NoteModel.get_by_notenames(chat.iid, update_dict["names"])
-        if existing and existing.id != note.id:
-            raise HTTPException(status_code=400, detail=f"One of the names is already taken: {existing.names}")
+        existing = await NoteModel.find_one(
+            NoteModel.chat.id == chat.iid,
+            NoteModel.id != note.id,
+            In(NoteModel.names, update_dict["names"]),
+        )
+        if existing:
+            raise HTTPException(status_code=409, detail=f"One of the names is already taken: {existing.names}")
 
     for key, value in update_dict.items():
         setattr(note, key, value)

@@ -335,7 +335,13 @@ class FederationBanService:
         limit: int = 50,
         offset: int = 0,
     ) -> list[FederationBan]:
-        return await FederationBan.find(FederationBan.fed_id == fed_id).skip(offset).limit(limit).to_list()
+        return (
+            await FederationBan.find(FederationBan.fed_id == fed_id)
+            .sort("-time", "-_id")
+            .skip(offset)
+            .limit(limit)
+            .to_list()
+        )
 
     @staticmethod
     async def is_user_banned(fed_id: str, user_tid: int) -> FederationBan | None:

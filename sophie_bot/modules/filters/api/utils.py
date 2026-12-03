@@ -10,7 +10,6 @@ from beanie import PydanticObjectId
 from fastapi import HTTPException, status
 
 from sophie_bot.constants import AI_FILTER_LIMIT_PER_CHAT, FILTER_MAX_ACTIONS
-from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.filters import ACTION_DATA_DUMPED, FiltersModel
 from sophie_bot.db.models.notes import CURRENT_SAVEABLE_VERSION, Saveable
 from sophie_bot.modules.filters.utils_.handle_action import get_effective_filter_actions
@@ -25,13 +24,6 @@ from sophie_bot.shared.actions import (
 )
 
 from .schemas import FilterActionCatalogItem, FilterActionPayload, FilterActionResponse, FilterResponse
-
-
-async def get_chat_or_404(chat_iid: PydanticObjectId) -> ChatModel:
-    chat = await ChatModel.get_by_iid(chat_iid)
-    if not chat:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Chat not found")
-    return chat
 
 
 def _normalize_action_data(

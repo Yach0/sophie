@@ -1,4 +1,4 @@
-from ipaddress import IPv4Network
+from ipaddress import IPv4Network, ip_network
 from typing import Annotated, Literal
 
 from aiogram.webhook.security import DEFAULT_TELEGRAM_NETWORKS
@@ -108,7 +108,10 @@ class Config(BaseSettings):
     api_port: int = 8075
     api_jwt_secret: str = "change_me_in_production"
     api_operator_token: str | None = "test"
-    api_jwt_expire_minutes: int = 720  # 12 hours
+    api_access_token_expire_minutes: int = Field(default=15, gt=0)
+    api_cookie_secure: bool | None = None
+    api_access_cookie_name: str = "sophie_access"
+    api_refresh_cookie_name: str = "sophie_refresh"
     api_cors_origins: list[str] = ["*"]
 
     # Kill switch for the MessageOrigin discriminator workaround (see utils/update_sanitizer.py).
@@ -169,6 +172,13 @@ class Config(BaseSettings):
         env_parse_none_str="None", env_file="data/config.env", env_file_encoding="utf-8", extra="ignore"
     )
 
+    @field_validator("trusted_proxies")
+    @classmethod
+    def validate_trusted_proxies(cls, proxies: list[str]) -> list[str]:
+        for proxy in proxies:
+            ip_network(proxy, strict=False)
+        return proxies
+
     @computed_field
     @property
     def bot_id(self) -> int:
@@ -178,6 +188,12 @@ class Config(BaseSettings):
     @property
     def security_log_file(self) -> str:
         return f"data/security.{self.instance_name}.{self.bot_id}.log.txt"
+
+    @property
+    def secure_api_cookies(self) -> bool:
+        if self.api_cookie_secure is not None:
+            return self.api_cookie_secure
+        return self.environment in ("production", "staging")
 
     # Production deploys set ENVIRONMENT to "production" (rest) or "production-<flavour>" (beta, stable,
     # scheduler). Matching the prefix rather than the exact string keeps a future "production-<something>"

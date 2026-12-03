@@ -7,19 +7,19 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import jwt
 import pytest
 from aiogram.enums import ChatMemberStatus
-from beanie import PydanticObjectId
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
+from fastapi.security import HTTPAuthorizationCredentials
 from pymongo.errors import PyMongoError
 
 from sophie_bot.utils.api.auth import (
+    AuthContext,
     create_access_token,
     generate_token,
+    get_current_auth,
     get_current_operator,
-    get_current_user,
     hash_token,
     rest_require_admin,
     verify_telegram_login_widget,
-    verify_tma_launch_params,
 )
 
 
@@ -29,6 +29,8 @@ def mock_config():
         mock.api_jwt_secret = "test_secret_that_is_at_least_32_bytes_long"
         mock.token = "12345:TEST_TOKEN"
         mock.operators = [12345]
+        mock.owner_id = 23456
+        mock.api_access_token_expire_minutes = 15
         yield mock
 
 
@@ -62,65 +64,6 @@ def test_create_access_token_with_delta(mock_config):
     # Check expiration is roughly 1 hour from now
     expected_exp = int((datetime.now(UTC) + expires_delta).timestamp())
     assert abs(decoded["exp"] - expected_exp) < 5
-
-
-def test_verify_tma_init_data_success(mock_config):
-    # Prepare valid initData
-    auth_date = int(time.time())
-    parsed_data = {"auth_date": str(auth_date), "user": '{"id": 12345, "first_name": "Test"}'}
-    data_check_string = "\n".join(f"{k}={v}" for k, v in sorted(parsed_data.items()))
-    secret_key = hmac.HMAC(b"WebAppData", mock_config.token.encode(), hashlib.sha256).digest()
-    hash_value = hmac.HMAC(secret_key, data_check_string.encode(), hashlib.sha256).hexdigest()
-
-    init_data = "&".join(f"{k}={v}" for k, v in parsed_data.items()) + f"&hash={hash_value}"
-
-    data, returned_hash = verify_tma_launch_params(init_data)
-    assert data["auth_date"] == str(auth_date)
-    assert returned_hash == hash_value
-
-
-def test_verify_tma_init_data_invalid_hash(mock_config):
-    init_data = "auth_date=12345&hash=wrong_hash"
-    with pytest.raises(HTTPException) as excinfo:
-        verify_tma_launch_params(init_data)
-    assert excinfo.value.status_code == 403
-    assert excinfo.value.detail == "Invalid hash"
-
-
-def test_verify_tma_init_data_missing_hash(mock_config):
-    init_data = "auth_date=12345"
-    with pytest.raises(HTTPException) as excinfo:
-        verify_tma_launch_params(init_data)
-    assert excinfo.value.status_code == 400
-    assert excinfo.value.detail == "Missing hash"
-
-
-def test_verify_tma_init_data_outdated(mock_config):
-    auth_date = int(time.time()) - 90000  # More than 24 hours ago
-    parsed_data = {"auth_date": str(auth_date)}
-    data_check_string = "\n".join(f"{k}={v}" for k, v in sorted(parsed_data.items()))
-    secret_key = hmac.HMAC(b"WebAppData", mock_config.token.encode(), hashlib.sha256).digest()
-    hash_value = hmac.HMAC(secret_key, data_check_string.encode(), hashlib.sha256).hexdigest()
-    init_data = f"auth_date={auth_date}&hash={hash_value}"
-
-    with pytest.raises(HTTPException) as excinfo:
-        verify_tma_launch_params(init_data)
-    assert excinfo.value.status_code == 403
-    assert excinfo.value.detail == "Data is outdated"
-
-
-def test_verify_tma_init_data_future(mock_config):
-    auth_date = int(time.time()) + 120  # 2 minutes in the future
-    parsed_data = {"auth_date": str(auth_date)}
-    data_check_string = "\n".join(f"{k}={v}" for k, v in sorted(parsed_data.items()))
-    secret_key = hmac.HMAC(b"WebAppData", mock_config.token.encode(), hashlib.sha256).digest()
-    hash_value = hmac.HMAC(secret_key, data_check_string.encode(), hashlib.sha256).hexdigest()
-    init_data = f"auth_date={auth_date}&hash={hash_value}"
-
-    with pytest.raises(HTTPException) as excinfo:
-        verify_tma_launch_params(init_data)
-    assert excinfo.value.status_code == 403
-    assert excinfo.value.detail == "Data is from the future"
 
 
 def test_verify_telegram_login_widget_success(mock_config):
@@ -166,17 +109,15 @@ def test_verify_telegram_login_widget_with_none_values(mock_config):
 @pytest.mark.asyncio
 async def test_get_current_user_success(mock_config):
     user_id = "507f1f77bcf86cd799439011"
-    token = jwt.encode(
-        {"sub": user_id, "exp": datetime.now(UTC) + timedelta(minutes=15)}, mock_config.api_jwt_secret
-    )
-    auth_creds = MagicMock()
-    auth_creds.credentials = token
+    token = jwt.encode({"sub": user_id, "exp": datetime.now(UTC) + timedelta(minutes=15)}, mock_config.api_jwt_secret)
+    auth_creds = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
 
     mock_user = MagicMock()
 
     with patch("sophie_bot.utils.api.auth.ChatModel.get_by_iid", new_callable=AsyncMock) as mock_get_by_iid:
         mock_get_by_iid.return_value = mock_user
-        user = await get_current_user(auth_creds)
+        auth = await get_current_auth(Request({"type": "http"}), auth_creds, None)
+        user = auth.user
         assert user == mock_user
         mock_get_by_iid.assert_called_once()
 
@@ -184,32 +125,28 @@ async def test_get_current_user_success(mock_config):
 @pytest.mark.asyncio
 async def test_get_current_user_expired(mock_config):
     user_id = "507f1f77bcf86cd799439011"
-    token = jwt.encode(
-        {"sub": user_id, "exp": datetime.now(UTC) - timedelta(minutes=15)}, mock_config.api_jwt_secret
-    )
-    auth_creds = MagicMock()
-    auth_creds.credentials = token
+    token = jwt.encode({"sub": user_id, "exp": datetime.now(UTC) - timedelta(minutes=15)}, mock_config.api_jwt_secret)
+    auth_creds = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
 
     with pytest.raises(HTTPException) as excinfo:
-        await get_current_user(auth_creds)
+        await get_current_auth(Request({"type": "http"}), auth_creds, None)
     assert excinfo.value.status_code == 401
     assert excinfo.value.detail == "Token expired"
 
 
 @pytest.mark.asyncio
 async def test_get_current_user_invalid_token(mock_config):
-    auth_creds = MagicMock()
-    auth_creds.credentials = "invalid_token"
+    auth_creds = HTTPAuthorizationCredentials(scheme="Bearer", credentials="invalid_token")
 
     with pytest.raises(HTTPException) as excinfo:
-        await get_current_user(auth_creds)
+        await get_current_auth(Request({"type": "http"}), auth_creds, None)
     assert excinfo.value.status_code == 401
     assert excinfo.value.detail == "Could not validate credentials"
 
 
 @pytest.mark.asyncio
 async def test_rest_require_admin_owner_allows_creator(mock_config):
-    chat_iid_value = PydanticObjectId("507f1f77bcf86cd799439012")
+    chat = MagicMock()
     user = MagicMock()
     user.tid = 555
 
@@ -222,17 +159,23 @@ async def test_rest_require_admin_owner_allows_creator(mock_config):
 
     dependency = rest_require_admin(permission="can_restrict_members", require_owner=True)
 
-    with patch(
-        "sophie_bot.utils.api.auth.get_admin_record",
-        new=AsyncMock(return_value=admin_record),
+    with (
+        patch(
+            "sophie_bot.utils.api.auth.ensure_admin_snapshot",
+            new=AsyncMock(),
+        ),
+        patch(
+            "sophie_bot.utils.api.auth.get_admin_record",
+            new=AsyncMock(return_value=admin_record),
+        ),
     ):
-        result = await dependency(chat_iid_value, user)
+        result = await dependency(chat, AuthContext(user), MagicMock())
         assert result == user
 
 
 @pytest.mark.asyncio
 async def test_rest_require_admin_owner_rejects_non_creator(mock_config):
-    chat_iid_value = PydanticObjectId("507f1f77bcf86cd799439013")
+    chat = MagicMock()
     user = MagicMock()
     user.tid = 777
 
@@ -245,11 +188,18 @@ async def test_rest_require_admin_owner_rejects_non_creator(mock_config):
 
     dependency = rest_require_admin(require_owner=True)
 
-    with patch(
-        "sophie_bot.utils.api.auth.get_admin_record",
-        new=AsyncMock(return_value=admin_record),
-    ), pytest.raises(HTTPException) as excinfo:
-        await dependency(chat_iid_value, user)
+    with (
+        patch(
+            "sophie_bot.utils.api.auth.ensure_admin_snapshot",
+            new=AsyncMock(),
+        ),
+        patch(
+            "sophie_bot.utils.api.auth.get_admin_record",
+            new=AsyncMock(return_value=admin_record),
+        ),
+        pytest.raises(HTTPException) as excinfo,
+    ):
+        await dependency(chat, AuthContext(user), MagicMock())
 
     assert excinfo.value.status_code == 403
     assert excinfo.value.detail == "You must be the chat owner to perform this action"
@@ -257,7 +207,7 @@ async def test_rest_require_admin_owner_rejects_non_creator(mock_config):
 
 @pytest.mark.asyncio
 async def test_rest_require_admin_owner_bypasses_permission_check(mock_config):
-    chat_iid_value = PydanticObjectId("507f1f77bcf86cd799439014")
+    chat = MagicMock()
     user = MagicMock()
     user.tid = 888
 
@@ -270,27 +220,30 @@ async def test_rest_require_admin_owner_bypasses_permission_check(mock_config):
 
     dependency = rest_require_admin(permission="can_restrict_members")
 
-    with patch(
-        "sophie_bot.utils.api.auth.get_admin_record",
-        new=AsyncMock(return_value=admin_record),
+    with (
+        patch(
+            "sophie_bot.utils.api.auth.ensure_admin_snapshot",
+            new=AsyncMock(),
+        ),
+        patch(
+            "sophie_bot.utils.api.auth.get_admin_record",
+            new=AsyncMock(return_value=admin_record),
+        ),
     ):
-        result = await dependency(chat_iid_value, user)
+        result = await dependency(chat, AuthContext(user), MagicMock())
         assert result == user
 
 
 @pytest.mark.asyncio
 async def test_get_current_user_not_found(mock_config):
     user_id = "507f1f77bcf86cd799439011"
-    token = jwt.encode(
-        {"sub": user_id, "exp": datetime.now(UTC) + timedelta(minutes=15)}, mock_config.api_jwt_secret
-    )
-    auth_creds = MagicMock()
-    auth_creds.credentials = token
+    token = jwt.encode({"sub": user_id, "exp": datetime.now(UTC) + timedelta(minutes=15)}, mock_config.api_jwt_secret)
+    auth_creds = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
 
     with patch("sophie_bot.utils.api.auth.ChatModel.get_by_iid", new_callable=AsyncMock) as mock_get_by_iid:
         mock_get_by_iid.return_value = None
         with pytest.raises(HTTPException) as excinfo:
-            await get_current_user(auth_creds)
+            await get_current_auth(Request({"type": "http"}), auth_creds, None)
         assert excinfo.value.status_code == 401
         assert excinfo.value.detail == "Could not validate credentials"
 
@@ -298,11 +251,10 @@ async def test_get_current_user_not_found(mock_config):
 @pytest.mark.asyncio
 async def test_get_current_user_no_sub(mock_config):
     token = jwt.encode({"exp": datetime.now(UTC) + timedelta(minutes=15)}, mock_config.api_jwt_secret)
-    auth_creds = MagicMock()
-    auth_creds.credentials = token
+    auth_creds = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
 
     with pytest.raises(HTTPException) as excinfo:
-        await get_current_user(auth_creds)
+        await get_current_auth(Request({"type": "http"}), auth_creds, None)
     assert excinfo.value.status_code == 401
     assert excinfo.value.detail == "Could not validate credentials"
 
@@ -312,11 +264,10 @@ async def test_get_current_user_invalid_iid(mock_config):
     token = jwt.encode(
         {"sub": "invalid_iid", "exp": datetime.now(UTC) + timedelta(minutes=15)}, mock_config.api_jwt_secret
     )
-    auth_creds = MagicMock()
-    auth_creds.credentials = token
+    auth_creds = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
 
     with pytest.raises(HTTPException) as excinfo:
-        await get_current_user(auth_creds)
+        await get_current_auth(Request({"type": "http"}), auth_creds, None)
     assert excinfo.value.status_code == 401
     assert excinfo.value.detail == "Could not validate credentials"
 
@@ -324,64 +275,30 @@ async def test_get_current_user_invalid_iid(mock_config):
 @pytest.mark.asyncio
 async def test_get_current_user_db_error(mock_config):
     user_id = "507f1f77bcf86cd799439011"
-    token = jwt.encode(
-        {"sub": user_id, "exp": datetime.now(UTC) + timedelta(minutes=15)}, mock_config.api_jwt_secret
-    )
-    auth_creds = MagicMock()
-    auth_creds.credentials = token
+    token = jwt.encode({"sub": user_id, "exp": datetime.now(UTC) + timedelta(minutes=15)}, mock_config.api_jwt_secret)
+    auth_creds = HTTPAuthorizationCredentials(scheme="Bearer", credentials=token)
 
     with patch("sophie_bot.utils.api.auth.ChatModel.get_by_iid", new_callable=AsyncMock) as mock_get_by_iid:
         mock_get_by_iid.side_effect = PyMongoError("DB Error")
         with pytest.raises(HTTPException) as excinfo:
-            await get_current_user(auth_creds)
+            await get_current_auth(Request({"type": "http"}), auth_creds, None)
         assert excinfo.value.status_code == 401
         assert excinfo.value.detail == "Could not validate credentials"
 
 
 @pytest.mark.asyncio
-async def test_get_current_operator_by_id(mock_config):
-    user = MagicMock()
-    user.tid = 12345  # In mock_config.operators
-    auth_creds = MagicMock()
-
-    operator = await get_current_operator(user, auth_creds)
-    assert operator == user
-
-
-@pytest.mark.asyncio
-async def test_get_current_operator_by_scope(mock_config):
-    user = MagicMock()
-    user.tid = 99999  # NOT in mock_config.operators
-    token = jwt.encode({"scopes": ["operator"]}, mock_config.api_jwt_secret)
-    auth_creds = MagicMock()
-    auth_creds.credentials = token
-
-    operator = await get_current_operator(user, auth_creds)
-    assert operator == user
+@pytest.mark.parametrize(("user_tid", "scopes"), [(12345, ()), (23456, ()), (99999, ("operator",))])
+async def test_get_current_operator_allows_operator(
+    mock_config: MagicMock, user_tid: int, scopes: tuple[str, ...]
+) -> None:
+    user = MagicMock(tid=user_tid)
+    assert await get_current_operator(AuthContext(user, scopes)) is user
 
 
 @pytest.mark.asyncio
-async def test_get_current_operator_forbidden(mock_config):
-    user = MagicMock()
-    user.tid = 99999  # NOT in mock_config.operators
-    token = jwt.encode({"scopes": ["user"]}, mock_config.api_jwt_secret)
-    auth_creds = MagicMock()
-    auth_creds.credentials = token
-
+async def test_get_current_operator_forbidden(mock_config: MagicMock) -> None:
+    user = MagicMock(tid=99999)
     with pytest.raises(HTTPException) as excinfo:
-        await get_current_operator(user, auth_creds)
-    assert excinfo.value.status_code == 403
-    assert excinfo.value.detail == "Not enough permissions"
-
-
-@pytest.mark.asyncio
-async def test_get_current_operator_invalid_token(mock_config):
-    user = MagicMock()
-    user.tid = 99999  # NOT in mock_config.operators
-    auth_creds = MagicMock()
-    auth_creds.credentials = "invalid_token"
-
-    with pytest.raises(HTTPException) as excinfo:
-        await get_current_operator(user, auth_creds)
+        await get_current_operator(AuthContext(user, ("user",)))
     assert excinfo.value.status_code == 403
     assert excinfo.value.detail == "Not enough permissions"

@@ -16,6 +16,7 @@ from sophie_bot.modules import (
 from sophie_bot.runtime import BotModeRuntime, RestModeRuntime, SchedulerModeRuntime
 from sophie_bot.services.db import DatabaseResources, init_db
 from sophie_bot.services.migrations import MigrationResources, run_migrations
+from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.logger import log
 
 
@@ -50,7 +51,8 @@ async def initialize_rest_mode(runtime: RestModeRuntime) -> None:
     services = runtime.services
     await init_database(services.db, services.redis, config=runtime.config)
     await initialize_modules(services)
-    assemble_api_modules(runtime.app, services.modules)
+    if services.modules.modules and await is_enabled("rest_api_v1", redis=services.redis):
+        assemble_api_modules(runtime.app, services.modules)
 
 
 async def initialize_scheduler_mode(runtime: SchedulerModeRuntime) -> None:

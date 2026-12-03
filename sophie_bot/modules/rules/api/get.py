@@ -10,11 +10,11 @@ from .schemas import RulesResponse
 router = APIRouter()
 
 
-@router.get("/{chat_iid}", response_model=RulesResponse)
+@router.get("/chats/{chat_iid}/rules", response_model=RulesResponse)
 async def get_rules(
     chat: ChatDep,
     _user: ReadAdminDep,
-):
+) -> RulesResponse:
     if rules := await RulesModel.get_rules(chat.iid):
         return RulesResponse.model_validate(rules)
     return RulesResponse()

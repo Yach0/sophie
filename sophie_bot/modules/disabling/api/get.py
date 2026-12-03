@@ -15,16 +15,16 @@ from .schemas import DisableableResponse, DisabledResponse
 router = APIRouter()
 
 
-@router.get("/disabled/{chat_iid}", response_model=DisabledResponse)
+@router.get("/chats/{chat_iid}/disabling", response_model=DisabledResponse)
 async def get_disabled_commands(
     chat: ChatDep,
     _user: ReadAdminDep,
-):
+) -> DisabledResponse:
     disabled = await DisablingModel.get_disabled(chat.iid)
     return DisabledResponse(disabled=disabled)
 
 
-@router.get("/disableable", response_model=DisableableResponse)
+@router.get("/catalog/disableable", response_model=DisableableResponse)
 async def get_disableable_commands(
     _user: Annotated[ChatModel, Depends(get_current_user)],
     services: ServicesDep,

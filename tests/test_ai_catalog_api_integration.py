@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from types import SimpleNamespace
+from unittest.mock import Mock, call
 
 import pytest
 from httpx2 import ASGITransport, AsyncClient
@@ -14,7 +15,9 @@ from sophie_bot.db.models.ai.ai_catalog import (
 )
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.modules.ai.api import api_router as ai_api_router
+from sophie_bot.modules.ai.api import catalog
 from sophie_bot.modules.rest.api import auth, auth_router, feature_flags_router
+from sophie_bot.modules.rest.api import feature_flags as flags_api
 from sophie_bot.services.i18n import i18n
 from sophie_bot.services.rest import create_app
 from sophie_bot.utils.api import auth as auth_utils
@@ -34,7 +37,7 @@ def _app(redis: object):
         ),
     )
     for router in (auth_router, feature_flags_router, ai_api_router):
-        app.include_router(router)
+        app.include_router(router, prefix="/v1")
     return app
 
 _OWNER_TID = -99001
@@ -68,7 +71,7 @@ async def _operator_client(
         transport=ASGITransport(app=_app(redis)),
         base_url="http://panel.test",
     )
-    login = await client.post("/auth/login/operator", json={"token": _OPERATOR_TOKEN})
+    login = await client.post("/v1/auth/login/operator", json={"token": _OPERATOR_TOKEN})
     assert login.status_code == 200, login.text
     client.headers["Authorization"] = f"Bearer {login.json()['access_token']}"
     return client
@@ -77,7 +80,7 @@ async def _operator_client(
 @pytest.mark.usefixtures("db_init")
 async def test_operator_role_overrides_are_independent(monkeypatch: pytest.MonkeyPatch, test_redis: object) -> None:
     feature = "ai_chatbot_show_model_name"
-    prefix = "/op/feature-flags"
+    prefix = "/v1/operator/feature-flags"
     beta_url = f"{prefix}/{feature}/role/beta"
     stable_url = f"{prefix}/{feature}/role/stable"
     beta_override = {"role": "beta", "feature": feature, "value": True}
@@ -114,7 +117,7 @@ async def test_operator_role_overrides_are_independent(monkeypatch: pytest.Monke
 
 @pytest.mark.usefixtures("db_init")
 async def test_role_override_rejects_invalid_requests(monkeypatch: pytest.MonkeyPatch, test_redis: object) -> None:
-    prefix = "/op/feature-flags"
+    prefix = "/v1/operator/feature-flags"
     beta_url = f"{prefix}/ai_chatbot_show_model_name/role/beta"
     async with AsyncClient(transport=ASGITransport(app=_app(test_redis)), base_url="http://panel.test") as client:
         assert (await client.put(beta_url, json={"value": True})).status_code == 401
@@ -141,17 +144,19 @@ async def test_the_panel_flow_works_through_the_real_app(
     # The db fixture is session-scoped, so start from a clean catalog regardless of test order.
     await AICatalogProviderModel.delete_all()
     await AICatalogModelModel.delete_all()
+    audit = Mock()
+    monkeypatch.setattr(catalog, "security_log", audit)
 
     client = await _operator_client(monkeypatch, test_redis)
     try:
         # The panel loads meta to build its pickers.
-        meta = await client.get("/op/ai/catalog/meta")
+        meta = await client.get("/v1/operator/ai/catalog/meta")
         assert meta.status_code == 200
         assert "openrouter" in meta.json()["provider_kinds"]
 
         # Create a provider, then a model tagged with a role, then read them back.
         created = await client.post(
-            "/op/ai/catalog/providers",
+            "/v1/operator/ai/catalog/providers",
             json={"name": "openrouter", "kind": "openrouter", "api_key": "sk-integration-1234", "enabled": True},
         )
         assert created.status_code == 201, created.text
@@ -160,7 +165,7 @@ async def test_the_panel_flow_works_through_the_real_app(
         assert "api_key" not in created.json()
 
         model = await client.post(
-            "/op/ai/catalog/models",
+            "/v1/operator/ai/catalog/models",
             json={
                 "name": "openai/gpt-5.5",
                 "provider": "openrouter",
@@ -171,34 +176,52 @@ async def test_the_panel_flow_works_through_the_real_app(
         assert model.status_code == 201, model.text
         assert model.json()["context_window_tokens"] == 32768
 
-        models = await client.get("/op/ai/catalog/models")
+        models = await client.get("/v1/operator/ai/catalog/models")
         assert [item["name"] for item in models.json()] == ["openai/gpt-5.5"]
         assert models.json()[0]["context_window_tokens"] == 32768
 
         capacity = await client.put(
-            "/op/ai/catalog/models/openai/gpt-5.5", json={"context_window_tokens": 65536}
+            "/v1/operator/ai/catalog/models/openai/gpt-5.5", json={"context_window_tokens": 65536}
         )
         assert capacity.status_code == 200
         assert capacity.json()["context_window_tokens"] == 65536
-        unchanged = await client.put("/op/ai/catalog/models/openai/gpt-5.5", json={"supports_images": False})
+        unchanged = await client.put("/v1/operator/ai/catalog/models/openai/gpt-5.5", json={"supports_images": False})
         assert unchanged.json()["context_window_tokens"] == 65536
         cleared = await client.put(
-            "/op/ai/catalog/models/openai/gpt-5.5", json={"context_window_tokens": None}
+            "/v1/operator/ai/catalog/models/openai/gpt-5.5", json={"context_window_tokens": None}
         )
         assert cleared.status_code == 200
         assert cleared.json()["context_window_tokens"] is None
 
         # Update without a key keeps the stored one.
-        updated = await client.put("/op/ai/catalog/providers/openrouter", json={"enabled": False})
+        updated = await client.put("/v1/operator/ai/catalog/providers/openrouter", json={"enabled": False})
         assert updated.status_code == 200
         assert updated.json()["has_key"] is True
 
         # Model names contain a slash, which a plain {name} path param would not match — deleting
         # one must route to the right model, not 404.
-        deleted = await client.delete("/op/ai/catalog/models/openai/gpt-5.5")
+        deleted = await client.delete("/v1/operator/ai/catalog/models/openai/gpt-5.5")
         assert deleted.status_code == 204, deleted.text
-        remaining = await client.get("/op/ai/catalog/models")
+        remaining = await client.get("/v1/operator/ai/catalog/models")
         assert remaining.json() == []
+        assert (await client.post("/v1/operator/ai/catalog/import", json={"models": []})).status_code == 200
+        assert (await client.delete("/v1/operator/ai/catalog/providers/openrouter")).status_code == 204
+        assert (await client.post("/v1/operator/ai/catalog/reload")).status_code == 200
+        assert audit.info.call_args_list == [
+            call("operator.ai_catalog", user_tid=_OWNER_TID, operation=operation, target=target)
+            for operation, target in [
+                ("create_provider", "openrouter"),
+                ("create_model", "openai/gpt-5.5"),
+                ("update_model", "openai/gpt-5.5"),
+                ("update_model", "openai/gpt-5.5"),
+                ("update_model", "openai/gpt-5.5"),
+                ("update_provider", "openrouter"),
+                ("delete_model", "openai/gpt-5.5"),
+                ("import_models", "catalog"),
+                ("delete_provider", "openrouter"),
+                ("reload", "catalog"),
+            ]
+        ]
     finally:
         await client.aclose()
 
@@ -215,7 +238,7 @@ async def test_the_catalog_is_closed_without_an_operator_token(
         base_url="http://panel.test",
     )
     try:
-        response = await client.get("/op/ai/catalog/providers")
+        response = await client.get("/v1/operator/ai/catalog/providers")
         assert response.status_code in (401, 403)
     finally:
         await client.aclose()
@@ -226,36 +249,57 @@ async def test_the_feature_flags_flow_works_through_the_real_app(
     monkeypatch: pytest.MonkeyPatch,
     test_redis: object,
 ) -> None:
+    audit = Mock()
+    monkeypatch.setattr(flags_api, "security_log", audit)
     client = await _operator_client(monkeypatch, test_redis)
     try:
-        listed = await client.get("/op/feature-flags")
+        listed = await client.get("/v1/operator/feature-flags")
         assert listed.status_code == 200
         assert any(flag["name"] == "ai_chatbot" for flag in listed.json())
 
         # Override a boolean flag, see it marked overridden, then reset it back to its default.
-        updated = await client.put("/op/feature-flags/ai_chatbot", json={"value": False})
+        updated = await client.put("/v1/operator/feature-flags/ai_chatbot", json={"value": False})
         assert updated.status_code == 200, updated.text
         assert updated.json()["value"] is False and updated.json()["overridden"] is True
 
-        reset = await client.delete("/op/feature-flags/ai_chatbot")
+        reset = await client.delete("/v1/operator/feature-flags/ai_chatbot")
         assert reset.status_code == 200
         assert reset.json()["overridden"] is False
 
         # A bad value for a constrained flag is rejected, not stored.
-        bad = await client.put("/op/feature-flags/ai_translations_service_tier", json={"value": "turbo"})
+        bad = await client.put("/v1/operator/feature-flags/ai_translations_service_tier", json={"value": "turbo"})
         assert bad.status_code == 422
 
         # A rollout, then a per-chat override, each round-tripping through routing.
-        rollout = await client.put("/op/feature-flags/ai_filters_jev/rollout", json={"value": True, "percentage": 20})
+        rollout = await client.put("/v1/operator/feature-flags/ai_filters_jev/rollout", json={"value": True, "percentage": 20})
         assert rollout.status_code == 200 and rollout.json()["current_percentage"] == 20
-        assert any(r["feature"] == "ai_filters_jev" for r in (await client.get("/op/feature-flags/rollouts")).json())
-        assert (await client.delete("/op/feature-flags/ai_filters_jev/rollout")).status_code == 204
+        assert any(r["feature"] == "ai_filters_jev" for r in (await client.get("/v1/operator/feature-flags/rollouts")).json())
+        bump = await client.post("/v1/operator/feature-flags/ai_filters_jev/rollout/bump", json={"percentage": 10})
+        assert bump.status_code == 200 and bump.json()["current_percentage"] == 30
+        assert (await client.delete("/v1/operator/feature-flags/ai_filters_jev/rollout")).status_code == 204
 
-        chat = await client.put("/op/feature-flags/ai_chatbot/chat/-100777", json={"value": False})
+        chat = await client.put("/v1/operator/feature-flags/ai_chatbot/chat/-100777", json={"value": False})
         assert chat.status_code == 200 and chat.json()["value"] is False
-        listed_chat = await client.get("/op/feature-flags/chat-overrides?chat_tid=-100777")
+        listed_chat = await client.get("/v1/operator/feature-flags/chat-overrides?chat_tid=-100777")
         assert [o["feature"] for o in listed_chat.json()] == ["ai_chatbot"]
-        assert (await client.delete("/op/feature-flags/ai_chatbot/chat/-100777")).status_code == 204
+        assert (await client.delete("/v1/operator/feature-flags/ai_chatbot/chat/-100777")).status_code == 204
+        role_path = "/v1/operator/feature-flags/ai_chatbot/role/beta"
+        assert (await client.put(role_path, json={"value": False})).status_code == 200
+        assert (await client.delete(role_path)).status_code == 204
+        assert audit.info.call_args_list == [
+            call("operator.feature_flags", user_tid=_OWNER_TID, operation=operation, target=target, **details)
+            for operation, target, details in [
+                ("set_global", "ai_chatbot", {}),
+                ("reset_global", "ai_chatbot", {}),
+                ("set_rollout", "ai_filters_jev", {}),
+                ("bump_rollout", "ai_filters_jev", {}),
+                ("delete_rollout", "ai_filters_jev", {}),
+                ("set_chat", "ai_chatbot", {"chat_tid": -100777}),
+                ("delete_chat", "ai_chatbot", {"chat_tid": -100777}),
+                ("set_role", "ai_chatbot", {"role": "beta"}),
+                ("delete_role", "ai_chatbot", {"role": "beta"}),
+            ]
+        ]
     finally:
         await client.aclose()
 
@@ -271,7 +315,7 @@ async def test_feature_flags_are_closed_without_an_operator_token(
         base_url="http://panel.test",
     )
     try:
-        response = await client.get("/op/feature-flags")
+        response = await client.get("/v1/operator/feature-flags")
         assert response.status_code in (401, 403)
     finally:
         await client.aclose()
@@ -287,12 +331,12 @@ async def test_catalog_api_rejects_invalid_context_capacity(
     try:
         if method == "post":
             response = await client.post(
-                "/op/ai/catalog/models",
+                "/v1/operator/ai/catalog/models",
                 json={"name": "invalid/model", "provider": "custom", "context_window_tokens": capacity},
             )
         else:
             response = await client.put(
-                "/op/ai/catalog/models/invalid/model", json={"context_window_tokens": capacity}
+                "/v1/operator/ai/catalog/models/invalid/model", json={"context_window_tokens": capacity}
             )
         assert response.status_code == 422, response.text
         assert any(

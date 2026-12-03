@@ -5,9 +5,11 @@ from typing import Self
 
 import pytest
 from fakeredis import FakeAsyncRedis
-from fastapi import HTTPException
+from fastapi import Depends, FastAPI, HTTPException
+from httpx2 import ASGITransport, AsyncClient
 from redis.exceptions import RedisError
 
+from sophie_bot.config import CONFIG
 from sophie_bot.utils.api.rate_limiter import get_client_ip, rate_limit
 
 RATE_LIMIT_KEY = "rate_limit:/api/test:203.0.113.10"
@@ -64,6 +66,7 @@ def make_request(
     client = SimpleNamespace(host=client_host) if client_host else None
     return SimpleNamespace(
         headers=headers or {},
+        scope={},
         client=client,
         url=SimpleNamespace(path=path),
         app=SimpleNamespace(
@@ -88,11 +91,11 @@ def test_get_client_ip_ignores_real_ip_header_from_untrusted_client() -> None:
     assert get_client_ip(request) == "203.0.113.10"
 
 
-def test_get_client_ip_uses_first_forwarded_for_value() -> None:
+def test_get_client_ip_uses_last_untrusted_forwarded_for_value() -> None:
     # Proxy headers are only trusted when the direct connection comes from a trusted proxy (127.0.0.1)
     request = make_request(headers={"x-forwarded-for": "198.51.100.6, 198.51.100.7"}, client_host="127.0.0.1")
 
-    assert get_client_ip(request) == "198.51.100.6"
+    assert get_client_ip(request) == "198.51.100.7"
 
 
 def test_get_client_ip_ignores_forwarded_for_from_untrusted_client() -> None:
@@ -113,7 +116,7 @@ async def test_rate_limit_records_request_in_redis() -> None:
     pipeline = FakePipeline(execute_result=[2])
     redis = FakeRedis(pipeline=pipeline)
 
-    await rate_limit(make_request(redis=redis), limit=3, window=45)
+    await rate_limit(limit=3, window=45)(make_request(redis=redis))
 
     expected_key = "rate_limit:/api/test:203.0.113.10"
     assert pipeline.incr_keys == [expected_key]
@@ -128,7 +131,7 @@ async def test_rate_limit_raises_with_retry_after_when_limit_exceeded() -> None:
     redis = FakeRedis(pipeline=pipeline, ttl_result=12)
 
     with pytest.raises(HTTPException) as exc_info:
-        await rate_limit(make_request(redis=redis), limit=3, window=60)
+        await rate_limit(limit=3, window=60)(make_request(redis=redis))
 
     assert exc_info.value.status_code == 429
     assert exc_info.value.detail == "Too many requests"
@@ -141,7 +144,7 @@ async def test_rate_limit_fails_open_when_pipeline_errors() -> None:
     pipeline = FakePipeline(execute_error=RedisError("redis unavailable"))
     redis = FakeRedis(pipeline=pipeline)
 
-    await rate_limit(make_request(redis=redis), limit=1, window=60)
+    await rate_limit(limit=1, window=60)(make_request(redis=redis))
 
     assert redis.ttl_keys == []
 
@@ -151,7 +154,7 @@ async def test_rate_limit_fails_open_when_ttl_lookup_errors() -> None:
     pipeline = FakePipeline(execute_result=[2])
     redis = FakeRedis(pipeline=pipeline, ttl_error=RedisError("ttl failed"))
 
-    await rate_limit(make_request(redis=redis), limit=1, window=60)
+    await rate_limit(limit=1, window=60)(make_request(redis=redis))
 
     assert redis.ttl_keys == ["rate_limit:/api/test:203.0.113.10"]
 
@@ -166,11 +169,11 @@ async def real_redis() -> AsyncIterator[FakeAsyncRedis]:
 @pytest.mark.asyncio
 async def test_rate_limit_allowed_request_does_not_extend_window(real_redis: FakeAsyncRedis) -> None:
     request = make_request(redis=real_redis)
-    await rate_limit(request, limit=3, window=60)
+    await rate_limit(limit=3, window=60)(request)
 
     # fakeredis has no advanceable clock; shrinking the TTL stands in for elapsed time.
     await real_redis.expire(RATE_LIMIT_KEY, 10)
-    await rate_limit(request, limit=3, window=60)
+    await rate_limit(limit=3, window=60)(request)
 
     assert await real_redis.ttl(RATE_LIMIT_KEY) <= 10
 
@@ -179,11 +182,11 @@ async def test_rate_limit_allowed_request_does_not_extend_window(real_redis: Fak
 async def test_rate_limit_rejected_request_does_not_extend_window(real_redis: FakeAsyncRedis) -> None:
     request = make_request(redis=real_redis)
     for _attempt in range(3):
-        await rate_limit(request, limit=3, window=60)
+        await rate_limit(limit=3, window=60)(request)
 
     await real_redis.expire(RATE_LIMIT_KEY, 10)
     with pytest.raises(HTTPException) as exc_info:
-        await rate_limit(request, limit=3, window=60)
+        await rate_limit(limit=3, window=60)(request)
 
     assert exc_info.value.status_code == 429
     # A 429 must not push the window back, otherwise the client can never escape the lockout.
@@ -195,9 +198,33 @@ async def test_rate_limit_counter_resets_after_window_expires(real_redis: FakeAs
     request = make_request(redis=real_redis)
     for _attempt in range(4):
         with contextlib.suppress(HTTPException):
-            await rate_limit(request, limit=3, window=60)
+            await rate_limit(limit=3, window=60)(request)
 
     await real_redis.delete(RATE_LIMIT_KEY)
 
-    await rate_limit(request, limit=3, window=60)
+    await rate_limit(limit=3, window=60)(request)
     assert await real_redis.ttl(RATE_LIMIT_KEY) == 60
+
+
+def test_trusted_proxy_cidr_uses_last_untrusted_hop(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(CONFIG, "trusted_proxies", ["10.0.0.0/8"])
+    request = make_request(
+        client_host="10.0.0.10",
+        headers={"x-forwarded-for": "198.51.100.1, 203.0.113.10, 10.1.2.3"},
+    )
+    assert get_client_ip(request) == "203.0.113.10"
+
+
+@pytest.mark.asyncio
+async def test_rate_limit_has_no_query_overrides(real_redis: FakeAsyncRedis) -> None:
+    app = FastAPI()
+    app.state.services = SimpleNamespace(redis=real_redis)
+
+    @app.get("/limited", dependencies=[Depends(rate_limit(limit=1, window=60))])
+    async def limited() -> dict[str, bool]:
+        return {"ok": True}
+
+    assert "parameters" not in app.openapi()["paths"]["/limited"]["get"]
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://panel.test") as client:
+        assert (await client.get("/limited")).status_code == 200
+        assert (await client.get("/limited", params={"limit": 999, "window": 0})).status_code == 429

@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock
 from urllib.parse import parse_qsl, urlencode
 
 import pytest
-from fastapi import HTTPException
+from fastapi import HTTPException, Response
 from init_data_py import sign
 
 from sophie_bot.modules.rest.api import auth
@@ -23,7 +23,7 @@ def signed_data(age: timedelta = timedelta(), include_user: bool = True) -> str:
 @pytest.fixture
 def auth_mocks(monkeypatch: pytest.MonkeyPatch) -> tuple[AsyncMock, AsyncMock]:
     lookup = AsyncMock(return_value=MagicMock(tid=USER_ID))
-    tokens = AsyncMock(return_value={"access_token": "access", "refresh_token": "refresh", "token_type": "bearer"})
+    tokens = AsyncMock(return_value=auth.Token(access_token="access", refresh_token="refresh", token_type="bearer"))
     monkeypatch.setattr(auth.CONFIG, "token", BOT_TOKEN)
     monkeypatch.setattr(auth.ChatModel, "get_by_tid", lookup)
     monkeypatch.setattr(auth, "create_tokens", tokens)
@@ -34,7 +34,7 @@ def auth_mocks(monkeypatch: pytest.MonkeyPatch) -> tuple[AsyncMock, AsyncMock]:
 @pytest.mark.parametrize("age", [timedelta(), timedelta(hours=23, minutes=59)])
 async def test_login_tma_accepts_valid_data(age: timedelta, auth_mocks: tuple[AsyncMock, AsyncMock]) -> None:
     lookup, tokens = auth_mocks
-    result = await auth.login_tma(auth.TMALoginRequest(initData=signed_data(age)))
+    result = await auth.login_tma(auth.TMALoginRequest(initData=signed_data(age)), Response())
     lookup.assert_awaited_once_with(USER_ID)
     tokens.assert_awaited_once_with(lookup.return_value)
     assert result == tokens.return_value
@@ -69,7 +69,7 @@ async def test_login_tma_rejects_invalid_data(case: str, status: int, auth_mocks
         raw = urlencode(fields)
 
     with pytest.raises(HTTPException) as exc_info:
-        await auth.login_tma(auth.TMALoginRequest(initData=raw))
+        await auth.login_tma(auth.TMALoginRequest(initData=raw), Response())
 
     assert exc_info.value.status_code == status
     lookup.assert_not_awaited()
@@ -81,7 +81,7 @@ async def test_login_tma_rejects_unknown_user(auth_mocks: tuple[AsyncMock, Async
     lookup, tokens = auth_mocks
     lookup.return_value = None
     with pytest.raises(HTTPException) as exc_info:
-        await auth.login_tma(auth.TMALoginRequest(initData=signed_data()))
+        await auth.login_tma(auth.TMALoginRequest(initData=signed_data()), Response())
     assert exc_info.value.status_code == 403
     lookup.assert_awaited_once_with(USER_ID)
     tokens.assert_not_awaited()

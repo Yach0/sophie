@@ -7,13 +7,12 @@ from beanie import PydanticObjectId
 from beanie.odm.operators.find.comparison import In
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.modules.federations.services import FederationChatService, FederationManageService
 from sophie_bot.modules.utils_.admin import get_admin_record
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.services.rest import get_services
-from sophie_bot.utils.api.auth import get_current_user
+from sophie_bot.utils.api.auth import CurrentAuth, is_operator_auth
 
 from ..schemas import FederationChatAdd, FederationChatResponse
 from .common import _require_federation_access
@@ -25,12 +24,12 @@ ServicesDep = Annotated[ApplicationServices, Depends(get_services)]
 @router.get("/{fed_id}/chats", response_model=list[FederationChatResponse])
 async def list_federation_chats(
     fed_id: str,
-    user: Annotated[ChatModel, Depends(get_current_user)],
+    auth: CurrentAuth,
 ) -> list[FederationChatResponse]:
     federation = await FederationManageService.get_federation_by_id(fed_id)
     if not federation:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Federation not found")
-    await _require_federation_access(federation, user)
+    await _require_federation_access(federation, auth)
 
     if not federation.chats:
         return []
@@ -52,7 +51,7 @@ async def list_federation_chats(
 async def add_chat_to_federation(
     fed_id: str,
     payload: FederationChatAdd,
-    user: Annotated[ChatModel, Depends(get_current_user)],
+    auth: CurrentAuth,
     services: ServicesDep,
 ) -> None:
     federation = await FederationManageService.get_federation_by_id(fed_id)
@@ -60,9 +59,9 @@ async def add_chat_to_federation(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Federation not found")
 
     # Verify the caller is the federation owner (operators bypass this check)
-    if user.tid not in CONFIG.operators:
+    if not is_operator_auth(auth.user, auth.scopes):
         creator = await federation.creator.fetch()
-        if creator is None or creator.iid != user.iid:
+        if not isinstance(creator, ChatModel) or creator.iid != auth.user.iid:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You must be the federation owner to add chats",
@@ -77,8 +76,8 @@ async def add_chat_to_federation(
         )
 
     # Verify the caller owns (is the creator of) the chat being added
-    if user.tid not in CONFIG.operators:
-        admin_record = await get_admin_record(chat, user)
+    if not is_operator_auth(auth.user, auth.scopes):
+        admin_record = await get_admin_record(chat, auth.user)
         if admin_record is None or admin_record.member.status != ChatMemberStatus.CREATOR:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -100,7 +99,7 @@ async def add_chat_to_federation(
 async def remove_chat_from_federation(
     fed_id: str,
     chat_iid: PydanticObjectId,
-    user: Annotated[ChatModel, Depends(get_current_user)],
+    auth: CurrentAuth,
     services: ServicesDep,
 ) -> None:
     federation = await FederationManageService.get_federation_by_id(fed_id)
@@ -108,9 +107,9 @@ async def remove_chat_from_federation(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Federation not found")
 
     # Verify the caller is the federation owner (operators bypass this check)
-    if user.tid not in CONFIG.operators:
+    if not is_operator_auth(auth.user, auth.scopes):
         creator = await federation.creator.fetch()
-        if creator is None or creator.iid != user.iid:
+        if not isinstance(creator, ChatModel) or creator.iid != auth.user.iid:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="You must be the federation owner to remove chats",

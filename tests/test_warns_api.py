@@ -3,17 +3,25 @@ from fastapi import FastAPI
 from sophie_bot.modules.warns.api import api_router
 
 
-def test_warn_operations_share_an_openapi_path() -> None:
+def test_warn_operations_have_distinct_openapi_paths() -> None:
     app = FastAPI()
-    app.include_router(api_router)
-    paths = app.openapi()["paths"]
-    assert {path for path in paths if path.startswith("/warns/{chat_iid}/")} == {"/warns/{chat_iid}/{target_id}"}
+    app.include_router(api_router, prefix="/v1")
+    schema = app.openapi()
+    paths = schema["paths"]
+    user_warns = paths["/v1/chats/{chat_iid}/users/{user_tid}/warns"]
+    warn = paths["/v1/chats/{chat_iid}/warns/{warn_iid}"]
 
-    path = paths["/warns/{chat_iid}/{target_id}"]
-    assert path["get"]["operationId"] == "get_user_warns_warns__chat_iid___user_tid__get"
-    assert path["delete"]["operationId"] == "delete_warn_warns__chat_iid___warn_iid__delete"
-    for method, expected_type in (("get", "integer"), ("delete", "string")):
-        target = next(parameter for parameter in path[method]["parameters"] if parameter["name"] == "target_id")
+    assert set(user_warns) == {"get"}
+    assert set(warn) == {"delete"}
+    assert "204" in warn["delete"]["responses"]
+    for operation, name, expected_type in (
+        (user_warns["get"], "user_tid", "integer"),
+        (warn["delete"], "warn_iid", "string"),
+    ):
+        target = next(parameter for parameter in operation["parameters"] if parameter["name"] == name)
         assert target["in"] == "path"
         assert target["required"]
-        assert target["schema"]["type"] == expected_type
+        target_schema = target["schema"]
+        if "$ref" in target_schema:
+            target_schema = schema["components"]["schemas"][target_schema["$ref"].rsplit("/", 1)[-1]]
+        assert target_schema["type"] == expected_type

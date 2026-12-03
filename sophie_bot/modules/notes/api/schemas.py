@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Self
 
 from beanie import PydanticObjectId
 from pydantic import BaseModel, Field, model_validator
@@ -12,7 +13,7 @@ from sophie_bot.utils.api.schemas import RestSaveable, validate_rest_rich_payloa
 from sophie_bot.utils.rich_message import StoredRichMessage
 
 
-class NoteResponse(RestSaveable):
+class NoteSummaryResponse(RestSaveable):
     id: PydanticObjectId | None = None
     names: tuple[str, ...]
     file: NoteFile | None
@@ -22,35 +23,21 @@ class NoteResponse(RestSaveable):
     note_group: str | None
     created_date: datetime | None
     edited_date: datetime | None
+
+    @classmethod
+    def from_model(cls, note: NoteModel) -> Self:
+        return cls.model_validate(note)
+
+
+class NoteResponse(NoteSummaryResponse):
     resolved_media: dict[str, ResolvedMedia] = Field(
         default_factory=dict,
         description="Resolved Telegram custom emoji and sticker metadata",
     )
 
-    @classmethod
-    def from_model(cls, note: NoteModel, resolved_media: dict[str, ResolvedMedia] | None = None) -> NoteResponse:
-        return cls(
-            id=note.id,
-            names=note.names,
-            text=note.text,
-            file=note.file,
-            files=note.files,
-            rich_message=note.rich_message,
-            buttons=note.buttons,
-            version=note.version,
-            parse_mode=note.parse_mode,
-            preview=note.preview,
-            description=note.description,
-            ai_description=note.ai_description,
-            note_group=note.note_group,
-            created_date=note.created_date,
-            edited_date=note.edited_date,
-            resolved_media=resolved_media or {},
-        )
-
 
 class NotesListResponse(BaseModel):
-    notes: list[NoteResponse]
+    notes: list[NoteSummaryResponse]
     resolved_media: dict[str, ResolvedMedia] = Field(
         default_factory=dict,
         description="Resolved Telegram custom emoji and sticker metadata for all notes",
@@ -85,9 +72,9 @@ class NoteUpdate(BaseModel):
     note_group: str | None = None
 
 
-class PMNotesStateUpdate(BaseModel):
+class NoteSettingsUpdate(BaseModel):
     enabled: bool
 
 
-class PMNotesStateResponse(BaseModel):
+class NoteSettingsResponse(BaseModel):
     enabled: bool

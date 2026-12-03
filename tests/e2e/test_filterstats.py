@@ -10,6 +10,7 @@ from aiogram.methods import BanChatMember, DeleteMessage, SendMessage
 from aiogram.types import Chat, User
 from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import MessageFactory
+from redis.asyncio.client import Pipeline
 from redis.exceptions import ConnectionError as RedisConnectionError
 
 from sophie_bot.db.models.chat import ChatModel
@@ -235,7 +236,7 @@ async def test_filterstats_redis_write_failure_does_not_interrupt_actions(
     await FiltersModel(
         chat=chat, handler="spam", action=None, actions={"delmsg": None, "reply": {"text": "Stop"}}
     ).insert()
-    with patch.object(test_services.redis, "pipeline", side_effect=RedisConnectionError("unavailable")):
+    with patch.object(Pipeline, "hincrby", side_effect=RedisConnectionError("unavailable")):
         requests = await test_client.send_message(text="spam", from_user=user, chat=group)
     assert any("Stop" in str(request.params) for request in requests)
     assert await get_filter_stats(chat.iid, redis=test_services.redis) is None

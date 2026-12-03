@@ -3,7 +3,6 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from types import SimpleNamespace
 from typing import Any
-from unittest.mock import MagicMock
 
 import pytest
 
@@ -31,7 +30,7 @@ async def test_rest_lock_update_invalidates_the_locks_cache(
     db_init: Any,
     test_redis: object,
 ) -> None:
-    """PUT /locks/locked/{chat_iid} must drop the Redis cache the enforcer reads.
+    """PUT /v1/chats/{chat_iid}/locks must drop the Redis cache the enforcer reads.
 
     Without invalidation the old lock set stays live for up to the 300s cache TTL.
     """
@@ -41,7 +40,7 @@ async def test_rest_lock_update_invalidates_the_locks_cache(
     response = await set_locked_types(
         chat=chat,
         payload=LocksPayload(locked=["sticker"]),
-        _user=MagicMock(),
+        user=chat,
         services=SimpleNamespace(redis=test_redis),
     )
 

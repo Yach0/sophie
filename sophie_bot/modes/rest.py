@@ -41,8 +41,9 @@ def start_rest_mode() -> None:
             host=CONFIG.api_listen,
             port=CONFIG.api_port,
             factory=True,
+            proxy_headers=False,
             reload=True,
             reload_dirs=["sophie_bot"],
         )
     else:
-        uvicorn.run(create_rest_app(), host=CONFIG.api_listen, port=CONFIG.api_port)
+        uvicorn.run(create_rest_app(), host=CONFIG.api_listen, port=CONFIG.api_port, proxy_headers=False)

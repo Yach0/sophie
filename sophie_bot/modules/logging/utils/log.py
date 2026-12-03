@@ -10,7 +10,7 @@ async def log_event(
     user: ChatModel | int,
     event: LogEvent,
     details: dict[str, Any] | None = None,
-):
+) -> None:
     if isinstance(chat, int):
         chat_model = await ChatModel.get_by_tid(chat)
         if not chat_model:

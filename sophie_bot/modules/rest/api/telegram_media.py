@@ -4,20 +4,22 @@ These endpoints provide a unified interface for the frontend to resolve
 Telegram media (custom emojis and stickers) without exposing the bot token.
 
 Endpoint summary:
-- POST /telegram/custom-emojis/resolve - Resolve custom emoji IDs
-- POST /telegram/stickers/resolve - Resolve sticker file IDs
-- POST /telegram/media/resolve - Unified endpoint for all media types
-- GET /telegram/media/proxy/{file_id} - Proxy endpoint for media assets
+- POST /v1/telegram/custom-emojis/resolve - Resolve custom emoji IDs
+- POST /v1/telegram/stickers/resolve - Resolve sticker file IDs
+- POST /v1/telegram/media/resolve - Unified endpoint for all media types
+- GET /v1/telegram/media/proxy/{file_id} - Proxy endpoint for media assets
 """
 
 from __future__ import annotations
 
-from typing import Annotated, Any
+from typing import Annotated
+from urllib.parse import quote
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Request
+from fastapi import APIRouter, Depends, HTTPException, Path
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
+from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.services.rest import ServicesDep
 from sophie_bot.services.telegram_media import (
     ResolvedMedia,
@@ -29,8 +31,8 @@ from sophie_bot.utils.api.rate_limiter import rate_limit
 from sophie_bot.utils.logger import log
 
 router = APIRouter(prefix="/telegram", tags=["telegram-media"])
-CurrentUser = Annotated[Any, Depends(get_current_user)]
-_RATE_LIMIT_DEPENDENCIES = [Depends(rate_limit)]
+CurrentUser = Annotated[ChatModel, Depends(get_current_user)]
+_RATE_LIMIT_DEPENDENCIES = [Depends(rate_limit())]
 
 
 class ResolveCustomEmojisRequest(BaseModel):
@@ -44,10 +46,6 @@ class ResolveStickersRequest(BaseModel):
 class ResolveMediaRequest(BaseModel):
     custom_emoji_ids: list[str] | None = Field(None, description="List of custom emoji IDs to resolve", max_length=500)
     sticker_file_ids: list[str] | None = Field(None, description="List of sticker file IDs to resolve", max_length=100)
-
-
-class ResolveStickerSetRequest(BaseModel):
-    name: str = Field(..., description="Name of the sticker set to resolve")
 
 
 class StickerSetResponse(BaseModel):
@@ -94,14 +92,13 @@ class ResolveMediaResponseModel(BaseModel):
     unresolved: list[str] = Field(..., description="List of identifiers that could not be resolved")
 
 
-def _build_asset_url(request: Request, file_id: str) -> str:
-    base_url = str(request.base_url).rstrip("/")
-    return f"{base_url}/telegram/media/proxy/{file_id}"
+def _build_asset_url(file_id: str) -> str:
+    return f"/v1/telegram/media/proxy/{quote(file_id, safe='')}"
 
 
-def _resolved_media_to_response(media: ResolvedMedia, request: Request) -> ResolvedMediaResponse:
-    asset_url = _build_asset_url(request, media.file_id)
-    thumbnail_url = _build_asset_url(request, media.thumbnail_file_id) if media.thumbnail_file_id else None
+def _resolved_media_to_response(media: ResolvedMedia) -> ResolvedMediaResponse:
+    asset_url = _build_asset_url(media.file_id)
+    thumbnail_url = _build_asset_url(media.thumbnail_file_id) if media.thumbnail_file_id else None
 
     return ResolvedMediaResponse(
         kind=media.kind.value,
@@ -123,14 +120,8 @@ def _resolved_media_to_response(media: ResolvedMedia, request: Request) -> Resol
     )
 
 
-def _resolve_result_to_response(result: ResolveResult, request: Request) -> dict[str, Any]:
-    resolved = {
-        identifier: _resolved_media_to_response(media, request) for identifier, media in result.resolved.items()
-    }
-    return {
-        "resolved": resolved,
-        "unresolved": result.unresolved,
-    }
+def _resolved_media_map(result: ResolveResult) -> dict[str, ResolvedMediaResponse]:
+    return {identifier: _resolved_media_to_response(media) for identifier, media in result.resolved.items()}
 
 
 @router.post(
@@ -141,11 +132,10 @@ def _resolve_result_to_response(result: ResolveResult, request: Request) -> dict
     description="Resolve a list of Telegram custom emoji IDs into renderable metadata.",
 )
 async def resolve_custom_emojis(
-    request: Request,
     data: ResolveCustomEmojisRequest,
     user: CurrentUser,
     services: ServicesDep,
-) -> dict[str, Any]:
+) -> ResolveCustomEmojisResponse:
     unique_ids = list(dict.fromkeys(data.ids))
 
     log.debug(
@@ -164,7 +154,7 @@ async def resolve_custom_emojis(
         unresolved_count=len(result.unresolved),
     )
 
-    return _resolve_result_to_response(result, request)
+    return ResolveCustomEmojisResponse(resolved=_resolved_media_map(result), unresolved=result.unresolved)
 
 
 @router.post(
@@ -175,11 +165,10 @@ async def resolve_custom_emojis(
     description="Resolve a list of Telegram sticker file IDs into renderable metadata.",
 )
 async def resolve_stickers(
-    request: Request,
     data: ResolveStickersRequest,
     user: CurrentUser,
     services: ServicesDep,
-) -> dict[str, Any]:
+) -> ResolveStickersResponse:
     unique_ids = list(dict.fromkeys(data.file_ids))
 
     log.debug(
@@ -198,7 +187,7 @@ async def resolve_stickers(
         unresolved_count=len(result.unresolved),
     )
 
-    return _resolve_result_to_response(result, request)
+    return ResolveStickersResponse(resolved=_resolved_media_map(result), unresolved=result.unresolved)
 
 
 @router.post(
@@ -209,11 +198,10 @@ async def resolve_stickers(
     description="Unified endpoint to resolve custom emojis, stickers, and other Telegram media.",
 )
 async def resolve_media(
-    request: Request,
     data: ResolveMediaRequest,
     user: CurrentUser,
     services: ServicesDep,
-) -> dict[str, Any]:
+) -> ResolveMediaResponseModel:
     custom_emoji_ids = list(dict.fromkeys(data.custom_emoji_ids)) if data.custom_emoji_ids else None
     sticker_file_ids = list(dict.fromkeys(data.sticker_file_ids)) if data.sticker_file_ids else None
 
@@ -237,7 +225,7 @@ async def resolve_media(
         unresolved_count=len(result.unresolved),
     )
 
-    return _resolve_result_to_response(result, request)
+    return ResolveMediaResponseModel(resolved=_resolved_media_map(result), unresolved=result.unresolved)
 
 
 @router.get(
@@ -245,13 +233,22 @@ async def resolve_media(
     summary="Proxy Telegram media asset",
     description="Fetch and proxy a Telegram media file. Returns the raw bytes with appropriate content type.",
     dependencies=_RATE_LIMIT_DEPENDENCIES,
+    response_class=Response,
+    responses={
+        200: {
+            "description": "Telegram media bytes",
+            "content": {
+                media_type: {"schema": {"type": "string", "format": "binary"}}
+                for media_type in ("application/octet-stream", "application/x-tgsticker", "image/webp", "video/webm")
+            },
+        },
+    },
 )
 async def proxy_media(
+    _user: CurrentUser,
     services: ServicesDep,
     file_id: str = Path(..., description="Telegram file ID to fetch"),
-    user: CurrentUser = None,
 ) -> Response:
-    _ = user
     media_service = TelegramMediaService(services.bot, services.redis)
     file_path = await media_service.get_file_path(file_id)
     if not file_path:
@@ -278,7 +275,8 @@ async def proxy_media(
         content=content,
         media_type=content_type,
         headers={
-            "Cache-Control": "public, max-age=86400",
+            "Cache-Control": "private, max-age=86400",
+            "Vary": "Cookie, Authorization",
             "Content-Disposition": f'inline; filename="media.{safe_ext}"',
         },
     )
@@ -292,22 +290,20 @@ async def proxy_media(
     description="Fetch and resolve a Telegram sticker set by name. Returns all stickers with their metadata.",
 )
 async def resolve_sticker_set(
-    request: Request,
+    _user: CurrentUser,
     services: ServicesDep,
     set_name: str = Path(..., description="Name of the sticker set to resolve"),
-    user: CurrentUser = None,
 ) -> StickerSetResponse:
-    _ = user
     media_service = TelegramMediaService(services.bot, services.redis)
     result = await media_service.resolve_sticker_set(set_name)
     if not result:
         raise HTTPException(status_code=404, detail="Sticker set not found")
 
-    stickers = [_resolved_media_to_response(media, request) for media in result.get("stickers", [])]
+    stickers = [_resolved_media_to_response(media) for media in result.get("stickers", [])]
 
     thumbnail_url = None
     if result.get("thumbnail_file_id"):
-        thumbnail_url = _build_asset_url(request, result["thumbnail_file_id"])
+        thumbnail_url = _build_asset_url(result["thumbnail_file_id"])
 
     return StickerSetResponse(
         name=result["name"],

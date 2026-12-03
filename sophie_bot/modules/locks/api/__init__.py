@@ -7,7 +7,6 @@ from .lockable import router as lockable_router
 from .put import router as put_router
 
 api_router = APIRouter(
-    prefix="/locks",
     tags=["locks"],
 )
 api_router.include_router(get_router)

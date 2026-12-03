@@ -1,15 +1,15 @@
 from __future__ import annotations
 
-from collections.abc import Collection
 from typing import Annotated
 
+from beanie.odm.operators.find.comparison import In
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.services.rest import get_services
-from sophie_bot.utils.api.auth import get_current_operator
+from sophie_bot.utils.api.auth import CurrentOperator, get_current_operator
 from sophie_bot.utils.feature_flags import (
     FEATURE_FLAGS,
     FeatureRole,
@@ -23,7 +23,6 @@ from sophie_bot.utils.feature_flags import (
     delete_rollout,
     get_allowed_string_values,
     get_default_value,
-    get_global_value,
     get_role_override,
     get_rollout,
     get_rollout_percentage,
@@ -41,12 +40,13 @@ from sophie_bot.utils.feature_flags import (
 from sophie_bot.utils.feature_flags import (
     get_all_overrides as get_global_overrides,
 )
+from sophie_bot.utils.logger import security_log
 
 ServicesDep = Annotated[ApplicationServices, Depends(get_services)]
 
 
 router = APIRouter(
-    prefix="/op/feature-flags",
+    prefix="/operator/feature-flags",
     tags=["feature_flags"],
     dependencies=[Depends(get_current_operator)],
 )
@@ -141,20 +141,16 @@ def _validated(feature: FeatureType, value: FeatureValue) -> FeatureValue:
     return coerced
 
 
-async def _describe(
-    feature: FeatureType,
-    overridden: Collection[str],
-    *,
-    services: ApplicationServices,
-) -> FeatureFlag:
+def _describe(feature: FeatureType, override: FeatureValue | None) -> FeatureFlag:
     allowed = get_allowed_string_values(feature)
+    default = get_default_value(feature)
     return FeatureFlag(
         name=feature,
-        value=await get_global_value(feature, redis=services.redis),
-        default=get_default_value(feature),
+        value=default if override is None else override,
+        default=default,
         value_kind=get_value_kind(feature),
         allowed_values=sorted(allowed) if allowed is not None else None,
-        overridden=feature in overridden,
+        overridden=override is not None,
     )
 
 
@@ -175,23 +171,28 @@ def _rollout_info(feature: str, rollout: FeatureRollout) -> RolloutInfo:
 
 @router.get("", response_model=list[FeatureFlag])
 async def list_feature_flags(services: ServicesDep) -> list[FeatureFlag]:
-    overridden = set(await get_global_overrides(redis=services.redis))
-    return [await _describe(feature, overridden, services=services) for feature in sorted(FEATURE_FLAGS)]
+    overrides = await get_global_overrides(redis=services.redis)
+    return [_describe(feature, overrides.get(feature)) for feature in sorted(FEATURE_FLAGS)]
 
 
 @router.put("/{feature}", response_model=FeatureFlag)
-async def set_feature_flag(feature: str, data: FeatureFlagUpdate, services: ServicesDep) -> FeatureFlag:
+async def set_feature_flag(
+    feature: str, data: FeatureFlagUpdate, services: ServicesDep, actor: CurrentOperator
+) -> FeatureFlag:
     typed = _feature_or_404(feature)
-    await set_value(typed, _validated(typed, data.value), redis=services.redis)
-    return await _describe(typed, {typed}, services=services)
+    value = _validated(typed, data.value)
+    await set_value(typed, value, redis=services.redis)
+    security_log.info("operator.feature_flags", user_tid=actor.tid, operation="set_global", target=typed)
+    return _describe(typed, value)
 
 
 @router.delete("/{feature}", response_model=FeatureFlag)
-async def reset_feature_flag(feature: str, services: ServicesDep) -> FeatureFlag:
+async def reset_feature_flag(feature: str, services: ServicesDep, actor: CurrentOperator) -> FeatureFlag:
     """Clear the global override, reverting the flag to its built-in default."""
     typed = _feature_or_404(feature)
     await delete_override(typed, redis=services.redis)
-    return await _describe(typed, set(), services=services)
+    security_log.info("operator.feature_flags", user_tid=actor.tid, operation="reset_global", target=typed)
+    return _describe(typed, None)
 
 
 # ── Role overrides ───────────────────────────────────────────────────────────
@@ -225,16 +226,24 @@ async def set_feature_role_override(
     role: FeatureRole,
     data: FeatureFlagUpdate,
     services: ServicesDep,
+    actor: CurrentOperator,
 ) -> RoleOverride:
     typed = _feature_or_404(feature)
     value = _validated(typed, data.value)
     await set_role_override(typed, role, value, redis=services.redis)
+    security_log.info("operator.feature_flags", user_tid=actor.tid, operation="set_role", target=typed, role=role.value)
     return RoleOverride(role=role, feature=typed, value=value)
 
 
 @router.delete("/{feature}/role/{role}", status_code=204)
-async def delete_feature_role_override(feature: str, role: FeatureRole, services: ServicesDep) -> None:
-    await delete_role_override(_feature_or_404(feature), role, redis=services.redis)
+async def delete_feature_role_override(
+    feature: str, role: FeatureRole, services: ServicesDep, actor: CurrentOperator
+) -> None:
+    typed = _feature_or_404(feature)
+    await delete_role_override(typed, role, redis=services.redis)
+    security_log.info(
+        "operator.feature_flags", user_tid=actor.tid, operation="delete_role", target=typed, role=role.value
+    )
 
 
 # ── Progressive rollouts ─────────────────────────────────────────────────────
@@ -249,7 +258,9 @@ async def list_feature_rollouts(
 
 
 @router.put("/{feature}/rollout", response_model=RolloutInfo)
-async def set_feature_rollout(feature: str, data: RolloutSet, services: ServicesDep) -> RolloutInfo:
+async def set_feature_rollout(
+    feature: str, data: RolloutSet, services: ServicesDep, actor: CurrentOperator
+) -> RolloutInfo:
     typed = _feature_or_404(feature)
     value = _validated(typed, data.value)
 
@@ -260,6 +271,7 @@ async def set_feature_rollout(feature: str, data: RolloutSet, services: Services
     else:
         raise HTTPException(status_code=422, detail="Provide either a target percentage or a number of days")
 
+    security_log.info("operator.feature_flags", user_tid=actor.tid, operation="set_rollout", target=typed)
     rollout = await get_rollout(typed, redis=services.redis)
     if rollout is None:
         raise HTTPException(status_code=500, detail="Rollout was not stored")
@@ -267,18 +279,23 @@ async def set_feature_rollout(feature: str, data: RolloutSet, services: Services
 
 
 @router.post("/{feature}/rollout/bump", response_model=RolloutInfo)
-async def bump_feature_rollout(feature: str, data: RolloutBump, services: ServicesDep) -> RolloutInfo:
+async def bump_feature_rollout(
+    feature: str, data: RolloutBump, services: ServicesDep, actor: CurrentOperator
+) -> RolloutInfo:
     typed = _feature_or_404(feature)
     try:
         rollout = await bump_rollout(typed, data.percentage, redis=services.redis)
     except ValueError as err:
         raise HTTPException(status_code=409, detail=str(err)) from err
+    security_log.info("operator.feature_flags", user_tid=actor.tid, operation="bump_rollout", target=typed)
     return _rollout_info(typed, rollout)
 
 
 @router.delete("/{feature}/rollout", status_code=204)
-async def delete_feature_rollout(feature: str, services: ServicesDep) -> None:
-    await delete_rollout(_feature_or_404(feature), redis=services.redis)
+async def delete_feature_rollout(feature: str, services: ServicesDep, actor: CurrentOperator) -> None:
+    typed = _feature_or_404(feature)
+    await delete_rollout(typed, redis=services.redis)
+    security_log.info("operator.feature_flags", user_tid=actor.tid, operation="delete_rollout", target=typed)
 
 
 # ── Per-chat overrides ───────────────────────────────────────────────────────
@@ -291,17 +308,16 @@ async def list_feature_chat_overrides(
     """Every manual/rollout per-chat override, or just one chat's when ``chat_tid`` is given."""
     details = await list_chat_override_details(chat_tid)
 
-    titles: dict[int, str | None] = {}
-    for detail in details:
-        tid = detail["chat_tid"]
-        if tid not in titles:
-            chat = await ChatModel.get_by_tid(tid)
-            titles[tid] = chat.first_name_or_title if chat else None
+    if not details:
+        return []
+    chat_tids = {detail["chat_tid"] for detail in details}
+    chats = await ChatModel.find(In(ChatModel.tid, list(chat_tids))).to_list()
+    titles = {chat.tid: chat.first_name_or_title for chat in chats}
 
     return [
         ChatOverride(
             chat_tid=detail["chat_tid"],
-            chat_title=titles[detail["chat_tid"]],
+            chat_title=titles.get(detail["chat_tid"]),
             feature=detail["feature"],
             value=detail["value"],
             source=detail["source"],
@@ -316,19 +332,25 @@ async def set_feature_chat_override(
     chat_tid: int,
     data: FeatureFlagUpdate,
     services: ServicesDep,
+    actor: CurrentOperator,
 ) -> ChatOverride:
     typed = _feature_or_404(feature)
     value = _validated(typed, data.value)
     await set_chat_override(typed, chat_tid, value, redis=services.redis)
+    security_log.info(
+        "operator.feature_flags", user_tid=actor.tid, operation="set_chat", target=typed, chat_tid=chat_tid
+    )
     chat = await ChatModel.get_by_tid(chat_tid)
     title = chat.first_name_or_title if chat else None
     return ChatOverride(chat_tid=chat_tid, chat_title=title, feature=typed, value=value, source="manual")
 
 
 @router.delete("/{feature}/chat/{chat_tid}", status_code=204)
-async def delete_feature_chat_override(feature: str, chat_tid: int, services: ServicesDep) -> None:
-    await delete_chat_override(
-        _feature_or_404(feature),
-        chat_tid,
-        redis=services.redis,
+async def delete_feature_chat_override(
+    feature: str, chat_tid: int, services: ServicesDep, actor: CurrentOperator
+) -> None:
+    typed = _feature_or_404(feature)
+    await delete_chat_override(typed, chat_tid, redis=services.redis)
+    security_log.info(
+        "operator.feature_flags", user_tid=actor.tid, operation="delete_chat", target=typed, chat_tid=chat_tid
     )

@@ -24,6 +24,7 @@ from sophie_bot.modules.federations.api.routers.manage import (
     list_federations,
 )
 from sophie_bot.modules.federations.api.schemas import FederationCreate
+from sophie_bot.utils.api.auth import AuthContext
 
 
 async def _create_chat(chat_tid: int, title: str) -> ChatModel:
@@ -80,7 +81,7 @@ async def test_list_federations_queries_owned_and_admined(db_init: object) -> No
         return query
 
     with patch.object(Federation, "find", _find):
-        response = await list_federations(owner)
+        response = await list_federations(AuthContext(owner))
 
     assert queries == [{"creator.$id": owner.iid}, {"admins.$id": owner.iid}]
     assert {item.fed_id for item in response} == {owned.fed_id, admined.fed_id}
@@ -91,7 +92,7 @@ async def test_list_federations_queries_owned_and_admined(db_init: object) -> No
 async def test_create_federation_returns_summary(db_init: object) -> None:
     user = await _create_chat(1005, "Creator")
 
-    response = await create_federation(FederationCreate(name="Created"), user)
+    response = await create_federation(FederationCreate(name="Created"), AuthContext(user))
 
     assert response.fed_name == "Created"
     assert response.creator_iid == user.iid
@@ -106,7 +107,7 @@ async def test_get_federation_detail_resolves_links(db_init: object) -> None:
 
     federation = await _create_federation("Detailed", owner, chats=[member_chat], log_chat=log_chat)
 
-    response = await get_federation(federation.fed_id, owner)
+    response = await get_federation(federation.fed_id, AuthContext(owner))
 
     assert response.creator_iid == owner.iid
     assert response.log_chat_iid == log_chat.iid

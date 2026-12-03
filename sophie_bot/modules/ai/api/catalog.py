@@ -31,9 +31,9 @@ from sophie_bot.modules.ai.utils.models.ai_model_pricing import (
 )
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.services.rest import get_services
-from sophie_bot.utils.api.auth import get_current_operator
+from sophie_bot.utils.api.auth import CurrentOperator, get_current_operator
 from sophie_bot.utils.feature_flags import SERVICE_TIER_VALUES
-from sophie_bot.utils.logger import log
+from sophie_bot.utils.logger import log, security_log
 
 from .catalog_schemas import (
     CatalogExport,
@@ -53,10 +53,10 @@ from .catalog_schemas import (
     ResolvedModel,
 )
 
-# Every route requires a valid operator JWT (issued by POST /auth/login/operator against the static
+# Every route requires a valid operator JWT (issued by POST /v1/auth/login/operator against the static
 # operator token). The catalog holds provider API keys, so it must never be reachable unauthenticated.
 router = APIRouter(
-    prefix="/op/ai/catalog",
+    prefix="/operator/ai/catalog",
     tags=["ai_catalog"],
     dependencies=[Depends(get_current_operator)],
 )
@@ -161,9 +161,11 @@ async def get_resolution(
 @router.post("/reload", response_model=CatalogStatus)
 async def reload_catalog(
     services: Annotated[ApplicationServices, Depends(get_services)],
+    actor: CurrentOperator,
 ) -> CatalogStatus:
     """Force this process to rebuild its snapshot now, rather than on the next version check."""
     current = await load_catalog(redis=services.redis)
+    security_log.info("operator.ai_catalog", user_tid=actor.tid, operation="reload", target="catalog")
     return CatalogStatus(
         version=current.version,
         providers=len(current.providers),
@@ -184,12 +186,14 @@ async def list_providers() -> list[ProviderResponse]:
 async def create_provider(
     data: ProviderCreate,
     services: Annotated[ApplicationServices, Depends(get_services)],
+    actor: CurrentOperator,
 ) -> ProviderResponse:
     if await AICatalogProviderModel.find_one(AICatalogProviderModel.name == data.name):
         raise HTTPException(status_code=409, detail="A provider with this name already exists")
 
     provider = AICatalogProviderModel(**data.model_dump())
     await provider.save()
+    security_log.info("operator.ai_catalog", user_tid=actor.tid, operation="create_provider", target=provider.name)
     await bump_version(redis=services.redis)
     return _provider_response(provider)
 
@@ -199,6 +203,7 @@ async def update_provider(
     name: str,
     data: ProviderUpdate,
     services: Annotated[ApplicationServices, Depends(get_services)],
+    actor: CurrentOperator,
 ) -> ProviderResponse:
     provider = await AICatalogProviderModel.find_one(AICatalogProviderModel.name == name)
     if not provider:
@@ -211,6 +216,7 @@ async def update_provider(
         setattr(provider, field, value)
 
     await provider.save()
+    security_log.info("operator.ai_catalog", user_tid=actor.tid, operation="update_provider", target=provider.name)
     await bump_version(redis=services.redis)
     return _provider_response(provider)
 
@@ -219,11 +225,13 @@ async def update_provider(
 async def delete_provider(
     name: str,
     services: Annotated[ApplicationServices, Depends(get_services)],
+    actor: CurrentOperator,
 ) -> None:
     provider = await AICatalogProviderModel.find_one(AICatalogProviderModel.name == name)
     if not provider:
         raise HTTPException(status_code=404, detail="Provider not found")
     await provider.delete()
+    security_log.info("operator.ai_catalog", user_tid=actor.tid, operation="delete_provider", target=name)
     await bump_version(redis=services.redis)
 
 
@@ -239,12 +247,14 @@ async def list_models() -> list[ModelResponse]:
 async def create_model(
     data: ModelCreate,
     services: Annotated[ApplicationServices, Depends(get_services)],
+    actor: CurrentOperator,
 ) -> ModelResponse:
     if await AICatalogModelModel.find_one(AICatalogModelModel.name == data.name):
         raise HTTPException(status_code=409, detail="A model with this name already exists")
 
     model = AICatalogModelModel(**data.model_dump())
     await model.save()
+    security_log.info("operator.ai_catalog", user_tid=actor.tid, operation="create_model", target=model.name)
     await bump_version(redis=services.redis)
     return _model_response(model)
 
@@ -254,6 +264,7 @@ async def update_model(
     name: str,
     data: ModelUpdate,
     services: Annotated[ApplicationServices, Depends(get_services)],
+    actor: CurrentOperator,
 ) -> ModelResponse:
     model = await AICatalogModelModel.find_one(AICatalogModelModel.name == name)
     if not model:
@@ -263,6 +274,7 @@ async def update_model(
     if "context_window_tokens" in data.model_fields_set:
         update["$unset"] = {"_migration_add_ai_model_context_sizes": ""}
     await model.update(update)
+    security_log.info("operator.ai_catalog", user_tid=actor.tid, operation="update_model", target=name)
     await bump_version(redis=services.redis)
     return _model_response(model)
 
@@ -271,11 +283,13 @@ async def update_model(
 async def delete_model(
     name: str,
     services: Annotated[ApplicationServices, Depends(get_services)],
+    actor: CurrentOperator,
 ) -> None:
     model = await AICatalogModelModel.find_one(AICatalogModelModel.name == name)
     if not model:
         raise HTTPException(status_code=404, detail="Model not found")
     await model.delete()
+    security_log.info("operator.ai_catalog", user_tid=actor.tid, operation="delete_model", target=name)
     await bump_version(redis=services.redis)
 
 
@@ -311,6 +325,7 @@ async def export_catalog() -> CatalogExport:
 async def import_catalog(
     data: CatalogExport,
     services: Annotated[ApplicationServices, Depends(get_services)],
+    actor: CurrentOperator,
     replace: bool = False,
 ) -> ImportResult:
     """Apply an exported set of models.
@@ -343,6 +358,7 @@ async def import_catalog(
             await AICatalogModelModel(**model.model_dump()).save()
             result.models_created += 1
 
+    security_log.info("operator.ai_catalog", user_tid=actor.tid, operation="import_models", target="catalog")
     await bump_version(redis=services.redis)
     return result
 
@@ -378,9 +394,12 @@ def _parse_models(items: list[dict]) -> list[OpenRouterModelInfo]:
 
 
 async def _fetch_models(url: str, headers: dict[str, str]) -> list[OpenRouterModelInfo]:
-    response = await ai_http_client.get(url, headers=headers)
-    response.raise_for_status()
-    return _parse_models(response.json().get("data", []))
+    try:
+        response = await ai_http_client.get(url, headers=headers)
+        response.raise_for_status()
+        return _parse_models(response.json().get("data", []))
+    except (HTTPError, ValueError) as error:
+        raise HTTPException(status_code=502, detail="Failed to fetch provider models") from error
 
 
 async def _fetch_openrouter_models(headers: dict[str, str]) -> list[OpenRouterModelInfo]:

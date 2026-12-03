@@ -1,5 +1,8 @@
 from pydantic import BaseModel, Field
 
+from sophie_bot.constants import WARN_MAX_ACTIONS
+from sophie_bot.shared.actions import StoredAction
+
 
 class WarnResponse(BaseModel):
     id: str
@@ -9,12 +12,15 @@ class WarnResponse(BaseModel):
     date: str | None
 
 
-class WarnSettingsResponse(BaseModel):
+class WarnSettingsResponse(BaseModel, from_attributes=True):
     max_warns: int
-    actions: list[dict]
-    on_each_warn_actions: list[dict]
-    on_max_warn_actions: list[dict]
+    expiration_seconds: int | None
+    on_each_warn_actions: list[StoredAction]
+    on_max_warn_actions: list[StoredAction]
 
 
 class WarnSettingsUpdate(BaseModel):
     max_warns: int | None = Field(None, ge=2, le=10000)
+    expiration_seconds: int | None = Field(None, ge=60, le=315360000)
+    on_each_warn_actions: list[StoredAction] | None = Field(None, max_length=WARN_MAX_ACTIONS)
+    on_max_warn_actions: list[StoredAction] | None = Field(None, max_length=WARN_MAX_ACTIONS)

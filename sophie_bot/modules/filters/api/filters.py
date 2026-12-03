@@ -1,37 +1,32 @@
 from __future__ import annotations
 
-from typing import Annotated
-
 from beanie import PydanticObjectId
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
-from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.filters import FiltersModel
 from sophie_bot.modules.logging.events import LogEvent
 from sophie_bot.modules.logging.utils import log_event
 from sophie_bot.services.rest import ServicesDep
-from sophie_bot.utils.api.auth import rest_require_admin
+from sophie_bot.utils.api.dependencies import ChangeInfoAdminDep, ChatDep, ReadAdminDep
 
 from .dependencies import require_filters_feature
 from .schemas import FilterCreate, FilterResponse, FiltersResponse, FilterUpdate
-from .utils import build_filter_response, get_chat_or_404, validate_filter_actions, validate_filter_handler
+from .utils import build_filter_response, validate_filter_actions, validate_filter_handler
 
 router = APIRouter(
-    prefix="/filters",
+    prefix="/chats/{chat_iid}/filters",
     tags=["filters"],
     dependencies=[Depends(require_filters_feature)],
 )
 
 
-@router.get("/{chat_iid}", response_model=FiltersResponse)
+@router.get("", response_model=FiltersResponse)
 async def list_filters(
-    chat_iid: PydanticObjectId,
-    user: Annotated[ChatModel, Depends(rest_require_admin())],
+    chat: ChatDep,
+    _user: ReadAdminDep,
     services: ServicesDep,
 ) -> FiltersResponse:
-    _ = user
-    await get_chat_or_404(chat_iid)
-    filter_items = await FiltersModel.get_filters(chat_iid) or []
+    filter_items = await FiltersModel.get_filters(chat.iid) or []
     return FiltersResponse(
         filters=[
             build_filter_response(
@@ -44,17 +39,15 @@ async def list_filters(
     )
 
 
-@router.get("/{chat_iid}/{filter_id}", response_model=FilterResponse)
+@router.get("/{filter_id}", response_model=FilterResponse)
 async def get_filter(
-    chat_iid: PydanticObjectId,
+    chat: ChatDep,
     filter_id: PydanticObjectId,
-    user: Annotated[ChatModel, Depends(rest_require_admin())],
+    _user: ReadAdminDep,
     services: ServicesDep,
 ) -> FilterResponse:
-    _ = user
-    chat = await get_chat_or_404(chat_iid)
     filter_item = await FiltersModel.get_by_id(filter_id)
-    if not filter_item or filter_item.chat.id != chat.iid:
+    if not filter_item or filter_item.chat.to_ref().id != chat.iid:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Filter not found")
 
     return build_filter_response(
@@ -64,14 +57,13 @@ async def get_filter(
     )
 
 
-@router.post("/{chat_iid}", response_model=FilterResponse, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=FilterResponse, status_code=status.HTTP_201_CREATED)
 async def create_filter(
-    chat_iid: PydanticObjectId,
+    chat: ChatDep,
     payload: FilterCreate,
-    user: Annotated[ChatModel, Depends(rest_require_admin(permission="can_change_info"))],
+    user: ChangeInfoAdminDep,
     services: ServicesDep,
 ) -> FilterResponse:
-    chat = await get_chat_or_404(chat_iid)
     await validate_filter_handler(chat.iid, payload.handler)
     validated_actions = validate_filter_actions(
         payload.actions,
@@ -79,14 +71,14 @@ async def create_filter(
     )
 
     filter_item = FiltersModel(
-        chat=chat.iid,
+        chat=chat,
         handler=payload.handler.strip(),
         version=2,
         action=None,
         actions=validated_actions,
     )
     await filter_item.insert()
-    await log_event(chat.tid, user.tid, LogEvent.FILTER_SAVED, {"keyword": filter_item.handler})
+    await log_event(chat, user, LogEvent.FILTER_SAVED, {"keyword": filter_item.handler})
 
     return build_filter_response(
         filter_item,
@@ -95,17 +87,16 @@ async def create_filter(
     )
 
 
-@router.patch("/{chat_iid}/{filter_id}", response_model=FilterResponse)
+@router.patch("/{filter_id}", response_model=FilterResponse)
 async def update_filter(
-    chat_iid: PydanticObjectId,
+    chat: ChatDep,
     filter_id: PydanticObjectId,
     payload: FilterUpdate,
-    user: Annotated[ChatModel, Depends(rest_require_admin(permission="can_change_info"))],
+    user: ChangeInfoAdminDep,
     services: ServicesDep,
 ) -> FilterResponse:
-    chat = await get_chat_or_404(chat_iid)
     filter_item = await FiltersModel.get_by_id(filter_id)
-    if not filter_item or filter_item.chat.id != chat.iid:
+    if not filter_item or filter_item.chat.to_ref().id != chat.iid:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Filter not found")
 
     if payload.handler is not None:
@@ -121,7 +112,7 @@ async def update_filter(
         filter_item.version = 2
 
     await filter_item.save()
-    await log_event(chat.tid, user.tid, LogEvent.FILTER_SAVED, {"keyword": filter_item.handler})
+    await log_event(chat, user, LogEvent.FILTER_SAVED, {"keyword": filter_item.handler})
 
     return build_filter_response(
         filter_item,
@@ -130,19 +121,18 @@ async def update_filter(
     )
 
 
-@router.delete("/{chat_iid}/{filter_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/{filter_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_filter(
-    chat_iid: PydanticObjectId,
+    chat: ChatDep,
     filter_id: PydanticObjectId,
-    user: Annotated[ChatModel, Depends(rest_require_admin(permission="can_change_info"))],
+    user: ChangeInfoAdminDep,
 ) -> Response:
-    chat = await get_chat_or_404(chat_iid)
     filter_item = await FiltersModel.get_by_id(filter_id)
-    if not filter_item or filter_item.chat.id != chat.iid:
+    if not filter_item or filter_item.chat.to_ref().id != chat.iid:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Filter not found")
 
     handler = filter_item.handler
     await filter_item.delete()
-    await log_event(chat.tid, user.tid, LogEvent.FILTER_DELETED, {"keyword": handler})
+    await log_event(chat, user, LogEvent.FILTER_DELETED, {"keyword": handler})
 
     return Response(status_code=status.HTTP_204_NO_CONTENT)

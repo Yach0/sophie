@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from fastapi import HTTPException
+from fastapi import HTTPException, Response
 
 from sophie_bot.modules.rest.api import auth
 from sophie_bot.modules.rest.api.auth import OperatorLoginRequest, login_operator
@@ -44,7 +44,7 @@ async def test_login_operator_rejects_unknown_token_with_401(
     monkeypatch.setattr(auth.CONFIG, "api_operator_token", None)
 
     with pytest.raises(HTTPException) as exc_info:
-        await login_operator(OperatorLoginRequest(token=UNKNOWN_TOKEN))
+        await login_operator(OperatorLoginRequest(token=UNKNOWN_TOKEN), Response())
 
     assert exc_info.value.status_code == 401
     assert exc_info.value.detail == "Invalid token"
@@ -59,6 +59,6 @@ async def test_login_operator_security_logs_failed_attempt(
     monkeypatch.setattr(auth.CONFIG, "api_operator_token", None)
 
     with pytest.raises(HTTPException):
-        await login_operator(OperatorLoginRequest(token=UNKNOWN_TOKEN))
+        await login_operator(OperatorLoginRequest(token=UNKNOWN_TOKEN), Response())
 
     assert [event for event, _kwargs in recorded_security_log.warnings] == ["auth.operator.login_failed"]

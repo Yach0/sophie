@@ -10,17 +10,16 @@ from sophie_bot.utils.api.dependencies import ChatDep, RestrictAdminDep
 
 from .schemas import WarnResponse
 
-router = APIRouter(prefix="/warns", tags=["warns"])
+router = APIRouter(tags=["warns"])
 
 
 @router.get(
-    "/{chat_iid}/{target_id}",
+    "/chats/{chat_iid}/users/{user_tid}/warns",
     response_model=list[WarnResponse],
-    operation_id="get_user_warns_warns__chat_iid___user_tid__get",
 )
 async def get_user_warns(
     chat: ChatDep,
-    user_tid: Annotated[int, Path(alias="target_id", description="Telegram user ID")],
+    user_tid: Annotated[int, Path(description="Telegram user ID")],
     _current_user: RestrictAdminDep,
     services: ServicesDep,
 ) -> list[WarnResponse]:
@@ -35,7 +34,7 @@ async def get_user_warns(
         WarnResponse(
             id=str(warn.id),
             user_id=user_tid,
-            admin_id=warn.admin.tid if warn.admin else None,
+            admin_id=warn.admin.tid if isinstance(warn.admin, ChatModel) else None,
             reason=warn.reason,
             date=warn.date.isoformat() if warn.date else None,
         )

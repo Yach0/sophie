@@ -3,17 +3,16 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated
 
-from beanie import PydanticObjectId
-from fastapi import APIRouter, Depends, HTTPException, Query
+from beanie.odm.operators.find.comparison import In
+from fastapi import APIRouter, Query
 from pydantic import BaseModel
 
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.log import LogModel
 from sophie_bot.modules.logging.events import LOG_EVENT_STRINGS
-from sophie_bot.modules.utils_.admin import get_admin_record
-from sophie_bot.utils.api.auth import get_current_user
+from sophie_bot.utils.api.dependencies import ChatDep, ReadAdminDep
 
-router = APIRouter(prefix="/logging", tags=["logging"])
+router = APIRouter(prefix="/chats/{chat_iid}/logs", tags=["logging"])
 
 
 class LogResponse(BaseModel):
@@ -26,50 +25,42 @@ class LogResponse(BaseModel):
     details: dict
 
 
-@router.get("/{chat_iid}", response_model=list[LogResponse])
+class LogsPageResponse(BaseModel):
+    items: list[LogResponse]
+    total: int
+    limit: int
+    offset: int
+    has_more: bool
+
+
+@router.get("")
 async def get_chat_logs(
-    chat_iid: PydanticObjectId,
-    user: Annotated[ChatModel, Depends(get_current_user)],
-    limit: int = Query(50, ge=1, le=100),
-    offset: int = Query(0, ge=0),
-):
-    target_chat = await ChatModel.get_by_iid(chat_iid)
-    if not target_chat:
-        raise HTTPException(status_code=404, detail="Chat not found")
-
-    is_allowed = False
-    if user.tid == target_chat.tid:
-        is_allowed = True
-    else:
-        admin = await get_admin_record(target_chat, user)
-        if admin:
-            is_allowed = True
-
-    if not is_allowed:
-        raise HTTPException(status_code=403, detail="Not authorized")
-
+    chat: ChatDep,
+    _user: ReadAdminDep,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> LogsPageResponse:
+    total = await LogModel.find(LogModel.chat.id == chat.iid).count()
     logs = (
-        await LogModel.find(LogModel.chat.id == target_chat.iid, fetch_links=True)
+        await LogModel.find(LogModel.chat.id == chat.iid, fetch_links=False)
         .sort("-timestamp")
         .skip(offset)
         .limit(limit)
         .to_list()
     )
+    user_ids = list({log.user.to_ref().id for log in logs})
+    users = await ChatModel.find(In(ChatModel.iid, user_ids)).to_list() if user_ids else []
+    users_by_id = {user.iid: user for user in users}
 
     response = []
     for log in logs:
-        user_name = "Unknown"
-        user_id = 0
-
-        if log.user and isinstance(log.user, ChatModel):
-            user_name = log.user.first_name_or_title
-            user_id = log.user.tid
+        user = users_by_id.get(log.user.to_ref().id)
 
         response.append(
             LogResponse(
                 id=str(log.id),
-                user_id=user_id,
-                user_name=user_name,
+                user_id=user.tid if user else 0,
+                user_name=user.first_name_or_title if user else "Unknown",
                 event=log.event,
                 event_display=str(LOG_EVENT_STRINGS.get(log.event, log.event)),
                 timestamp=log.timestamp,
@@ -77,4 +68,6 @@ async def get_chat_logs(
             )
         )
 
-    return response
+    return LogsPageResponse(
+        items=response, total=total, limit=limit, offset=offset, has_more=offset + len(response) < total
+    )
