@@ -295,6 +295,45 @@ async def test_openrouter_proxy_trims_the_upstream_shape(test_services: object) 
     assert model.modalities == ["text", "image"]
 
 
+async def test_openrouter_proxy_merges_dedicated_image_models_and_deduplicates(test_services: object) -> None:
+    chat_payload = {
+        "data": [
+            {
+                "id": "google/gemini-2.5-flash-image",
+                "name": "Gemini 2.5 Flash Image",
+                "context_length": 32768,
+                "pricing": {"prompt": "0.0000003", "completion": "0.00003"},
+                "architecture": {"input_modalities": ["text", "image"]},
+            },
+        ]
+    }
+    image_payload = {
+        "data": [
+            {
+                "id": "google/gemini-2.5-flash-image",
+                "name": "Duplicate without pricing",
+                "architecture": {"input_modalities": ["text", "image"]},
+            },
+            {
+                "id": "bytedance-seed/seedream-4.5",
+                "name": "Seedream 4.5",
+                "architecture": {"input_modalities": ["text", "image"]},
+            },
+        ]
+    }
+
+    async def fake_get(url: str, *, headers: dict[str, str]) -> SimpleNamespace:
+        payload = image_payload if url.endswith("/images/models") else chat_payload
+        return SimpleNamespace(json=lambda: payload, raise_for_status=lambda: None)
+
+    with patch.object(catalog.ai_http_client, "get", AsyncMock(side_effect=fake_get)):
+        models = await catalog.list_openrouter_models(test_services)
+
+    assert [model.id for model in models] == ["google/gemini-2.5-flash-image", "bytedance-seed/seedream-4.5"]
+    assert models[0].prompt_price == 0.3
+    assert models[1].name == "Seedream 4.5"
+
+
 async def test_openrouter_proxy_propagates_upstream_failure(test_services: object) -> None:
     with (
         patch.object(catalog.ai_http_client, "get", AsyncMock(side_effect=HTTPError("boom"))),

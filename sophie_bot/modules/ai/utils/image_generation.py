@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from base64 import b64decode, b64encode
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -79,12 +80,38 @@ def register_prompt_image_references(
 
 
 class _Image(BaseModel):
-    b64_json: str = Field(max_length=((MAX_IMAGE_BYTES + 2) // 3) * 4)
-    media_type: str = "image/png"
+    b64_json: str | None = Field(default=None, max_length=((MAX_IMAGE_BYTES + 2) // 3) * 4 + 512_000)
+    url: str | None = None
+    media_type: str | None = None
 
 
 class _ImageResponse(BaseModel):
-    data: list[_Image] = Field(min_length=1, max_length=1)
+    data: list[_Image] = Field(min_length=1)
+
+
+_ALLOWED_RASTER_MEDIA_TYPES = frozenset({"image/png", "image/jpeg", "image/webp"})
+_DATA_URL_PREFIX_PATTERN = re.compile(r"^data:([^;,]+);base64,", re.IGNORECASE)
+
+
+def _decode_generated_image(image: _Image) -> bytes:
+    if not image.b64_json:
+        raise ValueError("Image provider returned no base64 image data")
+    raw_b64 = image.b64_json.strip()
+    media_type = image.media_type.split(";", 1)[0].strip().casefold() if image.media_type else None
+    if prefix_match := _DATA_URL_PREFIX_PATTERN.match(raw_b64):
+        prefix_media_type = prefix_match.group(1).strip().casefold()
+        media_type = media_type or prefix_media_type
+        raw_b64 = raw_b64[prefix_match.end() :]
+    if media_type is not None and media_type not in _ALLOWED_RASTER_MEDIA_TYPES:
+        raise ValueError(f"Unsupported generated image format: {media_type}")
+    cleaned_b64 = "".join(raw_b64.split())
+    image_bytes = b64decode(cleaned_b64, validate=True)
+    if not image_bytes or len(image_bytes) > MAX_IMAGE_BYTES:
+        raise ValueError("Invalid generated image size")
+    stripped_bytes = image_bytes.lstrip()
+    if stripped_bytes.startswith((b"<svg", b"<?xml")):
+        raise ValueError("Unsupported generated image format: image/svg+xml")
+    return image_bytes
 
 
 def detect_image_media_type(image_bytes: bytes) -> str:
@@ -110,8 +137,20 @@ def build_generated_upload_photo(image_bytes: bytes) -> UploadPhoto:
 
 
 _ALLOWED_IMAGE_EXTRA_PARAMS = frozenset(
-    {"aspect_ratio", "resolution", "size", "quality", "background", "style", "seed", "provider"}
+    {
+        "aspect_ratio",
+        "resolution",
+        "size",
+        "quality",
+        "background",
+        "output_format",
+        "output_compression",
+        "style",
+        "seed",
+        "provider",
+    }
 )
+_OPENROUTER_IMAGES_URL = "https://openrouter.ai/api/v1/images"
 
 
 async def generate_image(
@@ -124,7 +163,7 @@ async def generate_image(
     current = await get_catalog(redis=redis)
     role = current.role_for(mode, AIModelPurpose.image_generation)
     if role is None:
-        raise ValueError("No image generation model configured")
+        raise ValueError(f"No image generation model configured for mode {mode.value}")
     model = current.models[role.model_name]
     provider = model.provider
     if provider.kind is not AIProviderKind.openrouter or not provider.api_key:
@@ -144,18 +183,14 @@ async def generate_image(
         payload["input_references"] = [
             {"type": "image_url", "image_url": {"url": reference.to_data_url()}} for reference in references
         ]
+    endpoint_url = f"{provider.base_url.rstrip('/')}/images" if provider.base_url else _OPENROUTER_IMAGES_URL
     # Dedicated image endpoint: no chat history or SDK retries.
     async with httpx.AsyncClient(timeout=180) as client:
         response = await client.post(
-            "https://openrouter.ai/api/v1/images",
+            endpoint_url,
             headers={"Authorization": f"Bearer {provider.api_key}"},
             json=payload,
         )
         response.raise_for_status()
     image = _ImageResponse.model_validate_json(response.content).data[0]
-    if image.media_type not in {"image/png", "image/jpeg", "image/webp"}:
-        raise ValueError("Unsupported generated image format")
-    image_bytes = b64decode(image.b64_json, validate=True)
-    if not image_bytes or len(image_bytes) > MAX_IMAGE_BYTES:
-        raise ValueError("Invalid generated image size")
-    return image_bytes
+    return _decode_generated_image(image)

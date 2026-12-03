@@ -75,8 +75,8 @@ def _format_role(role: AIModelRole) -> str:
 def _provider_usage() -> Section:
     return Section(
         VList(
-            Code("/op_ai_provider <name> ^kind=<kind> ^base_url=<url> ^key=<api key> ^enabled=<yes/no>"),
-            Code("/op_ai_provider <name> ^delete=yes"),
+            Code("/op_ai_provider ^kind=<kind> ^base_url=<url> ^key=<api key> ^enabled=<yes/no> <name>"),
+            Code("/op_ai_provider ^delete=yes <name>"),
             Template(_("Kinds: {kinds}"), kinds=Code(", ".join(kind.value for kind in AIProviderKind))),
             _("Only the given options change; the rest keep their current values."),
             _("A key can only be set in a private chat, and that message is deleted right away."),
@@ -88,11 +88,11 @@ def _provider_usage() -> Section:
 def _model_usage() -> Section:
     return Section(
         VList(
-            Code("/op_ai_model <name> ^provider=<name> ^api_name=<upstream name> ^role=<role> ^enabled=<yes/no>"),
-            Code("/op_ai_model <name> ^unrole=<role> ^reasoning=<yes/no> ^images=<yes/no>"),
-            Code("/op_ai_model <name> ^role=<role> ^priority=<number>"),
-            Code("/op_ai_model <name> ^context_window_tokens=<positive number>"),
-            Code("/op_ai_model <name> ^delete=yes"),
+            Code("/op_ai_model ^provider=<name> ^api_name=<upstream name> ^role=<role> ^enabled=<yes/no> <name>"),
+            Code("/op_ai_model ^unrole=<role> ^reasoning=<yes/no> ^images=<yes/no> <name>"),
+            Code("/op_ai_model ^role=<role> ^priority=<number> <name>"),
+            Code("/op_ai_model ^context_window_tokens=<positive number> <name>"),
+            Code("/op_ai_model ^delete=yes <name>"),
             Template(
                 _("Roles: {modes} paired with {purposes}, e.g. {example}"),
                 modes=Code(", ".join(mode.value for mode in AIMode if mode is not AIMode.disabled)),
@@ -319,7 +319,9 @@ class OpAIModel(SophieMessageHandler):
         provider_name = _option(options, _PROVIDER_OPTION, str)
         if not stored_model:
             if provider_name is None:
-                return await self.event.reply(str(_("A new model needs ^provider=<name>.")))
+                return await self.event.reply(
+                    str(Template(_("A new model needs {option}."), option=Code("^provider=<name>")))
+                )
             stored_model = AICatalogModelModel(name=name, provider=provider_name)
         elif provider_name is not None:
             stored_model.provider = provider_name

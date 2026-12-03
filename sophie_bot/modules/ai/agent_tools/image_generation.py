@@ -18,6 +18,23 @@ from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.logger import log
 
 
+def _format_image_error_detail(error: httpx.HTTPError | ValueError) -> dict[str, object]:
+    details: dict[str, object] = {"error_type": type(error).__name__}
+    if isinstance(error, httpx.HTTPStatusError):
+        details["status_code"] = error.response.status_code
+        try:
+            body = error.response.json()
+        except ValueError:
+            body = None
+        if isinstance(body, dict) and isinstance(body.get("error"), dict) and body["error"].get("message"):
+            details["detail"] = str(body["error"]["message"])[:300]
+        else:
+            details["detail"] = error.response.text[:300]
+    else:
+        details["detail"] = str(error)[:300]
+    return details
+
+
 async def generate_image_for_user(
     ctx: RunContext[SophieAIToolContext],
     prompt: str,
@@ -69,7 +86,11 @@ async def generate_image_for_user(
                 references=selected_references,
             )
         except (httpx.HTTPError, ValueError) as error:
-            log.warning("AI image generation failed", error_type=type(error).__name__)
+            log.warning(
+                "AI image generation failed",
+                mode=context.mode.value,
+                **_format_image_error_detail(error),
+            )
             return _("Image generation failed. No photo was generated. Do not retry automatically.")
     session.photo = build_generated_upload_photo(image_bytes)
     return _(
