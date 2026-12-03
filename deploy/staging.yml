@@ -4,9 +4,19 @@
   tasks:
     - include_tasks: tasks/facts.yml
     - include_tasks: tasks/registry.yml
+    # Resolve the shared runtime image before Redis or service tasks can stop a container.
+    - name: Pull the staging runtime image before changing services
+      containers.podman.podman_image:
+        name: "{{ lookup('ansible.builtin.env','IMAGE_NAME') }}"
+        tag: "{{ lookup('ansible.builtin.env','DEPLOY_TAG') }}"
+        force: true
+    - name: Mark the staging runtime image as already pulled
+      ansible.builtin.set_fact:
+        sophie_runtime_image_prefetched: true
+
     - include_tasks: tasks/redis.yml
     - include_tasks: tasks/stop_stable.yml
-    - include_tasks: tasks/deploy_current_as_beta.yml
+    - include_tasks: tasks/deploy_beta_tagged.yml
     - include_tasks: tasks/deploy_stable_tagged.yml
 
     - include_tasks: tasks/deploy_scheduler.yml
