@@ -1,8 +1,0 @@
-package-lock.json
-pnpm-lock.yaml
-yarn.lock
-bun.lock
-openapi.json
-src/lib/api-schema.d.ts
-src/routeTree.gen.ts
-dist

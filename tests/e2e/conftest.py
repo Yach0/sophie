@@ -13,7 +13,7 @@ from aiogram import Bot, Dispatcher, Router
 from aiogram.fsm.storage.base import DefaultKeyBuilder
 from aiogram.fsm.storage.memory import SimpleEventIsolation
 from aiogram.fsm.storage.redis import RedisStorage
-from aiogram.types import ChatMemberMember, ChatMemberRestricted, ChatPermissions, User
+from aiogram.types import BotFullInfo, ChatMemberMember, ChatMemberRestricted, ChatPermissions, User
 from aiogram_test_framework import TestClient
 from aiogram_test_framework.mock_bot import MockBot
 from aiogram_test_framework.request_capture import RequestCapture
@@ -88,6 +88,7 @@ async def test_client(
     test_dispatcher: Dispatcher,
     test_services: ApplicationServices,
     monkeypatch: pytest.MonkeyPatch,
+    bot_full_info: BotFullInfo,
 ) -> AsyncGenerator[TestClient]:
     """Exercise handlers through the explicit MockBot owned by test services."""
     bot = test_services.bot
@@ -98,6 +99,8 @@ async def test_client(
     original_response = bot.session._generate_response
 
     def telegram_response(bot: Bot, method_name: str, params: dict[str, Any]) -> Any:
+        if method_name == "getMe":
+            return bot_full_info.model_copy(update={"id": bot.id, "username": TEST_BOT_USERNAME})
         member_key = (params.get("chat_id", 0), params.get("user_id", 0))
         if method_name == "restrictChatMember":
             permissions = ChatPermissions(**params["permissions"])

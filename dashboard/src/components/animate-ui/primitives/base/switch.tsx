@@ -1,7 +1,7 @@
 'use client'
 
 import * as React from 'react'
-import { Switch as SwitchPrimitives } from '@base-ui-components/react/switch'
+import { Switch as SwitchPrimitives } from '@base-ui/react/switch'
 import { m } from 'motion/react'
 import type {
   HTMLMotionProps,
@@ -86,7 +86,10 @@ type SwitchThumbProps = Omit<
 > &
   HTMLMotionProps<'div'> & {
     pressedAnimation?:
-      TargetAndTransition | VariantLabels | boolean | LegacyAnimationControls
+      | TargetAndTransition
+      | VariantLabels
+      | boolean
+      | LegacyAnimationControls
   }
 
 function SwitchThumb({

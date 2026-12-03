@@ -1,7 +1,12 @@
 import type { Group } from './groups'
 
 export type PermissionLevel =
-  'owner' | 'admin' | 'member' | 'restricted' | 'left' | 'banned'
+  | 'owner'
+  | 'admin'
+  | 'member'
+  | 'restricted'
+  | 'left'
+  | 'banned'
 
 const STATUS_TO_LEVEL: Record<string, PermissionLevel> = {
   creator: 'owner',

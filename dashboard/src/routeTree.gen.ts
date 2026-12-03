@@ -9,67 +9,27 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WidgetLoginRouteImport } from './routes/widget-login'
-import { Route as NotesRouteImport } from './routes/notes'
-import { Route as ModerationRouteImport } from './routes/moderation'
-import { Route as LoginOpRouteImport } from './routes/login-op'
-import { Route as LoginRouteImport } from './routes/login'
-import { Route as LoggingRouteImport } from './routes/logging'
-import { Route as FederationsRouteImport } from './routes/federations'
-import { Route as EditorTestRouteImport } from './routes/editor-test'
-import { Route as DisablingRouteImport } from './routes/disabling'
-import { Route as AiRouteImport } from './routes/ai'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as NotesIndexRouteImport } from './routes/notes.index'
+import { Route as AiRouteImport } from './routes/ai'
+import { Route as DisablingRouteImport } from './routes/disabling'
+import { Route as EditorTestRouteImport } from './routes/editor-test'
+import { Route as FederationsRouteImport } from './routes/federations'
+import { Route as LoggingRouteImport } from './routes/logging'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as LoginOpRouteImport } from './routes/login-op'
+import { Route as ModerationRouteImport } from './routes/moderation'
+import { Route as NotesRouteImport } from './routes/notes'
+import { Route as WidgetLoginRouteImport } from './routes/widget-login'
 import { Route as ModerationIndexRouteImport } from './routes/moderation.index'
-import { Route as NotesSettingsRouteImport } from './routes/notes.settings'
-import { Route as NotesCreateRouteImport } from './routes/notes.create'
-import { Route as NotesNoteIdRouteImport } from './routes/notes.$noteId'
 import { Route as ModerationModuleIdRouteImport } from './routes/moderation.$moduleId'
+import { Route as NotesIndexRouteImport } from './routes/notes.index'
+import { Route as NotesNoteIdRouteImport } from './routes/notes.$noteId'
+import { Route as NotesCreateRouteImport } from './routes/notes.create'
+import { Route as NotesSettingsRouteImport } from './routes/notes.settings'
 
-const WidgetLoginRoute = WidgetLoginRouteImport.update({
-  id: '/widget-login',
-  path: '/widget-login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NotesRoute = NotesRouteImport.update({
-  id: '/notes',
-  path: '/notes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ModerationRoute = ModerationRouteImport.update({
-  id: '/moderation',
-  path: '/moderation',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginOpRoute = LoginOpRouteImport.update({
-  id: '/login-op',
-  path: '/login-op',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoggingRoute = LoggingRouteImport.update({
-  id: '/logging',
-  path: '/logging',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FederationsRoute = FederationsRouteImport.update({
-  id: '/federations',
-  path: '/federations',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EditorTestRoute = EditorTestRouteImport.update({
-  id: '/editor-test',
-  path: '/editor-test',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DisablingRoute = DisablingRouteImport.update({
-  id: '/disabling',
-  path: '/disabling',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AiRoute = AiRouteImport.update({
@@ -77,29 +37,64 @@ const AiRoute = AiRouteImport.update({
   path: '/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const DisablingRoute = DisablingRouteImport.update({
+  id: '/disabling',
+  path: '/disabling',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NotesIndexRoute = NotesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => NotesRoute,
+const EditorTestRoute = EditorTestRouteImport.update({
+  id: '/editor-test',
+  path: '/editor-test',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FederationsRoute = FederationsRouteImport.update({
+  id: '/federations',
+  path: '/federations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoggingRoute = LoggingRouteImport.update({
+  id: '/logging',
+  path: '/logging',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginOpRoute = LoginOpRouteImport.update({
+  id: '/login-op',
+  path: '/login-op',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ModerationRoute = ModerationRouteImport.update({
+  id: '/moderation',
+  path: '/moderation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotesRoute = NotesRouteImport.update({
+  id: '/notes',
+  path: '/notes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WidgetLoginRoute = WidgetLoginRouteImport.update({
+  id: '/widget-login',
+  path: '/widget-login',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ModerationIndexRoute = ModerationIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => ModerationRoute,
 } as any)
-const NotesSettingsRoute = NotesSettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => NotesRoute,
+const ModerationModuleIdRoute = ModerationModuleIdRouteImport.update({
+  id: '/$moduleId',
+  path: '/$moduleId',
+  getParentRoute: () => ModerationRoute,
 } as any)
-const NotesCreateRoute = NotesCreateRouteImport.update({
-  id: '/create',
-  path: '/create',
+const NotesIndexRoute = NotesIndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => NotesRoute,
 } as any)
 const NotesNoteIdRoute = NotesNoteIdRouteImport.update({
@@ -107,10 +102,15 @@ const NotesNoteIdRoute = NotesNoteIdRouteImport.update({
   path: '/$noteId',
   getParentRoute: () => NotesRoute,
 } as any)
-const ModerationModuleIdRoute = ModerationModuleIdRouteImport.update({
-  id: '/$moduleId',
-  path: '/$moduleId',
-  getParentRoute: () => ModerationRoute,
+const NotesCreateRoute = NotesCreateRouteImport.update({
+  id: '/create',
+  path: '/create',
+  getParentRoute: () => NotesRoute,
+} as any)
+const NotesSettingsRoute = NotesSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => NotesRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -243,67 +243,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/widget-login': {
-      id: '/widget-login'
-      path: '/widget-login'
-      fullPath: '/widget-login'
-      preLoaderRoute: typeof WidgetLoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/notes': {
-      id: '/notes'
-      path: '/notes'
-      fullPath: '/notes'
-      preLoaderRoute: typeof NotesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/moderation': {
-      id: '/moderation'
-      path: '/moderation'
-      fullPath: '/moderation'
-      preLoaderRoute: typeof ModerationRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login-op': {
-      id: '/login-op'
-      path: '/login-op'
-      fullPath: '/login-op'
-      preLoaderRoute: typeof LoginOpRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/logging': {
-      id: '/logging'
-      path: '/logging'
-      fullPath: '/logging'
-      preLoaderRoute: typeof LoggingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/federations': {
-      id: '/federations'
-      path: '/federations'
-      fullPath: '/federations'
-      preLoaderRoute: typeof FederationsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/editor-test': {
-      id: '/editor-test'
-      path: '/editor-test'
-      fullPath: '/editor-test'
-      preLoaderRoute: typeof EditorTestRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/disabling': {
-      id: '/disabling'
-      path: '/disabling'
-      fullPath: '/disabling'
-      preLoaderRoute: typeof DisablingRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ai': {
@@ -313,19 +257,68 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AiRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/disabling': {
+      id: '/disabling'
+      path: '/disabling'
+      fullPath: '/disabling'
+      preLoaderRoute: typeof DisablingRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/notes/': {
-      id: '/notes/'
-      path: '/'
-      fullPath: '/notes/'
-      preLoaderRoute: typeof NotesIndexRouteImport
-      parentRoute: typeof NotesRoute
+    '/editor-test': {
+      id: '/editor-test'
+      path: '/editor-test'
+      fullPath: '/editor-test'
+      preLoaderRoute: typeof EditorTestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/federations': {
+      id: '/federations'
+      path: '/federations'
+      fullPath: '/federations'
+      preLoaderRoute: typeof FederationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/logging': {
+      id: '/logging'
+      path: '/logging'
+      fullPath: '/logging'
+      preLoaderRoute: typeof LoggingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login-op': {
+      id: '/login-op'
+      path: '/login-op'
+      fullPath: '/login-op'
+      preLoaderRoute: typeof LoginOpRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/moderation': {
+      id: '/moderation'
+      path: '/moderation'
+      fullPath: '/moderation'
+      preLoaderRoute: typeof ModerationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notes': {
+      id: '/notes'
+      path: '/notes'
+      fullPath: '/notes'
+      preLoaderRoute: typeof NotesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/widget-login': {
+      id: '/widget-login'
+      path: '/widget-login'
+      fullPath: '/widget-login'
+      preLoaderRoute: typeof WidgetLoginRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/moderation/': {
       id: '/moderation/'
@@ -334,18 +327,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ModerationIndexRouteImport
       parentRoute: typeof ModerationRoute
     }
-    '/notes/settings': {
-      id: '/notes/settings'
-      path: '/settings'
-      fullPath: '/notes/settings'
-      preLoaderRoute: typeof NotesSettingsRouteImport
-      parentRoute: typeof NotesRoute
+    '/moderation/$moduleId': {
+      id: '/moderation/$moduleId'
+      path: '/$moduleId'
+      fullPath: '/moderation/$moduleId'
+      preLoaderRoute: typeof ModerationModuleIdRouteImport
+      parentRoute: typeof ModerationRoute
     }
-    '/notes/create': {
-      id: '/notes/create'
-      path: '/create'
-      fullPath: '/notes/create'
-      preLoaderRoute: typeof NotesCreateRouteImport
+    '/notes/': {
+      id: '/notes/'
+      path: '/'
+      fullPath: '/notes/'
+      preLoaderRoute: typeof NotesIndexRouteImport
       parentRoute: typeof NotesRoute
     }
     '/notes/$noteId': {
@@ -355,12 +348,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NotesNoteIdRouteImport
       parentRoute: typeof NotesRoute
     }
-    '/moderation/$moduleId': {
-      id: '/moderation/$moduleId'
-      path: '/$moduleId'
-      fullPath: '/moderation/$moduleId'
-      preLoaderRoute: typeof ModerationModuleIdRouteImport
-      parentRoute: typeof ModerationRoute
+    '/notes/create': {
+      id: '/notes/create'
+      path: '/create'
+      fullPath: '/notes/create'
+      preLoaderRoute: typeof NotesCreateRouteImport
+      parentRoute: typeof NotesRoute
+    }
+    '/notes/settings': {
+      id: '/notes/settings'
+      path: '/settings'
+      fullPath: '/notes/settings'
+      preLoaderRoute: typeof NotesSettingsRouteImport
+      parentRoute: typeof NotesRoute
     }
   }
 }

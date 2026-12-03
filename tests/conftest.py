@@ -16,6 +16,7 @@ from typing import Any
 from unittest.mock import MagicMock
 
 from aiogram import Bot
+from aiogram.types import BotFullInfo
 
 # Mock PyICU if not available (required by normality but needs system-level ICU libs)
 if "icu" not in sys.modules:
@@ -107,6 +108,28 @@ def i18n_context() -> Any:
         yield i18n
 
     gettext_ctx.reset(token)
+
+
+@pytest.fixture(scope="session")
+def bot_full_info() -> BotFullInfo:
+    return BotFullInfo(
+        id=987654321,
+        is_bot=True,
+        first_name="Sophie",
+        username="sophie_test_bot",
+        can_join_groups=True,
+        can_read_all_group_messages=True,
+        supports_guest_queries=False,
+        supports_inline_queries=False,
+        needs_inline_query_location=False,
+        can_connect_to_business=False,
+        has_main_web_app=False,
+        has_topics_enabled=False,
+        allows_users_to_create_topics=False,
+        has_topic_sidebar=False,
+        can_manage_bots=False,
+        supports_join_request_queries=False,
+    )
 
 
 @pytest.fixture(scope="session")

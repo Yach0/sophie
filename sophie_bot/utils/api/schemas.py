@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from aiogram.types import RichMessage
 from pydantic import BaseModel, ConfigDict, Field
 
 from sophie_bot.db.models.notes import NoteFile, SaveableParseMode
 from sophie_bot.db.models.notes_buttons import Button
 from sophie_bot.modules.notes.utils.rich import rich_message_to_html_fallback, validate_rich_message_api
+from sophie_bot.utils.rich_message import StoredRichMessage
 
 
 class RestSaveable(BaseModel):
@@ -17,7 +17,7 @@ class RestSaveable(BaseModel):
     buttons: list[list[Button]] = Field(default_factory=list)
     parse_mode: SaveableParseMode | None = SaveableParseMode.html
     preview: bool | None = False
-    rich_message: RichMessage | None = None
+    rich_message: StoredRichMessage | None = None
     version: int | None = 1
 
 

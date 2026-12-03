@@ -1,5 +1,5 @@
-import * as React from 'react'
 import { m } from 'motion/react'
+import type * as React from 'react'
 import { cn } from '@/lib/utils'
 import { ButtonGroup } from '@/components/ui/button-group'
 

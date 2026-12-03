@@ -54,10 +54,13 @@ All app-facing environment variables use the `VITE_` prefix.
 
 From the repository root:
 
-- `make dashboard_check` runs ESLint, Prettier, TypeScript and Vitest.
+- `make dashboard_check` runs Oxlint, Oxfmt, TypeScript and Vitest.
 - `make dashboard_build` builds the client and TanStack Start server.
 - `make commit` refreshes the API contract, builds the dashboard to regenerate
   the route tree, and runs the monorepo checks.
+
+Dashboard type checks use the TypeScript 7 compiler. Oxlint uses the native
+compiler for type-aware rules.
 
 Run `bun run start` inside `dashboard/` to serve an existing production build.
 The production server serves the application and its static assets. Route
@@ -68,9 +71,9 @@ See [Deployment](../deploy/README.md#sophie-dashboard).
 
 After changing the REST API, run `make api` from the repository root and commit
 both `dashboard/openapi.json` and `dashboard/src/lib/api-schema.d.ts`. Sophie
-generates the OpenAPI snapshot from all module route definitions. Bun then
-generates the types used by the dashboard client. GitLab checks both files for
-drift.
+generates the OpenAPI snapshot from all module route definitions.
+`openapi-typesafe` generates the types used by the dashboard client. GitLab
+checks both files for drift.
 
 ## Project layout
 

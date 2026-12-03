@@ -9,7 +9,12 @@ import {
 import type { Icon } from '@tabler/icons-react'
 
 export type ModulePath =
-  '/notes' | '/moderation' | '/disabling' | '/ai' | '/federations' | '/logging'
+  | '/notes'
+  | '/moderation'
+  | '/disabling'
+  | '/ai'
+  | '/federations'
+  | '/logging'
 
 export interface Module {
   to: ModulePath
