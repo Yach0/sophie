@@ -2932,8 +2932,11 @@ export interface components {
          *     Source: https://core.telegram.org/bots/api#richblockexpandableblockquotation
          */
         "RichBlockExpandableBlockQuotation-Input": {
+            /** Blocks */
+            blocks: (components["schemas"]["RichBlockParagraph-Input"] | components["schemas"]["RichBlockSectionHeading-Input"] | components["schemas"]["RichBlockPreformatted-Input"] | components["schemas"]["RichBlockFooter-Input"] | components["schemas"]["RichBlockDivider"] | components["schemas"]["RichBlockMathematicalExpression"] | components["schemas"]["RichBlockAnchor"] | components["schemas"]["RichBlockList-Input"] | components["schemas"]["RichBlockBlockQuotation-Input"] | components["schemas"]["RichBlockExpandableBlockQuotation-Input"] | components["schemas"]["RichBlockPullQuotation-Input"] | components["schemas"]["RichBlockCollage-Input"] | components["schemas"]["RichBlockSlideshow-Input"] | components["schemas"]["RichBlockTable-Input"] | components["schemas"]["RichBlockDetails-Input"] | components["schemas"]["RichBlockMap-Input"] | components["schemas"]["RichBlockButtons-Input"] | components["schemas"]["RichBlockAnimation-Input"] | components["schemas"]["RichBlockAudio-Input"] | components["schemas"]["RichBlockDocument-Input"] | components["schemas"]["RichBlockPhoto-Input"] | components["schemas"]["RichBlockVideo-Input"] | components["schemas"]["RichBlockVoiceNote-Input"] | components["schemas"]["RichBlockThinking-Input"])[];
             credit?: components["schemas"]["RichTextUnion-Input"] | null;
-            text: components["schemas"]["RichTextUnion-Input"];
+            /** @deprecated */
+            text?: components["schemas"]["RichTextUnion-Input"] | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -2949,8 +2952,11 @@ export interface components {
          *     Source: https://core.telegram.org/bots/api#richblockexpandableblockquotation
          */
         "RichBlockExpandableBlockQuotation-Output": {
+            /** Blocks */
+            blocks: (components["schemas"]["RichBlockParagraph-Output"] | components["schemas"]["RichBlockSectionHeading-Output"] | components["schemas"]["RichBlockPreformatted-Output"] | components["schemas"]["RichBlockFooter-Output"] | components["schemas"]["RichBlockDivider"] | components["schemas"]["RichBlockMathematicalExpression"] | components["schemas"]["RichBlockAnchor"] | components["schemas"]["RichBlockList-Output"] | components["schemas"]["RichBlockBlockQuotation-Output"] | components["schemas"]["RichBlockExpandableBlockQuotation-Output"] | components["schemas"]["RichBlockPullQuotation-Output"] | components["schemas"]["RichBlockCollage-Output"] | components["schemas"]["RichBlockSlideshow-Output"] | components["schemas"]["RichBlockTable-Output"] | components["schemas"]["RichBlockDetails-Output"] | components["schemas"]["RichBlockMap-Output"] | components["schemas"]["RichBlockButtons-Output"] | components["schemas"]["RichBlockAnimation-Output"] | components["schemas"]["RichBlockAudio-Output"] | components["schemas"]["RichBlockDocument-Output"] | components["schemas"]["RichBlockPhoto-Output"] | components["schemas"]["RichBlockVideo-Output"] | components["schemas"]["RichBlockVoiceNote-Output"] | components["schemas"]["RichBlockThinking-Output"])[];
             credit?: components["schemas"]["RichTextUnion-Output"] | null;
-            text: components["schemas"]["RichTextUnion-Output"];
+            /** @deprecated */
+            text?: components["schemas"]["RichTextUnion-Output"] | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -4751,21 +4757,42 @@ export interface components {
         User: {
             /** Added To Attachment Menu */
             added_to_attachment_menu?: boolean | null;
-            /** Allows Users To Create Topics */
+            /**
+             * Allows Users To Create Topics
+             * @deprecated
+             */
             allows_users_to_create_topics?: boolean | null;
-            /** Can Connect To Business */
+            /**
+             * Can Connect To Business
+             * @deprecated
+             */
             can_connect_to_business?: boolean | null;
-            /** Can Join Groups */
+            /**
+             * Can Join Groups
+             * @deprecated
+             */
             can_join_groups?: boolean | null;
-            /** Can Manage Bots */
+            /**
+             * Can Manage Bots
+             * @deprecated
+             */
             can_manage_bots?: boolean | null;
-            /** Can Read All Group Messages */
+            /**
+             * Can Read All Group Messages
+             * @deprecated
+             */
             can_read_all_group_messages?: boolean | null;
             /** First Name */
             first_name: string;
-            /** Has Main Web App */
+            /**
+             * Has Main Web App
+             * @deprecated
+             */
             has_main_web_app?: boolean | null;
-            /** Has Topics Enabled */
+            /**
+             * Has Topics Enabled
+             * @deprecated
+             */
             has_topics_enabled?: boolean | null;
             /** Id */
             id: number;
@@ -4777,11 +4804,20 @@ export interface components {
             language_code?: string | null;
             /** Last Name */
             last_name?: string | null;
-            /** Supports Guest Queries */
+            /**
+             * Supports Guest Queries
+             * @deprecated
+             */
             supports_guest_queries?: boolean | null;
-            /** Supports Inline Queries */
+            /**
+             * Supports Inline Queries
+             * @deprecated
+             */
             supports_inline_queries?: boolean | null;
-            /** Supports Join Request Queries */
+            /**
+             * Supports Join Request Queries
+             * @deprecated
+             */
             supports_join_request_queries?: boolean | null;
             /** Username */
             username?: string | null;

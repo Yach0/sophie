@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Annotated
 
 from aiogram.types import (
     RichBlockAnchor,
@@ -34,6 +35,23 @@ from aiogram.types import (
     RichTextMathematicalExpression,
     RichTextUnion,
 )
+from pydantic import BeforeValidator
+
+
+def _normalize_expandable_quotes(value: object) -> object:
+    if isinstance(value, list):
+        return [_normalize_expandable_quotes(item) for item in value]
+    if not isinstance(value, dict):
+        return value
+
+    data = {key: _normalize_expandable_quotes(item) for key, item in value.items()}
+    if data.get("type") == "expandable_blockquote" and "blocks" not in data and data.get("text") is not None:
+        # Older saved messages and API clients supplied inline text.
+        data["blocks"] = [{"type": "paragraph", "text": data.pop("text")}]
+    return data
+
+
+StoredRichMessage = Annotated[RichMessage, BeforeValidator(_normalize_expandable_quotes)]
 
 
 def _blocks_text(blocks: Sequence[RichBlockUnion]) -> str:
@@ -90,9 +108,9 @@ def _visible_text(
         return " ".join(_visible_text(button.text) for button in value.buttons)
     if isinstance(value, RichBlockCaption):
         return _with_credit(_visible_text(value.text), value.credit)
-    if isinstance(value, RichBlockBlockQuotation):
+    if isinstance(value, (RichBlockBlockQuotation, RichBlockExpandableBlockQuotation)):
         return _with_credit(_blocks_text(value.blocks), value.credit)
-    if isinstance(value, (RichBlockExpandableBlockQuotation, RichBlockPullQuotation)):
+    if isinstance(value, RichBlockPullQuotation):
         return _with_credit(_visible_text(value.text), value.credit)
     if isinstance(value, (RichBlockCollage, RichBlockSlideshow)):
         return "\n".join(part for part in (_blocks_text(value.blocks), _visible_text(value.caption)) if part)

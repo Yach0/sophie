@@ -4,13 +4,14 @@ from enum import Enum
 from typing import Annotated, Any, Optional
 
 from aiogram.enums import ContentType
-from aiogram.types import RichMessage
 from beanie import Document, Indexed, PydanticObjectId
 from beanie.odm.operators.find.comparison import In
 from beanie.odm.operators.find.evaluation import Text
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pymongo import TEXT
 from pymongo.results import DeleteResult
+
+from sophie_bot.utils.rich_message import StoredRichMessage
 
 from ._link_type import Link
 from .chat import ChatModel
@@ -43,7 +44,7 @@ class Saveable(BaseModel):
 
     parse_mode: SaveableParseMode | None = SaveableParseMode.html
     preview: bool | None = False
-    rich_message: RichMessage | None = None
+    rich_message: StoredRichMessage | None = None
 
     version: int | None = 1
 

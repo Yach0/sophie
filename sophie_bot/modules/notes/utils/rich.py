@@ -157,13 +157,22 @@ def _convert_block(block: Any) -> InputRichBlockUnion:
             }
             for item in block.items
         ]
-    elif block_name in {"RichBlockCollage", "RichBlockSlideshow", "RichBlockBlockQuotation", "RichBlockDetails"}:
+    elif block_name in {
+        "RichBlockCollage",
+        "RichBlockSlideshow",
+        "RichBlockBlockQuotation",
+        "RichBlockExpandableBlockQuotation",
+        "RichBlockDetails",
+    }:
         data["blocks"] = [_convert_block(child) for child in block.blocks]
         if block_name == "RichBlockDetails":
             data["summary"] = _convert_text(block.summary)
+        if block_name == "RichBlockExpandableBlockQuotation":
+            data.pop("text", None)
+            data["credit"] = _convert_text(block.credit)
     elif block_name in {"RichBlockParagraph", "RichBlockSectionHeading", "RichBlockPreformatted"}:
         data["text"] = _convert_text(block.text)
-    elif block_name in {"RichBlockExpandableBlockQuotation", "RichBlockPullQuotation", "RichBlockFooter"}:
+    elif block_name in {"RichBlockPullQuotation", "RichBlockFooter"}:
         data["text"] = _convert_text(block.text)
         if getattr(block, "credit", None) is not None:
             data["credit"] = _convert_text(block.credit)
@@ -298,7 +307,6 @@ def _block_to_html(block: Any) -> str:
         "RichBlockSectionHeading",
         "RichBlockPreformatted",
         "RichBlockFooter",
-        "RichBlockExpandableBlockQuotation",
         "RichBlockPullQuotation",
     }:
         inner = _text_to_html(block.text)
