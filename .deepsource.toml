@@ -1,6 +1,15 @@
 version = 1
 
-test_patterns = ["tests/**"]
+test_patterns = [
+  "tests/**",
+  "dashboard/**/*.test.ts",
+  "dashboard/**/*.test.tsx",
+  "dashboard/**/__tests__/**",
+]
+exclude_patterns = [
+  "dashboard/src/lib/api-schema.d.ts",
+  "dashboard/src/routeTree.gen.ts",
+]
 
 [[analyzers]]
 name = "python"
@@ -10,10 +19,18 @@ name = "python"
   max_line_length = 120
 
 [[analyzers]]
+name = "javascript"
+
+  [analyzers.meta]
+  plugins = ["react"]
+  environment = ["nodejs", "browser", "vitest"]
+  dependency_file_paths = ["dashboard/"]
+
+[[analyzers]]
 name = "test-coverage"
 
 [[analyzers]]
 name = "docker"
 
   [analyzers.meta]
-  dockerfile_paths = ["Dockerfile"]
+  dockerfile_paths = ["build/runtime/Dockerfile", "dashboard/Dockerfile"]

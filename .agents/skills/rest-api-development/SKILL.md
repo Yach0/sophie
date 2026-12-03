@@ -16,5 +16,5 @@ description: Use when adding or modifying FastAPI routers, request/response mode
 - Strict Pydantic models for request bodies and response schemas.
 - Adhere to REST semantics (`GET`, `POST`, `PUT`, `DELETE`) and explicit HTTP status codes.
 - Use `get_current_user` for authenticated routes and `get_current_operator` for operator endpoints.
-- Separate `chat_tid` (int) from `chat_iid` (`PydanticObjectId`). Resolve `ChatModel` before querying `Link[ChatModel]`.
+- Follow [db-references](../db-references/SKILL.md) when working with Beanie links.
 - Verify OpenAPI spec validity with `make commit`.

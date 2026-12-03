@@ -1,6 +1,6 @@
 ---
 name: bot-handler-development
-description: Use when creating or modifying aiogram handlers, bot modules, ASS parsing, STFU formatting, i18n text, or chat ID flows.
+description: Use when creating or modifying aiogram handlers, bot modules, ASS parsing, STFU formatting, or bot i18n.
 ---
 
 # Bot Handler Development
@@ -17,10 +17,9 @@ description: Use when creating or modifying aiogram handlers, bot modules, ASS p
 - Format messages with STFU components (`Doc`, `Title`, `Section`, `Template`, `Bold`, `Code`). Use `doc.to_html()`.
 - Never use `.format()` or raw f-strings with user input; use `Template` to guarantee HTML escaping.
 
-## Chat Identifiers
+## Database Links
 
-- Explicit naming: `chat_tid` (Telegram integer ID) vs `chat_iid` (database `PydanticObjectId`).
-- Resolve `ChatModel` via `ChatModel.get_by_tid(chat_tid)` before querying `Link[ChatModel]`: `Model.chat.id == chat.iid`.
+- Follow [db-references](../db-references/SKILL.md) when working with Beanie links.
 
 ## Feature Flags & Tests
 

@@ -11,14 +11,13 @@
 
 | Skill | Use when |
 | --- | --- |
-| `bot-handler-development` | Creating or editing bot handlers, module structure, ASS/STFU usage, i18n, and chat ID handling. |
+| `bot-handler-development` | Creating or editing bot handlers, module structure, ASS/STFU usage, and i18n. |
 | `rest-api-development` | Adding or changing FastAPI routers, auth dependencies, response models, or REST endpoints. |
 | `database-migrations` | Making schema/data migrations under `sophie_bot/db/migrations/`. |
 | `db-references` | Adding or changing Beanie links, DBRef handling, or queries over linked document fields. |
 | `feature-flags` | Shipping new medium/high-risk features, external integrations, or large refactors. |
 | `e2e-testing` | Writing or updating bot end-to-end tests in `tests/e2e/`. |
-| `issue-fixer` | Diagnosing and fixing bugs, errors, or unexpected behavior by tracing root causes instead of masking symptoms. |
-| `deep-source-issue-fixer` | Fixing DeepSource static analysis issues, covering common false positives with Beanie async and staticmethod suggestions. |
+| `deep-source-issue-fixer` | Evaluating suspected DeepSource false positives and applying issue-specific suppressions. |
 | `code-review` | Reviewing a change set or doing a pre-submit self-review. |
 
 ## Always-on project rules
@@ -40,6 +39,12 @@
 - Avoid overly guarding code.
 - Avoid broad `except Exception` handlers; catch specific exceptions and let the framework handle unexpected failures.
 
+### Bug fixes
+
+- Trace invalid state to the first point where it violates the contract. Fix the producer, query, or input validation there.
+- Handle optional data explicitly at the boundary. Keep required data required and let unexpected failures surface.
+- Add or update a regression test that reproduces the failure.
+
 ### Translation system
 
 - Import translations from `sophie_bot.utils.i18n`.
@@ -50,10 +55,11 @@
 - All user-facing text must go through i18n with `gettext as _` and `lazy_gettext as l_`.
 - Use ASS for argument parsing and STFU for message formatting.
 - Never use `.format()` with user input; use STFU `Template` so escaping is correct.
-- Keep chat identifiers explicit:
-  - `chat_tid`: Telegram chat ID (`int`)
-  - `chat_iid`: database object ID (`PydanticObjectId`)
-- For `Link[ChatModel]` queries, resolve the chat model first (for example with `ChatModel.get_by_tid(...)`) and then use `chat.iid`.
+
+### Chat identifiers
+
+- Use `chat_tid` for the Telegram chat ID (`int`) and `chat_iid` for the database object ID (`PydanticObjectId`).
+- For linked documents, follow the [db-references skill](.agents/skills/db-references/SKILL.md).
 
 ### Local ASS/STFU development
 

@@ -8,10 +8,7 @@ description: Use when adding or changing Beanie document links, reference querie
 ## Rules
 
 - Use Beanie `Link[Model]` for relationships. Assign model instances to link fields, not raw IDs.
-- Strict identifier separation: `chat_tid` (`int`) vs `chat_iid` (`PydanticObjectId`).
-- Never query `Link[Model]` directly with a Telegram ID (`tid`).
-- Query link fields using Beanie link syntax: `SomeModel.chat.id == chat.iid`.
-- Never add production fallbacks that scan raw pymongo documents to compensate for bad queries.
+- Query link fields by the linked document's database ID. For `Link[ChatModel]`, resolve the chat from its Telegram ID first and compare the link's `.id` with `chat.iid`.
 
 ## Lookup Pattern
 

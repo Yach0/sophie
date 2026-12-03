@@ -19,6 +19,8 @@ data/*.yaml
 .vscode/
 .idea/
 .junie
+/.zed/
+/.opencode/
 
 # AI Agents love to create those files
 *.txt

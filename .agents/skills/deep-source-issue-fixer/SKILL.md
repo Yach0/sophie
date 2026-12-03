@@ -1,30 +1,17 @@
 ---
 name: deep-source-issue-fixer
-description: Use when resolving DeepSource static analysis findings, handling Beanie false positives, or evaluating method scopes.
+description: Use to evaluate suspected DeepSource false positives and apply issue-specific suppressions.
 ---
 
 # DeepSource Issue Fixer
 
-## Critical Rule
-
-Treat linter warnings as suggestions, not mandates. Verify call sites and runtime semantics before editing.
-
 ## Known False Positives
 
-1. **Static Method Suggestions:**
-   - DeepSource flags methods not using `self`/`cls`.
-   - Never make static if part of public API, overridden in subclasses, or attached to Beanie/Pydantic models.
-   - Only convert if verified as a standalone utility with no polymorphism expectations.
-
-2. **Beanie Async Queries:**
-   - DeepSource misinterprets Beanie coroutines and async iterators.
-   - Never remove `await` from `Model.find_one()`, `.save()`, `.insert()`, or `.delete()`.
-   - Never replace `async for doc in Model.find(...)` with synchronous loops.
+- **Static method suggestions.** Check callers, subclass overrides, and Beanie or Pydantic binding before changing a method that does not use `self` or `cls`. Keep it bound when the public API, an override, or model behavior depends on it.
+- **Beanie async queries.** Keep `await` on `find_one()`, `save()`, `insert()`, and document `delete()`. Keep `async for` when iterating over a Beanie query.
 
 ## Suppression Syntax
 
-When suppressing false positives:
-```python
-# deepsource: skip — Beanie async query requires await
-# deepsource: skip — method overridden in subclasses, must remain bound
-```
+Verify the finding against the runtime behavior. For a confirmed false positive, put `# skipcq: ISSUE-CODE` on the reported line or immediately above it. Use the exact issue code and explain the reason in a nearby comment when needed. See [DeepSource's suppression reference](https://docs.deepsource.com/docs/platform/dashboard/repository/issues#silencing-issues-in-code).
+
+The repo already uses `# skipcq: PYL-E1133` for Beanie async iteration in [note title generation](../../../sophie_bot/modules/notes/schedules/generate_ai_titles.py#L67) and [welcome security cleanup](../../../sophie_bot/modules/welcomesecurity/schedules/kick_unpassed_users.py#L157).
