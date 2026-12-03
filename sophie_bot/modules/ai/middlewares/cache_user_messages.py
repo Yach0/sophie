@@ -11,7 +11,12 @@ from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.filters.cmd import CMDFilter
 from sophie_bot.modules.ai.filters.bot_mention import AIBotMentionFilter
 from sophie_bot.modules.ai.utils.ai_mode import get_capabilities, resolve_chat_mode
-from sophie_bot.modules.ai.utils.cache_messages import CachedMedia, cache_message, get_context_epoch_key
+from sophie_bot.modules.ai.utils.cache_messages import (
+    CachedMedia,
+    cache_message,
+    get_context_epoch_key,
+    message_mentions,
+)
 from sophie_bot.modules.ai.utils.proactive.proactive_replies import maybe_run_proactive_reply
 from sophie_bot.modules.ai.utils.self_reply import is_ai_message
 from sophie_bot.modules.ai.utils.support_replies import maybe_run_support_reply
@@ -143,6 +148,7 @@ class CacheUserMessagesMiddleware(BaseMiddleware):
                 speaker_name=sender.full_name if sender else "",
                 expected_epoch=expected_epoch,
                 media=media,
+                mention_entities=message_mentions(event) if capabilities.memory and eligible_for_proactive_ai else (),
                 redis=data["services"].redis,
             )
 

@@ -188,20 +188,43 @@ def test_automatic_memory_uses_relevant_facts_and_cited_messages_only() -> None:
     assert {item.message_id for item in explicit.sources} == {1, 2, 4, 5}
 
 
-def test_automatic_memory_prioritizes_matches_within_a_smaller_budget() -> None:
-    state = MemoryState(sources=[source(identity) for identity in range(1, 10)])
+def test_automatic_memory_prioritizes_matches_and_caps_results_at_twelve() -> None:
+    state = MemoryState(sources=[source(identity) for identity in range(1, 16)])
     assert write(
         state,
-        [action(1, text="Picnic Friday at Riverside")] + [action(identity) for identity in range(2, 10)],
-        set(range(1, 10)),
+        [action(1, text="Picnic Friday at Riverside")] + [action(identity) for identity in range(2, 16)],
+        set(range(1, 16)),
     )
     state.sources.pop(0)
     automatic = retrieve_memory(state, MemoryQuery(text="Riverside picnic", purpose="automatic"))
     assert [fact.evidence_ids[0] for fact in automatic.facts] == [1]
     assert automatic.unavailable_source_ids == [1]
     broad_automatic = retrieve_memory(state, MemoryQuery(text="picnic", purpose="automatic"))
-    assert [fact.evidence_ids[0] for fact in broad_automatic.facts] == [9, 8, 7, 6, 5, 4]
-    assert len(retrieve_memory(state, MemoryQuery(text="Riverside picnic")).facts) == 9
+    assert [fact.evidence_ids[0] for fact in broad_automatic.facts] == list(range(15, 3, -1))
+    assert len(retrieve_memory(state, MemoryQuery(text="Riverside picnic")).facts) == 15
+
+
+def test_automatic_memory_reserves_tagged_people_without_keyword_matches() -> None:
+    state = MemoryState(sources=[source(identity) for identity in range(1, 13)])
+    capture_source(state, source(13, speaker=2, text="I like tea"))
+    capture_source(state, source(14, speaker=2, text="I live on the moon", topic=5))
+    capture_source(state, source(15, speaker=2, text="I ride a lion to work"))
+    assert write(
+        state,
+        [
+            *(action(identity, text="Riverside picnic") for identity in range(1, 13)),
+            action(13, speaker=2, text="Likes tea", event="tea"),
+            action(14, speaker=2, text="Lives on the moon", event="home"),
+            action(15, speaker=2, text="Rides a lion", event="work", kind="joke"),
+        ],
+        set(range(1, 16)),
+    )
+    tagged = retrieve_memory(
+        state, MemoryQuery(text="Riverside picnic", person_tids=[2], topic_id=10, purpose="automatic")
+    )
+    assert [fact.evidence_ids[0] for fact in tagged.facts] == [13, *range(12, 1, -1)]
+    tag_only = retrieve_memory(state, MemoryQuery(person_tids=[2], topic_id=10, purpose="automatic"))
+    assert [fact.evidence_ids[0] for fact in tag_only.facts] == [13]
 
 
 def test_retention_deletes_dependent_versions_and_sources() -> None:

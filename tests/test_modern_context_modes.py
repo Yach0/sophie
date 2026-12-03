@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock
 from xml.etree import ElementTree
 
 import pytest
-from aiogram.types import Chat, Message, User
+from aiogram.types import Chat, Message, MessageEntity, User
 from pydantic_ai.messages import (
     ModelMessage,
     ModelRequest,
@@ -193,6 +193,70 @@ async def test_attributed_memory_is_nested_xml_in_runtime_context(
         assert sources[0].text == original
         assert sources[0].get("id") == str(message_id)
         assert sources[0].get("speaker") == "[AA]"
+    finally:
+        await history.abort()
+
+
+@pytest.mark.parametrize("use_username", [True, False])
+async def test_tagging_a_member_loads_their_saved_fact(
+    mode_world: ModeWorld, monkeypatch: pytest.MonkeyPatch, use_username: bool
+) -> None:
+    monkeypatch.setattr("sophie_bot.utils.notes_search.create_embedding", AsyncMock(return_value=None))
+    alice, bob, cara = mode_world.users
+    prefix = "👋 "
+    if use_username:
+        assert bob.username is not None
+        mention = f"@{bob.username.upper()}"
+        entity = MessageEntity(type="mention", offset=3, length=len(mention))
+        incoming = mode_world.message(alice, prefix + mention).model_copy(update={"entities": [entity]})
+    else:
+        mention = bob.first_name
+        entity = MessageEntity(type="text_mention", offset=3, length=len(mention), user=bob)
+        incoming = mode_world.message(alice, "").model_copy(
+            update={"text": None, "caption": prefix + mention, "caption_entities": [entity]}
+        )
+
+    def seed(state: MemoryState) -> None:
+        actions = []
+        for person, preference in ((bob, "I like tea"), (cara, "I like coffee")):
+            message_id = next_message_id()
+            capture_source(
+                state,
+                MemorySource(
+                    message_id=message_id,
+                    speaker_tid=person.id,
+                    text=preference,
+                    sent_at=mode_world.now - timedelta(seconds=10),
+                    branch_id=message_id,
+                ),
+            )
+            actions.append(
+                MemoryAction(
+                    action="ADD",
+                    speaker_tid=person.id,
+                    subject_tids=[person.id],
+                    event="drinks",
+                    text=preference,
+                    evidence_ids=[message_id],
+                )
+            )
+        assert apply_actions(
+            state,
+            MemoryActions(actions=actions),
+            {action.evidence_ids[0] for action in actions},
+            state.generation,
+            mode_world.now,
+        )
+
+    await mutate_memory(mode_world.chat_model, seed, redis=mode_world.services.redis)
+    await set_chat_override("ai_memory_retrieval", mode_world.chat.id, True, redis=mode_world.services.redis)
+    context = replace(mode_world.context(AIMode.entertainment, alice), user_text=incoming.text or incoming.caption)
+    history = await ModernContext.build(incoming, context, token_budget=100_000)
+    try:
+        runtime = ElementTree.fromstring(history.runtime_context)
+        facts = runtime.findall("./memory_evidence/fact")
+        assert [fact.text for fact in facts] == ["I like tea"]
+        assert facts[0].get("speaker") == history.speaker_reference(bob.id)
     finally:
         await history.abort()
 
