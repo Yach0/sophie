@@ -8,12 +8,19 @@
   "labels": ["dependencies"],
   "prConcurrentLimit": 5,
   "prHourlyLimit": 2,
+  // Let Renovate verify CI before merging.
+  "platformAutomerge": false,
 
   // Run on default branch only
   "baseBranchPatterns": ["main"],
 
-  // Group updates for cleaner MRs
   "packageRules": [
+    {
+      "description": "Automerge dashboard Bun dependencies after CI passes",
+      "matchManagers": ["bun"],
+      "matchFileNames": ["dashboard/**"],
+      "automerge": true,
+    },
     {
       "description": "Group all dev dependencies together",
       "groupName": "dev dependencies",
