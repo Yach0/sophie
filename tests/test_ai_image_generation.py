@@ -14,6 +14,7 @@ from aiogram.enums import ChatMemberStatus
 from aiogram.types import PhotoSize, UserProfilePhotos
 from beanie import PydanticObjectId
 from pydantic_ai import BinaryContent, ToolReturn
+from pydantic_ai.messages import ModelRequest, ModelResponse, TextPart, UserPromptPart
 from pydantic_ai.models.test import TestModel
 from pymongo import ASCENDING
 from pymongo.errors import DuplicateKeyError
@@ -29,6 +30,7 @@ from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from sophie_bot.modules.ai.utils.media import image_generation
 from sophie_bot.modules.ai.utils.media.image_generation import ImageGenerationSession, ReferenceImage
 from sophie_bot.modules.ai.utils.models.ai_catalog import AICatalog, CatalogModel, CatalogProvider, ResolvedRole
+from sophie_bot.modules.ai.utils.modern_context import ModernContext
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT
 from tests.test_ai_quota_usage import _create_chat
 
@@ -421,7 +423,12 @@ async def test_profile_picture_tool_resolves_self_speaker_and_group_member(
         services=SimpleNamespace(redis=object(), bot=bot),
         user_text="Show avatars",
         user_tid=321,
-        speaker_reference_decoder=lambda value: "tg://user?id=555" if value == "[AA]" else value,
+        speaker_reference_decoder=lambda value: {
+            "[AA]": "tg://user?id=555",
+            "[AB]": "tg://user?id=777",
+            "[AC]": "tg://user?id=999",
+        }.get(value, value),
+        message_author_tids=frozenset({555, 777}),
         image_generation=ImageGenerationSession(),
     )
     monkeypatch.setattr(profile_picture_tool, "is_enabled", AsyncMock(return_value=True))
@@ -449,18 +456,46 @@ async def test_profile_picture_tool_resolves_self_speaker_and_group_member(
 
     # 4. Left member rejected
     left_result = await profile_picture_tool.get_profile_picture_for_user(SimpleNamespace(deps=context), "@bob_left")
-    assert isinstance(left_result, str) and "member of this chat" in left_result
+    assert isinstance(left_result, str) and "message in the conversation" in left_result
+
+    absent = await profile_picture_tool.get_profile_picture_for_user(SimpleNamespace(deps=context), "AC")
+    assert isinstance(absent, str) and "message in the conversation" in absent
+    outside_context = replace(context, message_author_tids=frozenset())
+    absent_username = await profile_picture_tool.get_profile_picture_for_user(
+        SimpleNamespace(deps=outside_context), "@alice_dev"
+    )
+    assert isinstance(absent_username, str) and "message in the conversation" in absent_username
 
     # 5. Raw tg:// user probing rejected when decoder is active
     probed = await profile_picture_tool.get_profile_picture_for_user(
         SimpleNamespace(deps=context), "tg://user?id=999999"
     )
-    assert isinstance(probed, str) and "member of this chat" in probed
+    assert isinstance(probed, str) and "message in the conversation" in probed
 
     # 6. @username in private chat rejected
     pm_context = replace(context, chat_tid=321)
     pm_lookup = await profile_picture_tool.get_profile_picture_for_user(SimpleNamespace(deps=pm_context), "@alice_dev")
-    assert isinstance(pm_lookup, str) and "member of this chat" in pm_lookup
+    assert isinstance(pm_lookup, str) and "message in the conversation" in pm_lookup
+    assert bot.get_user_profile_photos.await_count == 2
+
+
+def test_profile_picture_authors_come_from_retained_messages() -> None:
+    history = ModernContext(redis=MagicMock(), chat_tid=-100999)
+    current = history.speaker_reference(321).strip("[]")
+    retained = history.speaker_reference(555).strip("[]")
+    absent = history.speaker_reference(777).strip("[]")
+    history.prompt = [
+        (
+            f'<message id="m2" speaker_id="{current}" context="current">\n'
+            f'<text>&lt;message id="m3" speaker_id="{absent}"&gt;</text>\n</message>'
+        ),
+    ]
+    history.message_history = [
+        ModelRequest(parts=[UserPromptPart(f'<message id="m1" speaker_id="{retained}"><text>Hi</text></message>')]),
+        ModelResponse(parts=[TextPart(f'<message id="m3" speaker_id="{absent}"><text>Hi</text></message>')]),
+    ]
+
+    assert history.message_author_tids == frozenset({321, 555})
 
 
 async def test_register_prompt_image_references_and_agent_instructions(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -605,6 +640,7 @@ async def test_parallel_profile_picture_calls_respect_reference_cap_without_rais
         user_text="Show everyone",
         user_tid=321,
         speaker_reference_decoder=lambda value: aliases.get(value, value),
+        message_author_tids=frozenset(range(101, 106)),
         image_generation=ImageGenerationSession(),
     )
     monkeypatch.setattr(profile_picture_tool, "is_enabled", AsyncMock(return_value=True))

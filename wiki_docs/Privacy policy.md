@@ -82,6 +82,11 @@ While using some AI-enabled features such as AI Chatbot, AI Translator or AI Mod
 we may share the context of the conversation, which can
 include up to 40 of the most recent messages (including bot responses).
 
+In Pro chats with image generation enabled, Sophie can fetch a Telegram profile picture visible
+to the bot when you ask to view or use it, or ask for an image depicting someone whose message is
+in the conversation context. Sophie can send that photo to the chat AI provider for inspection
+and to the image generation provider as a reference.
+
 The AI Moderator sends the message text and conversation input needed for classification directly to
 one selected native provider, either Mistral or OpenAI.
 AI transcription sends the audio file from voice or audio messages, or audio extracted locally from

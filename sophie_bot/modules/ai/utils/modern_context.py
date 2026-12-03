@@ -483,6 +483,27 @@ class ModernContext:
         return self._state.session_id
 
     @property
+    def message_author_tids(self) -> frozenset[int]:
+        """Resolve authors from rendered message headers after history pruning."""
+        prompts = [
+            part.content
+            for message in self.message_history
+            if isinstance(message, ModelRequest)
+            for part in message.parts
+            if isinstance(part, UserPromptPart)
+        ]
+        aliases = {
+            match[1]
+            for content in [*prompts, self.prompt]
+            for match in re.finditer(
+                r'^<message id="m\d+" speaker_id="([A-Z]{2,}|[uU]\d+)"',
+                user_prompt_text(content) or "",
+                re.MULTILINE,
+            )
+        }
+        return frozenset(int(identity) for identity, alias in self._state.speakers.items() if alias in aliases)
+
+    @property
     def mention_speaker_names(self) -> tuple[tuple[int, str], ...]:
         """Internal output-only identity lookup; never include this mapping in model input."""
         if self._mode != AIMode.entertainment:
