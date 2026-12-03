@@ -1,18 +1,5 @@
-FROM docker.io/library/rust:1.99.0-slim-trixie AS rust
-FROM ghcr.io/astral-sh/uv:0.13.12-python3.15-trixie-slim AS builder
-
-COPY --from=rust /usr/local/cargo /usr/local/cargo
-COPY --from=rust /usr/local/rustup /usr/local/rustup
-ENV CARGO_HOME=/usr/local/cargo \
-    RUSTUP_HOME=/usr/local/rustup \
-    PATH="/usr/local/cargo/bin:$PATH"
-
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-        ca-certificates curl git g++ pkg-config libicu-dev ffmpeg \
-        libavformat-dev libavcodec-dev libavdevice-dev \
-        libavutil-dev libavfilter-dev libswscale-dev libswresample-dev && \
-    rm -rf /var/lib/apt/lists/*
+# Build stage - uses pre-built base image with system dependencies
+FROM registry.gitlab.com/sophiebot/sophie-ci/runtime-builder-base:python3.15-dff923e16202b88fb006d21c1a50dd6e1f70c849 AS builder
 
 # Enable bytecode compilation for faster startup
 ENV UV_COMPILE_BYTECODE=1
@@ -61,15 +48,7 @@ RUN SOPHIE_VERSION=$(python -c "import tomllib; print(tomllib.load(open('pyproje
     echo "SOPHIE_BRANCH = \"$BRANCH_NAME\"" >> /app/sophie_bot/versions.py
 
 # Runtime stage - minimal image without uv
-FROM docker.io/library/python:3.15.2-slim-trixie
-
-RUN groupadd --system --gid 999 sophie && \
-    useradd --system --gid 999 --uid 999 --create-home sophie && \
-    apt-get update && \
-    apt-get install -y --no-install-recommends \
-        libicu-dev libavformat61 libavcodec61 libavdevice61 \
-        libavutil59 libswscale8 libswresample5 libavfilter10 && \
-    rm -rf /var/lib/apt/lists/*
+FROM registry.gitlab.com/sophiebot/sophie-ci/runtime-base:python3.15-dff923e16202b88fb006d21c1a50dd6e1f70c849
 
 # Python runtime settings
 ENV PYTHONFAULTHANDLER=1 \

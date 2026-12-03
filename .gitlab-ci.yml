@@ -1,5 +1,5 @@
 variables:
-  UV_IMAGE: "ghcr.io/astral-sh/uv:0.13.12-python3.15-trixie-slim"
+  CI_IMAGE: "registry.gitlab.com/sophiebot/sophie-ci/sophie-ci:python3.15-dff923e16202b88fb006d21c1a50dd6e1f70c849"
   # Shallow clones: no CI job needs history.
   GIT_DEPTH: "20"
   GIT_SUBMODULE_STRATEGY: none
