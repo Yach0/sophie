@@ -22,6 +22,7 @@ ASS_PATH = $(shell uv run python -c "import ass_tg as _; print(_.__path__[0])" 2
 PYBABEL := uv run pybabel
 
 LOCALES_DIR := $(CURDIR)/locales
+ALLURE_RESULTS_DIR ?= $(if $(XDG_STATE_HOME),$(XDG_STATE_HOME),$(HOME)/.local/state)/sophie/allure-results$(CURDIR)
 
 
 all: fix_code_style locale test_all dashboard_build
@@ -87,7 +88,7 @@ test_codeanalysis:
 	uv run pyrefly check
 
 run_tests:
-	uv run python -m pytest tests/ -v --alluredir=allure_results -n auto
+	uv run python -m pytest tests/ -v --alluredir="$(ALLURE_RESULTS_DIR)" -n auto
 
 # Locale
 
