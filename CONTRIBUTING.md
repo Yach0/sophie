@@ -95,6 +95,7 @@ We use `pytest` for unit testing and `aiogram-test-framework` for end-to-end tes
 - **New Features**: Must include new tests covering core logic and edge cases.
 - **Bug Fixes**: Must include a reproduction test that failed before the fix and passes after.
 - **Running Tests**: Use `make run_tests` or `make commit`.
+- **Local Allure Results**: Both commands write reports to `$XDG_STATE_HOME/sophie/allure-results` (default state directory `~/.local/state`), with each checkout's absolute path appended. Set `ALLURE_RESULTS_DIR` to choose another location.
 - **System Tools**: Install GNU Make before running tests. Build regression tests inspect the Makefile with `make --dry-run`; CI installs Make before it runs the checks.
 - **Isolated Feature-Flag Tests**: Patch the flag resolver explicitly when testing one context mode without a database fixture.
 - **Service Fixtures**: Keep `test_services` scoped to one test. Monkeypatch teardown can remove lazily created mock methods, so a shared bot mock can break later tests.
