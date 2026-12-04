@@ -38,6 +38,8 @@ class Config(BaseSettings):
     token: str = "12345:ABCDEFG"
 
     username: str | None = None
+    discord_token: SecretStr | None = None
+    discord_guild_id: int | None = Field(default=None, gt=0)
 
     owner_id: int | None = None
     operators: list[int] = []

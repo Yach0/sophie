@@ -128,3 +128,21 @@ restarting the service.
 Check that the beta deployment has created the `logs` index on `chat.$id`
 ascending and `timestamp` descending before rolling out the log pagination
 change. REST starts with index creation disabled.
+
+## Discord Rules pilot
+
+Discord can run alongside Telegram in Sophie bot mode. Set `DISCORD_TOKEN` and
+`DISCORD_GUILD_ID` in the beta instance environment to connect its Discord app
+and register guild-scoped commands in the test server. Use a separate Discord
+application and token for each Sophie instance. The pilot uses slash commands
+and needs no privileged Gateway intents.
+
+Enable the `discord_rules` feature flag for the beta role with
+`/op_ff ^role=beta discord_rules true`. Members can run `/rules show`.
+Users with Manage Server can update the rules through the `/rules set` modal.
+Rules are plain text and stored per Discord guild in MongoDB.
+
+The installed STFU revision needs to provide `stfu_tg.discord`. For local
+development, use `make dev-libs` and `make dev_bot` with that renderer present
+in the STFU checkout. Update Sophie's STFU lock after the renderer is published
+and before enabling Discord on a deployed instance.

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from aiogram.filters import BaseFilter
 from aiogram.types import CallbackQuery, Message
+from redis.asyncio import Redis
 
 from sophie_bot.middlewares.request_context import RequestContext
 from sophie_bot.services.application import ApplicationServices
@@ -16,6 +17,9 @@ class FeatureFlagFilter(BaseFilter):
         self.feature = feature
         self.enabled = enabled
         self.notify_callback = notify_callback
+
+    async def matches(self, *, redis: Redis, chat_tid: int | None = None) -> bool:
+        return await is_enabled(self.feature, chat_tid=chat_tid, redis=redis) == self.enabled
 
     async def __call__(  # ty: ignore[incompatible-mutable-override]
         self,
@@ -33,8 +37,7 @@ class FeatureFlagFilter(BaseFilter):
             connection.tid if connection is not None else message.chat.id if isinstance(message, Message) else None
         )
 
-        flag_enabled = await is_enabled(self.feature, chat_tid=chat_tid, redis=services.redis)
-        matches = flag_enabled == self.enabled
+        matches = await self.matches(chat_tid=chat_tid, redis=services.redis)
         if not matches and self.notify_callback and isinstance(event, CallbackQuery):
             await event.answer(_("This feature is currently disabled."), show_alert=True)
         return matches

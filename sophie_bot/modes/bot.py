@@ -12,6 +12,7 @@ from aiohttp.web_app import Application
 from aiohttp.web_runner import AppRunner, TCPSite
 
 from sophie_bot.config import CONFIG
+from sophie_bot.discord.client import run_discord
 from sophie_bot.middlewares import enable_middlewares
 from sophie_bot.runtime import BotModeRuntime, build_bot_runtime
 from sophie_bot.services.health import heartbeat_loop
@@ -56,11 +57,12 @@ async def _prepare_runtime(runtime: BotModeRuntime) -> None:
 async def _polling_main() -> None:
     async with build_bot_runtime() as runtime:
         await _prepare_runtime(runtime)
-        await runtime.dispatcher.start_polling(
-            runtime.services.bot,
-            allowed_updates=ALLOWED_UPDATES,
-            close_bot_session=False,
-        )
+        async with run_discord(runtime.services):
+            await runtime.dispatcher.start_polling(
+                runtime.services.bot,
+                allowed_updates=ALLOWED_UPDATES,
+                close_bot_session=False,
+            )
 
 
 def _ssl_context() -> ssl.SSLContext | None:
@@ -102,7 +104,8 @@ async def _webhook_main() -> None:
         )
         await site.start()
         try:
-            await asyncio.Event().wait()
+            async with run_discord(runtime.services):
+                await asyncio.Event().wait()
         finally:
             await runner.cleanup()
 
