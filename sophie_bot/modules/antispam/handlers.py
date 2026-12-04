@@ -81,6 +81,19 @@ async def status_doc(chat: ChatModel, services: ApplicationServices, *, locale: 
     return doc
 
 
+def parse_antispam_mode(raw_mode: str) -> AntispamMode:
+    """Parse a user-supplied anti-spam mode.
+
+    Tolerates placeholder brackets copied from the help text (e.g. ``<off>``).
+    Raises SophieException for values that are not a known mode.
+    """
+    normalized = raw_mode.strip().strip("<>[]").strip().lower()
+    try:
+        return AntispamMode(normalized)
+    except ValueError:
+        raise SophieException(_("Choose off, normal or strict.")) from None
+
+
 def _admin_filters() -> tuple[CallbackType, ...]:
     return (
         FeatureFlagFilter("antispam"),
@@ -114,10 +127,7 @@ class AntispamModeHandler(SophieMessageHandler):
     async def handle(self) -> None:
         chat = self.connection.db_model
         raw_mode: str = self.data["mode"]
-        try:
-            mode = AntispamMode(raw_mode.lower())
-        except ValueError:
-            raise SophieException(_("Choose off, normal or strict.")) from None
+        mode = parse_antispam_mode(raw_mode)
         await AntispamSettingsModel.update_policy(chat, lambda policy: policy.model_copy(update={"mode": mode}))
         await reply_or_answer(self.event, await status_doc(chat, self.services, locale=self.current_locale))
 
