@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import ExitStack
 from io import BytesIO
@@ -20,7 +21,7 @@ from aiogram.types import (
     UserProfilePhotos,
 )
 from aiogram_test_framework import TestClient
-from aiogram_test_framework.factories import ChatFactory, MessageFactory
+from aiogram_test_framework.factories import ChatFactory, MessageFactory, UserFactory
 from pydantic_ai.messages import (
     BinaryContent,
     ModelMessage,
@@ -39,6 +40,7 @@ from sophie_bot.db.models.ai.ai_usage import AIUsageModel
 from sophie_bot.modules.ai.utils.cache_messages import get_cached_messages
 from sophie_bot.modules.ai.utils.media.image_generation import ReferenceImage
 from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
+from sophie_bot.modules.ai.utils.modern_context import user_prompt_text
 from tests.e2e.helpers import create_test_user_and_group, set_feature
 from tests.e2e.test_ai_filter_reply_pipeline import _telegram_rich_response
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
@@ -270,8 +272,12 @@ async def test_generated_image_and_mermaid_share_inline_slideshow(test_client: T
     assert 'tg://photo?id=generated-image"' in inline.html
 
 
-async def test_profile_picture_inspected_and_passed_to_image_generation(test_client: TestClient) -> None:
+@pytest.mark.parametrize("reply_to_author", [False, True])
+async def test_profile_picture_inspected_and_passed_to_image_generation(
+    test_client: TestClient, reply_to_author: bool
+) -> None:
     user, group, _user_model = await create_test_user_and_group(test_client)
+    target_user = UserFactory.create(first_name="Sam") if reply_to_author else user
     chat = await ChatModel.get_by_tid(group.id)
     assert chat is not None
     await AIModeModel.set_mode(chat, AIMode.support)
@@ -279,7 +285,7 @@ async def test_profile_picture_inspected_and_passed_to_image_generation(test_cli
     await set_feature(test_client, "ai_chatbot_image_generation", True, chat_tid=group.id)
     await AIUsageModel(chat=chat, pro=True).insert()
 
-    avatar_bytes = b"\xff\xd8\xff\xe0requester-avatar"
+    avatar_bytes = b"\xff\xd8\xff\xe0profile-avatar"
     generated_bytes = b"\x89PNG\r\n\x1a\ncyberpunk-samurai"
     provider = AsyncMock(return_value=generated_bytes)
     saw_avatar_in_model_input = False
@@ -310,7 +316,17 @@ async def test_profile_picture_inspected_and_passed_to_image_generation(test_cli
                         )
                     ]
                 )
-        return ModelResponse(parts=[ToolCallPart("get_profile_picture", {}, tool_call_id="pfp")])
+        arguments = {}
+        if reply_to_author:
+            assert "an image depicting an identifiable speaker" in (info.instructions or "")
+            prompt = next(part for part in last_parts if isinstance(part, UserPromptPart))
+            author = re.search(
+                r'<message id="m\d+" speaker_id="([A-Z]+)" context="reference">\s*<text>I like cyberpunk</text>',
+                user_prompt_text(prompt.content) or "",
+            )
+            assert author is not None
+            arguments["person"] = author[1]
+        return ModelResponse(parts=[ToolCallPart("get_profile_picture", arguments, tool_call_id="pfp")])
 
     inline_replies: list[InputRichMessage] = []
 
@@ -324,18 +340,13 @@ async def test_profile_picture_inspected_and_passed_to_image_generation(test_cli
         return await make_request(bot, method)
 
     photo_size = PhotoSize(file_id="pfp_1", file_unique_id="u_1", width=640, height=640, file_size=len(avatar_bytes))
+    profile_photos = AsyncMock(return_value=UserProfilePhotos(total_count=1, photos=[[photo_size]]))
     model = FunctionModel(respond, model_name="gpt-4o")
     plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=32000)])
     with ExitStack() as stack:
         _telegram_rich_response(test_client, stack, bind_bot=True)
         stack.enter_context(patch("sophie_bot.modules.ai.agent_tools.image_generation.generate_image", provider))
-        stack.enter_context(
-            patch.object(
-                test_client.bot,
-                "get_user_profile_photos",
-                AsyncMock(return_value=UserProfilePhotos(total_count=1, photos=[[photo_size]])),
-            )
-        )
+        stack.enter_context(patch.object(test_client.bot, "get_user_profile_photos", profile_photos))
         stack.enter_context(
             patch.object(test_client.bot, "download", AsyncMock(return_value=BytesIO(avatar_bytes)))
         )
@@ -354,8 +365,21 @@ async def test_profile_picture_inspected_and_passed_to_image_generation(test_cli
         middleware = test_client.bot.session.middleware
         middleware.register(capture)
         stack.callback(middleware.unregister, capture)
-        await test_client.send_command(command="ai", args="Draw me as a cyberpunk samurai", from_user=user, chat=group)
+        if reply_to_author:
+            reply = MessageFactory.create(message_id=901, from_user=target_user, chat=group, text="I like cyberpunk")
+            incoming = MessageFactory.create(
+                message_id=902, from_user=user, chat=group, text="/ai Draw this person as a cyberpunk samurai"
+            ).model_copy(
+                update={
+                    "entities": [MessageEntity(type="bot_command", offset=0, length=3)],
+                    "reply_to_message": reply,
+                }
+            )
+            await test_client.dispatcher.feed_update(bot=test_client.bot, update=Update(update_id=902, message=incoming))
+        else:
+            await test_client.send_command(command="ai", args="Draw me as a cyberpunk samurai", from_user=user, chat=group)
 
+    profile_photos.assert_awaited_once_with(user_id=target_user.id, limit=1)
     assert saw_avatar_in_model_input is True
     provider.assert_awaited_once_with(
         "Cyberpunk samurai portrait",

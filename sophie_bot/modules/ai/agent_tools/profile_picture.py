@@ -42,7 +42,7 @@ async def _resolve_target_user_tid(context: SophieAIToolContext, person: str | N
             ChatModel.type == ChatType.private,
             {"username": {"$regex": f"^{re.escape(username)}$", "$options": "i"}},
         )
-        if candidate is None or candidate.tid <= 0:
+        if candidate is None or candidate.tid <= 0 or candidate.tid not in context.message_author_tids:
             return None
         try:
             member = await context.services.bot.get_chat_member(context.chat_tid, candidate.tid)
@@ -52,18 +52,17 @@ async def _resolve_target_user_tid(context: SophieAIToolContext, person: str | N
             return None
         return candidate.tid
 
-    if context.speaker_reference_decoder is not None:
-        if raw.startswith("tg://"):
-            return None
-        normalized = f"[{raw}]" if re.fullmatch(r"[A-Z]{2,}", raw) else raw
-        decoded = context.speaker_reference_decoder(normalized)
-    else:
-        decoded = raw
+    if context.speaker_reference_decoder is None or raw.startswith("tg://"):
+        return None
+    normalized = f"[{raw}]" if re.fullmatch(r"[A-Z]{2,}", raw) else raw
+    decoded = context.speaker_reference_decoder(normalized)
     match = re.fullmatch(r"tg://user\?id=(\d+)", decoded)
     if match is None:
         return None
     target_tid = int(match[1])
-    if context.chat_tid == context.user_tid and target_tid != context.user_tid:
+    if target_tid == context.user_tid:
+        return target_tid
+    if context.chat_tid == context.user_tid or target_tid not in context.message_author_tids:
         return None
     return target_tid
 
@@ -72,11 +71,11 @@ async def get_profile_picture_for_user(
     ctx: RunContext[SophieAIToolContext],
     person: str | None = None,
 ) -> ToolReturn | str:
-    """Fetch a chat member's current Telegram profile picture for visual inspection or image generation.
+    """Fetch the current Telegram profile picture of an author in the conversation.
 
     Args:
         ctx: Runtime context for this foreground request.
-        person: Speaker reference from the current chat ([AA], AA, uN) or @username of a chat member.
+        person: Speaker ID from an authored message ([AA], AA, uN) or that chat member's @username.
             Omit to inspect the requesting user's own profile picture.
     """
     context = ctx.deps
@@ -98,7 +97,7 @@ async def get_profile_picture_for_user(
 
         target_tid = await _resolve_target_user_tid(context, person)
         if target_tid is None:
-            return _("Use a speaker reference or @username for a member of this chat, or omit person for yourself.")
+            return _("Use the speaker ID of someone with a message in the conversation, or omit person for yourself.")
 
         if existing_id := session.reference_ids_by_user.get(target_tid):
             cached = session.references[existing_id]
@@ -187,7 +186,7 @@ get_profile_picture_tool = Tool(
     get_profile_picture_for_user,
     name="get_profile_picture",
     description=(
-        "View a chat member's current Telegram profile picture on explicit user request, "
+        "View the current Telegram profile picture of a speaker with a message in the conversation, "
         "returning it for visual inspection and as a reference_id usable in generate_image."
     ),
     takes_ctx=True,

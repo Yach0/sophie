@@ -30,5 +30,6 @@ class SophieAIToolContext:
     user_tid: int | None = None  # Telegram user ID of the person who triggered this AI call
     speaker_reference_encoder: Callable[[int], str] | None = None
     speaker_reference_decoder: Callable[[str], str] | None = None
+    message_author_tids: frozenset[int] = frozenset()
     memory_edit: MemoryEditRequest | None = None
     image_generation: ImageGenerationSession | None = None

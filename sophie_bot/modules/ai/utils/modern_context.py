@@ -80,6 +80,8 @@ from sophie_bot.utils.notes_search import semantic_search_notes
 
 type ActivityCallback = Callable[[str], Awaitable[None]]
 
+_REQUEST_INSTRUCTIONS_PREFIX = "[Current request instructions]\n"
+
 
 def user_prompt_text(content: str | Sequence[UserContent]) -> str | None:
     if isinstance(content, str):
@@ -483,6 +485,31 @@ class ModernContext:
         return self._state.session_id
 
     @property
+    def message_author_tids(self) -> frozenset[int]:
+        """Resolve authors from rendered message headers after history pruning."""
+        prompts = [
+            part.content
+            for message in self.message_history
+            if isinstance(message, ModelRequest)
+            for part in message.parts
+            if isinstance(part, UserPromptPart)
+        ]
+        aliases: set[str | None] = set()
+        for content in [*prompts, self.prompt]:
+            parts = [content] if isinstance(content, str) else content
+            fragments = [
+                part for part in parts if not (isinstance(part, str) and part.startswith(_REQUEST_INSTRUCTIONS_PREFIX))
+            ]
+            text = user_prompt_text(fragments) or ""
+            try:
+                root = ElementTree.fromstring(f"<prompt>{text}</prompt>")
+            except ElementTree.ParseError:
+                continue
+            aliases.update(message.get("speaker_id") for message in root.findall("message"))
+        aliases.discard("assistant")
+        return frozenset(int(identity) for identity, alias in self._state.speakers.items() if alias in aliases)
+
+    @property
     def mention_speaker_names(self) -> tuple[tuple[int, str], ...]:
         """Internal output-only identity lookup; never include this mapping in model input."""
         if self._mode != AIMode.entertainment:
@@ -608,7 +635,7 @@ class ModernContext:
                 history.prompt.append(runtime_update)
             history._state.runtime_context = history.runtime_context
             if request_context:
-                history.prompt.append("[Current request instructions]\n" + request_context)
+                history.prompt.append(_REQUEST_INSTRUCTIONS_PREFIX + request_context)
             # A direct reply reference belongs to the current request. Quote it explicitly so
             # pruning a historical turn cannot silently remove the thing the user is asking about.
             if reply:
