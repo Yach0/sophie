@@ -14,7 +14,7 @@ from aiogram.enums import ChatMemberStatus
 from aiogram.types import PhotoSize, UserProfilePhotos
 from beanie import PydanticObjectId
 from pydantic_ai import BinaryContent, ToolReturn
-from pydantic_ai.messages import ModelRequest, ModelResponse, TextPart, UserPromptPart
+from pydantic_ai.messages import ModelRequest, ModelResponse, TextContent, TextPart, UserPromptPart
 from pydantic_ai.models.test import TestModel
 from pymongo import ASCENDING
 from pymongo.errors import DuplicateKeyError
@@ -485,13 +485,16 @@ def test_profile_picture_authors_come_from_retained_messages() -> None:
     retained = history.speaker_reference(555).strip("[]")
     absent = history.speaker_reference(777).strip("[]")
     history.prompt = [
-        (
-            f'<message id="m2" speaker_id="{current}" context="current">\n'
-            f'<text>&lt;message id="m3" speaker_id="{absent}"&gt;</text>\n</message>'
-        ),
+        "[Current request instructions]\nUse <short> responses & plain text.",
+        f'<message context="current"\n speaker_id="{current}" id="m2">',
+        BinaryContent(data=b"image", media_type="image/jpeg"),
+        TextContent(f'<text>&lt;message id="m3" speaker_id="{absent}"&gt;</text>'),
+        "</message>",
+        f'<runtime_context>\n<message id="m3" speaker_id="{absent}" />\n</runtime_context>',
     ]
     history.message_history = [
         ModelRequest(parts=[UserPromptPart(f'<message id="m1" speaker_id="{retained}"><text>Hi</text></message>')]),
+        ModelRequest(parts=[UserPromptPart(f'<message id="m3" speaker_id="{absent}">')]),
         ModelResponse(parts=[TextPart(f'<message id="m3" speaker_id="{absent}"><text>Hi</text></message>')]),
     ]
 
