@@ -6,10 +6,50 @@
     - include_tasks: tasks/registry.yml
     # Resolve the shared runtime image before Redis or service tasks can stop a container.
     - name: Pull the staging runtime image before changing services
-      containers.podman.podman_image:
-        name: "{{ lookup('ansible.builtin.env','IMAGE_NAME') }}"
-        tag: "{{ lookup('ansible.builtin.env','DEPLOY_TAG') }}"
-        force: true
+      ansible.builtin.command:
+        argv:
+          - podman
+          - pull
+          - --quiet
+          - "{{ lookup('ansible.builtin.env', 'IMAGE_NAME') }}:{{ lookup('ansible.builtin.env', 'DEPLOY_TAG') }}"
+      environment:
+        LC_ALL: C
+      register: staging_image_pull
+      # Registry diagnostics can contain credential-bearing URLs. Never log the raw result.
+      no_log: true
+      changed_when: staging_image_pull.rc | default(1) == 0
+      failed_when: false
+
+    - name: Report staging image pull failure before changing services
+      ansible.builtin.fail:
+        msg: >-
+          Staging runtime pull failed before changing services: {{ pull_failure_category }}
+          (exit {{ staging_image_pull.rc | default('unavailable') }}).
+      vars:
+        pull_error: >-
+          {{ ((staging_image_pull.stderr | default('')) ~ ' ' ~ (staging_image_pull.msg | default(''))) | lower }}
+        pull_failure_category: >-
+          {%- if pull_error is search('no space left|disk quota exceeded') -%}
+          insufficient storage
+          {%- elif pull_error is search('x509:|certificate verify|certificate has expired|tls handshake failure') -%}
+          TLS or certificate failure
+          {%- elif pull_error is search('unauthorized|authentication required|access denied|denied:|http status (401|403)') -%}
+          registry authentication or authorization rejected
+          {%- elif pull_error is search('manifest unknown|manifest not found|name unknown') -%}
+          image manifest unavailable
+          {%- elif pull_error is search('blob unknown|unknown blob|digest mismatch|digest did not match') -%}
+          registry layer unavailable or invalid
+          {%- elif pull_error is search('timeout|timed out|deadline exceeded|no such host|connection refused|connection reset|network is unreachable') -%}
+          network or registry connectivity failure
+          {%- elif pull_error is search('no such file or directory.*podman|podman.*no such file or directory') -%}
+          Podman executable unavailable
+          {%- elif staging_image_pull.rc is not defined -%}
+          no Podman exit status available
+          {%- else -%}
+          unclassified Podman error (raw output withheld)
+          {%- endif -%}
+      when: staging_image_pull.rc | default(1) != 0
+
     - name: Mark the staging runtime image as already pulled
       ansible.builtin.set_fact:
         sophie_runtime_image_prefetched: true
