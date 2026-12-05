@@ -1,4 +1,6 @@
-from unittest.mock import AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
 
 import discord
 from sophie_bot.utils.feature_flags import set_enabled
@@ -81,3 +83,27 @@ async def test_rules_render_with_stfu(test_services: ApplicationServices) -> Non
     finally:
         await rules.rules.delete_one({"_id": GUILD_ID})
         await set_enabled("discord_rules", False, redis=services.redis)
+
+
+@pytest.mark.parametrize("command", ["show", "set"])
+async def test_disabled_rules_command_keeps_its_ephemeral_reply(
+    command: str, test_services: ApplicationServices
+) -> None:
+    denied = interaction()
+    denied.type = discord.InteractionType.application_command
+    denied.data = {"guild_id": str(GUILD_ID), "name": "rules", "options": [{"name": command, "type": 1}]}
+    denied.response.send_message.side_effect = lambda **_: setattr(denied.response.is_done, "return_value", True)
+
+    async with DiscordClient(GUILD_ID, test_services.db.database, test_services.redis) as client:
+        with (
+            patch("src.discord.rules.is_enabled", new=AsyncMock(return_value=False)),
+            patch("src.discord.rules.log.error") as log_error,
+        ):
+            await client.tree._call(denied)
+
+    denied.response.send_message.assert_awaited_once()
+    reply = denied.response.send_message.await_args.kwargs
+    assert reply["ephemeral"] is True
+    assert reply["view"].to_components() == [{"type": 10, "content": "This feature is currently disabled."}]
+    denied.edit_original_response.assert_not_awaited()
+    log_error.assert_not_called()

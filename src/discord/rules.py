@@ -52,6 +52,8 @@ class DiscordRulesCommands(app_commands.Group):
             await self.reply(interaction, Doc(_("Something went wrong. Please try again.")), ephemeral=True)
 
     async def on_error(self, interaction: discord.Interaction, error: app_commands.AppCommandError) -> None:
+        if isinstance(error, app_commands.CheckFailure) and interaction.response.is_done():
+            return
         await self.report_error(interaction, error)
 
     @app_commands.command(name="show")
