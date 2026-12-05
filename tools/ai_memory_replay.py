@@ -20,15 +20,15 @@ from pydantic_ai.providers.openrouter import OpenRouterProvider
 from pydantic_ai.usage import UsageLimits
 
 from sophie_bot.db.models.ai.ai_evidence_memory import MemoryFact, MemoryKind, MemoryLayer, MemoryState
-from sophie_bot.modules.ai.schedules.write_memory import (
+from src.telegram.modules.ai.schedules.write_memory import (
     COMPACT_INSTRUCTIONS,
     WRITER_INSTRUCTIONS,
 )
-from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
-from sophie_bot.modules.ai.utils.ai_run import AIRequestOptions, run_ai_structured
-from sophie_bot.modules.ai.utils.ai_tokens import TokenCounter, load_token_counter
-from sophie_bot.modules.ai.utils.memory.evidence_memory import apply_actions
-from sophie_bot.modules.ai.utils.memory.memory_writer import (
+from src.telegram.modules.ai.utils.ai_errors import AIRequestFailed
+from src.telegram.modules.ai.utils.ai_run import AIRequestOptions, run_ai_structured
+from src.telegram.modules.ai.utils.ai_tokens import TokenCounter, load_token_counter
+from src.telegram.modules.ai.utils.memory.evidence_memory import apply_actions
+from src.telegram.modules.ai.utils.memory.memory_writer import (
     RoutineMemoryOutput,
     WriterOutput,
     WriterPrompt,

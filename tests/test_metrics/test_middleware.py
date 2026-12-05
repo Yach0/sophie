@@ -7,8 +7,8 @@ import pytest
 from aiogram.types import Chat, Message, Update, User
 
 from sophie_bot.config import CONFIG
-from sophie_bot.metrics.middleware import MetricsMiddleware
-from sophie_bot.metrics.update_info import extract_command_name, extract_update_info, get_message_kind
+from src.telegram.metrics.middleware import MetricsMiddleware
+from src.telegram.metrics.update_info import extract_command_name, extract_update_info, get_message_kind
 
 
 @pytest.fixture
@@ -52,9 +52,9 @@ class TestMetricsMiddleware:
         data = {}
 
         with (
-            patch("sophie_bot.metrics.middleware.count_metric") as count_metric_mock,
-            patch("sophie_bot.metrics.middleware.change_gauge_metric") as change_gauge_metric_mock,
-            patch("sophie_bot.metrics.middleware.distribution_metric") as distribution_metric_mock,
+            patch("src.telegram.metrics.middleware.count_metric") as count_metric_mock,
+            patch("src.telegram.metrics.middleware.change_gauge_metric") as change_gauge_metric_mock,
+            patch("src.telegram.metrics.middleware.distribution_metric") as distribution_metric_mock,
         ):
             result = await middleware(handler, mock_update, data)
 
@@ -74,9 +74,9 @@ class TestMetricsMiddleware:
         data = {}
 
         with (
-            patch("sophie_bot.metrics.middleware.count_metric") as count_metric_mock,
-            patch("sophie_bot.metrics.middleware.change_gauge_metric") as change_gauge_metric_mock,
-            patch("sophie_bot.metrics.middleware.distribution_metric") as distribution_metric_mock,
+            patch("src.telegram.metrics.middleware.count_metric") as count_metric_mock,
+            patch("src.telegram.metrics.middleware.change_gauge_metric") as change_gauge_metric_mock,
+            patch("src.telegram.metrics.middleware.distribution_metric") as distribution_metric_mock,
             pytest.raises(ValueError, match="Test error"),
         ):
             await middleware(handler, mock_update, data)
@@ -96,9 +96,9 @@ class TestMetricsMiddleware:
 
         with (
             patch("random.random", return_value=0.5),
-            patch("sophie_bot.metrics.middleware.count_metric") as count_metric_mock,
-            patch("sophie_bot.metrics.middleware.change_gauge_metric") as change_gauge_metric_mock,
-            patch("sophie_bot.metrics.middleware.distribution_metric") as distribution_metric_mock,
+            patch("src.telegram.metrics.middleware.count_metric") as count_metric_mock,
+            patch("src.telegram.metrics.middleware.change_gauge_metric") as change_gauge_metric_mock,
+            patch("src.telegram.metrics.middleware.distribution_metric") as distribution_metric_mock,
         ):
             result = await middleware(handler, mock_update, data)
 
@@ -224,7 +224,7 @@ class TestMetricsMiddleware:
                 """Make callable."""
 
             def __str__(self):
-                return "<sophie_bot.middlewares.connections.ConnectionsMiddleware object at 0x7fa6c518c380>"
+                return "<src.telegram.middlewares.connections.ConnectionsMiddleware object at 0x7fa6c518c380>"
 
         mock_middleware = MockMiddleware()
         name = middleware._get_handler_name(mock_middleware, None)
@@ -275,7 +275,7 @@ class TestMetricsMiddleware:
         handler1.side_effect = slow_handler1
         handler2.side_effect = slow_handler2
 
-        with patch("sophie_bot.metrics.middleware.change_gauge_metric") as change_gauge_metric_mock:
+        with patch("src.telegram.metrics.middleware.change_gauge_metric") as change_gauge_metric_mock:
             # Run handlers concurrently
             results = await asyncio.gather(middleware(handler1, mock_update, {}), middleware(handler2, mock_update, {}))
 

@@ -14,4 +14,4 @@ description: Use to evaluate suspected DeepSource false positives and apply issu
 
 Verify the finding against the runtime behavior. For a confirmed false positive, put `# skipcq: ISSUE-CODE` on the reported line or immediately above it. Use the exact issue code and explain the reason in a nearby comment when needed. See [DeepSource's suppression reference](https://docs.deepsource.com/docs/platform/dashboard/repository/issues#silencing-issues-in-code).
 
-The repo already uses `# skipcq: PYL-E1133` for Beanie async iteration in [note title generation](../../../sophie_bot/modules/notes/schedules/generate_ai_titles.py#L67) and [welcome security cleanup](../../../sophie_bot/modules/welcomesecurity/schedules/kick_unpassed_users.py#L157).
+The repo already uses `# skipcq: PYL-E1133` for Beanie async iteration in [note title generation](../../../src/telegram/modules/notes/schedules/generate_ai_titles.py#L67) and [welcome security cleanup](../../../src/telegram/modules/welcomesecurity/schedules/kick_unpassed_users.py#L157).

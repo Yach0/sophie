@@ -5,8 +5,8 @@ import pytest
 from beanie import PydanticObjectId
 
 from sophie_bot.db.models import ChatModel
-from sophie_bot.modules.welcomesecurity.callbacks import WelcomeSecurityConfirmCB, WelcomeSecurityRulesAgreeCB
-from sophie_bot.modules.welcomesecurity.handlers.captcha_confirm import CaptchaConfirmHandler
+from src.telegram.modules.welcomesecurity.callbacks import WelcomeSecurityConfirmCB, WelcomeSecurityRulesAgreeCB
+from src.telegram.modules.welcomesecurity.handlers.captcha_confirm import CaptchaConfirmHandler
 
 
 @pytest.mark.asyncio

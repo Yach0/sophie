@@ -84,7 +84,7 @@ async def _run() -> tuple[bool, str]:
     mode = CONFIG.mode
     if mode == "rest":
         return await _check_rest()
-    if mode in ("bot", "scheduler"):
+    if mode in ("bot", "discord", "scheduler"):
         return await _check_heartbeat_mode(mode)
     return False, f"{mode}: no healthcheck defined"
 

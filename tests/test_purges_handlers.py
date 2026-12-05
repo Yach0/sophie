@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from sophie_bot.modules.purges.handlers.delete import DelMsgCmdHandler
-from sophie_bot.modules.purges.handlers.purge import PurgeMessagesHandler
+from src.telegram.modules.purges.handlers.delete import DelMsgCmdHandler
+from src.telegram.modules.purges.handlers.purge import PurgeMessagesHandler
 
 CHAT_TID = -1001483164428
 USER_TID = 5126697778
@@ -45,9 +45,9 @@ async def test_purge_deletes_only_the_replied_message_and_newer(monkeypatch: pyt
             send_message=AsyncMock(return_value=completion),
         )
     )
-    monkeypatch.setattr("sophie_bot.modules.purges.handlers.purge.track_purge", lambda count: None)
-    monkeypatch.setattr("sophie_bot.modules.purges.handlers.purge.log_event", AsyncMock())
-    monkeypatch.setattr("sophie_bot.modules.purges.handlers.purge.sleep", AsyncMock())
+    monkeypatch.setattr("src.telegram.modules.purges.handlers.purge.track_purge", lambda count: None)
+    monkeypatch.setattr("src.telegram.modules.purges.handlers.purge.log_event", AsyncMock())
+    monkeypatch.setattr("src.telegram.modules.purges.handlers.purge.sleep", AsyncMock())
 
     await PurgeMessagesHandler(event, services=services).handle()
 
@@ -70,7 +70,7 @@ async def test_purge_refuses_when_replied_message_is_older_than_48_hours(
     services = SimpleNamespace(
         bot=SimpleNamespace(delete_messages=delete_messages)
     )
-    monkeypatch.setattr("sophie_bot.modules.purges.handlers.purge.log_event", log_event)
+    monkeypatch.setattr("src.telegram.modules.purges.handlers.purge.log_event", log_event)
 
     await PurgeMessagesHandler(event, services=services).handle()
 
@@ -90,7 +90,7 @@ async def test_delete_refuses_when_replied_message_is_older_than_48_hours(
     services = SimpleNamespace(
         bot=SimpleNamespace(delete_messages=delete_messages)
     )
-    monkeypatch.setattr("sophie_bot.modules.purges.handlers.delete.log_event", log_event)
+    monkeypatch.setattr("src.telegram.modules.purges.handlers.delete.log_event", log_event)
 
     await DelMsgCmdHandler(event, services=services).handle()
 
@@ -108,7 +108,7 @@ async def test_delete_removes_recent_replied_message_and_the_command(monkeypatch
     services = SimpleNamespace(
         bot=SimpleNamespace(delete_messages=delete_messages)
     )
-    monkeypatch.setattr("sophie_bot.modules.purges.handlers.delete.log_event", log_event)
+    monkeypatch.setattr("src.telegram.modules.purges.handlers.delete.log_event", log_event)
 
     await DelMsgCmdHandler(event, services=services).handle()
 

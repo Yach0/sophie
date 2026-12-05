@@ -9,13 +9,13 @@ import pytest
 
 pytestmark = [pytest.mark.asyncio, pytest.mark.usefixtures("db_init")]
 from sophie_bot.db.models.group_user_whitelist import GroupUserWhitelistModel
-from sophie_bot.modules.welcomesecurity.utils_ import on_user_passed
-from sophie_bot.modules.whitelist.handlers import add as whitelist_add
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.shared.actions import RestrictionAction, RestrictionResult
-from sophie_bot.utils import group_whitelist
 from sophie_bot.utils.feature_flags import delete_override, set_enabled
-from sophie_bot.utils.group_whitelist import (
+from src.telegram.modules.welcomesecurity.utils_ import on_user_passed
+from src.telegram.modules.whitelist.handlers import add as whitelist_add
+from src.telegram.services.application import ApplicationServices
+from src.telegram.shared.actions import RestrictionAction, RestrictionResult
+from src.telegram.utils import group_whitelist
+from src.telegram.utils.group_whitelist import (
     GROUP_USER_WHITELIST_CACHE_TTL_SECONDS,
     add_user_to_group_whitelist,
     group_user_whitelist_cache_key,

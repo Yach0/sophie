@@ -13,21 +13,27 @@ from sophie_bot.services.health import check_heartbeat, write_heartbeat
 async def test_write_then_check_is_fresh(test_redis: object) -> None:
     await write_heartbeat("bot", redis=test_redis)
 
-    assert await check_heartbeat(
-        "bot",
-        max_age_seconds=health.HEARTBEAT_TTL_SECONDS,
-        redis=test_redis,
-    ) is True
+    assert (
+        await check_heartbeat(
+            "bot",
+            max_age_seconds=health.HEARTBEAT_TTL_SECONDS,
+            redis=test_redis,
+        )
+        is True
+    )
 
 
 async def test_check_missing_component_is_unhealthy(
     test_redis: object,
 ) -> None:
-    assert await check_heartbeat(
-        "scheduler",
-        max_age_seconds=health.HEARTBEAT_TTL_SECONDS,
-        redis=test_redis,
-    ) is False
+    assert (
+        await check_heartbeat(
+            "scheduler",
+            max_age_seconds=health.HEARTBEAT_TTL_SECONDS,
+            redis=test_redis,
+        )
+        is False
+    )
 
 
 async def test_check_stale_heartbeat_is_unhealthy(
@@ -40,11 +46,14 @@ async def test_check_stale_heartbeat_is_unhealthy(
         ex=health.HEARTBEAT_TTL_SECONDS,
     )
 
-    assert await check_heartbeat(
-        "bot",
-        max_age_seconds=health.HEARTBEAT_TTL_SECONDS,
-        redis=test_redis,
-    ) is False
+    assert (
+        await check_heartbeat(
+            "bot",
+            max_age_seconds=health.HEARTBEAT_TTL_SECONDS,
+            redis=test_redis,
+        )
+        is False
+    )
 
 
 async def test_write_heartbeat_sets_ttl(test_redis: object) -> None:
@@ -65,32 +74,40 @@ async def test_heartbeat_does_not_leak_across_instances(
 ) -> None:
     monkeypatch.setattr(health.CONFIG, "instance_name", "beta")
     await write_heartbeat("bot", redis=test_redis)
-    assert await check_heartbeat(
-        "bot",
-        max_age_seconds=health.HEARTBEAT_TTL_SECONDS,
-        redis=test_redis,
-    ) is True
+    assert (
+        await check_heartbeat(
+            "bot",
+            max_age_seconds=health.HEARTBEAT_TTL_SECONDS,
+            redis=test_redis,
+        )
+        is True
+    )
 
     monkeypatch.setattr(health.CONFIG, "instance_name", "stable")
-    assert await check_heartbeat(
-        "bot",
-        max_age_seconds=health.HEARTBEAT_TTL_SECONDS,
-        redis=test_redis,
-    ) is False
+    assert (
+        await check_heartbeat(
+            "bot",
+            max_age_seconds=health.HEARTBEAT_TTL_SECONDS,
+            redis=test_redis,
+        )
+        is False
+    )
 
 
-async def test_cli_bot_mode_uses_heartbeat(
+@pytest.mark.parametrize("mode", ["bot", "discord"])
+async def test_cli_live_mode_uses_heartbeat(
+    mode: str,
     monkeypatch: pytest.MonkeyPatch,
     test_redis: object,
 ) -> None:
-    monkeypatch.setattr(healthcheck.CONFIG, "mode", "bot")
+    monkeypatch.setattr(healthcheck.CONFIG, "mode", mode)
     monkeypatch.setattr(healthcheck, "create_redis", lambda _config: test_redis)
-    await write_heartbeat("bot", redis=test_redis)
+    await write_heartbeat(mode, redis=test_redis)
 
     healthy, status = await healthcheck._run()
 
     assert healthy is True
-    assert "bot" in status
+    assert mode in status
 
 
 async def test_cli_scheduler_mode_unhealthy_without_heartbeat(

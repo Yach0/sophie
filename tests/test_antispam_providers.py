@@ -11,10 +11,10 @@ from fakeredis import FakeAsyncRedis
 from pydantic import ValidationError
 
 from sophie_bot.config import Config, OfdServerConfig
-from sophie_bot.modules.antispam import cas
-from sophie_bot.modules.antispam.ofd import OfdProvider
-from sophie_bot.modules.antispam.provider import ProtectionUnavailable, ThreatCategory
-from sophie_bot.modules.antispam.registry import ProviderRegistry
+from src.telegram.modules.antispam import cas
+from src.telegram.modules.antispam.ofd import OfdProvider
+from src.telegram.modules.antispam.provider import ProtectionUnavailable, ThreatCategory
+from src.telegram.modules.antispam.registry import ProviderRegistry
 
 EXPORT_URL = "https://cas.example/export.csv"
 

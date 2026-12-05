@@ -1,10 +1,10 @@
 import asyncio
 
 from sophie_bot.config import CONFIG
-from sophie_bot.modules import discover_modules
-from sophie_bot.modules.help.utils.extract_info import build_help_catalog
 from sophie_bot.utils.feature_flags import FEATURE_FLAGS, get_default_value
 from sophie_bot.utils.logger import log
+from src.telegram.modules import discover_modules
+from src.telegram.modules.help.utils.extract_info import build_help_catalog
 
 try:
     from tools.wiki_gen.generate_pages import generate_wiki_pages

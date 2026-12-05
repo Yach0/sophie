@@ -18,10 +18,10 @@ from sophie_bot.db.models import ChatModel, DisablingModel, FiltersModel, Global
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.db.models.communities import CommunityBanModel, CommunityModel, CommunityTask
 from sophie_bot.db.models.federations import FederationBan, FederationTask
-from sophie_bot.middlewares.connections import ConnectionsMiddleware
-from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
-from sophie_bot.modules.ai.utils.cache_messages import cache_message, get_cached_messages, get_message_cache_key
-from sophie_bot.modules.ai.utils.modern_context import ModernContext
+from src.telegram.middlewares.connections import ConnectionsMiddleware
+from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext
+from src.telegram.modules.ai.utils.cache_messages import cache_message, get_cached_messages, get_message_cache_key
+from src.telegram.modules.ai.utils.modern_context import ModernContext
 from tests.e2e.federations.conftest import create_federation_via_command
 from tests.e2e.helpers import (
     create_test_user_and_group,
@@ -35,7 +35,7 @@ from tests.e2e.helpers import (
 @pytest.fixture
 def allow_ai_moderation(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.middlewares.ai_moderator.check_moderator",
+        "src.telegram.modules.ai.middlewares.ai_moderator.check_moderator",
         AsyncMock(return_value=SimpleNamespace(flagged=False)),
     )
 

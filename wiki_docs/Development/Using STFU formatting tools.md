@@ -37,7 +37,7 @@ message has been deleted. Group `/start` uses this helper to retry without a rep
 while keeping its Help button and link-preview settings.
 
 ```python
-from sophie_bot.modules.utils_.reply_or_answer import reply_or_answer
+from src.telegram.modules.utils_.reply_or_answer import reply_or_answer
 
 await reply_or_answer(message, doc.to_html())
 ```

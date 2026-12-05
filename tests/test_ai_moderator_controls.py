@@ -11,11 +11,11 @@ from aiogram_test_framework.factories import MessageFactory, UserFactory
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.ai.ai_moderator import AIModeratorModel, DetectionLevel
 from sophie_bot.db.models.chat import ChatModel, ChatType
-from sophie_bot.filters.message_status import HasArgs
-from sophie_bot.modules.ai.handlers import aimoderator
-from sophie_bot.modules.ai.middlewares.ai_moderator import AiModeratorMiddleware
-from sophie_bot.modules.ai.utils.ai_mode import get_capabilities
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.filters.message_status import HasArgs
+from src.telegram.modules.ai.handlers import aimoderator
+from src.telegram.modules.ai.middlewares.ai_moderator import AiModeratorMiddleware
+from src.telegram.modules.ai.utils.ai_mode import get_capabilities
+from src.telegram.services.application import ApplicationServices
 from tests.utils.rich_html import parse_rich_html
 
 
@@ -58,14 +58,14 @@ async def test_middleware_effective_enabled_controls_classification(
     classifier = AsyncMock(return_value=SimpleNamespace(flagged=False))
     with (
         patch(
-            "sophie_bot.modules.ai.middlewares.ai_moderator.AIModeratorModel.find_one", AsyncMock(return_value=settings)
+            "src.telegram.modules.ai.middlewares.ai_moderator.AIModeratorModel.find_one", AsyncMock(return_value=settings)
         ),
-        patch("sophie_bot.modules.ai.middlewares.ai_moderator.is_enabled", AsyncMock(return_value=True)),
+        patch("src.telegram.modules.ai.middlewares.ai_moderator.is_enabled", AsyncMock(return_value=True)),
         patch(
-            "sophie_bot.modules.ai.middlewares.ai_moderator.is_user_group_whitelisted", AsyncMock(return_value=False)
+            "src.telegram.modules.ai.middlewares.ai_moderator.is_user_group_whitelisted", AsyncMock(return_value=False)
         ),
-        patch("sophie_bot.modules.ai.middlewares.ai_moderator.is_user_admin", AsyncMock(return_value=False)),
-        patch("sophie_bot.modules.ai.middlewares.ai_moderator.check_moderator", classifier),
+        patch("src.telegram.modules.ai.middlewares.ai_moderator.is_user_admin", AsyncMock(return_value=False)),
+        patch("src.telegram.modules.ai.middlewares.ai_moderator.check_moderator", classifier),
     ):
         assert await AiModeratorMiddleware()(handler, message, data) == "handled"
     assert classifier.await_count == int(expected)
@@ -111,12 +111,12 @@ async def test_runtime_provider_calls_follow_enabled_override(
     handler = AsyncMock(return_value="handled")
     with (
         patch(
-            "sophie_bot.modules.ai.middlewares.ai_moderator.AIModeratorModel.find_one", AsyncMock(return_value=settings)
+            "src.telegram.modules.ai.middlewares.ai_moderator.AIModeratorModel.find_one", AsyncMock(return_value=settings)
         ),
-        patch("sophie_bot.modules.ai.middlewares.ai_moderator.is_enabled", return_value=feature_enabled),
-        patch("sophie_bot.modules.ai.middlewares.ai_moderator.is_user_group_whitelisted", return_value=False),
-        patch("sophie_bot.modules.ai.middlewares.ai_moderator.is_user_admin", return_value=False),
-        patch("sophie_bot.modules.ai.utils.moderation.get_moderation_provider", provider),
+        patch("src.telegram.modules.ai.middlewares.ai_moderator.is_enabled", return_value=feature_enabled),
+        patch("src.telegram.modules.ai.middlewares.ai_moderator.is_user_group_whitelisted", return_value=False),
+        patch("src.telegram.modules.ai.middlewares.ai_moderator.is_user_admin", return_value=False),
+        patch("src.telegram.modules.ai.utils.moderation.get_moderation_provider", provider),
     ):
         assert await AiModeratorMiddleware()(handler, message, data) == "handled"
     assert provider.await_count == int(expected)

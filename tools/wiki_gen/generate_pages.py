@@ -5,20 +5,20 @@ from stfu_tg import BlockQuote, Doc, HList, Italic, Template, Title, Url
 from stfu_tg.doc import Element
 from stfu_tg.md.table import TableMD
 
-from sophie_bot.modules.help.utils.extract_info import (
+from sophie_bot.services.i18n import i18n
+from sophie_bot.utils.i18n import LazyProxy
+from sophie_bot.utils.logger import log
+from src.telegram.modules.help.utils.extract_info import (
     HandlerHelp,
     ModuleHelp,
     get_aliased_cmds,
 )
-from sophie_bot.modules.help.utils.format_help import (
+from src.telegram.modules.help.utils.format_help import (
     format_cmd,
     format_cmd_args,
     group_handlers,
 )
-from sophie_bot.modules.locks.handlers.lockable import build_lockable_sections
-from sophie_bot.services.i18n import i18n
-from sophie_bot.utils.i18n import LazyProxy
-from sophie_bot.utils.logger import log
+from src.telegram.modules.locks.handlers.lockable import build_lockable_sections
 
 wiki_modules = Path("./wiki_docs/modules")
 human_pages = Path("./docs/modules")

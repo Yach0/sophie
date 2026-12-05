@@ -35,9 +35,11 @@ from tenacity import wait_none
 
 from sophie_bot.db.models import ChatModel, NoteModel
 from sophie_bot.db.models.chat import ChatType
-from sophie_bot.modules.ai.schedules import generate_chat_summaries, write_memory
-from sophie_bot.modules.ai.utils import ai_errors, ai_run
-from sophie_bot.modules.ai.utils.ai_errors import (
+from sophie_bot.services import sentry
+from sophie_bot.utils.exception import SophieException
+from src.telegram.modules.ai.schedules import generate_chat_summaries, write_memory
+from src.telegram.modules.ai.utils import ai_errors, ai_run
+from src.telegram.modules.ai.utils.ai_errors import (
     _DEFAULT_AI_FAILED_MESSAGE,
     AI_PROVIDER_EXCEPTIONS,
     AIErrorContext,
@@ -49,16 +51,14 @@ from sophie_bot.modules.ai.utils.ai_errors import (
     ensure_sentry_event_id,
     run_ai_request_with_retries,
 )
-from sophie_bot.modules.ai.utils.memory.memory_writer import WriterPrompt
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
-from sophie_bot.modules.ai.utils.moderation.providers.base import ModerationUnavailable, run_moderation_request
-from sophie_bot.modules.ai.utils.summary_transcript import build_summary_transcript
-from sophie_bot.modules.error.handlers.error import SophieErrorHandler
-from sophie_bot.modules.error.utils.error_message import generic_error_message
-from sophie_bot.modules.notes.schedules import generate_ai_titles
-from sophie_bot.services import sentry
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.utils.exception import SophieException
+from src.telegram.modules.ai.utils.memory.memory_writer import WriterPrompt
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
+from src.telegram.modules.ai.utils.moderation.providers.base import ModerationUnavailable, run_moderation_request
+from src.telegram.modules.ai.utils.summary_transcript import build_summary_transcript
+from src.telegram.modules.error.handlers.error import SophieErrorHandler
+from src.telegram.modules.error.utils.error_message import generic_error_message
+from src.telegram.modules.notes.schedules import generate_ai_titles
+from src.telegram.services.application import ApplicationServices
 
 
 class _CapturingTransport(Transport):

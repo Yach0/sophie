@@ -7,8 +7,8 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from aiogram.enums import ChatType
 
-from sophie_bot.modules.welcomesecurity.handlers.chat_join_request import ChatJoinRequestHandler
-from sophie_bot.modules.welcomesecurity.utils_.initiate_captcha import CaptchaDMBlockedError
+from src.telegram.modules.welcomesecurity.handlers.chat_join_request import ChatJoinRequestHandler
+from src.telegram.modules.welcomesecurity.utils_.initiate_captcha import CaptchaDMBlockedError
 
 
 def _join_request_handler(
@@ -44,19 +44,19 @@ async def test_whitelisted_join_request_stays_pending_when_welcome_security_is_d
     is_whitelisted = AsyncMock(return_value=True)
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.is_user_admin",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.is_user_admin",
         AsyncMock(return_value=False),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.ChatModel.get_by_tid",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.ChatModel.get_by_tid",
         AsyncMock(return_value=chat),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.GreetingsModel.get_by_chat_iid",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.GreetingsModel.get_by_chat_iid",
         AsyncMock(return_value=greetings),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.is_user_group_whitelisted",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.is_user_group_whitelisted",
         is_whitelisted,
     )
 
@@ -75,27 +75,27 @@ async def test_whitelisted_join_request_is_approved_when_captcha_enforcement_is_
     log_exemption = AsyncMock()
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.is_user_admin",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.is_user_admin",
         AsyncMock(return_value=False),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.ChatModel.get_by_tid",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.ChatModel.get_by_tid",
         AsyncMock(return_value=chat),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.GreetingsModel.get_by_chat_iid",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.GreetingsModel.get_by_chat_iid",
         AsyncMock(return_value=greetings),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.is_enabled",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.is_enabled",
         AsyncMock(return_value=True),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.is_user_group_whitelisted",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.is_user_group_whitelisted",
         AsyncMock(return_value=True),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.log_group_whitelist_exemption",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.log_group_whitelist_exemption",
         log_exemption,
     )
 
@@ -125,53 +125,53 @@ async def test_chat_join_request_sends_unblock_message_without_sending_join_requ
     )
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.is_user_admin",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.is_user_admin",
         AsyncMock(return_value=False),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.is_user_group_whitelisted",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.is_user_group_whitelisted",
         AsyncMock(return_value=False),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.ChatModel.get_by_tid",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.ChatModel.get_by_tid",
         AsyncMock(side_effect=[chat, user]),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.GreetingsModel.get_by_chat_iid",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.GreetingsModel.get_by_chat_iid",
         AsyncMock(return_value=greetings),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.ws_on_new_user",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.ws_on_new_user",
         AsyncMock(return_value=True),
     )
     pending = SimpleNamespace(passed=False, is_join_request=True, remember_cleanup_messages=AsyncMock())
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.WSUserModel.is_user",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.WSUserModel.is_user",
         AsyncMock(return_value=pending),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.is_current_session",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.is_current_session",
         AsyncMock(return_value=True),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.pending_user_lock",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.pending_user_lock",
         MagicMock(return_value=AsyncMock()),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.RulesModel.get_rules",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.RulesModel.get_rules",
         AsyncMock(return_value=None),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.initiate_captcha",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.initiate_captcha",
         AsyncMock(side_effect=CaptchaDMBlockedError()),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.chat_join_request.is_enabled",
+        "src.telegram.modules.welcomesecurity.handlers.chat_join_request.is_enabled",
         AsyncMock(return_value=True),
     )
 
     send_saveable = AsyncMock()
-    monkeypatch.setattr("sophie_bot.modules.welcomesecurity.handlers.chat_join_request.send_saveable", send_saveable)
+    monkeypatch.setattr("src.telegram.modules.welcomesecurity.handlers.chat_join_request.send_saveable", send_saveable)
     send_message = AsyncMock(return_value=SimpleNamespace(message_id=777))
     bot = SimpleNamespace(
         send_message=send_message,

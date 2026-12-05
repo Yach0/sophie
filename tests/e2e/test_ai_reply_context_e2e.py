@@ -16,11 +16,11 @@ from aiogram_test_framework.factories import ChatFactory, MessageFactory
 
 from sophie_bot.config import CONFIG
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.middlewares.connections import ChatConnection
-from sophie_bot.modules.ai.utils.ai_header import AI_BATTERY_CUSTOM_EMOJI_IDS, AI_CUSTOM_EMOJI_ID
-from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
-from sophie_bot.modules.ai.utils.modern_context import ModernContext
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.middlewares.connections import ChatConnection
+from src.telegram.modules.ai.utils.ai_header import AI_BATTERY_CUSTOM_EMOJI_IDS, AI_CUSTOM_EMOJI_ID
+from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext
+from src.telegram.modules.ai.utils.modern_context import ModernContext
+from src.telegram.services.application import ApplicationServices
 
 HistoryCapture = Callable[..., Awaitable[None]]
 
@@ -28,19 +28,19 @@ HistoryCapture = Callable[..., Awaitable[None]]
 def _apply_ai_patches(stack: ExitStack) -> None:
     stack.enter_context(
         patch(
-            "sophie_bot.modules.ai.middlewares.cache_user_messages.resolve_chat_mode",
+            "src.telegram.modules.ai.middlewares.cache_user_messages.resolve_chat_mode",
             AsyncMock(return_value=AIMode.support),
         )
     )
     stack.enter_context(
         patch(
-            "sophie_bot.modules.ai.filters.quota.check_quota",
+            "src.telegram.modules.ai.filters.quota.check_quota",
             AsyncMock(return_value=SimpleNamespace(allowed=True)),
         )
     )
-    stack.enter_context(patch("sophie_bot.modules.ai.filters.quota.get_quota_info", AsyncMock(return_value=None)))
+    stack.enter_context(patch("src.telegram.modules.ai.filters.quota.get_quota_info", AsyncMock(return_value=None)))
     stack.enter_context(
-        patch("sophie_bot.modules.ai.middlewares.ai_moderator.is_enabled", AsyncMock(return_value=False))
+        patch("src.telegram.modules.ai.middlewares.ai_moderator.is_enabled", AsyncMock(return_value=False))
     )
 
 
@@ -101,7 +101,7 @@ async def test_ai_command_marks_replied_message_as_reference(test_client: TestCl
         _apply_ai_patches(stack)
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.handlers.ai_cmd.ai_chatbot_reply",
+                "src.telegram.modules.ai.handlers.ai_cmd.ai_chatbot_reply",
                 _history_capture(
                     prompts,
                     test_client.dispatcher.workflow_data["services"],
@@ -166,7 +166,7 @@ async def test_reply_to_ai_without_command_uses_the_answer_body(test_client: Tes
         _apply_ai_patches(stack)
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.handlers.reply.ai_chatbot_reply",
+                "src.telegram.modules.ai.handlers.reply.ai_chatbot_reply",
                 _history_capture(
                     prompts,
                     test_client.dispatcher.workflow_data["services"],

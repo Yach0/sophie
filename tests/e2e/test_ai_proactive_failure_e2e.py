@@ -18,11 +18,11 @@ from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
-from sophie_bot.modules.ai.utils import ai_run
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
-from sophie_bot.modules.ai.utils.proactive import proactive_replies
-from sophie_bot.modules.ai.utils.proactive.proactive_tracking import decision_failure_key, eligible_key, lock_key
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.modules.ai.utils import ai_run
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
+from src.telegram.modules.ai.utils.proactive import proactive_replies
+from src.telegram.modules.ai.utils.proactive.proactive_tracking import decision_failure_key, eligible_key, lock_key
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import create_test_user_and_group, next_message_id, set_feature
 
 
@@ -52,7 +52,7 @@ async def test_terminal_proactive_decision_failure_lifecycle(
     monkeypatch.setattr(proactive_replies, "get_proactive_replies_model_plan", AsyncMock(return_value=plan))
     monkeypatch.setattr(ai_run, "get_ai_model", Mock(return_value=model))
     # Pricing is an external catalog lookup; keep successful requests offline too.
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
     operational_log = Mock(wraps=proactive_replies._log_proactive_info)
     monkeypatch.setattr(proactive_replies, "_log_proactive_info", operational_log)
     execute = AsyncMock(wraps=proactive_replies._execute_actions)
@@ -176,9 +176,9 @@ async def test_missing_proactive_answer_target_does_not_reach_error_handler(
         ),
     )
     monkeypatch.setattr(ai_run, "_last_resort_candidate", lambda candidates: None)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
     report_error = Mock()
-    monkeypatch.setattr("sophie_bot.modules.error.handlers.error.capture_sentry", report_error)
+    monkeypatch.setattr("src.telegram.modules.error.handlers.error.capture_sentry", report_error)
     missing = TelegramBadRequest(
         method=SendMessage(chat_id=group.id, text="answer"),
         message="Bad Request: message to be replied not found",

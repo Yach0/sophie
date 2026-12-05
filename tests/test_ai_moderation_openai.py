@@ -10,11 +10,11 @@ from openai import AsyncOpenAI, InternalServerError
 from openai.types.moderation import Moderation
 from tenacity import wait_none
 
-from sophie_bot.modules.ai.utils import ai_errors
-from sophie_bot.modules.ai.utils.moderation import ModerationCategory, check_moderator
-from sophie_bot.modules.ai.utils.moderation.providers.base import ModerationUnavailable
-from sophie_bot.modules.ai.utils.moderation.providers.openai import OpenAIModerationProvider
 from sophie_bot.utils.feature_flags import set_value
+from src.telegram.modules.ai.utils import ai_errors
+from src.telegram.modules.ai.utils.moderation import ModerationCategory, check_moderator
+from src.telegram.modules.ai.utils.moderation.providers.base import ModerationUnavailable
+from src.telegram.modules.ai.utils.moderation.providers.openai import OpenAIModerationProvider
 from tests.utils.native_catalog import select_native_models
 
 _DEFAULTS = {native.key: native.default_threshold for native in OpenAIModerationProvider.native_categories}
@@ -37,7 +37,7 @@ def _openai_returning(scores: dict[str, float | None] | None):
         moderations=SimpleNamespace(create=AsyncMock(return_value=SimpleNamespace(results=results)))
     )
     return patch(
-        "sophie_bot.modules.ai.utils.moderation.providers.openai.get_openai_client",
+        "src.telegram.modules.ai.utils.moderation.providers.openai.get_openai_client",
         new=AsyncMock(return_value=client),
     )
 
@@ -45,7 +45,7 @@ def _openai_returning(scores: dict[str, float | None] | None):
 @pytest.fixture(autouse=True)
 def mock_prompt(monkeypatch: pytest.MonkeyPatch) -> AsyncMock:
     prompt = AsyncMock(return_value=["test message"])
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.moderation.build_message_prompt", prompt)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.moderation.build_message_prompt", prompt)
     return prompt
 
 
@@ -161,7 +161,7 @@ async def test_openai_moderation_retries_transient_503(
     monkeypatch.setattr(ai_errors, "AI_REQUEST_RETRY_WAIT", wait_none())
 
     with patch(
-        "sophie_bot.modules.ai.utils.moderation.providers.openai.get_openai_client",
+        "src.telegram.modules.ai.utils.moderation.providers.openai.get_openai_client",
         new=AsyncMock(return_value=client),
     ):
         result = await check_moderator(_make_message(), services=SimpleNamespace(redis=test_redis))
@@ -191,7 +191,7 @@ async def test_openai_transport_outage_is_unavailable_after_sdk_retries(
     ) as client:
         with (
             patch(
-                "sophie_bot.modules.ai.utils.moderation.providers.openai.get_openai_client",
+                "src.telegram.modules.ai.utils.moderation.providers.openai.get_openai_client",
                 new=AsyncMock(return_value=client),
             ),
             pytest.raises(ModerationUnavailable) as raised,

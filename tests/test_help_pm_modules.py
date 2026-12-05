@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from stfu_tg import Buttons
 
-from sophie_bot.modules.help.callbacks import PMHelpModule, PMHelpModules
-from sophie_bot.modules.help.handlers.pm_modules import PMModuleHelp, PMModulesList
-from sophie_bot.modules.help.utils.extract_info import ModuleHelp
+from src.telegram.modules.help.callbacks import PMHelpModule, PMHelpModules
+from src.telegram.modules.help.handlers.pm_modules import PMModuleHelp, PMModulesList
+from src.telegram.modules.help.utils.extract_info import ModuleHelp
 
 
 def _module_help(name: str, icon: str = "🔧") -> ModuleHelp:
@@ -74,7 +74,7 @@ async def test_featured_module_is_rendered_last(
         "zzz": _module_help("Zzz"),
     }
     monkeypatch.setattr(
-        "sophie_bot.modules.help.handlers.pm_modules.CONFIG.help_featured_module",
+        "src.telegram.modules.help.handlers.pm_modules.CONFIG.help_featured_module",
         "notes",
     )
     handler = PMModulesList.__new__(PMModulesList)
@@ -96,7 +96,7 @@ async def test_default_featured_module_is_rendered_last(
         "zzz": _module_help("Zzz"),
     }
     monkeypatch.setattr(
-        "sophie_bot.modules.help.handlers.pm_modules.CONFIG.help_featured_module",
+        "src.telegram.modules.help.handlers.pm_modules.CONFIG.help_featured_module",
         "ai",
     )
     handler = PMModulesList.__new__(PMModulesList)
@@ -116,7 +116,7 @@ async def test_module_wiki_is_embedded_as_rich_button(
     module.advertise_wiki_page = True
     help_modules = {"notes": module}
     monkeypatch.setattr(
-        "sophie_bot.modules.help.handlers.pm_modules.get_aliased_cmds",
+        "src.telegram.modules.help.handlers.pm_modules.get_aliased_cmds",
         lambda *_args: {},
     )
     handler = PMModuleHelp.__new__(PMModuleHelp)

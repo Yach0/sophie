@@ -5,8 +5,8 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from sophie_bot.modules.welcomesecurity.handlers.legacy_button import LegacyWSButtonHandler
-from sophie_bot.shared.actions import RestrictionAction, RestrictionResult
+from src.telegram.modules.welcomesecurity.handlers.legacy_button import LegacyWSButtonHandler
+from src.telegram.shared.actions import RestrictionAction, RestrictionResult
 
 
 @pytest.mark.asyncio
@@ -27,33 +27,33 @@ async def test_legacy_ws_button_allows_join_request_user_without_group_membershi
         AsyncMock(return_value=SimpleNamespace(status="member")),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.FederationManageService.get_federation_for_chat",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.FederationManageService.get_federation_for_chat",
         AsyncMock(return_value=None),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.ChatModel.get_by_tid",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.ChatModel.get_by_tid",
         AsyncMock(return_value=group_db),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.WSUserModel.is_user",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.WSUserModel.is_user",
         AsyncMock(return_value=ws_user),
     )
     get_user_in_group = AsyncMock(return_value=None)
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.UserInGroupModel.get_user_in_group",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.UserInGroupModel.get_user_in_group",
         get_user_in_group,
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.is_user_admin",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.is_user_admin",
         AsyncMock(return_value=False),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.GreetingsModel.get_by_chat_iid",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.GreetingsModel.get_by_chat_iid",
         AsyncMock(return_value=greetings),
     )
     captcha_handle = AsyncMock(return_value=None)
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.CaptchaGetHandler.handle",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.CaptchaGetHandler.handle",
         captcha_handle,
     )
 
@@ -82,20 +82,20 @@ async def test_legacy_ws_button_unmutes_admin_user(
     bot = AsyncMock()
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.ChatModel.get_by_tid",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.ChatModel.get_by_tid",
         AsyncMock(return_value=group_db),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.WSUserModel.is_user",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.WSUserModel.is_user",
         AsyncMock(return_value=ws_user),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.is_user_admin",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.is_user_admin",
         AsyncMock(return_value=True),
     )
     remove_user = AsyncMock(return_value=None)
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.WSUserModel.remove_user",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.WSUserModel.remove_user",
         remove_user,
     )
     execute_restriction = AsyncMock(
@@ -105,12 +105,12 @@ async def test_legacy_ws_button_unmutes_admin_user(
         )
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.execute_restriction",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.execute_restriction",
         execute_restriction,
     )
     captcha_handle = AsyncMock(return_value=None)
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.CaptchaGetHandler.handle",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.CaptchaGetHandler.handle",
         captcha_handle,
     )
 
@@ -146,20 +146,20 @@ async def test_legacy_ws_button_keeps_ws_record_when_admin_unmute_fails(
     bot = AsyncMock()
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.ChatModel.get_by_tid",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.ChatModel.get_by_tid",
         AsyncMock(return_value=group_db),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.WSUserModel.is_user",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.WSUserModel.is_user",
         AsyncMock(return_value=ws_user),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.is_user_admin",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.is_user_admin",
         AsyncMock(return_value=True),
     )
     remove_user = AsyncMock(return_value=None)
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.WSUserModel.remove_user",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.WSUserModel.remove_user",
         remove_user,
     )
     execute_restriction = AsyncMock(
@@ -169,7 +169,7 @@ async def test_legacy_ws_button_keeps_ws_record_when_admin_unmute_fails(
         )
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.execute_restriction",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.execute_restriction",
         execute_restriction,
     )
 

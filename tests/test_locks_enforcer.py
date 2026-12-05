@@ -8,9 +8,9 @@ from aiogram.dispatcher.event.bases import SkipHandler
 from aiogram.enums import ChatType
 from aiogram.types import Message
 
-from sophie_bot.modules.locks.middlewares import enforcer
-from sophie_bot.modules.locks.middlewares.enforcer import LocksEnforcerMiddleware
-from sophie_bot.modules.locks.utils.lock_types import LockType
+from src.telegram.modules.locks.middlewares import enforcer
+from src.telegram.modules.locks.middlewares.enforcer import LocksEnforcerMiddleware
+from src.telegram.modules.locks.utils.lock_types import LockType
 
 CHAT_ID = -1001234567890
 USER_ID = 42

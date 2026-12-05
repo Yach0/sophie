@@ -4,9 +4,9 @@ from unittest.mock import MagicMock, patch
 
 from aiogram.types import Chat, Message, User
 
-from sophie_bot.modules.notes.utils._random_parser import parse_random_text
-from sophie_bot.modules.notes.utils.fillings import chat_fillings, process_fillings, user_fillings
-from sophie_bot.modules.notes.utils.names import format_notes_aliases
+from src.telegram.modules.notes.utils._random_parser import parse_random_text
+from src.telegram.modules.notes.utils.fillings import chat_fillings, process_fillings, user_fillings
+from src.telegram.modules.notes.utils.names import format_notes_aliases
 
 # ─── Random parser tests ─────────────────────────────────────────────────────
 
@@ -26,7 +26,7 @@ class TestRandomParser:
         result = parse_random_text(text)
         assert result == text
 
-    @patch("sophie_bot.modules.notes.utils._random_parser.choice")
+    @patch("src.telegram.modules.notes.utils._random_parser.choice")
     def test_random_parser_multiple_sections(self, mock_choice: MagicMock) -> None:
         """Multiple %%% sections each pick independently."""
         mock_choice.side_effect = ["good", "day"]
@@ -43,7 +43,7 @@ class TestRandomParser:
         """Empty string returns empty string."""
         assert parse_random_text("") == ""
 
-    @patch("sophie_bot.modules.notes.utils._random_parser.choice")
+    @patch("src.telegram.modules.notes.utils._random_parser.choice")
     def test_random_parser_multiline_content(self, mock_choice: MagicMock) -> None:
         """Multiline content within %%% sections is handled correctly."""
         mock_choice.return_value = "world\nplanet"
@@ -196,7 +196,7 @@ class TestCombineSaveables:
         from stfu_tg import Bold
 
         from sophie_bot.db.models.notes import Saveable, SaveableParseMode
-        from sophie_bot.modules.notes.utils.combine import combine_saveables
+        from src.telegram.modules.notes.utils.combine import combine_saveables
 
         saveable1 = Saveable(text="Hello world", parse_mode=SaveableParseMode.html)
         saveable2 = Saveable(text="Goodbye world", parse_mode=SaveableParseMode.html)
@@ -216,7 +216,7 @@ class TestCombineSaveables:
         from stfu_tg import Bold
 
         from sophie_bot.db.models.notes import Saveable, SaveableParseMode
-        from sophie_bot.modules.notes.utils.combine import combine_saveables
+        from src.telegram.modules.notes.utils.combine import combine_saveables
 
         saveable = Saveable(text="**legacy** markdown", parse_mode=SaveableParseMode.markdown)
 
@@ -231,12 +231,12 @@ class TestCombineSaveables:
 class TestAiMarkdownToHtml:
     @staticmethod
     def test_ai_markdown_to_html_converts_basic_markdown() -> None:
-        from sophie_bot.modules.ai.utils.markdown_to_html import ai_markdown_to_html
+        from src.telegram.modules.ai.utils.markdown_to_html import ai_markdown_to_html
 
         assert ai_markdown_to_html("**bold**") == "<b>bold</b>"
 
     @staticmethod
     def test_ai_markdown_to_html_can_extract_headings() -> None:
-        from sophie_bot.modules.ai.utils.markdown_to_html import ai_markdown_to_html
+        from src.telegram.modules.ai.utils.markdown_to_html import ai_markdown_to_html
 
         assert ai_markdown_to_html("# Title", extract_headings=True) == "<b>Title</b>"

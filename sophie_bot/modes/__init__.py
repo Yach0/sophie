@@ -5,6 +5,7 @@ from sophie_bot.config import CONFIG
 
 class SophieModes(str, Enum):
     bot = "bot"
+    discord = "discord"
     scheduler = "scheduler"
     rest = "rest"
     nostart = "nostart"

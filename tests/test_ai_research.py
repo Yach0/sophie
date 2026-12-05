@@ -14,31 +14,32 @@ from stfu_tg import Title
 
 from sophie_bot.config import CONFIG
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.middlewares.connections import ChatConnection
-from sophie_bot.modules.ai.agent_tools.kagi_search import KagiSearchResult, kagi_search_tool
-from sophie_bot.modules.ai.agent_tools.research import research_topic
-from sophie_bot.modules.ai.agent_tools.tinyfish_search import (
+from sophie_bot.utils.exception import SophieException
+from src.telegram.middlewares.connections import ChatConnection
+from src.telegram.modules.ai.agent_tools.kagi_search import KagiSearchResult, kagi_search_tool
+from src.telegram.modules.ai.agent_tools.research import research_topic
+from src.telegram.modules.ai.agent_tools.tinyfish_search import (
     TinyFishSearchResult,
     search_tinyfish,
     tinyfish_search_tool,
 )
-from sophie_bot.modules.ai.json_schemas.research import (
+from src.telegram.modules.ai.json_schemas.research import (
     ResearchDecision,
     ResearchFinalResponse,
     ResearchQueryPlan,
     ResearchSearchQuery,
     ResearchSource,
 )
-from sophie_bot.modules.ai.utils.ai_chatbot_reply import _build_fitting_reply_doc
-from sophie_bot.modules.ai.utils.ai_tool_context import ResearchProgressCallback, ResearchProgressStage
-from sophie_bot.modules.ai.utils.chatbot_agent import (
+from src.telegram.modules.ai.utils.ai_chatbot_reply import _build_fitting_reply_doc
+from src.telegram.modules.ai.utils.ai_tool_context import ResearchProgressCallback, ResearchProgressStage
+from src.telegram.modules.ai.utils.chatbot_agent import (
     _get_search_tool,
     build_chatbot_usage_limits,
 )
-from sophie_bot.modules.ai.utils.chatbot_response import TELEGRAM_MESSAGE_SAFE_LIMIT
-from sophie_bot.modules.ai.utils.feature_settings import ResearchWorkflowSettings
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
-from sophie_bot.modules.ai.utils.research import (
+from src.telegram.modules.ai.utils.chatbot_response import TELEGRAM_MESSAGE_SAFE_LIMIT
+from src.telegram.modules.ai.utils.feature_settings import ResearchWorkflowSettings
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
+from src.telegram.modules.ai.utils.research import (
     ResearchWorkflowResult,
     build_research_doc,
     build_research_markdown_file,
@@ -48,8 +49,7 @@ from sophie_bot.modules.ai.utils.research import (
     run_research_workflow,
     search_web_for_research,
 )
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.utils.exception import SophieException
+from src.telegram.services.application import ApplicationServices
 
 
 @pytest.mark.asyncio
@@ -102,9 +102,9 @@ async def test_run_research_workflow_runs_followup_searches(
         progress_stages.append(stage)
 
     with (
-        patch("sophie_bot.modules.ai.utils.research.get_research_workflow_settings", autospec=True, return_value=settings),
+        patch("src.telegram.modules.ai.utils.research.get_research_workflow_settings", autospec=True, return_value=settings),
         patch(
-            "sophie_bot.modules.ai.utils.research.get_chat_research_model_plan",
+            "src.telegram.modules.ai.utils.research.get_chat_research_model_plan",
             AsyncMock(
                 return_value=AIModelPlan(
                     candidates=(
@@ -116,11 +116,11 @@ async def test_run_research_workflow_runs_followup_searches(
             ),
         ),
         patch(
-            "sophie_bot.modules.ai.utils.research.run_research_structured_step",
+            "src.telegram.modules.ai.utils.research.run_research_structured_step",
             AsyncMock(side_effect=generated_results),
         ) as generate_mock,
         patch(
-            "sophie_bot.modules.ai.utils.research.search_web_for_research", AsyncMock(side_effect=search_side_effect)
+            "src.telegram.modules.ai.utils.research.search_web_for_research", AsyncMock(side_effect=search_side_effect)
         ),
     ):
         response = await run_research_workflow("Research this", connection, progress_callback=record_progress, services=test_services)
@@ -148,9 +148,9 @@ async def test_the_reported_research_model_is_the_one_that_summarised(
     ]
 
     with (
-        patch("sophie_bot.modules.ai.utils.research.get_research_workflow_settings", autospec=True, return_value=settings),
+        patch("src.telegram.modules.ai.utils.research.get_research_workflow_settings", autospec=True, return_value=settings),
         patch(
-            "sophie_bot.modules.ai.utils.research.get_chat_research_model_plan",
+            "src.telegram.modules.ai.utils.research.get_chat_research_model_plan",
             AsyncMock(
                 return_value=AIModelPlan(
                     candidates=(
@@ -162,11 +162,11 @@ async def test_the_reported_research_model_is_the_one_that_summarised(
             ),
         ),
         patch(
-            "sophie_bot.modules.ai.utils.research.run_research_structured_step",
+            "src.telegram.modules.ai.utils.research.run_research_structured_step",
             AsyncMock(side_effect=generated_results),
         ),
         patch(
-            "sophie_bot.modules.ai.utils.research.search_web_for_research",
+            "src.telegram.modules.ai.utils.research.search_web_for_research",
             AsyncMock(return_value=[source]),
         ),
     ):
@@ -252,7 +252,7 @@ async def test_research_tool_returns_report_and_updates_chatbot_progress(
     )
 
     with patch(
-        "sophie_bot.modules.ai.agent_tools.research.run_research_workflow",
+        "src.telegram.modules.ai.agent_tools.research.run_research_workflow",
         AsyncMock(side_effect=run_workflow),
     ):
         response = await research_topic(context, "complicated topic")
@@ -285,7 +285,7 @@ async def test_build_fitting_reply_doc_returns_exact_body(
     render_limit: int,
     output_text: str,
 ) -> None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_chatbot_reply.TELEGRAM_MESSAGE_SAFE_LIMIT", render_limit)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_chatbot_reply.TELEGRAM_MESSAGE_SAFE_LIMIT", render_limit)
     doc, fitted_output_text = await _build_fitting_reply_doc(
         None,
         output_text,
@@ -347,7 +347,7 @@ async def test_build_chatbot_usage_limits_maps_token_limit(test_redis: object, t
             "ai_chatbot_response_tokens_limit": 2048,
         }[feature]
 
-    with patch("sophie_bot.modules.ai.utils.chatbot_agent.get_value", AsyncMock(side_effect=value_side_effect)):
+    with patch("src.telegram.modules.ai.utils.chatbot_agent.get_value", AsyncMock(side_effect=value_side_effect)):
         limits = await build_chatbot_usage_limits(
             SimpleNamespace(chat_tid=-100123, services=test_services, mode=AIMode.support)
         )
@@ -411,7 +411,7 @@ async def test_get_search_tool_selects_tinyfish_by_flag(
     test_services: object,
 ) -> None:
     monkeypatch.setattr(CONFIG, "tinyfish_api_key", tinyfish_key)
-    with patch("sophie_bot.modules.ai.utils.chatbot_agent.get_value", AsyncMock(return_value=provider)):
+    with patch("src.telegram.modules.ai.utils.chatbot_agent.get_value", AsyncMock(return_value=provider)):
         assert await _get_search_tool(
             SimpleNamespace(
                 chat_tid=-100123,
@@ -424,11 +424,11 @@ async def test_get_search_tool_selects_tinyfish_by_flag(
 async def test_get_search_tool_keeps_existing_providers_working(monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object) -> None:
     monkeypatch.setattr(CONFIG, "tavily_api_key", "tvly-key")
     monkeypatch.setattr(CONFIG, "kagi_api_key", "kagi-key")
-    with patch("sophie_bot.modules.ai.utils.chatbot_agent.get_value", AsyncMock(return_value="tavily")):
+    with patch("src.telegram.modules.ai.utils.chatbot_agent.get_value", AsyncMock(return_value="tavily")):
         assert await _get_search_tool(
             SimpleNamespace(chat_tid=-100123, services=test_services)
         ) is not None
-    with patch("sophie_bot.modules.ai.utils.chatbot_agent.get_value", AsyncMock(return_value="kagi")):
+    with patch("src.telegram.modules.ai.utils.chatbot_agent.get_value", AsyncMock(return_value="kagi")):
         assert await _get_search_tool(
             SimpleNamespace(chat_tid=-100123, services=test_services)
         ) is kagi_search_tool
@@ -441,8 +441,8 @@ async def test_search_web_for_research_maps_tinyfish_results(monkeypatch: pytest
         title="Tiny title", url="https://example.com/tiny", snippet="Snip", published="2026-08-01"
     )
     with (
-        patch("sophie_bot.modules.ai.utils.research.get_value", AsyncMock(return_value="tinyfish")),
-        patch("sophie_bot.modules.ai.utils.research.search_tinyfish", AsyncMock(return_value=[tiny_result])),
+        patch("src.telegram.modules.ai.utils.research.get_value", AsyncMock(return_value="tinyfish")),
+        patch("src.telegram.modules.ai.utils.research.search_tinyfish", AsyncMock(return_value=[tiny_result])),
     ):
         sources = await search_web_for_research(-100123, "query", 5, services=test_services)
 
@@ -455,7 +455,7 @@ async def test_search_web_for_research_maps_tinyfish_results(monkeypatch: pytest
 async def test_search_web_for_research_requires_a_tinyfish_key(monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object) -> None:
     monkeypatch.setattr(CONFIG, "tinyfish_api_key", "")
     with (
-        patch("sophie_bot.modules.ai.utils.research.get_value", AsyncMock(return_value="tinyfish")),
+        patch("src.telegram.modules.ai.utils.research.get_value", AsyncMock(return_value="tinyfish")),
         pytest.raises(SophieException, match="Research requires a configured TinyFish API key"),
     ):
         await search_web_for_research(-100123, "query", 5, services=test_services)
@@ -464,7 +464,7 @@ async def test_search_web_for_research_requires_a_tinyfish_key(monkeypatch: pyte
 @pytest.mark.asyncio
 async def test_search_web_for_research_supports_only_kagi_and_tinyfish(test_redis: object, test_services: object) -> None:
     with (
-        patch("sophie_bot.modules.ai.utils.research.get_value", AsyncMock(return_value="tavily")),
+        patch("src.telegram.modules.ai.utils.research.get_value", AsyncMock(return_value="tavily")),
         pytest.raises(SophieException, match="Set ai_search_provider to kagi or tinyfish"),
     ):
         await search_web_for_research(-100123, "query", 5, services=test_services)
@@ -475,8 +475,8 @@ async def test_search_web_for_research_keeps_kagi_dispatch(monkeypatch: pytest.M
     monkeypatch.setattr(CONFIG, "kagi_api_key", "kagi-key")
     kagi_result = KagiSearchResult(title="Kagi title", url="https://example.com/kagi", snippet="Snip", published=None)
     with (
-        patch("sophie_bot.modules.ai.utils.research.get_value", AsyncMock(return_value="kagi")),
-        patch("sophie_bot.modules.ai.utils.research.search_kagi", AsyncMock(return_value=[kagi_result])),
+        patch("src.telegram.modules.ai.utils.research.get_value", AsyncMock(return_value="kagi")),
+        patch("src.telegram.modules.ai.utils.research.search_kagi", AsyncMock(return_value=[kagi_result])),
     ):
         sources = await search_web_for_research(-100123, "query", 5, services=test_services)
 
@@ -500,7 +500,7 @@ async def test_search_tinyfish_maps_fields_truncates_and_sends_api_key(monkeypat
             {"title": "Third", "url": "https://example.com/3"},
         ]
     }
-    monkeypatch.setattr("sophie_bot.modules.ai.agent_tools.tinyfish_search.httpx2.AsyncClient", fake_async_client)
+    monkeypatch.setattr("src.telegram.modules.ai.agent_tools.tinyfish_search.httpx2.AsyncClient", fake_async_client)
 
     results = await search_tinyfish("telegram bot framework", 2)
 
@@ -520,7 +520,7 @@ async def test_search_tinyfish_propagates_http_errors_for_retry_classification(m
     def failing_async_client() -> _FakeTinyFishAsyncClient:
         return _FakeTinyFishAsyncClient(_FailingTinyFishResponse(), {})
 
-    monkeypatch.setattr("sophie_bot.modules.ai.agent_tools.tinyfish_search.httpx2.AsyncClient", failing_async_client)
+    monkeypatch.setattr("src.telegram.modules.ai.agent_tools.tinyfish_search.httpx2.AsyncClient", failing_async_client)
 
     with pytest.raises(httpx2.HTTPError):
         await search_tinyfish("query", 5)

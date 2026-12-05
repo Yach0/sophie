@@ -11,8 +11,8 @@ from aiogram.types import Message
 from beanie import PydanticObjectId
 from PIL import Image
 
-from sophie_bot.modules.welcomesecurity.utils_.db_time_convert import convert_timedelta_or_str
-from sophie_bot.modules.welcomesecurity.utils_.emoji_captcha import EmojiCaptcha, EmojiCaptchaData
+from src.telegram.modules.welcomesecurity.utils_.db_time_convert import convert_timedelta_or_str
+from src.telegram.modules.welcomesecurity.utils_.emoji_captcha import EmojiCaptcha, EmojiCaptchaData
 
 
 def test_emoji_captcha_renders_at_expected_size() -> None:
@@ -205,11 +205,11 @@ def _lock_data(chat: Any, user: Any, test_services: object) -> dict[str, Any]:
 @pytest.fixture
 def lock_middleware_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.middlewares.lock_muted_users.is_enabled",
+        "src.telegram.modules.welcomesecurity.middlewares.lock_muted_users.is_enabled",
         AsyncMock(return_value=True),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.middlewares.lock_muted_users.common_try",
+        "src.telegram.modules.welcomesecurity.middlewares.lock_muted_users.common_try",
         _consume_common_try,
     )
 
@@ -221,14 +221,14 @@ async def test_lock_muted_users_middleware_skips_passed_users(
     test_services: object,
 ) -> None:
     """Users who have already passed captcha are not blocked by the middleware."""
-    from sophie_bot.modules.welcomesecurity.middlewares.lock_muted_users import LockMutedUsers
+    from src.telegram.modules.welcomesecurity.middlewares.lock_muted_users import LockMutedUsers
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.middlewares.lock_muted_users.WSUserModel.is_user",
+        "src.telegram.modules.welcomesecurity.middlewares.lock_muted_users.WSUserModel.is_user",
         AsyncMock(return_value=SimpleNamespace(passed=True)),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.middlewares.lock_muted_users.is_user_admin",
+        "src.telegram.modules.welcomesecurity.middlewares.lock_muted_users.is_user_admin",
         AsyncMock(return_value=False),
     )
 
@@ -257,14 +257,14 @@ async def test_lock_muted_users_middleware_blocks_unpassed_users(
     """Users still in captcha (not passed) get their messages deleted and the handler is skipped."""
     from aiogram.dispatcher.event.bases import SkipHandler
 
-    from sophie_bot.modules.welcomesecurity.middlewares.lock_muted_users import LockMutedUsers
+    from src.telegram.modules.welcomesecurity.middlewares.lock_muted_users import LockMutedUsers
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.middlewares.lock_muted_users.WSUserModel.is_user",
+        "src.telegram.modules.welcomesecurity.middlewares.lock_muted_users.WSUserModel.is_user",
         AsyncMock(return_value=SimpleNamespace(passed=False)),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.middlewares.lock_muted_users.is_user_admin",
+        "src.telegram.modules.welcomesecurity.middlewares.lock_muted_users.is_user_admin",
         AsyncMock(return_value=False),
     )
 
@@ -315,10 +315,10 @@ async def test_lock_muted_users_middleware_blocks_unpassed_users_with_real_admin
     """
     from aiogram.dispatcher.event.bases import SkipHandler
 
-    from sophie_bot.modules.welcomesecurity.middlewares.lock_muted_users import LockMutedUsers
+    from src.telegram.modules.welcomesecurity.middlewares.lock_muted_users import LockMutedUsers
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.middlewares.lock_muted_users.WSUserModel.is_user",
+        "src.telegram.modules.welcomesecurity.middlewares.lock_muted_users.WSUserModel.is_user",
         AsyncMock(return_value=SimpleNamespace(passed=False)),
     )
 
@@ -349,10 +349,10 @@ async def test_lock_muted_users_middleware_ignores_private_messages(
     test_services: object,
 ) -> None:
     """In PMs SaveChatsMiddleware sets chat_db to the user itself; nothing may be locked."""
-    from sophie_bot.modules.welcomesecurity.middlewares.lock_muted_users import LockMutedUsers
+    from src.telegram.modules.welcomesecurity.middlewares.lock_muted_users import LockMutedUsers
 
     is_user = AsyncMock(return_value=SimpleNamespace(passed=False))
-    monkeypatch.setattr("sophie_bot.modules.welcomesecurity.middlewares.lock_muted_users.WSUserModel.is_user", is_user)
+    monkeypatch.setattr("src.telegram.modules.welcomesecurity.middlewares.lock_muted_users.WSUserModel.is_user", is_user)
 
     user_chat = await _saved_chat(55555, "private", "PM User")
 
@@ -375,7 +375,7 @@ async def test_lock_muted_users_middleware_ignores_anonymous_admins(
     test_services: object,
 ) -> None:
     """Anonymous admins have no user_db; the middleware must let them through."""
-    from sophie_bot.modules.welcomesecurity.middlewares.lock_muted_users import LockMutedUsers
+    from src.telegram.modules.welcomesecurity.middlewares.lock_muted_users import LockMutedUsers
 
     middleware = LockMutedUsers()
     handler = AsyncMock(return_value="handler_result")

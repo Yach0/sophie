@@ -16,9 +16,9 @@ from sophie_bot.config import CONFIG
 from sophie_bot.constants import TELEGRAM_ANONYMOUS_ADMIN_BOT_ID
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.db.models.chat_admin import ChatAdminModel
-from sophie_bot.filters.admin_rights import BotHasPermissions, UserRestricting
-from sophie_bot.middlewares.connections import ChatConnection
-from sophie_bot.middlewares.request_context import RequestContext
+from src.telegram.filters.admin_rights import BotHasPermissions, UserRestricting
+from src.telegram.middlewares.connections import ChatConnection
+from src.telegram.middlewares.request_context import RequestContext
 
 GROUP_TID = -100987654321
 

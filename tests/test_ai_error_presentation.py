@@ -7,9 +7,10 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from aiogram.types import Message
 
-from sophie_bot.modules.ai.utils import support_replies
-from sophie_bot.modules.ai.utils.ai_chatbot_reply import _send_chatbot_ai_failure_reply
-from sophie_bot.modules.ai.utils.ai_errors import (
+from sophie_bot.utils.exception import SophieException
+from src.telegram.modules.ai.utils import support_replies
+from src.telegram.modules.ai.utils.ai_chatbot_reply import _send_chatbot_ai_failure_reply
+from src.telegram.modules.ai.utils.ai_errors import (
     AIErrorContext,
     AIRequestFailed,
     ai_error_boundary,
@@ -19,10 +20,9 @@ from sophie_bot.modules.ai.utils.ai_errors import (
     get_ai_error_context,
     is_silent_ai_error,
 )
-from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer
-from sophie_bot.modules.error.utils.error_message import generic_error_message
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.utils.exception import SophieException
+from src.telegram.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer
+from src.telegram.modules.error.utils.error_message import generic_error_message
+from src.telegram.services.application import ApplicationServices
 
 
 @pytest.mark.parametrize("operation", ["translation", "research", "suggestions", "response", "transcription"])

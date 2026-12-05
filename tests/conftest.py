@@ -34,13 +34,13 @@ from sophie_bot.config import CONFIG
 from sophie_bot.db.cache.locale import LocaleStore
 from sophie_bot.db.models.ai.ai_catalog import AICatalogModelModel, AICatalogProviderModel
 from sophie_bot.db.models.feature_flag import FeatureFlagOverride
-from sophie_bot.modules import LoadedModuleRegistry
-from sophie_bot.modules.ai.utils.models import ai_catalog
-from sophie_bot.modules.utils_.delayed_delete import DelayedDeletionService
-from sophie_bot.services.application import ApplicationServices
 from sophie_bot.services.db import DatabaseResources
 from sophie_bot.utils.cached import RedisCache
 from sophie_bot.utils.i18n import I18nNew
+from src.telegram.modules import LoadedModuleRegistry
+from src.telegram.modules.ai.utils.models import ai_catalog
+from src.telegram.modules.utils_.delayed_delete import DelayedDeletionService
+from src.telegram.services.application import ApplicationServices
 from tests.utils.db_fixture import MOCK_MONGO, cleanup_beanie, initialize_beanie
 from tests.utils.native_catalog import select_native_models
 from tests.utils.sentry import runtime_sentry_events  # noqa: F401

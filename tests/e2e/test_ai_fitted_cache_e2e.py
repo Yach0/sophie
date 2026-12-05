@@ -13,10 +13,10 @@ from pydantic_ai.models.function import AgentInfo, DeltaThinkingPart, DeltaToolC
 
 from sophie_bot.db.models import ChatModel, FiltersModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
-from sophie_bot.modules.ai.utils.cache_messages import get_cached_messages
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
-from sophie_bot.modules.ai.utils.modern_context import ModernContext, _Session
 from sophie_bot.utils.feature_flags import set_chat_override
+from src.telegram.modules.ai.utils.cache_messages import get_cached_messages
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
+from src.telegram.modules.ai.utils.modern_context import ModernContext, _Session
 from tests.e2e.helpers import create_test_user_and_group, set_feature
 from tests.e2e.test_ai_filter_reply_pipeline import _telegram_rich_response
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
@@ -98,17 +98,17 @@ async def test_fitted_public_cache_matches_delivered_body(
     plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=32000)])
     with ExitStack() as stack:
         _telegram_rich_response(test_client, stack, bind_bot=True)
-        stack.enter_context(patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model))
+        stack.enter_context(patch("src.telegram.modules.ai.utils.ai_run.get_ai_model", return_value=model))
         for module in ("utils.ai_chatbot_reply", "magic_handlers.modern_action"):
             stack.enter_context(
-                patch(f"sophie_bot.modules.ai.{module}.get_chat_default_model_plan", AsyncMock(return_value=plan))
+                patch(f"src.telegram.modules.ai.{module}.get_chat_default_model_plan", AsyncMock(return_value=plan))
             )
             if not streaming:
                 stack.enter_context(
-                    patch(f"sophie_bot.modules.ai.{module}.build_message_streamer", AsyncMock(return_value=None))
+                    patch(f"src.telegram.modules.ai.{module}.build_message_streamer", AsyncMock(return_value=None))
                 )
         stack.enter_context(
-            patch("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
+            patch("src.telegram.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
         )
         stack.enter_context(patch.object(test_client.bot, "send_chat_action", AsyncMock(return_value=True)))
         requests = (

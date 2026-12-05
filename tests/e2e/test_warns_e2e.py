@@ -16,7 +16,7 @@ from aiogram_test_framework.types import RequestType
 from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.warns import WarnModel, WarnSettingsModel
-from sophie_bot.modules.warns.callbacks import ResetWarnsCallback
+from src.telegram.modules.warns.callbacks import ResetWarnsCallback
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, grant_bot_admin, next_user_id
 
 

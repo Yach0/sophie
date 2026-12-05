@@ -35,21 +35,21 @@ from sophie_bot.config import CONFIG
 from sophie_bot.db.models import AIChatSummaryLine, AIChatSummaryModel, ChatModel, NoteModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatType
-from sophie_bot.middlewares.connections import ChatConnection
-from sophie_bot.modules.ai.agent_tools import memory as memory_tools
-from sophie_bot.modules.ai.utils import ai_run, ai_tokens, chatbot_context, modern_context
-from sophie_bot.modules.ai.utils.ai_tokens import ModelTokenBudget, TokenCounter
-from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
-from sophie_bot.modules.ai.utils.cache_messages import CachedMedia, MessageType, cache_message, get_cached_messages
-from sophie_bot.modules.ai.utils.feature_settings import ProactiveReplySettings
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
-from sophie_bot.modules.ai.utils.modern_context import (
+from src.telegram.middlewares.connections import ChatConnection
+from src.telegram.modules.ai.agent_tools import memory as memory_tools
+from src.telegram.modules.ai.utils import ai_run, ai_tokens, chatbot_context, modern_context
+from src.telegram.modules.ai.utils.ai_tokens import ModelTokenBudget, TokenCounter
+from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext
+from src.telegram.modules.ai.utils.cache_messages import CachedMedia, MessageType, cache_message, get_cached_messages
+from src.telegram.modules.ai.utils.feature_settings import ProactiveReplySettings
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
+from src.telegram.modules.ai.utils.modern_context import (
     DecisionMessage,
     ModernContext,
     build_decision_prompt,
     render_messages_for_prompt,
 )
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.services.application import ApplicationServices
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
 
 CHAT_TID = -100987654321

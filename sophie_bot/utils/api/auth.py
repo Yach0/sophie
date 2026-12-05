@@ -25,9 +25,9 @@ from redis.exceptions import RedisError
 
 from sophie_bot.config import CONFIG
 from sophie_bot.db.models.chat import ChatModel, ChatType
-from sophie_bot.modules.utils_.admin import AdminSnapshotBusyError, ensure_admin_snapshot, get_admin_record
-from sophie_bot.services.application import ApplicationServices
 from sophie_bot.services.rest import ServicesDep
+from src.telegram.modules.utils_.admin import AdminSnapshotBusyError, ensure_admin_snapshot, get_admin_record
+from src.telegram.services.application import ApplicationServices
 
 bearer_scheme = HTTPBearer(auto_error=False)
 cookie_scheme = APIKeyCookie(name=CONFIG.api_access_cookie_name, auto_error=False)

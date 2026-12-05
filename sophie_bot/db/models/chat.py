@@ -116,7 +116,7 @@ class ChatModel(Document):
     async def do_chat_migrate(old_id: int, new_chat: Chat, *, redis: Redis) -> Optional["ChatModel"]:
         # Kept local because group_whitelist imports the model package. Importing it at
         # module load time makes a direct group_whitelist import recurse through ChatModel.
-        from sophie_bot.utils.group_whitelist import migrate_group_user_whitelist_chat
+        from src.telegram.utils.group_whitelist import migrate_group_user_whitelist_chat
 
         chat = await ChatModel.find_one(ChatModel.tid == old_id)
         if chat:

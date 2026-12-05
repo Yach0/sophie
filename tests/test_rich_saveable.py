@@ -9,18 +9,18 @@ from aiogram.methods import SendRichMessage
 from beanie import PydanticObjectId
 
 from sophie_bot.db.models.notes import Saveable
-from sophie_bot.modules.notes.api import update as update_module
-from sophie_bot.modules.notes.api.schemas import NoteCreate, NoteUpdate
-from sophie_bot.modules.notes.utils import parse as parse_module
-from sophie_bot.modules.notes.utils import send as send_module
-from sophie_bot.modules.notes.utils.rich import (
+from src.telegram.modules.notes.api import update as update_module
+from src.telegram.modules.notes.api.schemas import NoteCreate, NoteUpdate
+from src.telegram.modules.notes.utils import parse as parse_module
+from src.telegram.modules.notes.utils import send as send_module
+from src.telegram.modules.notes.utils.rich import (
     is_trusted_rich_source,
     rich_message_to_html_fallback,
     rich_message_to_input,
     rich_message_to_plain_text,
     validate_rich_message_structure,
 )
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.services.application import ApplicationServices
 
 
 def _message_with_rich(rich_message: types.RichMessage) -> types.Message:

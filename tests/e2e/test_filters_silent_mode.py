@@ -8,8 +8,8 @@ from aiogram_test_framework.factories import ChatFactory, MessageFactory, UserFa
 
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.filters import FiltersModel
-from sophie_bot.modules.filters.callbacks import FiltersPageCallback
-from sophie_bot.modules.utils_.wizard import WizardCallback
+from src.telegram.modules.filters.callbacks import FiltersPageCallback
+from src.telegram.modules.utils_.wizard import WizardCallback
 from tests.e2e.helpers import get_wizard_session_id, grant_admin, next_group_id, next_user_id, set_feature
 
 

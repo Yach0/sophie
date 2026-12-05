@@ -23,12 +23,12 @@ from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.ai.ai_moderator import AIModeratorModel, DetectionLevel
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.db.models.migrations import MigrationState
-from sophie_bot.modules.ai.utils.moderation.categories import ModerationCategory
-from sophie_bot.modules.ai.utils.moderation.settings import get_enabled, set_category_level
 from sophie_bot.services import db as database_service
 from sophie_bot.services import migrations as migration_service
 from sophie_bot.services.db import DatabaseResources
 from sophie_bot.services.migrations import MigrationResources, _bind_migration_resources
+from src.telegram.modules.ai.utils.moderation.categories import ModerationCategory
+from src.telegram.modules.ai.utils.moderation.settings import get_enabled, set_category_level
 from tests.utils.db_fixture import MOCK_MONGO, initialize_beanie
 from tests.utils.mongo_mock import AsyncMongoMockClient
 from tools import migration_helper

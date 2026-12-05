@@ -9,11 +9,11 @@ from aiogram_test_framework.factories import ChatFactory
 from pydantic_ai.usage import RunUsage
 
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.modules.ai.json_schemas.filter_suggestions import (
+from src.telegram.modules.ai.json_schemas.filter_suggestions import (
     AIFilterSuggestion,
     AIFilterSuggestionsResponse,
 )
-from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
+from src.telegram.modules.ai.utils.ai_errors import AIRequestFailed
 from tests.e2e.helpers import grant_admin
 
 
@@ -53,22 +53,22 @@ async def test_aiaddfilter_returns_suggestions(test_client: TestClient) -> None:
 
     with (
         patch(
-            "sophie_bot.modules.ai.middlewares.cache_user_messages.resolve_chat_mode",
+            "src.telegram.modules.ai.middlewares.cache_user_messages.resolve_chat_mode",
             AsyncMock(return_value=AIMode.support),
         ),
         # The AI moderator runs whenever the chat's mode enables it, and would reach the network.
-        patch("sophie_bot.modules.ai.middlewares.ai_moderator.is_enabled", AsyncMock(return_value=False)),
+        patch("src.telegram.modules.ai.middlewares.ai_moderator.is_enabled", AsyncMock(return_value=False)),
         patch(
-            "sophie_bot.modules.ai.filters.quota.check_quota",
+            "src.telegram.modules.ai.filters.quota.check_quota",
             AsyncMock(return_value=SimpleNamespace(allowed=True)),
         ),
-        patch("sophie_bot.modules.ai.filters.quota.get_quota_info", AsyncMock(return_value=None)),
+        patch("src.telegram.modules.ai.filters.quota.get_quota_info", AsyncMock(return_value=None)),
         patch(
-            "sophie_bot.modules.ai.handlers.ai_addfilter.get_chat_default_model_plan",
+            "src.telegram.modules.ai.handlers.ai_addfilter.get_chat_default_model_plan",
             AsyncMock(return_value=SimpleNamespace(model_name="test-model")),
         ),
         patch(
-            "sophie_bot.modules.ai.handlers.ai_addfilter.run_structured_task",
+            "src.telegram.modules.ai.handlers.ai_addfilter.run_structured_task",
             AsyncMock(return_value=ai_result),
         ),
     ):
@@ -97,22 +97,22 @@ async def test_aiaddfilter_returns_generic_error_when_ai_fails(test_client: Test
 
     with (
         patch(
-            "sophie_bot.modules.ai.middlewares.cache_user_messages.resolve_chat_mode",
+            "src.telegram.modules.ai.middlewares.cache_user_messages.resolve_chat_mode",
             AsyncMock(return_value=AIMode.support),
         ),
         # The AI moderator runs whenever the chat's mode enables it, and would reach the network.
-        patch("sophie_bot.modules.ai.middlewares.ai_moderator.is_enabled", AsyncMock(return_value=False)),
+        patch("src.telegram.modules.ai.middlewares.ai_moderator.is_enabled", AsyncMock(return_value=False)),
         patch(
-            "sophie_bot.modules.ai.filters.quota.check_quota",
+            "src.telegram.modules.ai.filters.quota.check_quota",
             AsyncMock(return_value=SimpleNamespace(allowed=True)),
         ),
-        patch("sophie_bot.modules.ai.filters.quota.get_quota_info", AsyncMock(return_value=None)),
+        patch("src.telegram.modules.ai.filters.quota.get_quota_info", AsyncMock(return_value=None)),
         patch(
-            "sophie_bot.modules.ai.handlers.ai_addfilter.get_chat_default_model_plan",
+            "src.telegram.modules.ai.handlers.ai_addfilter.get_chat_default_model_plan",
             AsyncMock(return_value=SimpleNamespace(model_name="test-model")),
         ),
         patch(
-            "sophie_bot.modules.ai.handlers.ai_addfilter.run_structured_task",
+            "src.telegram.modules.ai.handlers.ai_addfilter.run_structured_task",
             AsyncMock(side_effect=AIRequestFailed("fake-sentry-id")),
         ),
     ):

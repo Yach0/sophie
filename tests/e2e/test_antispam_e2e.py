@@ -33,15 +33,15 @@ from sophie_bot.db.models.group_user_whitelist import GroupUserWhitelistModel
 from sophie_bot.db.models.log import LogModel
 from sophie_bot.db.models.spam_match import SpamMatchModel
 from sophie_bot.db.models.ws_user import WSUserModel
-from sophie_bot.modules.antispam import ussr
-from sophie_bot.modules.antispam.callbacks import AntispamIncidentCallback, IncidentOperation
-from sophie_bot.modules.antispam.cas import CasProvider
-from sophie_bot.modules.antispam.ofd import OfdProvider
-from sophie_bot.modules.antispam.registry import ProviderRegistry
-from sophie_bot.modules.antispam.service import cleanup_expired_antispam_messages
-from sophie_bot.modules.logging.events import LogEvent
-from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.spam_classifier import match_spam
+from src.telegram.modules.antispam import ussr
+from src.telegram.modules.antispam.callbacks import AntispamIncidentCallback, IncidentOperation
+from src.telegram.modules.antispam.cas import CasProvider
+from src.telegram.modules.antispam.ofd import OfdProvider
+from src.telegram.modules.antispam.registry import ProviderRegistry
+from src.telegram.modules.antispam.service import cleanup_expired_antispam_messages
+from src.telegram.modules.logging.events import LogEvent
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import (
     create_test_user_and_group,
     grant_admin,

@@ -5,12 +5,12 @@ import importlib
 import pytest
 from aiogram import Router
 
-from sophie_bot.modules import MODULES, discover_modules, get_module_manifest
-from sophie_bot.modules.ai.handlers.reset_context import AIContextReset
+from src.telegram.modules import MODULES, discover_modules, get_module_manifest
+from src.telegram.modules.ai.handlers.reset_context import AIContextReset
 
 
 def test_module_manifest_handlers_expose_register() -> None:
-    module = importlib.import_module("sophie_bot.modules.disabling")
+    module = importlib.import_module("src.telegram.modules.disabling")
     manifest = get_module_manifest(module)
 
     for handler in manifest.handlers:
@@ -19,7 +19,7 @@ def test_module_manifest_handlers_expose_register() -> None:
 
 
 def test_filters_module_has_no_legacy_filter_actions() -> None:
-    module = importlib.import_module("sophie_bot.modules.filters")
+    module = importlib.import_module("src.telegram.modules.filters")
     manifest = get_module_manifest(module)
 
     assert not hasattr(manifest, "filter_actions")
@@ -27,7 +27,7 @@ def test_filters_module_has_no_legacy_filter_actions() -> None:
 
 @pytest.mark.parametrize("module_name", ["notes", "rules", "purges", "ai"])
 def test_modern_action_modules_do_not_export_legacy_filter_actions(module_name: str) -> None:
-    module = importlib.import_module(f"sophie_bot.modules.{module_name}")
+    module = importlib.import_module(f"src.telegram.modules.{module_name}")
     manifest = get_module_manifest(module)
 
     assert manifest.modern_actions
@@ -55,7 +55,7 @@ def test_ai_context_reset_registers_both_filter_sets() -> None:
     ],
 )
 def test_manifest_contains_migrated_handlers(module_name: str, handler_name: str) -> None:
-    module = importlib.import_module(f"sophie_bot.modules.{module_name}")
+    module = importlib.import_module(f"src.telegram.modules.{module_name}")
     manifest = get_module_manifest(module)
 
     assert any(handler.__name__ == handler_name for handler in manifest.handlers)

@@ -8,8 +8,8 @@ import pytest
 from aiogram.types import Chat, Message, MessageEntity, User
 
 from sophie_bot.db.models.antispam import AntispamMode, AntispamPolicy
-from sophie_bot.modules.antispam import service
-from sophie_bot.modules.antispam.provider import (
+from src.telegram.modules.antispam import service
+from src.telegram.modules.antispam.provider import (
     ProtectionUnavailable,
     ProtectionVerdict,
     ProviderCapability,

@@ -8,28 +8,28 @@ from aiogram.types import Chat, Message, User
 from pymongo.errors import OperationFailure
 from redis.exceptions import ConnectionError as RedisConnectionError
 
-from sophie_bot.modules.ai.magic_handlers import modern_action as ai_module
-from sophie_bot.modules.filters.utils_ import handle_action as dispatch_module
-from sophie_bot.modules.filters.utils_.handle_action import EffectiveFilterAction, handle_effective_filter_action
-from sophie_bot.modules.notes.magic_handlers.reply_action import ReplyModernAction
-from sophie_bot.modules.purges.magic_handlers.modern_filter import DelMsgModern
-from sophie_bot.modules.restrictions.actions.ban import BanModernAction
-from sophie_bot.modules.restrictions.actions.kick import KickModernAction
-from sophie_bot.modules.restrictions.actions.mute import MuteModernAction
-from sophie_bot.modules.warns import utils as warn_utils
-from sophie_bot.modules.warns.magic_handlers.modern_action import WarnModernAction
-from sophie_bot.shared.actions import ActionCompletion, ModernActionABC, RestrictionResult, StoredAction
+from src.telegram.modules.ai.magic_handlers import modern_action as ai_module
+from src.telegram.modules.filters.utils_ import handle_action as dispatch_module
+from src.telegram.modules.filters.utils_.handle_action import EffectiveFilterAction, handle_effective_filter_action
+from src.telegram.modules.notes.magic_handlers.reply_action import ReplyModernAction
+from src.telegram.modules.purges.magic_handlers.modern_filter import DelMsgModern
+from src.telegram.modules.restrictions.actions.ban import BanModernAction
+from src.telegram.modules.restrictions.actions.kick import KickModernAction
+from src.telegram.modules.restrictions.actions.mute import MuteModernAction
+from src.telegram.modules.warns import utils as warn_utils
+from src.telegram.modules.warns.magic_handlers.modern_action import WarnModernAction
+from src.telegram.shared.actions import ActionCompletion, ModernActionABC, RestrictionResult, StoredAction
 from tests.test_modern_actions_regressions import _make_message, _warn_action_data
 
 
 @pytest.mark.parametrize(
     ("action", "module_path"),
     [
-        (BanModernAction(), "sophie_bot.modules.restrictions.actions.base"),
-        (MuteModernAction(), "sophie_bot.modules.restrictions.actions.base"),
-        (KickModernAction(), "sophie_bot.modules.restrictions.actions.kick"),
-        (DelMsgModern(), "sophie_bot.modules.purges.magic_handlers.modern_filter"),
-        (WarnModernAction(), "sophie_bot.modules.warns.magic_handlers.modern_action"),
+        (BanModernAction(), "src.telegram.modules.restrictions.actions.base"),
+        (MuteModernAction(), "src.telegram.modules.restrictions.actions.base"),
+        (KickModernAction(), "src.telegram.modules.restrictions.actions.kick"),
+        (DelMsgModern(), "src.telegram.modules.purges.magic_handlers.modern_filter"),
+        (WarnModernAction(), "src.telegram.modules.warns.magic_handlers.modern_action"),
     ],
     ids=("ban", "mute", "kick", "delete", "warn"),
 )

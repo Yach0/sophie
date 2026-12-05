@@ -18,17 +18,17 @@ from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.db.models.ai.ai_moderator import AIModeratorModel
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.feature_flag import FeatureFlagOverride
-from sophie_bot.modules.ai.api import catalog as catalog_api
-from sophie_bot.modules.ai.api.catalog_schemas import ModelCreate
-from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
-from sophie_bot.modules.ai.utils.media import transcription, transform_audio, transform_video
-from sophie_bot.modules.ai.utils.models import ai_catalog
-from sophie_bot.modules.ai.utils.models.ai_catalog import bump_version, load_catalog
-from sophie_bot.modules.ai.utils.moderation import ModerationCategory, check_moderator
-from sophie_bot.modules.ai.utils.moderation.settings import get_enabled
-from sophie_bot.services.application import ApplicationServices
 from sophie_bot.services.migrations import MigrationResources, _bind_migration_resources
 from sophie_bot.utils.feature_flags import delete_chat_override, get_chat_override, set_chat_override, set_rollout
+from src.telegram.modules.ai.api import catalog as catalog_api
+from src.telegram.modules.ai.api.catalog_schemas import ModelCreate
+from src.telegram.modules.ai.utils.ai_errors import AIRequestFailed
+from src.telegram.modules.ai.utils.media import transcription, transform_audio, transform_video
+from src.telegram.modules.ai.utils.models import ai_catalog
+from src.telegram.modules.ai.utils.models.ai_catalog import bump_version, load_catalog
+from src.telegram.modules.ai.utils.moderation import ModerationCategory, check_moderator
+from src.telegram.modules.ai.utils.moderation.settings import get_enabled
+from src.telegram.services.application import ApplicationServices
 from tests.test_ai_media_pathways import _download, _media_message
 from tests.utils.native_catalog import select_native_models
 
@@ -125,11 +125,11 @@ async def native_clients(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[list[
         monkeypatch.setattr(transcription, "get_mistral_client", AsyncMock(return_value=mistral_client))
         monkeypatch.setattr(transcription, "get_openai_client", AsyncMock(return_value=openai_client))
         monkeypatch.setattr(
-            "sophie_bot.modules.ai.utils.moderation.providers.mistral.get_mistral_client",
+            "src.telegram.modules.ai.utils.moderation.providers.mistral.get_mistral_client",
             AsyncMock(return_value=mistral_client),
         )
         monkeypatch.setattr(
-            "sophie_bot.modules.ai.utils.moderation.providers.openai.get_openai_client",
+            "src.telegram.modules.ai.utils.moderation.providers.openai.get_openai_client",
             AsyncMock(return_value=openai_client),
         )
         yield requests
@@ -186,7 +186,7 @@ async def test_moderation_matrix_selection_keeps_native_categories_and_threshold
     settings = await AIModeratorModel.set_state(chat, True)
     assert get_enabled(settings, mode)
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.moderation.build_message_prompt", AsyncMock(return_value=["classify me"])
+        "src.telegram.modules.ai.utils.moderation.build_message_prompt", AsyncMock(return_value=["classify me"])
     )
     result = await check_moderator(
         _media_message("voice"), settings=settings, chat_tid=chat.tid, services=test_services
@@ -291,7 +291,7 @@ async def test_operator_priority_selects_native_endpoint(
         await transcription.transcribe_audio(b"audio", "audio.ogg", "audio/ogg", redis=test_services.redis)
     else:
         monkeypatch.setattr(
-            "sophie_bot.modules.ai.utils.moderation.build_message_prompt", AsyncMock(return_value=["test"])
+            "src.telegram.modules.ai.utils.moderation.build_message_prompt", AsyncMock(return_value=["test"])
         )
         await check_moderator(_media_message("voice"), services=test_services)
     ((path, body),) = native_clients
@@ -322,7 +322,7 @@ async def test_legacy_chat_provider_pin_keeps_native_policy_until_cleared(
         await set_chat_override("ai_moderation_provider", chat.tid, "openai", redis=test_services.redis)
     else:
         await set_rollout("ai_moderation_provider", 100, "openai", redis=test_services.redis)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.moderation.build_message_prompt", AsyncMock(return_value=["test"]))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.moderation.build_message_prompt", AsyncMock(return_value=["test"]))
     pinned = await check_moderator(_media_message("voice"), chat_tid=chat.tid, services=test_services)
     assert pinned.triggered_native == frozenset({"sexual/minors"})
     assert await get_chat_override("ai_moderation_provider", chat.tid, redis=test_services.redis) == "openai"

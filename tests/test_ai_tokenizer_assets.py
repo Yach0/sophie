@@ -11,8 +11,8 @@ from tokenizers import Tokenizer
 from tokenizers.models import WordLevel
 from tokenizers.pre_tokenizers import Whitespace
 
-from sophie_bot.modules.ai.utils import ai_tokens
 from sophie_bot.utils import ai_tokenizer_assets
+from src.telegram.modules.ai.utils import ai_tokens
 
 
 @pytest.fixture

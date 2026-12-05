@@ -8,7 +8,7 @@ from aiogram.methods import DeleteMessage
 from aiogram.types import Chat, Message, User
 from beanie import PydanticObjectId
 
-from sophie_bot.modules.greetings.middlewares.leave_user import LeaveUserMiddleware
+from src.telegram.modules.greetings.middlewares.leave_user import LeaveUserMiddleware
 
 
 @pytest.mark.parametrize("reason", [None, "message can't be deleted", "message to delete not found", "forbidden"])
@@ -30,7 +30,7 @@ async def test_leave_cleanup_finishes_for_expected_deletion_outcomes(
     delete = AsyncMock(side_effect=error, return_value=True)
     monkeypatch.setattr(Message, "delete", delete)
     monkeypatch.setattr(
-        "sophie_bot.modules.greetings.middlewares.leave_user.GreetingsModel.get_by_chat_iid",
+        "src.telegram.modules.greetings.middlewares.leave_user.GreetingsModel.get_by_chat_iid",
         AsyncMock(return_value=SimpleNamespace(clean_service=SimpleNamespace(enabled=True))),
     )
     handler = AsyncMock()
@@ -52,7 +52,7 @@ async def test_leave_cleanup_propagates_unexpected_deletion_error(monkeypatch: p
     error = TelegramBadRequest(method=DeleteMessage(chat_id=-100123, message_id=17), message="UNEXPECTED")
     monkeypatch.setattr(Message, "delete", AsyncMock(side_effect=error))
     monkeypatch.setattr(
-        "sophie_bot.modules.greetings.middlewares.leave_user.GreetingsModel.get_by_chat_iid",
+        "src.telegram.modules.greetings.middlewares.leave_user.GreetingsModel.get_by_chat_iid",
         AsyncMock(return_value=SimpleNamespace(clean_service=SimpleNamespace(enabled=True))),
     )
     with pytest.raises(TelegramBadRequest) as raised:

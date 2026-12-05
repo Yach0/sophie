@@ -13,10 +13,16 @@ if CONFIG.memory_debug:
     tracemalloc.start()
 
 if SOPHIE_MODE == SophieModes.bot:
-    from sophie_bot.modes.bot import start_bot_mode
+    from src.telegram.mode import start_bot_mode
 
     log.info("Starting the bot mode...")
     start_bot_mode()
+
+elif SOPHIE_MODE == SophieModes.discord:
+    from src.discord.mode import start_discord_mode
+
+    log.info("Starting the Discord mode...")
+    start_discord_mode()
 
 elif SOPHIE_MODE == SophieModes.scheduler:
     from sophie_bot.modes.scheduler import start_scheduler_mode

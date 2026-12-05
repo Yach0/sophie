@@ -7,8 +7,8 @@ import pytest
 from aiogram.exceptions import TelegramForbiddenError
 from aiogram.methods import SendPhoto
 
-from sophie_bot.modules.welcomesecurity.fsm import WelcomeSecurityFSM
-from sophie_bot.modules.welcomesecurity.utils_.initiate_captcha import CaptchaDMBlockedError, initiate_captcha
+from src.telegram.modules.welcomesecurity.fsm import WelcomeSecurityFSM
+from src.telegram.modules.welcomesecurity.utils_.initiate_captcha import CaptchaDMBlockedError, initiate_captcha
 
 
 @pytest.mark.asyncio

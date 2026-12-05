@@ -24,9 +24,9 @@ from sophie_bot.db.models import ChatModel, GreetingsModel, RulesModel
 from sophie_bot.db.models.chat import UserInGroupModel
 from sophie_bot.db.models.group_user_whitelist import GroupUserWhitelistModel
 from sophie_bot.db.models.notes import Saveable
-from sophie_bot.modules.error.handlers.error import SophieErrorHandler
-from sophie_bot.modules.utils_.telegram_exceptions import REPLIED_NOT_FOUND
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.modules.error.handlers.error import SophieErrorHandler
+from src.telegram.modules.utils_.telegram_exceptions import REPLIED_NOT_FOUND
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import (
     create_test_user_and_group,
     grant_admin,

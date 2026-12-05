@@ -9,12 +9,12 @@ from pydantic_ai import Agent
 from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.providers.openai import OpenAIProvider
 
-from sophie_bot.modules.ai.utils import ai_run
-from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
-from sophie_bot.modules.ai.utils.ai_run import AIRequestOptions
-from sophie_bot.modules.ai.utils.ai_tokens import ModelTokenBudget, load_token_counter
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
-from sophie_bot.modules.ai.utils.modern_context import ModernContext
+from src.telegram.modules.ai.utils import ai_run
+from src.telegram.modules.ai.utils.ai_errors import AIRequestFailed
+from src.telegram.modules.ai.utils.ai_run import AIRequestOptions
+from src.telegram.modules.ai.utils.ai_tokens import ModelTokenBudget, load_token_counter
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
+from src.telegram.modules.ai.utils.modern_context import ModernContext
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
 
 

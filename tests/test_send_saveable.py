@@ -18,11 +18,11 @@ from sophie_bot.constants import TELEGRAM_MESSAGE_LENGTH_LIMIT
 from sophie_bot.db.models.button_action import ButtonAction
 from sophie_bot.db.models.notes import NoteFile, Saveable
 from sophie_bot.db.models.notes_buttons import Button
-from sophie_bot.modules.notes.utils import send as send_module
-from sophie_bot.modules.notes.utils.media import MEDIA_CAPTION_LENGTH_LIMIT
-from sophie_bot.modules.utils_.telegram_exceptions import REPLIED_NOT_FOUND
-from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.exception import SophieException
+from src.telegram.modules.notes.utils import send as send_module
+from src.telegram.modules.notes.utils.media import MEDIA_CAPTION_LENGTH_LIMIT
+from src.telegram.modules.utils_.telegram_exceptions import REPLIED_NOT_FOUND
+from src.telegram.services.application import ApplicationServices
 
 
 def _capture_emitted(monkeypatch: pytest.MonkeyPatch) -> list[Any]:
@@ -364,7 +364,7 @@ async def test_title_randomness_is_processed_independently_before_assembly(
 ) -> None:
     emitted = _capture_emitted(monkeypatch)
     choice = Mock(return_value="T")
-    monkeypatch.setattr("sophie_bot.modules.notes.utils._random_parser.choice", choice)
+    monkeypatch.setattr("src.telegram.modules.notes.utils._random_parser.choice", choice)
     text = "a" * (TELEGRAM_MESSAGE_LENGTH_LIMIT - 2)
     await send_module.send_saveable(
         message=None,

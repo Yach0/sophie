@@ -17,8 +17,8 @@ from aiogram_test_framework.types import RequestType
 
 from sophie_bot.db.models import ChatModel, MutePermissionsModel, WSUserModel
 from sophie_bot.db.models.federations import Federation, FederationBan
-from sophie_bot.modules.restrictions.utils.restrictions import execute_restriction, restore_expired_permissions
-from sophie_bot.shared.actions import RestrictionAction
+from src.telegram.modules.restrictions.utils.restrictions import execute_restriction, restore_expired_permissions
+from src.telegram.shared.actions import RestrictionAction
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, grant_bot_admin, next_user_id
 
 # What each command must end up asking Telegram to do.

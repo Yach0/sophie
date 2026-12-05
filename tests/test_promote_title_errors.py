@@ -1,7 +1,7 @@
 """Regression tests for the /promote admin-title error handling (SOPHIE-27V)."""
 
-from sophie_bot.modules.promotes.handlers.promote import PROMOTE_PERMISSIONS, tolerated_title_errors
-from sophie_bot.modules.utils_.telegram_exceptions import NOT_ENOUGH_RIGHTS, RIGHT_FORBIDDEN, USER_NOT_ADMIN
+from src.telegram.modules.promotes.handlers.promote import PROMOTE_PERMISSIONS, tolerated_title_errors
+from src.telegram.modules.utils_.telegram_exceptions import NOT_ENOUGH_RIGHTS, RIGHT_FORBIDDEN, USER_NOT_ADMIN
 
 
 def test_user_not_admin_is_tolerated_when_rights_were_granted() -> None:

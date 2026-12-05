@@ -9,8 +9,9 @@ from aiogram import Bot, Dispatcher, Router
 from fakeredis import FakeAsyncRedis
 from fastapi import APIRouter, FastAPI
 
-from sophie_bot import modules as module_loader
-from sophie_bot.modules import (
+from sophie_bot.services.db import DatabaseResources
+from src.telegram import modules as module_loader
+from src.telegram.modules import (
     LoadedModuleRegistry,
     ModuleManifest,
     assemble_api_modules,
@@ -18,13 +19,12 @@ from sophie_bot.modules import (
     discover_modules,
     initialize_modules,
 )
-from sophie_bot.runtime import build_rest_runtime, build_scheduler_runtime
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.services.db import DatabaseResources
+from src.telegram.runtime import build_rest_runtime, build_scheduler_runtime
+from src.telegram.services.application import ApplicationServices
 
 
 def _module(name: str, manifest: ModuleManifest) -> ModuleType:
-    module = ModuleType(f"sophie_bot.modules.{name}")
+    module = ModuleType(f"src.telegram.modules.{name}")
     module.module_manifest = manifest
     return module
 
@@ -53,8 +53,8 @@ def test_discovery_only_imports_selected_manifests(
     alpha = _module("alpha", ModuleManifest(name="alpha", initialize=initialize))
     beta = _module("beta", ModuleManifest(name="beta"))
     modules = {
-        "sophie_bot.modules.alpha": alpha,
-        "sophie_bot.modules.beta": beta,
+        "src.telegram.modules.alpha": alpha,
+        "src.telegram.modules.beta": beta,
     }
     monkeypatch.setattr(module_loader, "MODULES", ["alpha", "beta"])
     monkeypatch.setattr(module_loader, "import_module", modules.__getitem__)
@@ -124,7 +124,7 @@ async def test_module_hooks_and_transports_use_runtime_registry(
 def test_discovery_requires_explicit_matching_manifest(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    legacy = ModuleType("sophie_bot.modules.legacy")
+    legacy = ModuleType("src.telegram.modules.legacy")
     monkeypatch.setattr(module_loader, "MODULES", ["legacy"])
     monkeypatch.setattr(module_loader, "import_module", lambda _path: legacy)
     with pytest.raises(RuntimeError, match="must export module_manifest"):
@@ -160,18 +160,18 @@ async def test_non_bot_runtimes_never_construct_dispatcher(
         database=db_init,
         initialized=True,
     )
-    monkeypatch.setattr("sophie_bot.runtime.create_bot", create_bot)
-    monkeypatch.setattr("sophie_bot.runtime.create_redis", create_redis)
+    monkeypatch.setattr("src.telegram.runtime.create_bot", create_bot)
+    monkeypatch.setattr("src.telegram.runtime.create_redis", create_redis)
     monkeypatch.setattr(
-        "sophie_bot.runtime.discover_modules",
+        "src.telegram.runtime.discover_modules",
         lambda *_args: LoadedModuleRegistry(),
     )
     monkeypatch.setattr(
-        "sophie_bot.runtime.create_dispatcher",
+        "src.telegram.runtime.create_dispatcher",
         lambda *_args: (_ for _ in ()).throw(AssertionError("dispatcher constructed")),
     )
     monkeypatch.setattr(
-        "sophie_bot.runtime.create_scheduler",
+        "src.telegram.runtime.create_scheduler",
         lambda *_args: SimpleNamespace(name="scheduler"),
     )
 

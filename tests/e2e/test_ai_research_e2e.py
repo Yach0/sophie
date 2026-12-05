@@ -13,32 +13,32 @@ from aiogram_test_framework.mock_bot import MockSession
 from aiogram_test_framework.types import CapturedRequest, RequestType
 
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.modules.ai.json_schemas.research import ResearchFinalResponse, ResearchSource
-from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
-from sophie_bot.modules.ai.utils.ai_header import (
+from src.telegram.modules.ai.json_schemas.research import ResearchFinalResponse, ResearchSource
+from src.telegram.modules.ai.utils.ai_errors import AIRequestFailed
+from src.telegram.modules.ai.utils.ai_header import (
     AI_CHATBOT_CUSTOM_EMOJI_ID,
     AI_CUSTOM_EMOJI_ID,
     AI_GENERATING_EMOJI_ID,
     AI_PROGRESS_LINE_EMOJI_IDS,
 )
-from sophie_bot.modules.ai.utils.research import ResearchProgressCallback, ResearchWorkflowResult
+from src.telegram.modules.ai.utils.research import ResearchProgressCallback, ResearchWorkflowResult
 
 
 def _apply_ai_research_patches(stack: ExitStack, test_client: TestClient) -> None:
     stack.enter_context(
         patch(
-            "sophie_bot.modules.ai.middlewares.cache_user_messages.resolve_chat_mode",
+            "src.telegram.modules.ai.middlewares.cache_user_messages.resolve_chat_mode",
             AsyncMock(return_value=AIMode.support),
         )
     )
     # The AI moderator runs whenever the chat's mode enables it, and would reach the network.
     stack.enter_context(
-        patch("sophie_bot.modules.ai.middlewares.ai_moderator.is_enabled", AsyncMock(return_value=False))
+        patch("src.telegram.modules.ai.middlewares.ai_moderator.is_enabled", AsyncMock(return_value=False))
     )
     stack.enter_context(
-        patch("sophie_bot.modules.ai.filters.quota.check_quota", AsyncMock(return_value=SimpleNamespace(allowed=True)))
+        patch("src.telegram.modules.ai.filters.quota.check_quota", AsyncMock(return_value=SimpleNamespace(allowed=True)))
     )
-    stack.enter_context(patch("sophie_bot.modules.ai.filters.quota.get_quota_info", AsyncMock(return_value=None)))
+    stack.enter_context(patch("src.telegram.modules.ai.filters.quota.get_quota_info", AsyncMock(return_value=None)))
     # The test Telegram transport has no built-in sendRichMessage response yet.
     session = cast(MockSession, test_client.bot.session)
     original_response = session._generate_response
@@ -94,10 +94,10 @@ async def test_research_command_returns_summary_and_sources(test_client: TestCli
 
     with ExitStack() as stack:
         _apply_ai_research_patches(stack, test_client)
-        stack.enter_context(patch("sophie_bot.modules.ai.utils.research.choice", side_effect=lambda texts: texts[0]))
+        stack.enter_context(patch("src.telegram.modules.ai.utils.research.choice", side_effect=lambda texts: texts[0]))
         workflow_mock = stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.handlers.research.run_research_workflow", AsyncMock(side_effect=finish_research)
+                "src.telegram.modules.ai.handlers.research.run_research_workflow", AsyncMock(side_effect=finish_research)
             )
         )
         requests = await test_client.send_command(
@@ -156,7 +156,7 @@ async def test_research_provider_failure_replies_after_rich_progress(test_client
         _apply_ai_research_patches(stack, test_client)
         workflow_mock = stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.handlers.research.run_research_workflow",
+                "src.telegram.modules.ai.handlers.research.run_research_workflow",
                 AsyncMock(side_effect=AIRequestFailed("known-reference")),
             )
         )

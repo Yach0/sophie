@@ -12,7 +12,7 @@ from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel, GreetingsModel, WSUserModel
 from sophie_bot.db.models.chat_admin import ChatAdminModel
 from sophie_bot.db.models.greetings import WelcomeMute, WelcomeSecurity
-from sophie_bot.modules.welcomesecurity.callbacks import WelcomeSecuritySettingsCB
+from src.telegram.modules.welcomesecurity.callbacks import WelcomeSecuritySettingsCB
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, next_message_id, next_user_id, set_feature
 
 

@@ -12,7 +12,7 @@ from aiogram.types import Chat, Message, Update, User
 
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.db.models.group_user_whitelist import GroupUserWhitelistModel
-from sophie_bot.utils.group_whitelist import group_user_whitelist_cache_key
+from src.telegram.utils.group_whitelist import group_user_whitelist_cache_key
 
 
 class TestChatMigration:

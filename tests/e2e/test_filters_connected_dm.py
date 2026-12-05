@@ -7,12 +7,12 @@ from aiogram_test_framework.factories import MessageFactory, UserFactory
 from aiogram_test_framework.types import CapturedRequest, RequestType
 
 from sophie_bot.db.models import ChatModel, FiltersModel
-from sophie_bot.modules.filters.callbacks import (
+from src.telegram.modules.filters.callbacks import (
     FilterDeleteConfirmCallback,
     FilterManagementCallback,
     FiltersPageCallback,
 )
-from sophie_bot.modules.utils_.wizard import WizardCallback
+from src.telegram.modules.utils_.wizard import WizardCallback
 from tests.e2e.helpers import create_test_user_and_group, get_wizard_session_id, grant_admin
 
 

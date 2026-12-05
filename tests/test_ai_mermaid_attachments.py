@@ -5,8 +5,8 @@ from aiogram.exceptions import TelegramBadRequest
 from aiogram.methods import SendDocument, SendMediaGroup, SendPhoto
 from aiogram.types import InputMediaDocument, InputMediaPhoto, Message
 
-from sophie_bot.modules.ai.utils.delivery import mermaid_attachments
-from sophie_bot.modules.ai.utils.delivery.mermaid_attachments import (
+from src.telegram.modules.ai.utils.delivery import mermaid_attachments
+from src.telegram.modules.ai.utils.delivery.mermaid_attachments import (
     MermaidAttachment,
     mermaid_preview_text,
     prepare_mermaid_attachments,

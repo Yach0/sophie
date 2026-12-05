@@ -4,9 +4,9 @@ from ass_tg.i18n import gettext_ctx
 
 import sophie_bot.utils.i18n
 from sophie_bot.config import CONFIG
-from sophie_bot.modules.notes.utils.buttons import parse_buttons_from_text
-from sophie_bot.modules.notes.utils.buttons.compat import parse_legacy_text_buttons
-from sophie_bot.modules.notes.utils.buttons.renderer import render_buttons
+from src.telegram.modules.notes.utils.buttons import parse_buttons_from_text
+from src.telegram.modules.notes.utils.buttons.compat import parse_legacy_text_buttons
+from src.telegram.modules.notes.utils.buttons.renderer import render_buttons
 
 TEST_CASES = [
     # URL Button

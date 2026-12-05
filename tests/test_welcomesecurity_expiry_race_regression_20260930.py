@@ -11,23 +11,23 @@ from aiogram.exceptions import TelegramAPIError
 from beanie import PydanticObjectId
 
 from sophie_bot.db.models.greetings import WELCOMESECURITY_EXPIRE_DEFAULT_TIME
-from sophie_bot.modules.welcomesecurity.schedules.kick_unpassed_users import KickUnpassedUsers
-from sophie_bot.modules.welcomesecurity.utils_.complete_captcha import complete_captcha
-from sophie_bot.modules.welcomesecurity.utils_.pending_user_lock import (
+from src.telegram.modules.welcomesecurity.schedules.kick_unpassed_users import KickUnpassedUsers
+from src.telegram.modules.welcomesecurity.utils_.complete_captcha import complete_captcha
+from src.telegram.modules.welcomesecurity.utils_.pending_user_lock import (
     _pending_user_lock_key,
     _release_pending_user_lock,
     pending_user_lock,
 )
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.shared.actions import RestrictionAction, RestrictionResult
+from src.telegram.services.application import ApplicationServices
+from src.telegram.shared.actions import RestrictionAction, RestrictionResult
 
-_MODULE = "sophie_bot.modules.welcomesecurity.schedules.kick_unpassed_users"
+_MODULE = "src.telegram.modules.welcomesecurity.schedules.kick_unpassed_users"
 
 
 @pytest.fixture(autouse=True)
 def _untracked_membership(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.utils_.pending_session.UserInGroupModel.get_user_in_group",
+        "src.telegram.modules.welcomesecurity.utils_.pending_session.UserInGroupModel.get_user_in_group",
         AsyncMock(return_value=None),
     )
 
@@ -160,7 +160,7 @@ async def test_captcha_pass_lifecycle_holds_lock_before_visible_actions(
         current_record[0] = None
         return True
 
-    complete_module = "sophie_bot.modules.welcomesecurity.utils_.complete_captcha"
+    complete_module = "src.telegram.modules.welcomesecurity.utils_.complete_captcha"
     monkeypatch.setattr(f"{complete_module}.ws_on_user_passed", finish_pass)
     captcha_task = asyncio.create_task(
         complete_captcha(
@@ -190,7 +190,7 @@ async def test_pending_user_lock_renews_and_stale_owner_cannot_release_new_owner
     monkeypatch: pytest.MonkeyPatch,
     test_services: object,
 ) -> None:
-    module = "sophie_bot.modules.welcomesecurity.utils_.pending_user_lock"
+    module = "src.telegram.modules.welcomesecurity.utils_.pending_user_lock"
     monkeypatch.setattr(f"{module}.WELCOME_SECURITY_PENDING_LOCK_TIMEOUT_SECONDS", 0.05)
     monkeypatch.setattr(f"{module}.WELCOME_SECURITY_PENDING_LOCK_RETRY_SECONDS", 0.005)
     group_tid, user_tid = -100123, 123
@@ -240,7 +240,7 @@ async def test_contended_pending_user_does_not_starve_later_expired_users(
     await test_services.redis.set(_pending_user_lock_key(group.tid, users[0].tid), "captcha-owner")
     clock = iter((0.0, 31.0, 31.0))
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.utils_.pending_user_lock.monotonic",
+        "src.telegram.modules.welcomesecurity.utils_.pending_user_lock.monotonic",
         lambda: next(clock, 31.0),
     )
 

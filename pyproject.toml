@@ -1,7 +1,7 @@
 [project]
 name = "sophie_bot"
-version = "4.7.0"
-description = "Sophie is modern and fast Telegram chat manager bot"
+version = "5.0.0"
+description = "Sophie manages chats on Telegram and Discord"
 authors = [{ name = "Yacha", email = "yacha@orangefox.tech" }]
 requires-python = ">=3.15,<4"
 dependencies = [
@@ -91,7 +91,7 @@ torch = [{ index = "pytorch-cpu" }]
 torchvision = [{ index = "pytorch-cpu" }]
 
 [tool.ty.src]
-include = ["sophie_bot/**"]
+include = ["sophie_bot/**", "src/**"]
 exclude = ["**/legacy_*.py", "**/stfu_gallery.py"]
 
 [tool.ty.environment]
@@ -129,10 +129,13 @@ requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
-include = ["sophie_bot*"]
+include = ["sophie_bot*", "src*"]
 
 [tool.pyrefly]
+search-path = ["."]
+disable-search-path-heuristics = true
 project-includes = [
     "sophie_bot/*.py*",
+    "src/**/*.py",
     "sophie_bot/*.ipynb",
 ]

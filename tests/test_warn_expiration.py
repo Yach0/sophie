@@ -10,11 +10,11 @@ from aiogram_test_framework.factories import ChatFactory, UserFactory
 
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.warns import WarnModel, WarnSettingsModel
-from sophie_bot.modules.warns.api.get_user_warns import get_user_warns
-from sophie_bot.modules.warns.handlers.warns_pm import WarnsPMHandler
-from sophie_bot.modules.warns.utils import expire_warns
-from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.feature_flags import get_default_value, set_chat_override, set_enabled
+from src.telegram.modules.warns.api.get_user_warns import get_user_warns
+from src.telegram.modules.warns.handlers.warns_pm import WarnsPMHandler
+from src.telegram.modules.warns.utils import expire_warns
+from src.telegram.services.application import ApplicationServices
 from tests.utils.db_fixture import cleanup_beanie
 
 NOW = datetime(2026, 11, 7, 12, tzinfo=UTC)
@@ -65,7 +65,7 @@ async def test_cutoff_is_inclusive_and_scoped_to_chat(
 ) -> None:
     chat, user = await _models()
     await _configure(chat, test_services)
-    monkeypatch.setattr("sophie_bot.modules.warns.utils.datetime", FrozenDateTime)
+    monkeypatch.setattr("src.telegram.modules.warns.utils.datetime", FrozenDateTime)
     boundary = NOW - timedelta(hours=1)
     records = [
         WarnModel(chat=chat, user=user, date=boundary - timedelta(milliseconds=1)),
@@ -85,7 +85,7 @@ async def test_cutoff_is_inclusive_and_scoped_to_chat(
     assert await WarnModel.get(records[2].id) is not None
     assert await WarnModel.get(other.id) is not None
     # Advancing only the clock expires the surviving individual warning.
-    monkeypatch.setattr("sophie_bot.modules.warns.utils.datetime", LaterDateTime)
+    monkeypatch.setattr("src.telegram.modules.warns.utils.datetime", LaterDateTime)
     await expire_warns(chat, redis=test_services.redis)
     assert await WarnModel.get(records[2].id) is None
 

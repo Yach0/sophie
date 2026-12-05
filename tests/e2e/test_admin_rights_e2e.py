@@ -12,8 +12,8 @@ from aiogram_test_framework.factories import ChatFactory
 from aiogram_test_framework.types import RequestType
 
 from sophie_bot.constants import TELEGRAM_ANONYMOUS_ADMIN_BOT_ID
-from sophie_bot.filters.admin_rights import UserRestricting
-from sophie_bot.filters.cmd import CMDFilter
+from src.telegram.filters.admin_rights import UserRestricting
+from src.telegram.filters.cmd import CMDFilter
 from tests.e2e.helpers import grant_admin
 
 TEST_ROUTER = Router(name="admin_rights_e2e_router")

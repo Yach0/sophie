@@ -7,7 +7,7 @@ import pytest
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.methods import SendMessage
 
-from sophie_bot.modules.notes.handlers.list import NotesList
+from src.telegram.modules.notes.handlers.list import NotesList
 
 
 @pytest.mark.asyncio
@@ -30,7 +30,7 @@ async def test_notes_list_falls_back_to_send_message_when_reply_target_is_missin
     )
     bot = SimpleNamespace(send_message=AsyncMock())
 
-    monkeypatch.setattr("sophie_bot.modules.notes.handlers.list.NoteModel.get_chat_notes", AsyncMock(return_value=[]))
+    monkeypatch.setattr("src.telegram.modules.notes.handlers.list.NoteModel.get_chat_notes", AsyncMock(return_value=[]))
 
     handler = NotesList(
         message,

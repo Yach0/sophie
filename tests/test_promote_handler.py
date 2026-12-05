@@ -7,7 +7,7 @@ import pytest
 from aiogram.types import User
 
 from sophie_bot.config import CONFIG
-from sophie_bot.modules.promotes.handlers.promote import PROMOTE_PERMISSIONS, PromoteUserHandler
+from src.telegram.modules.promotes.handlers.promote import PROMOTE_PERMISSIONS, PromoteUserHandler
 
 
 @pytest.mark.asyncio
@@ -31,11 +31,11 @@ async def test_promote_operator_grants_all_permissions_without_chat_lookup(
 
     monkeypatch.setattr(CONFIG, "operators", [invoker.id])
     monkeypatch.setattr(
-        "sophie_bot.modules.promotes.handlers.promote.get_admins_rights",
+        "src.telegram.modules.promotes.handlers.promote.get_admins_rights",
         AsyncMock(),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.promotes.handlers.promote.reply_or_answer",
+        "src.telegram.modules.promotes.handlers.promote.reply_or_answer",
         AsyncMock(),
     )
 

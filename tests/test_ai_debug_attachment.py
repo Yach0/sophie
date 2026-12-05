@@ -32,17 +32,17 @@ from pydantic_ai.usage import RunUsage
 from redis.exceptions import ConnectionError as RedisConnectionError
 
 from sophie_bot.config import CONFIG
-from sophie_bot.middlewares.connections import ChatConnection
-from sophie_bot.modules.ai.utils import ai_chatbot_reply as chatbot_reply
-from sophie_bot.modules.ai.utils import ai_run, chatbot_agent, chatbot_debug
-from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
-from sophie_bot.modules.ai.utils.ai_run import AIAgentResult, AIRequestOptions
-from sophie_bot.modules.ai.utils.ai_tokens import ModelTokenBudget, TokenCounter
-from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
-from sophie_bot.modules.ai.utils.chatbot_agent import ChatbotRunConfig
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
-from sophie_bot.modules.ai.utils.modern_context import ModernContext
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.middlewares.connections import ChatConnection
+from src.telegram.modules.ai.utils import ai_chatbot_reply as chatbot_reply
+from src.telegram.modules.ai.utils import ai_run, chatbot_agent, chatbot_debug
+from src.telegram.modules.ai.utils.ai_errors import AIRequestFailed
+from src.telegram.modules.ai.utils.ai_run import AIAgentResult, AIRequestOptions
+from src.telegram.modules.ai.utils.ai_tokens import ModelTokenBudget, TokenCounter
+from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext
+from src.telegram.modules.ai.utils.chatbot_agent import ChatbotRunConfig
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
+from src.telegram.modules.ai.utils.modern_context import ModernContext
+from src.telegram.services.application import ApplicationServices
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
 
 LARGE_CONTEXT = "Контекст 🦊 <raw>\n" * 900

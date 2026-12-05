@@ -1,6 +1,6 @@
 """Redis-backed liveness heartbeats for long-running Sophie modes.
 
-Each runtime-image mode (bot, scheduler) periodically writes a
+Each runtime-image mode (bot, Discord, scheduler) periodically writes a
 `sophie:health:{instance_name}:{component}` key holding the last-beat unix
 timestamp with a short TTL. The healthcheck CLI reads it back to decide whether
 the process is still alive. The key is namespaced by `CONFIG.instance_name` so

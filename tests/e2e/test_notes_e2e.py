@@ -19,8 +19,8 @@ from aiogram_test_framework.types import RequestType
 from sophie_bot.constants import TELEGRAM_MESSAGE_LENGTH_LIMIT
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.notes import NoteFile, NoteModel, SaveableParseMode
-from sophie_bot.modules.notes.handlers.save import SaveNote
-from sophie_bot.modules.notes.utils.media import MEDIA_CAPTION_LENGTH_LIMIT
+from src.telegram.modules.notes.handlers.save import SaveNote
+from src.telegram.modules.notes.utils.media import MEDIA_CAPTION_LENGTH_LIMIT
 from tests.e2e.helpers import create_test_user_and_group, grant_admin
 
 
@@ -189,7 +189,7 @@ async def test_save_and_retrieve_note_at_text_limit(test_client: TestClient, tri
     command_message = MessageFactory.create(
         text="/save boundary", from_user=user, chat=group, reply_to_message=replied_message
     )
-    with patch("sophie_bot.modules.logging.utils.log.log_event", AsyncMock()):
+    with patch("src.telegram.modules.logging.utils.log.log_event", AsyncMock()):
         await test_client.dispatcher.feed_update(
             bot=test_client.bot, update=UpdateFactory.create_message_update(command_message)
         )
@@ -258,7 +258,7 @@ async def test_save_note_success(
     )
 
     with (
-        patch("sophie_bot.modules.logging.utils.log.log_event", AsyncMock()),
+        patch("src.telegram.modules.logging.utils.log.log_event", AsyncMock()),
     ):
         requests = await test_client.send_command(
             command="save",
@@ -491,7 +491,7 @@ async def test_notes_initial_page_has_navigation_and_preserves_search(test_clien
 
     bot_user = UserFactory.create(user_id=42, first_name="Sophie", username="sophie_bot", is_bot=True)
     with patch(
-        "sophie_bot.modules.notes.handlers.list.semantic_search_notes",
+        "src.telegram.modules.notes.handlers.list.semantic_search_notes",
         AsyncMock(return_value=notes),
     ):
         requests = await test_client.send_command(
@@ -542,7 +542,7 @@ async def test_notes_pagination_keeps_each_list_search_context(test_client: Test
         for note_index in range(1, 10)
     ]
     with patch(
-        "sophie_bot.modules.notes.handlers.list.semantic_search_notes",
+        "src.telegram.modules.notes.handlers.list.semantic_search_notes",
         AsyncMock(side_effect=lambda chat_iid, search, **kwargs: alpha_notes if search == "alpha" else beta_notes),
     ):
         first_requests = await test_client.send_command(
@@ -641,7 +641,7 @@ async def test_notes_list_with_search(
     note_welcome_back = await _save_note_directly(chat_model, ("welcome-back",), "Welcome back!")
 
     with patch(
-        "sophie_bot.modules.notes.handlers.list.semantic_search_notes",
+        "src.telegram.modules.notes.handlers.list.semantic_search_notes",
         AsyncMock(return_value=[note_welcome, note_welcome_back]),
     ):
         requests = await test_client.send_command(
@@ -683,7 +683,7 @@ async def test_delnote_success(
     get_note_mock = AsyncMock(return_value=note)
 
     with (
-        patch("sophie_bot.modules.logging.utils.log.log_event", AsyncMock()),
+        patch("src.telegram.modules.logging.utils.log.log_event", AsyncMock()),
         patch.object(NoteModel, "get_by_notenames", get_note_mock),
     ):
         requests = await test_client.send_command(
@@ -799,7 +799,7 @@ async def test_save_note_stores_names_lowercased(
     )
 
     with (
-        patch("sophie_bot.modules.logging.utils.log.log_event", AsyncMock()),
+        patch("src.telegram.modules.logging.utils.log.log_event", AsyncMock()),
     ):
         requests = await test_client.send_command(
             command="save",

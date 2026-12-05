@@ -10,9 +10,9 @@ from aiogram_test_framework.types import RequestType
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.filters import FiltersModel
 from sophie_bot.db.models.warns import WarnModel, WarnSettingsModel
-from sophie_bot.modules.warns.utils import warn_user
-from sophie_bot.shared.actions import RestrictionAction, RestrictionResult, StoredAction
-from sophie_bot.utils.group_whitelist import add_user_to_group_whitelist
+from src.telegram.modules.warns.utils import warn_user
+from src.telegram.shared.actions import RestrictionAction, RestrictionResult, StoredAction
+from src.telegram.utils.group_whitelist import add_user_to_group_whitelist
 from tests.e2e.helpers import set_feature
 
 
@@ -155,7 +155,7 @@ async def test_warn_user_executes_each_and_max_actions(test_client: TestClient) 
         patch.object(WarnSettingsModel, "get_or_create", AsyncMock(return_value=settings)),
         patch.object(WarnModel, "count_user_warns", AsyncMock(side_effect=[1, 2])),
         patch(
-            "sophie_bot.modules.warns.utils.execute_restriction",
+            "src.telegram.modules.warns.utils.execute_restriction",
             execute_restriction,
         ),
     ):

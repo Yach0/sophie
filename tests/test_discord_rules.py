@@ -1,12 +1,10 @@
-from dataclasses import replace
 from unittest.mock import AsyncMock, MagicMock
 
 import discord
-
-from sophie_bot.discord.client import DiscordClient
-from sophie_bot.discord.rules import DiscordRulesCommands, DiscordRulesModal
-from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.feature_flags import set_enabled
+from src.discord.client import DiscordClient
+from src.discord.rules import DiscordRulesCommands, DiscordRulesModal
+from src.telegram.services.application import ApplicationServices
 
 GUILD_ID = 101
 
@@ -23,9 +21,9 @@ def interaction(guild_id: int = GUILD_ID, *, manage_guild: bool = True) -> Magic
 
 
 async def test_rules_are_guild_scoped_and_server_managers_can_save(test_services: ApplicationServices) -> None:
-    services = replace(test_services, config=test_services.config.model_copy(update={"discord_guild_id": GUILD_ID}))
+    services = test_services
     await set_enabled("discord_rules", True, redis=services.redis)
-    rules = DiscordRulesCommands(services)
+    rules = DiscordRulesCommands(GUILD_ID, services.db.database, services.redis)
     try:
         wrong_guild = interaction(GUILD_ID + 1)
         assert not await rules.interaction_check(wrong_guild)
@@ -61,7 +59,7 @@ async def test_rules_are_guild_scoped_and_server_managers_can_save(test_services
 
 
 async def test_discord_registers_only_guild_commands(test_services: ApplicationServices) -> None:
-    async with DiscordClient(test_services, GUILD_ID) as client:
+    async with DiscordClient(GUILD_ID, test_services.db.database, test_services.redis) as client:
         assert client.tree.get_commands() == []
         rules = client.tree.get_command("rules", guild=discord.Object(id=GUILD_ID))
         assert isinstance(rules, DiscordRulesCommands)
@@ -70,9 +68,9 @@ async def test_discord_registers_only_guild_commands(test_services: ApplicationS
 
 
 async def test_rules_render_with_stfu(test_services: ApplicationServices) -> None:
-    services = replace(test_services, config=test_services.config.model_copy(update={"discord_guild_id": GUILD_ID}))
+    services = test_services
     await set_enabled("discord_rules", True, redis=services.redis)
-    rules = DiscordRulesCommands(services)
+    rules = DiscordRulesCommands(GUILD_ID, services.db.database, services.redis)
     try:
         submitted = interaction()
         await rules.save(submitted, "No **spam**. <@42>")

@@ -9,9 +9,9 @@ from beanie import PydanticObjectId
 from openai import AsyncOpenAI, AuthenticationError, DefaultAsyncHttpxClient
 from redis.asyncio import Redis
 
-from sophie_bot.modules.ai.utils import ai_retry_status
-from sophie_bot.modules.ai.utils.modern_context import semantic_search_notes
-from sophie_bot.utils import notes_search
+from src.telegram.modules.ai.utils import ai_retry_status
+from src.telegram.modules.ai.utils.modern_context import semantic_search_notes
+from src.telegram.utils import notes_search
 
 
 @pytest.mark.parametrize(

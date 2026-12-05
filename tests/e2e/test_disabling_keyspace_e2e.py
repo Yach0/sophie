@@ -14,8 +14,8 @@ from aiogram_test_framework.factories import ChatFactory, MessageFactory
 
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.disabling import DisablingModel
-from sophie_bot.middlewares.disabling import DisablingMiddleware
-from sophie_bot.modules.ai.handlers.translate import AiTranslate
+from src.telegram.middlewares.disabling import DisablingMiddleware
+from src.telegram.modules.ai.handlers.translate import AiTranslate
 from tests.e2e.helpers import grant_admin
 
 # `/translate` is an alias of `/aitranslate`, and the canonical disable-able name of the handler

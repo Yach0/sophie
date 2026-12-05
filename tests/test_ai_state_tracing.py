@@ -9,7 +9,7 @@ import sentry_sdk
 from sentry_sdk.envelope import Envelope
 from sentry_sdk.transport import Transport
 
-from sophie_bot.modules.ai.utils.cache_messages import MessageType, get_cached_messages_between
+from src.telegram.modules.ai.utils.cache_messages import MessageType, get_cached_messages_between
 
 
 class _TraceTransport(Transport):

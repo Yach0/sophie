@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from aiogram_test_framework.factories import ChatFactory, MessageFactory, UserFactory
 
-from sophie_bot.utils.telegram import is_bot_authored_message
+from src.telegram.utils.telegram import is_bot_authored_message
 
 
 def test_bot_authored_message_is_detected() -> None:

@@ -10,9 +10,9 @@ from fakeredis import FakeAsyncRedis
 from redis.exceptions import RedisError
 
 from sophie_bot.db.models.ai.ai_evidence_memory import MemorySource
-from sophie_bot.modules.ai.utils.cache_messages import cache_message, get_cached_messages
 from sophie_bot.services.db import DatabaseResources
 from sophie_bot.services.migrations import MigrationResources, _bind_migration_resources
+from src.telegram.modules.ai.utils.cache_messages import cache_message, get_cached_messages
 from tests.utils.mongo_mock import AsyncMongoMockClient
 
 migration = importlib.import_module("sophie_bot.db.migrations.20261117_190031_unify_memory_sources_in_redis")

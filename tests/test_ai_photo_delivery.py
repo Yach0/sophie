@@ -6,10 +6,10 @@ from aiogram.exceptions import TelegramBadRequest
 from aiogram.types import Chat, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from stfu_tg import Bold, Doc, Image
 
-from sophie_bot.modules.ai.handlers.research import ResearchProgressMessage
-from sophie_bot.modules.ai.utils.delivery.ai_send import send_ai_rich_message, send_ai_rich_message_to_chat
-from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer
-from sophie_bot.modules.ai.utils.delivery.rich_delivery import with_photo_url_fallback
+from src.telegram.modules.ai.handlers.research import ResearchProgressMessage
+from src.telegram.modules.ai.utils.delivery.ai_send import send_ai_rich_message, send_ai_rich_message_to_chat
+from src.telegram.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer
+from src.telegram.modules.ai.utils.delivery.rich_delivery import with_photo_url_fallback
 
 
 @pytest.mark.parametrize("path", ["reply", "chat", "final-edit", "draft-edit", "research-final"])

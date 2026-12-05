@@ -1,4 +1,4 @@
-PROJECT_DIR := "sophie_bot"
+PROJECT_DIRS := sophie_bot src
 DASHBOARD_DIR := dashboard
 BUN ?= bun
 
@@ -59,6 +59,9 @@ dashboard_locale: dashboard_install
 spam_model:
 	uv run python sophie_bot/utils/spam_classifier.py
 
+dev_discord:
+	MODE=discord uv run python -m sophie_bot
+
 # Development with hot-reload
 dev_bot:
 	@echo "Starting bot with hot-reload..."
@@ -73,14 +76,14 @@ dev_scheduler:
 	DEV_RELOAD=true MODE=scheduler uv run python -m sophie_bot
 
 fix_code_style:
-	uv run python -m pycln sophie_bot tests tools -a
-	uv run ruff check sophie_bot tests tools --fix
-	uv run ruff format sophie_bot/
+	uv run python -m pycln $(PROJECT_DIRS) tests tools -a
+	uv run ruff check $(PROJECT_DIRS) tests tools --fix
+	uv run ruff format $(PROJECT_DIRS)
 
 test_code_style:
-	uv run python -m pycln sophie_bot tests tools -a -c
-	uv run ruff format sophie_bot/ --check
-	uv run ruff check sophie_bot tests tools
+	uv run python -m pycln $(PROJECT_DIRS) tests tools -a -c
+	uv run ruff format $(PROJECT_DIRS) --check
+	uv run ruff check $(PROJECT_DIRS) tests tools
 
 test_codeanalysis:
 	uv run ty check
@@ -96,7 +99,7 @@ new_lang:
 
 extract_lang:
 	$(PYBABEL) extract -k "pl_:1,2" -k "p_:1,2" -k "l_:1" \
-	--add-comments="NOTE: " -o "$(LOCALES_DIR)/bot.pot" --no-location --sort-by-file --no-wrap $(PROJECT_DIR)
+	--add-comments="NOTE: " -o "$(LOCALES_DIR)/bot.pot" --no-location --sort-by-file --no-wrap $(PROJECT_DIRS)
 
 	$(PYBABEL) extract -k "pl_:1,2" -k "p_:1,2" -k "l_:1" \
 	--add-comments="NOTE: " -o "$(LOCALES_DIR)/ass.pot" --omit-header --no-location --sort-by-file --no-wrap "$(ASS_PATH)"

@@ -17,7 +17,7 @@ from sophie_bot.db.models.chat_connections import ChatConnectionModel
 from sophie_bot.db.models.notes import NoteModel
 from sophie_bot.db.models.notes_buttons import Button
 from sophie_bot.db.models.rules import RulesModel
-from sophie_bot.modules.connections.utils.connection import check_connection_permissions
+from src.telegram.modules.connections.utils.connection import check_connection_permissions
 
 
 def _flatten_keyboard(markup: InlineKeyboardMarkup) -> list[tuple[str, str | None, str | None]]:
@@ -265,7 +265,7 @@ async def test_legacy_connect_button_deep_link_connects_user(test_client: TestCl
     )
 
     with patch(
-        "sophie_bot.modules.connections.handlers.start_connect.check_connection_permissions",
+        "src.telegram.modules.connections.handlers.start_connect.check_connection_permissions",
         AsyncMock(return_value=True),
     ):
         requests = await test_client.send_command(
@@ -366,13 +366,13 @@ async def test_legacy_welcomesecurity_deep_link_still_starts_captcha(
 
     await RulesModel(chat=group_db, text="Captcha rules", version=2).insert()
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.WSUserModel.is_user",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.WSUserModel.is_user",
         AsyncMock(return_value=SimpleNamespace(is_join_request=True)),
     )
     # is_user_admin reads ChatAdminModel state; the captcha user was never granted admin, so the
     # real lookup already returns False.
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.FederationManageService.get_federation_for_chat",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.FederationManageService.get_federation_for_chat",
         AsyncMock(return_value=None),
     )
 

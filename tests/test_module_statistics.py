@@ -5,9 +5,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from sophie_bot.modules import LoadedModuleRegistry, ModuleManifest
-from sophie_bot.modules.op.handlers.stats import get_system_stats
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.modules import LoadedModuleRegistry, ModuleManifest
+from src.telegram.modules.op.handlers.stats import get_system_stats
+from src.telegram.services.application import ApplicationServices
 
 
 @pytest.mark.parametrize("module_names", [(), ("internal", "public")])
@@ -18,13 +18,13 @@ async def test_system_statistics_count_registry_modules_once(
 ) -> None:
     registry = LoadedModuleRegistry()
     for module_name in module_names:
-        module = ModuleType(f"sophie_bot.modules.{module_name}")
+        module = ModuleType(f"src.telegram.modules.{module_name}")
         module.module_manifest = ModuleManifest(name=module_name, exclude_public=module_name == "internal")
         registry.modules[module_name] = module
     monkeypatch.setattr(test_services, "modules", registry)
     monkeypatch.setattr(test_services.db.database, "command", AsyncMock(return_value={"storageSize": 0}))
     monkeypatch.setattr(
-        "sophie_bot.modules.op.handlers.stats.get_migration_status",
+        "src.telegram.modules.op.handlers.stats.get_migration_status",
         AsyncMock(return_value={"status": "unavailable"}),
     )
 

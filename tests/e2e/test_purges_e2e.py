@@ -18,7 +18,7 @@ from aiogram.types import Message, Update, User
 from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import MessageFactory
 
-from sophie_bot.modules.error.handlers.error import SophieErrorHandler
+from src.telegram.modules.error.handlers.error import SophieErrorHandler
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, grant_bot_admin, next_message_id, next_user_id
 
 
@@ -88,7 +88,7 @@ async def test_purge_removes_the_range(test_client: TestClient, monkeypatch: pyt
     async def _no_sleep(_seconds: float) -> None:
         return None
 
-    monkeypatch.setattr("sophie_bot.modules.purges.handlers.purge.sleep", _no_sleep)
+    monkeypatch.setattr("src.telegram.modules.purges.handlers.purge.sleep", _no_sleep)
 
     # The replied message must be older (smaller id) than the /purge command that follows it;
     # MessageFactory's auto-incrementing id guarantees that ordering.
@@ -142,7 +142,7 @@ async def test_purge_completion_cleanup_distinguishes_missing_message_from_faile
             response.as_(bot)
         return response
 
-    monkeypatch.setattr("sophie_bot.modules.purges.handlers.purge.sleep", no_wait)
+    monkeypatch.setattr("src.telegram.modules.purges.handlers.purge.sleep", no_wait)
     monkeypatch.setattr(SophieErrorHandler, "capture_sentry", staticmethod(capture_error))
     monkeypatch.setattr(test_client.bot.session, "make_request", make_request)
     replied = MessageFactory.create(text="remove this message", from_user=member, chat=group, date=datetime.now(UTC))

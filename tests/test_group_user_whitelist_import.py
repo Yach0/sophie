@@ -10,7 +10,7 @@ def test_group_whitelist_imports_before_model_package() -> None:
     environment["TESTING"] = "1"
 
     result = subprocess.run(
-        [sys.executable, "-c", "import sophie_bot.utils.group_whitelist"],
+        [sys.executable, "-c", "import src.telegram.utils.group_whitelist"],
         check=False,
         capture_output=True,
         env=environment,

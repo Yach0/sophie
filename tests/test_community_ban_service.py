@@ -9,10 +9,10 @@ from beanie import PydanticObjectId
 
 from sophie_bot.config import CONFIG
 from sophie_bot.db.models.chat import ChatType
-from sophie_bot.modules.communities.exceptions import CommunityBanValidationError
-from sophie_bot.modules.communities.services import CommunityBanService
-from sophie_bot.modules.communities.services import ban as ban_service_module
-from sophie_bot.shared.actions import RestrictionAction, RestrictionResult
+from src.telegram.modules.communities.exceptions import CommunityBanValidationError
+from src.telegram.modules.communities.services import CommunityBanService
+from src.telegram.modules.communities.services import ban as ban_service_module
+from src.telegram.shared.actions import RestrictionAction, RestrictionResult
 
 
 def test_validate_allows_regular_user() -> None:
@@ -59,17 +59,17 @@ async def test_ban_user_in_community_chats_ignores_channel(test_services: object
         patch.object(ban_service_module.ChatModel, "community_tid", new=MagicMock(), create=True),
         patch.object(ban_service_module.UserInGroupModel, "user", new=MagicMock(), create=True),
         patch.object(ban_service_module.UserInGroupModel, "group", new=MagicMock(), create=True),
-        patch("sophie_bot.modules.communities.services.ban.ChatModel.find", return_value=chat_query),
+        patch("src.telegram.modules.communities.services.ban.ChatModel.find", return_value=chat_query),
         patch(
-            "sophie_bot.modules.communities.services.ban.ChatModel.get_by_tid",
+            "src.telegram.modules.communities.services.ban.ChatModel.get_by_tid",
             new=AsyncMock(return_value=user),
         ),
         patch(
-            "sophie_bot.modules.communities.services.ban.UserInGroupModel.find",
+            "src.telegram.modules.communities.services.ban.UserInGroupModel.find",
             return_value=membership_query,
         ),
         patch(
-            "sophie_bot.modules.communities.services.ban.execute_restriction",
+            "src.telegram.modules.communities.services.ban.execute_restriction",
             new=AsyncMock(return_value=RestrictionResult(action=RestrictionAction.BAN, applied=True)),
         ) as execute_restriction,
     ):

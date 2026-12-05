@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from sophie_bot.modules.notes.handlers.get import HashtagGetNote
+from src.telegram.modules.notes.handlers.get import HashtagGetNote
 
 
 class TestHashtagGetNoteRegex:

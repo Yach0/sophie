@@ -24,14 +24,14 @@ from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.db.models.ai.ai_moderator import DetectionLevel
-from sophie_bot.modules.ai.callbacks import AIModeratorCategoryCallback
-from sophie_bot.modules.ai.utils import ai_errors
-from sophie_bot.modules.ai.utils.cache_messages import get_cached_messages
-from sophie_bot.modules.ai.utils.moderation.categories import ModerationCategory
-from sophie_bot.modules.ai.utils.moderation.settings import get_levels, get_moderator_settings
-from sophie_bot.modules.error.handlers.error import SophieErrorHandler
-from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.feature_flags import set_chat_override
+from src.telegram.modules.ai.callbacks import AIModeratorCategoryCallback
+from src.telegram.modules.ai.utils import ai_errors
+from src.telegram.modules.ai.utils.cache_messages import get_cached_messages
+from src.telegram.modules.ai.utils.moderation.categories import ModerationCategory
+from src.telegram.modules.ai.utils.moderation.settings import get_levels, get_moderator_settings
+from src.telegram.modules.error.handlers.error import SophieErrorHandler
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, grant_bot_admin, next_user_id
 from tests.utils.native_catalog import select_native_models
 from tests.utils.rich_html import parse_rich_html
@@ -178,7 +178,7 @@ def _patch_classifier_client(
     else:
         client = SimpleNamespace(moderations=SimpleNamespace(create=classify))
     monkeypatch.setattr(
-        f"sophie_bot.modules.ai.utils.moderation.providers.{provider}.get_{provider}_client",
+        f"src.telegram.modules.ai.utils.moderation.providers.{provider}.get_{provider}_client",
         AsyncMock(return_value=client),
     )
 

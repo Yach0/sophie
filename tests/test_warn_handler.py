@@ -7,7 +7,7 @@ import pytest
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.methods import SendMessage
 
-from sophie_bot.modules.warns.handlers.warn import WarnHandler
+from src.telegram.modules.warns.handlers.warn import WarnHandler
 
 
 @pytest.mark.asyncio
@@ -35,16 +35,16 @@ async def test_warn_handler_falls_back_to_send_message_when_reply_target_is_miss
     bot = SimpleNamespace(send_message=AsyncMock())
 
     monkeypatch.setattr(
-        "sophie_bot.modules.warns.handlers.warn.get_arg_or_reply_user",
+        "src.telegram.modules.warns.handlers.warn.get_arg_or_reply_user",
         lambda current_message, data: target_user,
     )
-    monkeypatch.setattr("sophie_bot.modules.warns.handlers.warn.is_user_admin", AsyncMock(return_value=False))
+    monkeypatch.setattr("src.telegram.modules.warns.handlers.warn.is_user_admin", AsyncMock(return_value=False))
     monkeypatch.setattr(
-        "sophie_bot.modules.warns.handlers.warn.warn_user",
+        "src.telegram.modules.warns.handlers.warn.warn_user",
         AsyncMock(return_value=(1, 5, None, warn_entry)),
     )
-    monkeypatch.setattr("sophie_bot.modules.warns.handlers.warn.log_event", AsyncMock())
-    monkeypatch.setattr("sophie_bot.modules.warns.handlers.warn.RulesModel.get_rules", AsyncMock(return_value=None))
+    monkeypatch.setattr("src.telegram.modules.warns.handlers.warn.log_event", AsyncMock())
+    monkeypatch.setattr("src.telegram.modules.warns.handlers.warn.RulesModel.get_rules", AsyncMock(return_value=None))
 
     handler = WarnHandler(
         message,

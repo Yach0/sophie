@@ -131,16 +131,24 @@ change. REST starts with index creation disabled.
 
 ## Discord Rules pilot
 
-Discord can run alongside Telegram in Sophie bot mode. Set `DISCORD_TOKEN` and
-`DISCORD_GUILD_ID` in the beta instance environment to connect its Discord app
-and register guild-scoped commands in the test server. Use a separate Discord
-application and token for each Sophie instance. The pilot uses slash commands
-and needs no privileged Gateway intents.
+Sophie Discord is a dedicated service. It runs with `MODE=discord` and uses
+MongoDB and Redis for rules and feature flags. It needs a Discord bot token
+and guild ID. The pilot uses slash commands and needs no privileged Gateway
+intents.
 
-Enable the `discord_rules` feature flag for the beta role with
-`/op_ff ^role=beta discord_rules true`. Members can run `/rules show`.
-Users with Manage Server can update the rules through the `/rules set` modal.
-Rules are plain text and stored per Discord guild in MongoDB.
+Set `DISCORD_IMAGE` to the tagged Sophie runtime image and provide
+`DISCORD_TOKEN` and `DISCORD_GUILD_ID` in the deployment environment. Run
+`ansible-playbook -i "$ANSIBLE_INV" deploy/discord.yml --limit <host>` to install
+or update `sophie-discord.service`. The playbook only deploys Discord. It
+defaults to the local Sophie MongoDB and Redis services. Set
+`DISCORD_MONGO_HOST`, `DISCORD_MONGO_DB`, `DISCORD_REDIS_HOST`,
+`DISCORD_REDIS_PORT`, `DISCORD_REDIS_USERNAME`, and `DISCORD_REDIS_PASSWORD`
+as needed for the target host.
 
-The locked STFU dependency includes the Discord renderer. Use `make dev-libs`
-when testing changes to STFU locally.
+Enable `discord_rules` with `/op_ff discord_rules true` from a Telegram operator
+chat connected to the same database. Members can run `/rules show`. Users
+with Manage Server can update rules through `/rules set`. Rules are stored
+per Discord guild.
+
+For development, set `DISCORD_TOKEN` and `DISCORD_GUILD_ID` and run
+`make dev_discord`. Use `make dev-libs` when testing local STFU changes.

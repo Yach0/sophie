@@ -4,8 +4,8 @@ import pytest
 from beanie import PydanticObjectId
 from bson import DBRef
 
-from sophie_bot.utils import federation_ban_check
-from sophie_bot.utils.federation_ban_check import (
+from src.telegram.utils import federation_ban_check
+from src.telegram.utils.federation_ban_check import (
     FederationBanInfo,
     _get_federation_for_chat,
     _get_subscription_chain,

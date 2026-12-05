@@ -8,14 +8,14 @@ from aiogram.enums import ChatMemberStatus
 from aiogram.exceptions import TelegramBadRequest
 from beanie import PydanticObjectId
 
-from sophie_bot.modules.welcomesecurity.callbacks import WelcomeSecurityRulesAgreeCB
-from sophie_bot.modules.welcomesecurity.handlers.legacy_button import LegacyWSButtonHandler
-from sophie_bot.modules.welcomesecurity.utils_.captcha_rules import captcha_send_rules
-from sophie_bot.modules.welcomesecurity.utils_.complete_captcha import complete_captcha
-from sophie_bot.modules.welcomesecurity.utils_.on_user_passed import ws_on_user_passed
-from sophie_bot.modules.welcomesecurity.utils_.pending_user_lock import _pending_user_lock_key
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.shared.actions import RestrictionAction, RestrictionResult
+from src.telegram.modules.welcomesecurity.callbacks import WelcomeSecurityRulesAgreeCB
+from src.telegram.modules.welcomesecurity.handlers.legacy_button import LegacyWSButtonHandler
+from src.telegram.modules.welcomesecurity.utils_.captcha_rules import captcha_send_rules
+from src.telegram.modules.welcomesecurity.utils_.complete_captcha import complete_captcha
+from src.telegram.modules.welcomesecurity.utils_.on_user_passed import ws_on_user_passed
+from src.telegram.modules.welcomesecurity.utils_.pending_user_lock import _pending_user_lock_key
+from src.telegram.services.application import ApplicationServices
+from src.telegram.shared.actions import RestrictionAction, RestrictionResult
 
 
 @pytest.mark.asyncio
@@ -28,11 +28,11 @@ async def test_legacy_button_validates_membership_via_telegram(monkeypatch: pyte
     bot = SimpleNamespace(get_chat_member=get_chat_member)
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.UserInGroupModel.get_user_in_group",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.UserInGroupModel.get_user_in_group",
         get_user_in_group,
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.UserInGroupModel.ensure_user_in_group",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.UserInGroupModel.ensure_user_in_group",
         ensure_user_in_group,
     )
 
@@ -58,7 +58,7 @@ async def test_captcha_rules_preserve_join_request_context(
     rules = SimpleNamespace(text="Rules", file=None)
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.utils_.captcha_rules.send_captcha_message",
+        "src.telegram.modules.welcomesecurity.utils_.captcha_rules.send_captcha_message",
         send_captcha_message,
     )
 
@@ -99,7 +99,7 @@ async def test_complete_captcha_does_not_send_welcome_or_rules_to_group(
     )
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.utils_.complete_captcha.ws_on_user_passed",
+        "src.telegram.modules.welcomesecurity.utils_.complete_captcha.ws_on_user_passed",
         AsyncMock(),
     )
 
@@ -137,7 +137,7 @@ async def test_complete_captcha_continues_when_join_request_was_already_approved
     bot_mock = SimpleNamespace(edit_message_media=AsyncMock(), approve_chat_join_request=approval)
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.utils_.complete_captcha.ws_on_user_passed",
+        "src.telegram.modules.welcomesecurity.utils_.complete_captcha.ws_on_user_passed",
         post_approval,
     )
 
@@ -172,7 +172,7 @@ async def test_complete_captcha_propagates_unexpected_join_approval_failure(
     )
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.utils_.complete_captcha.ws_on_user_passed",
+        "src.telegram.modules.welcomesecurity.utils_.complete_captcha.ws_on_user_passed",
         post_approval,
     )
 
@@ -213,7 +213,7 @@ async def test_complete_captcha_keeps_recovery_messages_when_post_approval_trans
     )
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.utils_.complete_captcha.ws_on_user_passed",
+        "src.telegram.modules.welcomesecurity.utils_.complete_captcha.ws_on_user_passed",
         post_approval,
     )
 
@@ -257,13 +257,13 @@ async def test_complete_captcha_preserves_locked_transition_result_and_recovery_
         assert await redis.get(_pending_user_lock_key(group.tid, user.tid)) is not None
         return RestrictionResult(action=RestrictionAction.UNMUTE, applied=restriction_succeeded)
 
-    passed_module = "sophie_bot.modules.welcomesecurity.utils_.on_user_passed"
+    passed_module = "src.telegram.modules.welcomesecurity.utils_.on_user_passed"
     monkeypatch.setattr(f"{passed_module}.is_user_admin", AsyncMock(return_value=False))
     monkeypatch.setattr(f"{passed_module}.is_user_group_whitelisted", AsyncMock(return_value=False))
     monkeypatch.setattr(f"{passed_module}.execute_restriction", unmute)
     monkeypatch.setattr(f"{passed_module}.WSUserModel.remove_user", remove_pending)
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.utils_.complete_captcha.ws_on_user_passed",
+        "src.telegram.modules.welcomesecurity.utils_.complete_captcha.ws_on_user_passed",
         ws_on_user_passed,
     )
 

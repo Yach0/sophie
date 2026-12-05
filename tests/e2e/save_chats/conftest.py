@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock
 import pytest_asyncio
 from aiogram.types import Chat, ChatMember, ChatMemberUpdated, Message, Update, User
 
-from sophie_bot.middlewares.save_chats import SaveChatsMiddleware
+from src.telegram.middlewares.save_chats import SaveChatsMiddleware
 
 
 @pytest_asyncio.fixture

@@ -22,12 +22,19 @@ from sophie_bot.db.models.ai.ai_evidence_memory import (
 )
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatModel, ChatType
-from sophie_bot.modules.ai.schedules import write_memory
-from sophie_bot.modules.ai.utils import ai_tasks
-from sophie_bot.modules.ai.utils.ai_mode import set_chat_mode
-from sophie_bot.modules.ai.utils.ai_tokens import load_token_counter
-from sophie_bot.modules.ai.utils.memory.evidence_memory import capture_source, clear_memory, mutate_memory, read_memory
-from sophie_bot.modules.ai.utils.memory.memory_writer import (
+from sophie_bot.utils.ai_features import AI_FEATURE_MEMORY_WRITER
+from sophie_bot.utils.feature_flags import set_chat_override
+from src.telegram.modules.ai.schedules import write_memory
+from src.telegram.modules.ai.utils import ai_tasks
+from src.telegram.modules.ai.utils.ai_mode import set_chat_mode
+from src.telegram.modules.ai.utils.ai_tokens import load_token_counter
+from src.telegram.modules.ai.utils.memory.evidence_memory import (
+    capture_source,
+    clear_memory,
+    mutate_memory,
+    read_memory,
+)
+from src.telegram.modules.ai.utils.memory.memory_writer import (
     WRITER_DATA_TOKENS,
     RoutineMemoryOutput,
     WriterAction,
@@ -36,10 +43,8 @@ from sophie_bot.modules.ai.utils.memory.memory_writer import (
     deduplicate_batch,
     extract_memories,
 )
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.utils.ai_features import AI_FEATURE_MEMORY_WRITER
-from sophie_bot.utils.feature_flags import set_chat_override
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import next_group_id
 from tools.ai_memory_replay import ExpectedMemory
 

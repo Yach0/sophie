@@ -16,9 +16,9 @@ from bson import DBRef
 from pymongo.asynchronous.client_session import AsyncClientSession
 
 from sophie_bot.db.models.ai.ai_evidence_memory import MemorySource, StoredMemoryState
-from sophie_bot.modules.ai.utils.cache_messages import MESSAGE_CACHE_TTL, get_context_epoch_key, store_cached_message
-from sophie_bot.modules.ai.utils.memory.evidence_memory import cached_sources, source_message
 from sophie_bot.services.migrations import MigrationResources
+from src.telegram.modules.ai.utils.cache_messages import MESSAGE_CACHE_TTL, get_context_epoch_key, store_cached_message
+from src.telegram.modules.ai.utils.memory.evidence_memory import cached_sources, source_message
 
 
 class Forward:

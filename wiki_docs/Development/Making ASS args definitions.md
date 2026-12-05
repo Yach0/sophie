@@ -12,10 +12,10 @@ handlers. Each alias keeps its own registered name, including silent variants su
 before command matching. Regex commands match the raw spelling and retain it, along
 with the regex match object.
 
-Literal comparison uses `sophie_bot.utils.command_names.normalize_command_name`.
+Literal comparison uses `src.telegram.utils.command_names.normalize_command_name`.
 Do not normalize command names again in handlers.
 
-Use `sophie_bot.middlewares.args.ArgsMiddleware` for Sophie routers. It rebases text
+Use `src.telegram.middlewares.args.ArgsMiddleware` for Sophie routers. It rebases text
 or caption entities to the unchanged argument suffix using Telegram's UTF-16 offsets,
 including the raw command spelling and any `@mention`. Both dictionary schemas and
 argument fabrics receive argument-relative entities and the canonical command;
@@ -284,7 +284,7 @@ class FedIdArg(TextArg):
 ## Using in Handlers
 
 ```python
-from sophie_bot.modules.federations.args.fed_id import FedIdArg
+from src.telegram.modules.federations.args.fed_id import FedIdArg
 
 @classmethod
 async def handler_args(cls, message: Message | None, data: dict) -> dict[str, ArgFabric]:

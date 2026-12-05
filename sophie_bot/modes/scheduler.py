@@ -6,10 +6,10 @@ from datetime import UTC, datetime
 from functools import partial
 
 from sophie_bot.config import CONFIG
-from sophie_bot.modules import track_scheduler_callback
-from sophie_bot.runtime import build_scheduler_runtime
 from sophie_bot.services.health import HEARTBEAT_INTERVAL_SECONDS, write_heartbeat_guarded
-from sophie_bot.startup import initialize_scheduler_mode
+from src.telegram.modules import track_scheduler_callback
+from src.telegram.runtime import build_scheduler_runtime
+from src.telegram.startup import initialize_scheduler_mode
 
 
 async def _scheduler_main() -> None:

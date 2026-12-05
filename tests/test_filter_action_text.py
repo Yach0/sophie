@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from sophie_bot.modules.filters.utils_.filter_action_text import filter_action_text
-from sophie_bot.shared.actions import ActionDefinition
+from src.telegram.modules.filters.utils_.filter_action_text import filter_action_text
+from src.telegram.shared.actions import ActionDefinition
 
 ACTIONS = {
     "example": ActionDefinition[None](name="example", icon="X", title="Example")

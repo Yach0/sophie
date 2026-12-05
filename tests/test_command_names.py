@@ -1,6 +1,6 @@
 import pytest
 
-from sophie_bot.utils.command_names import normalize_command_name
+from src.telegram.utils.command_names import normalize_command_name
 
 
 @pytest.mark.parametrize("ignore_case", [True, False])

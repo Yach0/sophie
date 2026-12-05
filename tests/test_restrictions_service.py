@@ -16,13 +16,13 @@ from aiogram.exceptions import (
 from aiogram.types import ChatMemberMember, ChatMemberRestricted, ChatPermissions, User
 
 from sophie_bot.db.models.mute_permissions import MutePermissionsModel
-from sophie_bot.modules.restrictions.services.silent import (
+from src.telegram.modules.restrictions.services.silent import (
     build_silent_action_doc,
     collect_message_ids_for_cleanup,
     log_silent_action,
 )
-from sophie_bot.modules.restrictions.utils.restrictions import execute_restriction, restore_expired_permissions
-from sophie_bot.shared.actions import RestrictionAction
+from src.telegram.modules.restrictions.utils.restrictions import execute_restriction, restore_expired_permissions
+from src.telegram.shared.actions import RestrictionAction
 
 pytestmark = pytest.mark.usefixtures("db_init")
 
@@ -84,7 +84,7 @@ def test_collect_message_ids_for_cleanup_includes_reply_message() -> None:
 async def test_log_silent_action_includes_duration(monkeypatch: pytest.MonkeyPatch) -> None:
     log_event_mock = AsyncMock()
 
-    monkeypatch.setattr("sophie_bot.modules.restrictions.services.silent.log_event", log_event_mock)
+    monkeypatch.setattr("src.telegram.modules.restrictions.services.silent.log_event", log_event_mock)
 
     reply_to_message = SimpleNamespace(text="bad message")
     duration = timedelta(hours=2)
@@ -653,7 +653,7 @@ async def test_nearly_expired_original_restriction_is_released_after_restore(
     assert snapshot.restore_group_defaults is False
     assert snapshot.previous_until == deadline.replace(microsecond=deadline.microsecond // 1000 * 1000)
     assert snapshot.expires_at == snapshot.previous_until
-    with patch("sophie_bot.modules.restrictions.utils.restrictions.datetime", wraps=datetime) as clock:
+    with patch("src.telegram.modules.restrictions.utils.restrictions.datetime", wraps=datetime) as clock:
         clock.now.return_value = deadline
         await restore_expired_permissions(mock_bot)
     assert all(mock_bot.restrict_chat_member.await_args.kwargs["permissions"].model_dump().values())
@@ -715,7 +715,7 @@ async def test_ambiguous_near_expiry_restore_can_release_when_telegram_kept_mute
     await execute_restriction(mock_bot, RestrictionAction.UNMUTE, CHAT_TID, USER_TID)
     snapshot = await MutePermissionsModel.find_one({"chat_tid": CHAT_TID})
     assert snapshot is not None
-    with patch("sophie_bot.modules.restrictions.utils.restrictions.datetime", wraps=datetime) as clock:
+    with patch("src.telegram.modules.restrictions.utils.restrictions.datetime", wraps=datetime) as clock:
         clock.now.return_value = original.until_date
         await restore_expired_permissions(mock_bot)
     assert all(mock_bot.restrict_chat_member.await_args.kwargs["permissions"].model_dump().values())
@@ -749,7 +749,7 @@ async def test_restriction_observes_success_before_database_cleanup(
     observed = []
     # Lock cleanup is after the Telegram operation for every restriction type.
     monkeypatch.setattr(
-        "sophie_bot.modules.restrictions.utils.restrictions.MutePermissionsLockModel.get_pymongo_collection",
+        "src.telegram.modules.restrictions.utils.restrictions.MutePermissionsLockModel.get_pymongo_collection",
         lambda: SimpleNamespace(
             find_one_and_update=AsyncMock(return_value={"_id": "lock"}),
             delete_one=AsyncMock(side_effect=RuntimeError("cleanup failed")),

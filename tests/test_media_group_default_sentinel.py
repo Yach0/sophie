@@ -18,7 +18,7 @@ from aiogram.types import Chat, LinkPreviewOptions, Message, User
 from fakeredis import FakeAsyncRedis
 from pydantic_core import PydanticSerializationError
 
-from sophie_bot.middlewares.media_group import RedisMediaGroupAggregator
+from src.telegram.middlewares.media_group import RedisMediaGroupAggregator
 
 CHAT_ID = -1002900000002
 USER_ID = 929000002

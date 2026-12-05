@@ -7,21 +7,21 @@ from beanie import PydanticObjectId
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_mode import SELECTABLE_MODES, AIMode
 from sophie_bot.db.models.chat import ChatType
-from sophie_bot.modules.ai.utils.ai_chat_models import (
+from sophie_bot.utils.feature_flags import set_chat_override
+from src.telegram.modules.ai.utils.ai_chat_models import (
     get_chat_default_model_plan,
     get_chat_filters_model_plan,
     get_chat_model_plan,
     get_chat_summary_model_plan,
     get_chat_translations_model_plan,
 )
-from sophie_bot.modules.ai.utils.ai_help_mode import set_help_mode
-from sophie_bot.modules.ai.utils.ai_mode import get_capabilities, resolve_chat_mode
-from sophie_bot.modules.ai.utils.models import ai_catalog, ai_providers
-from sophie_bot.modules.ai.utils.models.ai_catalog import AICatalog, CatalogModel, CatalogProvider, ResolvedRole
-from sophie_bot.modules.ai.utils.models.ai_model_factory import get_ai_model
-from sophie_bot.modules.ai.utils.modern_context import ModernContext
-from sophie_bot.modules.help.utils.wiki_pages import get_wiki_pages, read_wiki_page
-from sophie_bot.utils.feature_flags import set_chat_override
+from src.telegram.modules.ai.utils.ai_help_mode import set_help_mode
+from src.telegram.modules.ai.utils.ai_mode import get_capabilities, resolve_chat_mode
+from src.telegram.modules.ai.utils.models import ai_catalog, ai_providers
+from src.telegram.modules.ai.utils.models.ai_catalog import AICatalog, CatalogModel, CatalogProvider, ResolvedRole
+from src.telegram.modules.ai.utils.models.ai_model_factory import get_ai_model
+from src.telegram.modules.ai.utils.modern_context import ModernContext
+from src.telegram.modules.help.utils.wiki_pages import get_wiki_pages, read_wiki_page
 
 ENTERTAINMENT_CHATBOT = "free/chatbot"
 ENTERTAINMENT_CHATBOT_BACKUP = "free/chatbot-backup"
@@ -91,12 +91,12 @@ def _patch_model_builder(monkeypatch: pytest.MonkeyPatch) -> dict[str, object]:
     def fake_get_ai_model(model_name: str, reasoning_effort: str | None = None) -> object:
         return built.setdefault(model_name, object())
 
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.models.ai_model_factory.get_ai_model", fake_get_ai_model)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.models.ai_model_factory.get_ai_model", fake_get_ai_model)
     # Both the async accessor ``resolve_roles`` goes through and the cached snapshot the factory
     # reads a pinned model's capabilities from.
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.models.ai_catalog.get_catalog", AsyncMock(return_value=_catalog()))
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.models.ai_model_factory.get_catalog", AsyncMock(return_value=_catalog()))
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.models.ai_model_factory.catalog", _catalog)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.models.ai_catalog.get_catalog", AsyncMock(return_value=_catalog()))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.models.ai_model_factory.get_catalog", AsyncMock(return_value=_catalog()))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.models.ai_model_factory.catalog", _catalog)
     return built
 
 
@@ -131,9 +131,9 @@ async def test_override_flag_leads_the_plan(
 ) -> None:
     """A pinned model still runs first — what it gains is the mode's own chain behind it."""
     built = _patch_model_builder(monkeypatch)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value="custom/model"))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value="custom/model"))
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.ai_chat_models.get_chat_mode", AsyncMock(return_value=AIMode.entertainment)
+        "src.telegram.modules.ai.utils.ai_chat_models.get_chat_mode", AsyncMock(return_value=AIMode.entertainment)
     )
 
     plan = await get_chat_default_model_plan(PydanticObjectId(), chat_tid=-100123, redis=test_redis)
@@ -147,7 +147,7 @@ async def test_override_for_a_purpose_the_mode_does_not_serve_still_works(
 ) -> None:
     """A pin is a complete answer: only a purpose with neither a pin nor a catalog model may crash."""
     built = _patch_model_builder(monkeypatch)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value="custom/model"))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value="custom/model"))
 
     plan = await get_chat_filters_model_plan(PydanticObjectId(), mode=AIMode.entertainment, redis=test_redis)
 
@@ -160,10 +160,10 @@ async def test_an_override_naming_a_catalog_model_is_not_listed_twice(
 ) -> None:
     _patch_model_builder(monkeypatch)
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value=ENTERTAINMENT_CHATBOT_BACKUP)
+        "src.telegram.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value=ENTERTAINMENT_CHATBOT_BACKUP)
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.ai_chat_models.get_chat_mode", AsyncMock(return_value=AIMode.entertainment)
+        "src.telegram.modules.ai.utils.ai_chat_models.get_chat_mode", AsyncMock(return_value=AIMode.entertainment)
     )
 
     plan = await get_chat_default_model_plan(PydanticObjectId(), redis=test_redis)
@@ -175,9 +175,9 @@ async def test_chatbot_plan_follows_the_chat_mode_in_priority_order(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
     built = _patch_model_builder(monkeypatch)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value=""))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value=""))
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.ai_chat_models.get_chat_mode", AsyncMock(return_value=AIMode.entertainment)
+        "src.telegram.modules.ai.utils.ai_chat_models.get_chat_mode", AsyncMock(return_value=AIMode.entertainment)
     )
 
     plan = await get_chat_default_model_plan(PydanticObjectId(), redis=test_redis)
@@ -190,9 +190,9 @@ async def test_an_image_turn_skips_the_candidate_that_cannot_see_one(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
     built = _patch_model_builder(monkeypatch)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value=""))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value=""))
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.ai_chat_models.get_chat_mode", AsyncMock(return_value=AIMode.entertainment)
+        "src.telegram.modules.ai.utils.ai_chat_models.get_chat_mode", AsyncMock(return_value=AIMode.entertainment)
     )
 
     plan = await get_chat_default_model_plan(PydanticObjectId(), redis=test_redis)
@@ -205,9 +205,9 @@ async def test_translations_and_filters_follow_the_chat_mode(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
     built = _patch_model_builder(monkeypatch)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value=""))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value=""))
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.ai_chat_models.get_chat_mode", AsyncMock(return_value=AIMode.moderation)
+        "src.telegram.modules.ai.utils.ai_chat_models.get_chat_mode", AsyncMock(return_value=AIMode.moderation)
     )
     chat_iid = PydanticObjectId()
 
@@ -222,7 +222,7 @@ async def test_filters_model_without_a_chat_uses_the_support_tier(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
     built = _patch_model_builder(monkeypatch)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value=""))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value=""))
 
     plan = await get_chat_filters_model_plan(None, redis=test_redis)
 
@@ -233,9 +233,9 @@ async def test_summary_model_follows_the_chat_mode(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
     built = _patch_model_builder(monkeypatch)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value=""))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value=""))
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.ai_chat_models.get_chat_mode", AsyncMock(return_value=AIMode.support)
+        "src.telegram.modules.ai.utils.ai_chat_models.get_chat_mode", AsyncMock(return_value=AIMode.support)
     )
 
     plan = await get_chat_summary_model_plan(PydanticObjectId(), redis=test_redis)
@@ -248,7 +248,7 @@ async def test_a_mode_without_a_role_for_a_purpose_crashes(
 ) -> None:
     """Resolution is strict: entertainment has no filters model here, so it must raise, not fall back."""
     _patch_model_builder(monkeypatch)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value=""))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_chat_models.get_value", AsyncMock(return_value=""))
 
     with pytest.raises(ValueError, match="entertainment:filters"):
         await get_chat_filters_model_plan(PydanticObjectId(), mode=AIMode.entertainment, redis=test_redis)
@@ -282,7 +282,7 @@ def test_moderation_mode_keeps_no_message_history() -> None:
 
 def test_no_mode_lets_the_agent_write_notes() -> None:
     """Notes are read-only in every mode; the save/delete tools no longer exist."""
-    from sophie_bot.modules.ai.utils.chatbot_agent import CHATBOT_TOOLS
+    from src.telegram.modules.ai.utils.chatbot_agent import CHATBOT_TOOLS
 
     assert {tool.name for tool in CHATBOT_TOOLS}.isdisjoint({"save_note", "delete_note"})
 
@@ -357,8 +357,8 @@ async def test_sophie_help_uses_its_own_system_prompt(
     ) -> object:
         return prompts.get(feature, "")
 
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.get_value", AsyncMock(side_effect=fake_get_value))
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.is_enabled", AsyncMock(return_value=False))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.get_value", AsyncMock(side_effect=fake_get_value))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.is_enabled", AsyncMock(return_value=False))
     context = SimpleNamespace(
         chat_tid=-100123,
         chat_iid=PydanticObjectId(),

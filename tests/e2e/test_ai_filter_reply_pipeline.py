@@ -19,10 +19,10 @@ from pydantic_ai.models.function import AgentInfo, FunctionModel
 from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel, FiltersModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
-from sophie_bot.modules.ai.utils.ai_header import AI_CHATBOT_CUSTOM_EMOJI_ID, AI_GENERATING_EMOJI_ID
-from sophie_bot.modules.ai.utils.cache_messages import cache_message, get_cached_messages
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
-from sophie_bot.modules.error.handlers.error import SophieErrorHandler
+from src.telegram.modules.ai.utils.ai_header import AI_CHATBOT_CUSTOM_EMOJI_ID, AI_GENERATING_EMOJI_ID
+from src.telegram.modules.ai.utils.cache_messages import cache_message, get_cached_messages
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
+from src.telegram.modules.error.handlers.error import SophieErrorHandler
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, set_feature
 
 TABLE_OUTPUT = "Comparison\n\n| Item | Value |\n| --- | --- |\n| Alpha | **one** |\n| Beta | two |"
@@ -118,28 +118,28 @@ async def test_ai_filter_payload_matches_ordinary_reply(test_client: TestClient,
     with ExitStack() as stack:
         _telegram_rich_response(test_client, stack)
         # Keep the last-resort provider at the same external test boundary as the primary.
-        stack.enter_context(patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model))
+        stack.enter_context(patch("src.telegram.modules.ai.utils.ai_run.get_ai_model", return_value=model))
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
+                "src.telegram.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
             )
         )
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.magic_handlers.modern_action.get_chat_default_model_plan",
+                "src.telegram.modules.ai.magic_handlers.modern_action.get_chat_default_model_plan",
                 AsyncMock(return_value=plan),
             )
         )
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.utils.ai_chatbot_reply.resolve_chat_service_tier", AsyncMock(return_value=None)
+                "src.telegram.modules.ai.utils.ai_chatbot_reply.resolve_chat_service_tier", AsyncMock(return_value=None)
             )
         )
         stack.enter_context(
-            patch("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
+            patch("src.telegram.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
         )
         match = stack.enter_context(
-            patch("sophie_bot.modules.filters.utils_.match_handler._match_jev_filter", AsyncMock(return_value=True))
+            patch("src.telegram.modules.filters.utils_.match_handler._match_jev_filter", AsyncMock(return_value=True))
         )
         stack.enter_context(patch.object(test_client.bot, "send_chat_action", AsyncMock(return_value=True)))
         stack.enter_context(
@@ -148,7 +148,7 @@ async def test_ai_filter_payload_matches_ordinary_reply(test_client: TestClient,
         if not streaming:
             for module in ("utils.ai_chatbot_reply", "magic_handlers.modern_action"):
                 stack.enter_context(
-                    patch(f"sophie_bot.modules.ai.{module}.build_message_streamer", AsyncMock(return_value=None))
+                    patch(f"src.telegram.modules.ai.{module}.build_message_streamer", AsyncMock(return_value=None))
                 )
         ordinary = await test_client.send_command(command="ai", args="compare", from_user=user, chat=group)
         ordinary_payload = _final_payload(ordinary, streaming=streaming)
@@ -272,22 +272,22 @@ async def test_ai_filter_silent_mode_tracks_final_replies(
         _telegram_rich_response(test_client, stack, bind_bot=provider_failure)
         if provider_failure:
             # Exhaust the last-resort provider offline so the filter receives AIRequestFailed.
-            stack.enter_context(patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model))
+            stack.enter_context(patch("src.telegram.modules.ai.utils.ai_run.get_ai_model", return_value=model))
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.magic_handlers.modern_action.get_chat_default_model_plan",
+                "src.telegram.modules.ai.magic_handlers.modern_action.get_chat_default_model_plan",
                 AsyncMock(return_value=plan),
             )
         )
         stack.enter_context(
-            patch("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
+            patch("src.telegram.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
         )
         stack.enter_context(patch.object(test_client.bot, "send_chat_action", AsyncMock(return_value=True)))
         stack.enter_context(patch.object(deletions, "schedule", schedule))
         if not streaming:
             stack.enter_context(
                 patch(
-                    "sophie_bot.modules.ai.magic_handlers.modern_action.build_message_streamer",
+                    "src.telegram.modules.ai.magic_handlers.modern_action.build_message_streamer",
                     AsyncMock(return_value=None),
                 )
             )
@@ -375,30 +375,30 @@ async def test_ai_reply_unexpected_failure_cleans_progress(
     plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=32000)])
     with ExitStack() as stack:
         _telegram_rich_response(test_client, stack)
-        stack.enter_context(patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model))
+        stack.enter_context(patch("src.telegram.modules.ai.utils.ai_run.get_ai_model", return_value=model))
         for module in ("utils.ai_chatbot_reply", "magic_handlers.modern_action"):
             stack.enter_context(
-                patch(f"sophie_bot.modules.ai.{module}.get_chat_default_model_plan", AsyncMock(return_value=plan))
+                patch(f"src.telegram.modules.ai.{module}.get_chat_default_model_plan", AsyncMock(return_value=plan))
             )
             if not streaming:
                 stack.enter_context(
-                    patch(f"sophie_bot.modules.ai.{module}.build_message_streamer", AsyncMock(return_value=None))
+                    patch(f"src.telegram.modules.ai.{module}.build_message_streamer", AsyncMock(return_value=None))
                 )
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.utils.ai_chatbot_reply.resolve_chat_service_tier", AsyncMock(return_value=None)
+                "src.telegram.modules.ai.utils.ai_chatbot_reply.resolve_chat_service_tier", AsyncMock(return_value=None)
             )
         )
         stack.enter_context(
-            patch("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
+            patch("src.telegram.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
         )
         stack.enter_context(patch.object(test_client.bot, "send_chat_action", AsyncMock(return_value=True)))
         if failure_stage == "caching":
             stack.enter_context(
                 patch(
-                    "sophie_bot.modules.ai.utils.modern_context.enqueue_cached_message"
+                    "src.telegram.modules.ai.utils.modern_context.enqueue_cached_message"
                     if ordinary
-                    else "sophie_bot.modules.ai.magic_handlers.modern_action.store_cached_message",
+                    else "src.telegram.modules.ai.magic_handlers.modern_action.store_cached_message",
                     side_effect=error,
                 )
             )

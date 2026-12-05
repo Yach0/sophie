@@ -30,18 +30,27 @@ from sophie_bot.db.models.ai.ai_memory import AIMemoryModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.ai.ai_usage import AIUsageModel
 from sophie_bot.db.models.chat import ChatModel
-from sophie_bot.modules.ai.callbacks import AIMemoryEditCallback, AIMemoryPageCallback
-from sophie_bot.modules.ai.utils.ai_chatbot_reply import _send_memory_edit_confirmation
-from sophie_bot.modules.ai.utils.ai_mode import set_chat_mode
-from sophie_bot.modules.ai.utils.cache_messages import get_cached_messages, get_context_epoch_key, get_message_cache_key
-from sophie_bot.modules.ai.utils.memory.evidence_memory import apply_actions, capture_source, mutate_memory, read_memory
-from sophie_bot.modules.ai.utils.memory.memory_edits import MemoryEditProposal, MemoryEditRequest, preview_memory_edit
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
-from sophie_bot.modules.help.callbacks import PMHelpModule
-from sophie_bot.modules.help.utils.extract_info import gather_module_help
-from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.feature_flags import list_all
 from sophie_bot.utils.pagination import telegram_html_length
+from src.telegram.modules.ai.callbacks import AIMemoryEditCallback, AIMemoryPageCallback
+from src.telegram.modules.ai.utils.ai_chatbot_reply import _send_memory_edit_confirmation
+from src.telegram.modules.ai.utils.ai_mode import set_chat_mode
+from src.telegram.modules.ai.utils.cache_messages import (
+    get_cached_messages,
+    get_context_epoch_key,
+    get_message_cache_key,
+)
+from src.telegram.modules.ai.utils.memory.evidence_memory import (
+    apply_actions,
+    capture_source,
+    mutate_memory,
+    read_memory,
+)
+from src.telegram.modules.ai.utils.memory.memory_edits import MemoryEditProposal, MemoryEditRequest, preview_memory_edit
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
+from src.telegram.modules.help.callbacks import PMHelpModule
+from src.telegram.modules.help.utils.extract_info import gather_module_help
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import _feed, create_test_user_and_group, grant_admin, send_reply_command, set_feature
 from tests.e2e.test_ai_filter_reply_pipeline import _telegram_rich_response
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
@@ -341,15 +350,15 @@ async def test_chatbot_memory_edits_use_the_authenticated_requester(
     image_provider = AsyncMock(return_value=b"generated-image")
     with ExitStack() as stack:
         _telegram_rich_response(test_client, stack, bind_bot=True)
-        stack.enter_context(patch("sophie_bot.modules.ai.agent_tools.image_generation.generate_image", image_provider))
+        stack.enter_context(patch("src.telegram.modules.ai.agent_tools.image_generation.generate_image", image_provider))
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
+                "src.telegram.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
             )
         )
-        stack.enter_context(patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model))
+        stack.enter_context(patch("src.telegram.modules.ai.utils.ai_run.get_ai_model", return_value=model))
         stack.enter_context(
-            patch("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
+            patch("src.telegram.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
         )
         stack.enter_context(patch.object(test_client.bot, "send_chat_action", AsyncMock(return_value=True)))
 
@@ -833,7 +842,7 @@ async def test_memory_proposal_callback_authorization_and_lifecycle(
         if clicker == "other_chat_admin":
             await grant_admin(other_group.id, member.id)
         if clicker == "operator":
-            monkeypatch.setattr("sophie_bot.modules.utils_.admin.CONFIG.operators", [member.id])
+            monkeypatch.setattr("src.telegram.modules.utils_.admin.CONFIG.operators", [member.id])
         if clicker == "cross_chat":
             await grant_admin(other_group.id, member.id)
             message = _bot_message(other_group)

@@ -472,7 +472,7 @@ Add tests to `tests/test_migrations.py`:
 import pytest
 
 from sophie_bot.db.models.migrations import MigrationState
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.services.application import ApplicationServices
 from sophie_bot.services.migrations import MigrationResources, run_migration_backward, run_migrations
 
 

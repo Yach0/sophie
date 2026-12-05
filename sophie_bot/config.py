@@ -44,7 +44,7 @@ class Config(BaseSettings):
     owner_id: int | None = None
     operators: list[int] = []
 
-    mode: Literal["bot", "scheduler", "nostart", "rest"] = "bot"
+    mode: Literal["bot", "discord", "scheduler", "nostart", "rest"] = "bot"
     instance_name: str = "development"
     dev_reload: bool = False  # Enable hot-reload for development (watches file changes)
 

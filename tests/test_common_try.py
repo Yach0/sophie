@@ -1,8 +1,8 @@
 import pytest
 from aiogram.exceptions import TelegramAPIError, TelegramBadRequest, TelegramForbiddenError, TelegramMigrateToChat
 
-from sophie_bot.modules.utils_.common_try import common_try
-from sophie_bot.modules.utils_.telegram_exceptions import (
+from src.telegram.modules.utils_.common_try import common_try
+from src.telegram.modules.utils_.telegram_exceptions import (
     CAN_NOT_BE_DELETED,
     CHANNEL_PRIVATE,
     CHAT_WRITE_FORBIDDEN,

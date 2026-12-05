@@ -14,11 +14,11 @@ from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.db.models.ai.ai_quota import AIQuotaModel
 from sophie_bot.db.models.antiflood import AntifloodModel
 from sophie_bot.db.models.disabling import DisablingModel
-from sophie_bot.modules.ai.utils.ai_header import AI_CUSTOM_EMOJI_ID
-from sophie_bot.modules.ai.utils.ai_quota import get_quota_info
-from sophie_bot.modules.ai.utils.ai_quota_docs import build_chatbot_quota_exhausted_doc
-from sophie_bot.modules.ai.utils.cache_messages import get_cached_messages
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.modules.ai.utils.ai_header import AI_CUSTOM_EMOJI_ID
+from src.telegram.modules.ai.utils.ai_quota import get_quota_info
+from src.telegram.modules.ai.utils.ai_quota_docs import build_chatbot_quota_exhausted_doc
+from src.telegram.modules.ai.utils.cache_messages import get_cached_messages
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, grant_bot_admin, next_message_id, set_feature
 from tests.e2e.test_ai_reply_context_e2e import _history_capture
 
@@ -97,7 +97,7 @@ async def test_group_bot_mention_routing(
             calls[module] = AsyncMock(side_effect=_history_capture(prompts, test_services))
             stack.enter_context(
                 patch(
-                    f"sophie_bot.modules.ai.handlers.{module}.ai_chatbot_reply",
+                    f"src.telegram.modules.ai.handlers.{module}.ai_chatbot_reply",
                     calls[module],
                 )
             )
@@ -155,8 +155,8 @@ async def test_disabled_ai_command_does_not_fall_back_to_mention(
     command_reply = AsyncMock(side_effect=_history_capture(prompts, test_services))
     mention_reply = AsyncMock(side_effect=_history_capture(prompts, test_services))
     with (
-        patch("sophie_bot.modules.ai.handlers.ai_cmd.ai_chatbot_reply", command_reply),
-        patch("sophie_bot.modules.ai.handlers.mention.ai_chatbot_reply", mention_reply),
+        patch("src.telegram.modules.ai.handlers.ai_cmd.ai_chatbot_reply", command_reply),
+        patch("src.telegram.modules.ai.handlers.mention.ai_chatbot_reply", mention_reply),
     ):
         await test_client.dispatcher.feed_update(test_client.bot, Update(update_id=next_message_id(), message=message))
 
@@ -213,7 +213,7 @@ async def test_bot_mention_preserves_moderation(
         }
     )
     test_client.capture.clear()
-    with patch("sophie_bot.modules.ai.handlers.mention.ai_chatbot_reply", new_callable=AsyncMock) as ai_reply:
+    with patch("src.telegram.modules.ai.handlers.mention.ai_chatbot_reply", new_callable=AsyncMock) as ai_reply:
         await test_client.dispatcher.feed_update(test_client.bot, Update(update_id=next_message_id(), message=message))
     ai_reply.assert_not_awaited()
     deleted = test_client.capture.get_by_type(RequestType.DELETE_MESSAGE)
@@ -246,7 +246,7 @@ async def test_exhausted_bot_mention_notifies_without_repeating_moderation(
     text = f"@{username} help"
     entities = [MessageEntity(type="mention", offset=0, length=len(username) + 1)]
 
-    with patch("sophie_bot.modules.ai.handlers.mention.ai_chatbot_reply", new_callable=AsyncMock) as ai_reply:
+    with patch("src.telegram.modules.ai.handlers.mention.ai_chatbot_reply", new_callable=AsyncMock) as ai_reply:
         for _attempt in range(2):
             message = MessageFactory.create(
                 text=text,
@@ -314,7 +314,7 @@ async def test_later_filter_command_with_bot_mention_keeps_its_route(
             "caption_entities": entities if caption else None,
         }
     )
-    with patch("sophie_bot.modules.ai.handlers.mention.ai_chatbot_reply", new_callable=AsyncMock) as ai_reply:
+    with patch("src.telegram.modules.ai.handlers.mention.ai_chatbot_reply", new_callable=AsyncMock) as ai_reply:
         await test_client.dispatcher.feed_update(test_client.bot, Update(update_id=next_message_id(), message=message))
     ai_reply.assert_not_awaited()
     # add_filter accepts text commands only; captions must retain that behavior.

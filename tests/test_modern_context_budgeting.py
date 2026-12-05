@@ -12,9 +12,11 @@ from pydantic_ai.models.test import TestModel
 from pydantic_ai.providers.openai import OpenAIProvider
 from tokenizers import Tokenizer
 
-from sophie_bot.modules.ai.utils import ai_run
-from sophie_bot.modules.ai.utils.ai_run import AIRequestOptions
-from sophie_bot.modules.ai.utils.ai_tokens import (
+from sophie_bot.utils.ai_tokenizer_assets import load_encoding
+from sophie_bot.utils.feature_flags import get_default_value
+from src.telegram.modules.ai.utils import ai_run
+from src.telegram.modules.ai.utils.ai_run import AIRequestOptions
+from src.telegram.modules.ai.utils.ai_tokens import (
     TOOL_SCHEMA_TOKEN_RESERVE,
     UNKNOWN_TOKENIZER_CONTEXT_CAP,
     UNKNOWN_TOKENIZER_INPUT_PERCENT,
@@ -22,10 +24,8 @@ from sophie_bot.modules.ai.utils.ai_tokens import (
     TokenCounter,
     load_token_counter,
 )
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
-from sophie_bot.modules.ai.utils.modern_context import ModernContext
-from sophie_bot.utils.ai_tokenizer_assets import load_encoding
-from sophie_bot.utils.feature_flags import get_default_value
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
+from src.telegram.modules.ai.utils.modern_context import ModernContext
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
 
 

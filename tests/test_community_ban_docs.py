@@ -2,19 +2,19 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from sophie_bot.modules.communities.utils.ban_docs import (
+from src.telegram.modules.communities.utils.ban_docs import (
     build_ban_reply_doc as build_community_ban_reply_doc,
 )
-from sophie_bot.modules.communities.utils.ban_docs import (
+from src.telegram.modules.communities.utils.ban_docs import (
     build_unban_reply_doc as build_community_unban_reply_doc,
 )
-from sophie_bot.modules.federations.utils.ban_docs import (
+from src.telegram.modules.federations.utils.ban_docs import (
     build_ban_log_doc,
 )
-from sophie_bot.modules.federations.utils.ban_docs import (
+from src.telegram.modules.federations.utils.ban_docs import (
     build_ban_reply_doc as build_federation_ban_reply_doc,
 )
-from sophie_bot.modules.federations.utils.ban_docs import (
+from src.telegram.modules.federations.utils.ban_docs import (
     build_unban_reply_doc as build_federation_unban_reply_doc,
 )
 

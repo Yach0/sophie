@@ -1,6 +1,6 @@
 from sophie_bot.db.models.ai.ai_catalog import AIProviderKind
-from sophie_bot.modules.ai.utils.models.ai_catalog import CatalogModel, CatalogProvider
-from sophie_bot.modules.ai.utils.models.ai_model_factory import _build_openai_settings, _build_openrouter_settings
+from src.telegram.modules.ai.utils.models.ai_catalog import CatalogModel, CatalogProvider
+from src.telegram.modules.ai.utils.models.ai_model_factory import _build_openai_settings, _build_openrouter_settings
 
 
 def _model(extra_params: dict[str, object] | None, *, supports_reasoning: bool = True) -> CatalogModel:

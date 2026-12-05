@@ -6,7 +6,7 @@ import pytest
 from aiogram.dispatcher.event.bases import SkipHandler
 from aiogram.types import Message
 
-from sophie_bot.modules.greetings.middlewares.new_user import NewUserMiddleware
+from src.telegram.modules.greetings.middlewares.new_user import NewUserMiddleware
 
 
 def _chat(tid: int, iid: str) -> SimpleNamespace:
@@ -24,10 +24,10 @@ async def _run_on_captcha(muted: list[bool], new_users: list[SimpleNamespace]):
     )
 
     with (
-        patch("sophie_bot.modules.greetings.middlewares.new_user.pending_user_lock", return_value=AsyncMock()),
-        patch("sophie_bot.modules.greetings.middlewares.new_user.is_current_session", AsyncMock(return_value=True)),
+        patch("src.telegram.modules.greetings.middlewares.new_user.pending_user_lock", return_value=AsyncMock()),
+        patch("src.telegram.modules.greetings.middlewares.new_user.is_current_session", AsyncMock(return_value=True)),
         patch(
-            "sophie_bot.modules.greetings.middlewares.new_user.WSUserModel.is_user",
+            "src.telegram.modules.greetings.middlewares.new_user.WSUserModel.is_user",
             AsyncMock(
                 return_value=SimpleNamespace(
                     passed=False, membership_join_message_id=1, remember_cleanup_messages=AsyncMock()
@@ -35,11 +35,11 @@ async def _run_on_captcha(muted: list[bool], new_users: list[SimpleNamespace]):
             ),
         ),
         patch(
-            "sophie_bot.modules.greetings.middlewares.new_user.ws_on_new_users_mute",
+            "src.telegram.modules.greetings.middlewares.new_user.ws_on_new_users_mute",
             AsyncMock(return_value=muted),
         ),
         patch(
-            "sophie_bot.modules.greetings.middlewares.new_user.send_welcome",
+            "src.telegram.modules.greetings.middlewares.new_user.send_welcome",
             AsyncMock(return_value=SimpleNamespace(message_id=42)),
         ) as send_welcome,
     ):
@@ -104,20 +104,20 @@ async def _run_welcome(members: list[SimpleNamespace]):
         chat_model.is_bot = member.is_bot
 
     with (
-        patch("sophie_bot.modules.greetings.middlewares.new_user.is_enabled", AsyncMock(return_value=False)),
-        patch("sophie_bot.modules.greetings.middlewares.new_user.is_user_admin", AsyncMock(return_value=False)),
+        patch("src.telegram.modules.greetings.middlewares.new_user.is_enabled", AsyncMock(return_value=False)),
+        patch("src.telegram.modules.greetings.middlewares.new_user.is_user_admin", AsyncMock(return_value=False)),
         patch(
-            "sophie_bot.modules.greetings.middlewares.new_user.GreetingsModel.get_by_chat_iid",
+            "src.telegram.modules.greetings.middlewares.new_user.GreetingsModel.get_by_chat_iid",
             AsyncMock(return_value=greetings),
         ),
-        patch("sophie_bot.modules.greetings.middlewares.new_user.RulesModel.get_rules", AsyncMock(return_value=None)),
+        patch("src.telegram.modules.greetings.middlewares.new_user.RulesModel.get_rules", AsyncMock(return_value=None)),
         patch(
-            "sophie_bot.modules.greetings.middlewares.new_user.NewUserMiddleware.is_join_request",
+            "src.telegram.modules.greetings.middlewares.new_user.NewUserMiddleware.is_join_request",
             AsyncMock(return_value=False),
         ),
-        patch("sophie_bot.modules.greetings.middlewares.new_user.NewUserMiddleware.cleanup", AsyncMock()) as cleanup,
+        patch("src.telegram.modules.greetings.middlewares.new_user.NewUserMiddleware.cleanup", AsyncMock()) as cleanup,
         patch(
-            "sophie_bot.modules.greetings.middlewares.new_user.send_welcome",
+            "src.telegram.modules.greetings.middlewares.new_user.send_welcome",
             AsyncMock(return_value=SimpleNamespace(message_id=42)),
         ) as send_welcome,
         pytest.raises(SkipHandler),

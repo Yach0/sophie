@@ -13,15 +13,15 @@ from redis.asyncio import Redis
 from stfu_tg import BlockQuote, Doc, Paragraph, PreformattedHTML
 from stfu_tg.ai_md import ai_markdown_to_doc
 
-from sophie_bot.modules.ai.utils.ai_header import (
+from src.telegram.modules.ai.utils.ai_header import (
     AI_CUSTOM_EMOJI_ID,
     AI_GENERATING_EMOJI_ID,
     ai_credit_header,
     build_ai_message_doc,
 )
-from sophie_bot.modules.ai.utils.chatbot_response import build_reply_doc
-from sophie_bot.modules.ai.utils.delivery.ai_send import send_ai_rich_message
-from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer
+from src.telegram.modules.ai.utils.chatbot_response import build_reply_doc
+from src.telegram.modules.ai.utils.delivery.ai_send import send_ai_rich_message
+from src.telegram.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer
 
 MARKDOWN = "Hello **bold and *italic* text**.\n\nSecond [link](https://example.com) & `code`."
 FIRST = "Hello <b>bold and <i>italic</i> text</b>."

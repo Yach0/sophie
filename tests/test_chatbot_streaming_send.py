@@ -15,9 +15,9 @@ from pydantic_ai.messages import ModelMessage
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 from stfu_tg import Bold, Doc, Image, Url
 
-from sophie_bot.modules.ai.utils.ai_run import run_ai_stream
-from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer, chatbot_streaming_session
-from sophie_bot.modules.utils_.telegram_exceptions import MSG_NOT_MODIFIED
+from src.telegram.modules.ai.utils.ai_run import run_ai_stream
+from src.telegram.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer, chatbot_streaming_session
+from src.telegram.modules.utils_.telegram_exceptions import MSG_NOT_MODIFIED
 
 pytestmark = pytest.mark.usefixtures("db_init")
 
@@ -59,7 +59,7 @@ async def test_repeated_stream_snapshots_and_final_render_do_not_edit(
     agent = Agent(FunctionModel(stream_function=model_stream))
     with (
         patch.object(streaming_bot.session, "make_request", request),
-        patch("sophie_bot.modules.ai.utils.ai_run._STREAM_DEBOUNCE_SECONDS", 0),
+        patch("src.telegram.modules.ai.utils.ai_run._STREAM_DEBOUNCE_SECONDS", 0),
     ):
         async with chatbot_streaming_session(streamer):
             result = await run_ai_stream(agent, "Question", on_text_stream=repeated_snapshot)

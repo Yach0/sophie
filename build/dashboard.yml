@@ -30,6 +30,7 @@ dashboard_check:
         paths:
           - dashboard/**/*
           - sophie_bot/**/*
+          - src/**/*
           - tools/openapi_gen/**/*
           - pyproject.toml
           - uv.lock

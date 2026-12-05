@@ -5,15 +5,15 @@ from aiogram.enums import ContentType
 from aiogram.types import Message, MessageEntity
 
 from sophie_bot.db.models.notes import NoteFile
-from sophie_bot.modules.notes.utils.buttons import ButtonLayout
-from sophie_bot.modules.notes.utils.media import MEDIA_CAPTION_LENGTH_LIMIT
-from sophie_bot.modules.notes.utils.parse import (
+from sophie_bot.utils.exception import SophieException
+from src.telegram.modules.notes.utils.buttons import ButtonLayout
+from src.telegram.modules.notes.utils.media import MEDIA_CAPTION_LENGTH_LIMIT
+from src.telegram.modules.notes.utils.parse import (
     extract_file_info,
     parse_reply_message,
     parse_saveable,
 )
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.utils.exception import SophieException
+from src.telegram.services.application import ApplicationServices
 
 
 @pytest.mark.asyncio
@@ -41,7 +41,7 @@ async def test_parse_saveable_with_reply_message(test_services: ApplicationServi
     message.reply_to_message.content_type = ContentType.TEXT
     message.content_type = ContentType.TEXT
 
-    with patch("sophie_bot.modules.notes.utils.parse.parse_reply_message") as mock_parse_reply_message:
+    with patch("src.telegram.modules.notes.utils.parse.parse_reply_message") as mock_parse_reply_message:
         mock_parse_reply_message.return_value = ("Replied message text", None, [])
         result = await parse_saveable(
             message,
@@ -61,7 +61,7 @@ async def test_parse_saveable_exceeding_length_limit(test_services: ApplicationS
 
     text = "A" * 1001  # Assuming TELEGRAM_MESSAGE_LENGTH_LIMIT is patched to 1000
     with (
-        patch("sophie_bot.modules.notes.utils.parse.TELEGRAM_MESSAGE_LENGTH_LIMIT", 1000),
+        patch("src.telegram.modules.notes.utils.parse.TELEGRAM_MESSAGE_LENGTH_LIMIT", 1000),
         pytest.raises(SophieException),
     ):
         await parse_saveable(
@@ -84,7 +84,7 @@ async def test_parse_saveable_rejects_caption_over_media_limit(
     message.reply_to_message = None
     message.content_type = ContentType.PHOTO
 
-    with patch("sophie_bot.modules.notes.utils.parse.extract_file_info") as mock_extract_file_info:
+    with patch("src.telegram.modules.notes.utils.parse.extract_file_info") as mock_extract_file_info:
         mock_extract_file_info.return_value = NoteFile(id="file_123", type=ContentType.PHOTO)
         with pytest.raises(SophieException):
             await parse_saveable(
@@ -104,7 +104,7 @@ async def test_parse_saveable_allows_caption_length_text_without_caption_support
     message.reply_to_message = None
     message.content_type = ContentType.STICKER
 
-    with patch("sophie_bot.modules.notes.utils.parse.extract_file_info") as mock_extract_file_info:
+    with patch("src.telegram.modules.notes.utils.parse.extract_file_info") as mock_extract_file_info:
         mock_extract_file_info.return_value = NoteFile(id="file_123", type=ContentType.STICKER)
         result = await parse_saveable(
             message,
@@ -123,7 +123,7 @@ async def test_parse_saveable_with_file_data(test_services: ApplicationServices)
     message.content_type = ContentType.PHOTO
     message.photo = [AsyncMock(file_id="file_123")]
 
-    with patch("sophie_bot.modules.notes.utils.parse.extract_file_info") as mock_extract_file_info:
+    with patch("src.telegram.modules.notes.utils.parse.extract_file_info") as mock_extract_file_info:
         mock_extract_file_info.return_value = NoteFile(id="file_123", type=ContentType.PHOTO)
         result = await parse_saveable(
             message,

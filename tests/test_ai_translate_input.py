@@ -7,12 +7,12 @@ from aiogram.types import Message
 from pydantic_ai.messages import BinaryContent
 
 from sophie_bot.config import CONFIG
-from sophie_bot.modules.ai.handlers import translate
-from sophie_bot.modules.ai.handlers.translate import _resolve_translation_input
-from sophie_bot.modules.ai.json_schemas.translate import AITranslateResponseSchema
-from sophie_bot.modules.ai.utils.ai_header import AI_BATTERY_CUSTOM_EMOJI_IDS, AI_CUSTOM_EMOJI_ID
-from sophie_bot.modules.ai.utils.media.transform_animation import AnimationSample
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.modules.ai.handlers import translate
+from src.telegram.modules.ai.handlers.translate import _resolve_translation_input
+from src.telegram.modules.ai.json_schemas.translate import AITranslateResponseSchema
+from src.telegram.modules.ai.utils.ai_header import AI_BATTERY_CUSTOM_EMOJI_IDS, AI_CUSTOM_EMOJI_ID
+from src.telegram.modules.ai.utils.media.transform_animation import AnimationSample
+from src.telegram.services.application import ApplicationServices
 
 
 @pytest.mark.parametrize("author", ["user", "other_bot", "sophie", "anonymous"])
@@ -117,7 +117,7 @@ async def test_translate_document_reply(
         update={"message_id": 2, "document": None, "caption": None, "text": "/tr", "reply_to_message": reply}
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.modern_context.extract_animation_samples",
+        "src.telegram.modules.ai.utils.modern_context.extract_animation_samples",
         AsyncMock(return_value=[AnimationSample(b"decoded still", 0, 1, False)]),
     )
     download = AsyncMock(return_value=BytesIO(b"downloaded thumbnail"))

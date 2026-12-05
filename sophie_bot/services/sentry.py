@@ -32,14 +32,14 @@ from sentry_sdk.types import Breadcrumb, BreadcrumbHint, Event, Hint, Log, SpanJ
 
 from sophie_bot.config import CONFIG
 from sophie_bot.modes import SOPHIE_MODE
-from sophie_bot.modules.ai.utils.ai_errors import (
+from sophie_bot.utils.logger import log
+from sophie_bot.versions import SOPHIE_COMMIT, SOPHIE_VERSION
+from src.telegram.modules.ai.utils.ai_errors import (
     AIRequestFailed,
     current_ai_error_context,
     is_ai_provider_failure,
 )
-from sophie_bot.modules.error.utils.ignored import SENTRY_IGNORED_EXCEPTIONS
-from sophie_bot.utils.logger import log
-from sophie_bot.versions import SOPHIE_COMMIT, SOPHIE_VERSION
+from src.telegram.modules.error.utils.ignored import SENTRY_IGNORED_EXCEPTIONS
 
 _BOT_TOKEN_RE = re.compile(r"(/bot)\d+:[A-Za-z0-9_-]+")
 _MAX_STACK_VARIABLE_BYTES = 128 * 1024

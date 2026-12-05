@@ -11,8 +11,8 @@ from aiogram_test_framework.types import RequestType
 
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.warns import WarnModel, WarnSettingsModel
-from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.feature_flags import set_chat_override, set_enabled
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, grant_bot_admin, next_user_id
 
 

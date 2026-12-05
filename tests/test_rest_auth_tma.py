@@ -9,7 +9,7 @@ import pytest
 from fastapi import HTTPException, Response
 from init_data_py import sign
 
-from sophie_bot.modules.rest.api import auth
+from src.telegram.modules.rest.api import auth
 
 BOT_TOKEN = "12345:dummy-test-token"
 USER_ID = 123456

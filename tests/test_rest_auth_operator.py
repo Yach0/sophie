@@ -5,8 +5,8 @@ from typing import Any
 import pytest
 from fastapi import HTTPException, Response
 
-from sophie_bot.modules.rest.api import auth
-from sophie_bot.modules.rest.api.auth import OperatorLoginRequest, login_operator
+from src.telegram.modules.rest.api import auth
+from src.telegram.modules.rest.api.auth import OperatorLoginRequest, login_operator
 
 UNKNOWN_TOKEN = "definitely-not-a-valid-operator-token"
 

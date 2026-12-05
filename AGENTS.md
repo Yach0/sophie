@@ -91,4 +91,6 @@
 - STFU usage patterns: `wiki_docs/Development/Using STFU formatting tools.md`
 - Feature flag source of truth: `sophie_bot/utils/feature_flags.py`
 - Chat lookup helper: `sophie_bot/db/models/chat.py`
-- Main bot code: `sophie_bot/`
+- Telegram bot: `src/telegram/`
+- Discord bot: `src/discord/`
+- Application entry point and shared services: `sophie_bot/`

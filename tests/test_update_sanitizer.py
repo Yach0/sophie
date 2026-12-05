@@ -5,7 +5,7 @@ import pytest
 from aiogram.types import Update
 from pydantic import ValidationError
 
-from sophie_bot.utils.update_sanitizer import sanitize_message_origins, sanitizing_json_loads
+from src.telegram.utils.update_sanitizer import sanitize_message_origins, sanitizing_json_loads
 
 
 def _chat(chat_id: int, chat_type: str = "supergroup") -> dict[str, Any]:
@@ -138,7 +138,7 @@ def test_json_loads_hook_repairs_and_respects_kill_switch(monkeypatch: pytest.Mo
     repaired = sanitizing_json_loads(body)
     assert repaired["result"][0]["message"]["reply_to_message"]["forward_origin"]["type"] == "channel"
 
-    monkeypatch.setattr("sophie_bot.utils.update_sanitizer.CONFIG.updates_sanitize_message_origin", False)
+    monkeypatch.setattr("src.telegram.utils.update_sanitizer.CONFIG.updates_sanitize_message_origin", False)
     untouched = sanitizing_json_loads(body)
     assert "type" not in untouched["result"][0]["message"]["reply_to_message"]["forward_origin"]
 

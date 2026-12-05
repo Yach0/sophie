@@ -13,9 +13,9 @@ from aiogram_test_framework.types import RequestType
 
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.antiflood import AntifloodModel
-from sophie_bot.modules.utils_.wizard import WizardCallback
-from sophie_bot.shared.actions import StoredAction
-from sophie_bot.utils.group_whitelist import add_user_to_group_whitelist
+from src.telegram.modules.utils_.wizard import WizardCallback
+from src.telegram.shared.actions import StoredAction
+from src.telegram.utils.group_whitelist import add_user_to_group_whitelist
 from tests.e2e.helpers import (
     create_test_user_and_group,
     get_wizard_session_id,
