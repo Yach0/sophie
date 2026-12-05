@@ -6,24 +6,22 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from src.discord import mode
+from src.discord_support import mode
 from src.shared.config import Config
 from src.shared.db.feature_flag import FeatureFlagOverride
 
-DISCORD_GUILD_ID = 101
 
-
-@pytest.mark.parametrize("settings", [{"discord_guild_id": DISCORD_GUILD_ID}, {"discord_token": "fixture"}])
-async def test_discord_requires_its_own_settings(settings: dict[str, int | str]) -> None:
-    config = Config(mode="discord", **settings)
-    with pytest.raises(ValueError, match="DISCORD_TOKEN and DISCORD_GUILD_ID"):
+@pytest.mark.parametrize("token", [None, "", "  "])
+async def test_discord_requires_token(token: str | None) -> None:
+    config = Config(mode="discord", discord_token=token)
+    with pytest.raises(ValueError, match="DISCORD_TOKEN"):
         await mode.run_discord(config)
 
 
 async def test_discord_owns_connection_and_closes_resources_on_gateway_error(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    config = Config(mode="discord", discord_token="fixture", discord_guild_id=DISCORD_GUILD_ID, token="unused")
+    config = Config(mode="discord", discord_token="fixture", token="unused")
     database = object()
     events: list[str] = []
     heartbeat_started = asyncio.Event()
@@ -44,8 +42,8 @@ async def test_discord_owns_connection_and_closes_resources_on_gateway_error(
             events.append("redis closed")
 
     @asynccontextmanager
-    async def open_client(guild_id: int, db: object, cache: object) -> AsyncIterator[SimpleNamespace]:
-        assert (guild_id, db, cache) == (DISCORD_GUILD_ID, database, redis)
+    async def open_client(db: object, cache: object) -> AsyncIterator[SimpleNamespace]:
+        assert (db, cache) == (database, redis)
         try:
             yield client
         finally:

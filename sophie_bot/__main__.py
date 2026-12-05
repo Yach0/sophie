@@ -23,7 +23,7 @@ if SOPHIE_MODE == SophieModes.bot:
     start_bot_mode()
 
 elif SOPHIE_MODE == SophieModes.discord:
-    from src.discord.mode import start_discord_mode
+    from src.discord_support.mode import start_discord_mode
 
     log.info("Starting the Discord mode...")
     start_discord_mode()

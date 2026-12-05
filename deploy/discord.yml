@@ -5,15 +5,13 @@
   vars:
     discord_image: "{{ lookup('ansible.builtin.env', 'DISCORD_IMAGE') }}"
     discord_token: "{{ lookup('ansible.builtin.env', 'DISCORD_TOKEN') }}"
-    discord_guild_id: "{{ lookup('ansible.builtin.env', 'DISCORD_GUILD_ID') }}"
   tasks:
-    - name: Require an image, bot token and guild ID
+    - name: Require an image and bot token
       ansible.builtin.assert:
         that:
           - discord_image | trim | length > 0
           - discord_token | trim | length > 0
-          - discord_guild_id | int > 0
-        fail_msg: Set DISCORD_IMAGE, DISCORD_TOKEN and DISCORD_GUILD_ID before deploying.
+        fail_msg: Set DISCORD_IMAGE and DISCORD_TOKEN before deploying.
 
     - ansible.builtin.include_tasks: tasks/registry.yml
       when: lookup('ansible.builtin.env', 'CI_REGISTRY_USER') | length > 0

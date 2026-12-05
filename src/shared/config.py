@@ -39,7 +39,6 @@ class Config(BaseSettings):
 
     username: str | None = None
     discord_token: SecretStr | None = None
-    discord_guild_id: int | None = Field(default=None, gt=0)
 
     owner_id: int | None = None
     operators: list[int] = []

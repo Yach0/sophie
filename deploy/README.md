@@ -132,12 +132,12 @@ change. REST starts with index creation disabled.
 ## Discord Rules pilot
 
 Sophie Discord is a dedicated service. It runs with `MODE=discord` and uses
-MongoDB and Redis for rules and feature flags. It needs a Discord bot token
-and guild ID. The pilot uses slash commands and needs no privileged Gateway
+MongoDB and Redis for rules and feature flags. It needs a Discord bot token.
+The pilot uses slash commands and needs no privileged Gateway
 intents.
 
 Set `DISCORD_IMAGE` to the tagged Sophie runtime image and provide
-`DISCORD_TOKEN` and `DISCORD_GUILD_ID` in the deployment environment. Run
+`DISCORD_TOKEN` in the deployment environment. Run
 `ansible-playbook -i "$ANSIBLE_INV" deploy/discord.yml --limit <host>` to install
 or update `sophie-discord.service`. The playbook only deploys Discord. It
 defaults to the local Sophie MongoDB and Redis services. Set
@@ -148,7 +148,10 @@ as needed for the target host.
 Enable `discord_rules` with `/op_ff discord_rules true` from a Telegram operator
 chat connected to the same database. Members can run `/rules show`. Users
 with Manage Server can update rules through `/rules set`. Rules are stored
-per Discord guild.
+per Discord guild. Commands are registered globally and can be used in every
+server that invites the bot; global command updates may take time to appear.
+An existing guild-specific registration from the single-server pilot can shadow
+the global commands and must be removed separately through the Discord API.
 
-For development, set `DISCORD_TOKEN` and `DISCORD_GUILD_ID` and run
+For development, set `DISCORD_TOKEN` and run
 `make dev_discord`. Use `make dev-libs` when testing local STFU changes.

@@ -2,17 +2,16 @@ from __future__ import annotations
 
 from typing import TypedDict
 
+import discord
+from discord import app_commands, ui
 from pymongo.asynchronous.database import AsyncDatabase
 from redis.asyncio import Redis
 from stfu_tg import Doc, Heading, Template
 from stfu_tg.discord.renderer import render_message, render_modal
 from stfu_tg.doc import Element
 
-import discord
-from discord import app_commands, ui
 from sophie_bot.utils.i18n import gettext as _
 from src.shared.services.i18n import i18n
-from src.shared.utils.feature_flags import is_enabled
 from src.shared.utils.logger import log
 
 MAX_RULES_LENGTH = 1800
@@ -24,20 +23,12 @@ class DiscordStoredRules(TypedDict):
 
 
 class DiscordRulesCommands(app_commands.Group):
-    def __init__(self, guild_id: int, database: AsyncDatabase[DiscordStoredRules], redis: Redis) -> None:
+    def __init__(self, database: AsyncDatabase[DiscordStoredRules], redis: Redis) -> None:
         super().__init__(name="rules", description=_("Manage server rules."), guild_only=True)
-        self.guild_id = guild_id
         self.redis = redis
         self.rules = database.get_collection("discord_rules")
         self.show.description = _("Show this server's rules.")
         self.set_rules.description = _("Edit this server's rules.")
-
-    async def interaction_check(self, interaction: discord.Interaction) -> bool:
-        if interaction.guild_id == self.guild_id and await is_enabled("discord_rules", redis=self.redis):
-            return True
-        with i18n.use_locale(interaction.locale.value.replace("-", "_")):
-            await self.reply(interaction, Doc(_("This feature is currently disabled.")), ephemeral=True)
-        return False
 
     async def reply(self, interaction: discord.Interaction, message: Element, *, ephemeral: bool) -> None:
         rendered = render_message(message)
@@ -76,8 +67,6 @@ class DiscordRulesCommands(app_commands.Group):
         with i18n.use_locale(interaction.locale.value.replace("-", "_")):
             if not interaction.permissions.manage_guild:
                 await self.reply(interaction, Doc(_("You need the Manage Server permission.")), ephemeral=True)
-                return
-            if not await self.interaction_check(interaction) or interaction.guild_id is None:
                 return
             text = text.strip()
             if not 0 < len(text) <= MAX_RULES_LENGTH:
