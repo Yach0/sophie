@@ -9,11 +9,11 @@ import pytest
 
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.db.models.federations import Federation, FederationBan
-from sophie_bot.modules.federations.middlewares import check_fban
-from sophie_bot.modules.federations.middlewares.check_fban import FedBanMiddleware
-from sophie_bot.modules.federations.services import FederationManageService
-from sophie_bot.modules.federations.services.common import normalize_chat_iids
-from sophie_bot.shared.actions import RestrictionAction, RestrictionResult
+from src.telegram.modules.federations.middlewares import check_fban
+from src.telegram.modules.federations.middlewares.check_fban import FedBanMiddleware
+from src.telegram.modules.federations.services import FederationManageService
+from src.telegram.modules.federations.services.common import normalize_chat_iids
+from src.telegram.shared.actions import RestrictionAction, RestrictionResult
 
 
 async def build_chat_model(tid: int, title: str, chat_type: ChatType) -> ChatModel:

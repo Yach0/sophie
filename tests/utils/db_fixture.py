@@ -10,8 +10,8 @@ from typing import Any
 
 from beanie import init_beanie
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import models
+from src.shared.config import CONFIG
 from tests.utils.mongo_mock import AsyncMongoMockClient
 
 # Beanie binds collections onto model classes, so the test process shares one explicit

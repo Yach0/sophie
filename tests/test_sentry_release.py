@@ -1,8 +1,8 @@
 import pytest
 from aiogram.exceptions import TelegramNetworkError, TelegramServerError
 
-from sophie_bot.modules.error.utils.ignored import QUIET_EXCEPTIONS, SENTRY_IGNORED_EXCEPTIONS
-from sophie_bot.services import sentry
+from src.shared.services import sentry
+from src.telegram.modules.error.utils.ignored import QUIET_EXCEPTIONS, SENTRY_IGNORED_EXCEPTIONS
 
 
 @pytest.mark.parametrize("placeholder", ["No commit", "unknown"])

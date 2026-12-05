@@ -2,7 +2,7 @@ from aiogram.types import InlineKeyboardButton
 
 from sophie_bot.db.models.button_action import ButtonAction
 from sophie_bot.db.models.notes_buttons import Button
-from sophie_bot.modules.notes.utils.buttons.renderer import render_button, render_buttons
+from src.telegram.modules.notes.utils.buttons.renderer import render_button, render_buttons
 
 
 def test_unparse_button_url():

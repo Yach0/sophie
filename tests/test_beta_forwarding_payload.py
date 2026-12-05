@@ -11,13 +11,13 @@ import pytest
 from aiogram import Dispatcher
 from aiogram.types import CallbackQuery, Chat, InaccessibleMessage, InlineQuery, Message, PollAnswer, Update, User
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import BetaModeModel, ChatModel
 from sophie_bot.db.models.beta import CurrentMode
-from sophie_bot.middlewares import enable_middlewares
-from sophie_bot.middlewares.beta import BetaMiddleware
-from sophie_bot.middlewares.save_chats import SaveChatsMiddleware
-from sophie_bot.services.application import ApplicationServices
+from src.shared.config import CONFIG
+from src.telegram.middlewares import enable_middlewares
+from src.telegram.middlewares.beta import BetaMiddleware
+from src.telegram.middlewares.save_chats import SaveChatsMiddleware
+from src.telegram.services.application import ApplicationServices
 
 RICH_MESSAGE_UPDATE: dict = {
     "update_id": 1,
@@ -143,7 +143,7 @@ async def test_callback_routes_by_its_message_chat(
         group = await ChatModel.upsert_group(chat)
         await BetaModeModel.set_mode(group.iid, chat_mode)
     else:
-        monkeypatch.setattr("sophie_bot.middlewares.beta.GlobalSettings.get_by_key", AsyncMock(return_value=None))
+        monkeypatch.setattr("src.telegram.middlewares.beta.GlobalSettings.get_by_key", AsyncMock(return_value=None))
 
     message = (
         InaccessibleMessage(chat=chat, message_id=1)

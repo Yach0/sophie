@@ -15,9 +15,9 @@ from pydantic_ai.models.function import AgentInfo, FunctionModel
 
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
-from sophie_bot.modules.ai.utils.cache_messages import get_cached_messages
-from sophie_bot.modules.ai.utils.chatbot_response import TELEGRAM_MESSAGE_SAFE_LIMIT
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
+from src.telegram.modules.ai.utils.cache_messages import get_cached_messages
+from src.telegram.modules.ai.utils.chatbot_response import TELEGRAM_MESSAGE_SAFE_LIMIT
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
 from tests.e2e.helpers import create_test_user_and_group, set_feature
 from tests.e2e.test_ai_filter_reply_pipeline import _telegram_rich_response
 
@@ -87,20 +87,20 @@ async def test_chatbot_mermaid_delivery(
     plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=32000)])
     with ExitStack() as stack:
         _telegram_rich_response(test_client, stack, bind_bot=True)
-        stack.enter_context(patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model))
+        stack.enter_context(patch("src.telegram.modules.ai.utils.ai_run.get_ai_model", return_value=model))
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
+                "src.telegram.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
             )
         )
         stack.enter_context(
-            patch("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
+            patch("src.telegram.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
         )
         stack.enter_context(patch.object(test_client.bot, "send_chat_action", AsyncMock(return_value=True)))
         if not streaming:
             stack.enter_context(
                 patch(
-                    "sophie_bot.modules.ai.utils.ai_chatbot_reply.build_message_streamer", AsyncMock(return_value=None)
+                    "src.telegram.modules.ai.utils.ai_chatbot_reply.build_message_streamer", AsyncMock(return_value=None)
                 )
             )
         middleware = test_client.bot.session.middleware

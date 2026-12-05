@@ -8,7 +8,7 @@ from aiogram_test_framework.factories import ChatFactory, MessageFactory, UserFa
 
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.filters import FiltersModel
-from sophie_bot.modules.filters.callbacks import FiltersPageCallback
+from src.telegram.modules.filters.callbacks import FiltersPageCallback
 from tests.e2e.helpers import next_group_id, next_user_id
 
 

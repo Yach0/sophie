@@ -11,8 +11,8 @@ from aiogram_test_framework import TestClient
 from aiogram_test_framework.types import RequestType
 from mistralai.client.errors import SDKError
 
-from sophie_bot.modules.ai.utils.ai_errors import AIErrorContext, ai_error_boundary
-from sophie_bot.modules.error.handlers.error import SophieErrorHandler
+from src.telegram.modules.ai.utils.ai_errors import AIErrorContext, ai_error_boundary
+from src.telegram.modules.error.handlers.error import SophieErrorHandler
 from tests.e2e.helpers import create_test_user_and_group
 
 

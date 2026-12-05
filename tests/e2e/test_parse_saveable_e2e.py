@@ -10,10 +10,10 @@ from aiogram.types import Chat, Message, MessageEntity, Update, User
 from aiogram.utils.text_decorations import HtmlDecoration
 from aiogram_test_framework import TestClient
 
-from sophie_bot.filters.cmd import CMDFilter
-from sophie_bot.modules.notes.utils.buttons import ButtonLayout
-from sophie_bot.modules.notes.utils.parse import parse_saveable
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.filters.cmd import CMDFilter
+from src.telegram.modules.notes.utils.buttons import ButtonLayout
+from src.telegram.modules.notes.utils.parse import parse_saveable
+from src.telegram.services.application import ApplicationServices
 
 E2E_PARSE_RAW_COMMAND = "e2e_parse_saveable_raw"
 E2E_PARSE_HTML_COMMAND = "e2e_parse_saveable_html"

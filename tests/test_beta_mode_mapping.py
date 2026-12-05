@@ -1,5 +1,5 @@
 from sophie_bot.db.models.beta import PreferredMode
-from sophie_bot.modules.op.handlers.set_mode import preferred_mode_by_user_mode
+from src.telegram.modules.op.handlers.set_mode import preferred_mode_by_user_mode
 
 
 def test_user_modes_map_to_existing_database_modes() -> None:

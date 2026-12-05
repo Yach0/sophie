@@ -2,7 +2,7 @@ import pytest
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from sophie_bot.db.models.button_action import ButtonAction
-from sophie_bot.modules.notes.utils.buttons.storage import (
+from src.telegram.modules.notes.utils.buttons.storage import (
     UnknownMessageButtonTypeError,
     button_from_markup,
     button_row_from_markup,

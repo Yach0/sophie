@@ -4,7 +4,7 @@ from functools import partial
 import httpx2
 import pytest
 
-from sophie_bot.modules.op.handlers.op_task import _create_gitlab_issue
+from src.telegram.modules.op.handlers.op_task import _create_gitlab_issue
 
 
 @pytest.mark.parametrize("redirect", [False, True])

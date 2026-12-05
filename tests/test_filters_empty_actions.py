@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from aiogram.dispatcher.event.bases import SkipHandler
 
-from sophie_bot.modules.filters import enforce_middleware as module
+from src.telegram.modules.filters import enforce_middleware as module
 
 
 @pytest.mark.parametrize("empty_handler", ["spam", "ai:spam"])

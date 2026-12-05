@@ -8,8 +8,8 @@ import pytest
 from beanie import PydanticObjectId
 
 from sophie_bot.constants import CACHE_ADMIN_TTL_SECONDS
-from sophie_bot.modules.utils_ import admin
-from sophie_bot.modules.utils_.admin import (
+from src.telegram.modules.utils_ import admin
+from src.telegram.modules.utils_.admin import (
     REFRESH_MARKER_PREFIX,
     ensure_admin_snapshot,
 )

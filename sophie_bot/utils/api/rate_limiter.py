@@ -6,8 +6,8 @@ import structlog
 from fastapi import HTTPException, Request, status
 from redis.exceptions import RedisError
 
-from sophie_bot.config import CONFIG
-from sophie_bot.services.application import ApplicationServices
+from src.shared.config import CONFIG
+from src.telegram.services.application import ApplicationServices
 
 log = structlog.get_logger(__name__)
 

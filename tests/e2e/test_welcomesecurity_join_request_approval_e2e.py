@@ -9,7 +9,7 @@ from aiogram.methods import ApproveChatJoinRequest, DeclineChatJoinRequest, Tele
 from aiogram_test_framework import TestClient
 from aiogram_test_framework.types import RequestType
 
-from sophie_bot.modules.error.handlers.error import SophieErrorHandler
+from src.telegram.modules.error.handlers.error import SophieErrorHandler
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, send_join_request
 
 

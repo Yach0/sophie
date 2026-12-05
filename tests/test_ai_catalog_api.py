@@ -18,16 +18,16 @@ from sophie_bot.db.models.ai.ai_catalog import (
 )
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatModel
-from sophie_bot.modules.ai.api import catalog
-from sophie_bot.modules.ai.api.catalog_schemas import (
+from src.telegram.modules.ai.api import catalog
+from src.telegram.modules.ai.api.catalog_schemas import (
     ModelCreate,
     ModelExport,
     ModelUpdate,
     ProviderCreate,
     ProviderUpdate,
 )
-from sophie_bot.modules.ai.utils.models.ai_catalog import load_catalog, resolve_role, resolve_roles
-from sophie_bot.modules.ai.utils.models.ai_model_factory import build_purpose_plan, role_candidate
+from src.telegram.modules.ai.utils.models.ai_catalog import load_catalog, resolve_role, resolve_roles
+from src.telegram.modules.ai.utils.models.ai_model_factory import build_purpose_plan, role_candidate
 
 ACTOR = Mock(spec=ChatModel, tid=123)
 
@@ -199,7 +199,7 @@ async def test_catalog_size_reaches_roles_candidates_and_flag_override(
     role = snapshot.roles_for("support", AIModelPurpose.chatbot)[0]
     assert snapshot.models["primary/model"].context_window_tokens == role.context_window_tokens == 32768
     with patch(
-        "sophie_bot.modules.ai.utils.models.ai_model_factory.get_ai_model",
+        "src.telegram.modules.ai.utils.models.ai_model_factory.get_ai_model",
         side_effect=lambda name, **_kwargs: TestModel(model_name=name),
     ):
         assert role_candidate(role).context_window_tokens == 32768

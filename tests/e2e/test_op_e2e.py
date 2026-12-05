@@ -8,10 +8,10 @@ from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import ChatFactory
 from aiogram_test_framework.types import RequestType
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_catalog import AICatalogModelModel, AICatalogProviderModel
-from sophie_bot.modules.ai.schedules.generate_chat_summaries import GenerateChatSummaries
+from src.shared.config import CONFIG
+from src.telegram.modules.ai.schedules.generate_chat_summaries import GenerateChatSummaries
 from tests.e2e.helpers import create_test_user_and_group
 
 

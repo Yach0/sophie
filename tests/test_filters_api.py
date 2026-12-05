@@ -9,19 +9,19 @@ from beanie import PydanticObjectId
 from fastapi import HTTPException
 from pydantic import BaseModel
 
-from sophie_bot.modules.filters.api.actions import list_filter_actions
-from sophie_bot.modules.filters.api.filters import (
+from src.telegram.modules.filters.api.actions import list_filter_actions
+from src.telegram.modules.filters.api.filters import (
     create_filter,
     delete_filter,
     update_filter,
 )
-from sophie_bot.modules.filters.api.schemas import (
+from src.telegram.modules.filters.api.schemas import (
     FilterActionPayload,
     FilterCreate,
     FilterUpdate,
 )
-from sophie_bot.modules.filters.api.utils import build_filter_response, validate_filter_handler
-from sophie_bot.shared.actions import ActionDefinition, ModernActionABC
+from src.telegram.modules.filters.api.utils import build_filter_response, validate_filter_handler
+from src.telegram.shared.actions import ActionDefinition, ModernActionABC
 
 
 class DummyActionData(BaseModel):
@@ -100,15 +100,15 @@ async def test_create_filter_creates_modern_filter(handler: str) -> None:
 
     with (
         patch(
-            "sophie_bot.modules.filters.api.utils.FiltersModel.get_by_keyword",
+            "src.telegram.modules.filters.api.utils.FiltersModel.get_by_keyword",
             new=AsyncMock(return_value=None),
         ),
         patch(
-            "sophie_bot.modules.filters.api.filters.FiltersModel",
+            "src.telegram.modules.filters.api.filters.FiltersModel",
             return_value=filter_item,
         ),
         patch(
-            "sophie_bot.modules.filters.api.filters.log_event",
+            "src.telegram.modules.filters.api.filters.log_event",
             new=AsyncMock(),
         ),
     ):
@@ -137,7 +137,7 @@ async def test_create_filter_rejects_non_filter_action() -> None:
 
     with (
         patch(
-            "sophie_bot.modules.filters.api.utils.FiltersModel.get_by_keyword",
+            "src.telegram.modules.filters.api.utils.FiltersModel.get_by_keyword",
             new=AsyncMock(return_value=None),
         ),
         pytest.raises(HTTPException) as exc_info,
@@ -172,19 +172,19 @@ async def test_update_filter_updates_modern_filter(handler: str) -> None:
 
     with (
         patch(
-            "sophie_bot.modules.filters.api.filters.FiltersModel.get_by_id",
+            "src.telegram.modules.filters.api.filters.FiltersModel.get_by_id",
             new=AsyncMock(return_value=filter_item),
         ),
         patch(
-            "sophie_bot.modules.filters.api.utils.FiltersModel.get_by_id",
+            "src.telegram.modules.filters.api.utils.FiltersModel.get_by_id",
             new=AsyncMock(return_value=filter_item),
         ),
         patch(
-            "sophie_bot.modules.filters.api.utils.FiltersModel.get_by_keyword",
+            "src.telegram.modules.filters.api.utils.FiltersModel.get_by_keyword",
             new=AsyncMock(return_value=None),
         ),
         patch(
-            "sophie_bot.modules.filters.api.filters.log_event",
+            "src.telegram.modules.filters.api.filters.log_event",
             new=AsyncMock(),
         ),
     ):
@@ -215,14 +215,14 @@ async def test_filter_api_rejects_malformed_regex(operation: str, handler: str) 
 
     with (
         patch(
-            "sophie_bot.modules.filters.api.utils.FiltersModel.get_by_keyword",
+            "src.telegram.modules.filters.api.utils.FiltersModel.get_by_keyword",
             new=AsyncMock(return_value=None),
         ),
         patch(
-            "sophie_bot.modules.filters.api.filters.FiltersModel.get_by_id",
+            "src.telegram.modules.filters.api.filters.FiltersModel.get_by_id",
             new=AsyncMock(return_value=filter_item),
         ),
-        patch("sophie_bot.modules.filters.api.filters.FiltersModel.insert", new=AsyncMock()) as insert,
+        patch("src.telegram.modules.filters.api.filters.FiltersModel.insert", new=AsyncMock()) as insert,
         pytest.raises(HTTPException) as exc_info,
     ):
         if operation == "create":
@@ -246,10 +246,10 @@ async def test_filter_api_rejects_malformed_regex(operation: str, handler: str) 
 async def test_filter_api_regex_timeout_remains_bad_request() -> None:
     with (
         patch(
-            "sophie_bot.modules.filters.api.utils.FiltersModel.get_by_keyword",
+            "src.telegram.modules.filters.api.utils.FiltersModel.get_by_keyword",
             new=AsyncMock(return_value=None),
         ),
-        patch("sophie_bot.modules.filters.api.utils.regex.match", side_effect=TimeoutError) as match,
+        patch("src.telegram.modules.filters.api.utils.regex.match", side_effect=TimeoutError) as match,
         pytest.raises(HTTPException) as exc_info,
     ):
         await validate_filter_handler(PydanticObjectId(), "re:.*")
@@ -293,11 +293,11 @@ async def test_delete_filter_removes_existing_filter() -> None:
 
     with (
         patch(
-            "sophie_bot.modules.filters.api.filters.FiltersModel.get_by_id",
+            "src.telegram.modules.filters.api.filters.FiltersModel.get_by_id",
             new=AsyncMock(return_value=filter_item),
         ),
         patch(
-            "sophie_bot.modules.filters.api.filters.log_event",
+            "src.telegram.modules.filters.api.filters.log_event",
             new=AsyncMock(),
         ),
     ):

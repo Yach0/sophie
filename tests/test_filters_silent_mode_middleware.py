@@ -7,8 +7,8 @@ from aiogram.types import Message
 from stfu_tg import Bold, Doc
 
 from sophie_bot.constants import FILTERS_SILENT_MODE_DELETE_DELAY_SECONDS
-from sophie_bot.modules.filters.enforce_middleware import EnforceFiltersMiddleware
-from sophie_bot.modules.filters.filter_wizard import FilterDraft
+from src.telegram.modules.filters.enforce_middleware import EnforceFiltersMiddleware
+from src.telegram.modules.filters.filter_wizard import FilterDraft
 
 
 def _message_stub(message_id: int) -> Message:
@@ -35,11 +35,11 @@ async def _run_process_filters(
     filters = [SimpleNamespace(handler="exact:spam", effective_version=1, silent=silent, actions={"reply": None})]
 
     monkeypatch.setattr(
-        "sophie_bot.modules.filters.enforce_middleware.FiltersModel.get_filters",
+        "src.telegram.modules.filters.enforce_middleware.FiltersModel.get_filters",
         AsyncMock(return_value=filters),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.filters.enforce_middleware.match_filter_handler",
+        "src.telegram.modules.filters.enforce_middleware.match_filter_handler",
         AsyncMock(return_value=True),
     )
     monkeypatch.setattr(
@@ -55,7 +55,7 @@ async def _run_process_filters(
         deletions=SimpleNamespace(schedule=schedule_mock),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.filters.enforce_middleware.is_enabled",
+        "src.telegram.modules.filters.enforce_middleware.is_enabled",
         AsyncMock(return_value=flag_enabled),
     )
 

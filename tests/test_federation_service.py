@@ -8,15 +8,15 @@ from beanie import PydanticObjectId
 from bson import DBRef
 
 from sophie_bot.db.models.chat import ChatType
-from sophie_bot.modules.federations.exceptions import FederationContextError
-from sophie_bot.modules.federations.services import (
+from src.telegram.modules.federations.exceptions import FederationContextError
+from src.telegram.modules.federations.services import (
     FederationAdminService,
     FederationBanService,
     FederationChatService,
     FederationManageService,
 )
-from sophie_bot.modules.federations.services import ban as ban_service_module
-from sophie_bot.shared.actions import RestrictionAction, RestrictionResult
+from src.telegram.modules.federations.services import ban as ban_service_module
+from src.telegram.shared.actions import RestrictionAction, RestrictionResult
 
 
 class FakeLink:
@@ -50,15 +50,15 @@ async def test_add_chat_to_federation_skips_existing_dbref_link(
 
     with (
         patch(
-            "sophie_bot.modules.federations.services.chat.ChatModel.get_by_iid",
+            "src.telegram.modules.federations.services.chat.ChatModel.get_by_iid",
             new=AsyncMock(return_value=chat_model),
         ),
         patch(
-            "sophie_bot.modules.federations.services.chat.FederationCacheService.set_fed_id_for_chat",
+            "src.telegram.modules.federations.services.chat.FederationCacheService.set_fed_id_for_chat",
             new=AsyncMock(),
         ) as cache_set_fed_id_mock,
         patch(
-            "sophie_bot.modules.federations.services.chat.FederationCacheService.incr_chat_count",
+            "src.telegram.modules.federations.services.chat.FederationCacheService.incr_chat_count",
             new=AsyncMock(),
         ) as cache_incr_count_mock,
     ):
@@ -83,15 +83,15 @@ async def test_add_chat_to_federation_rejects_channel(test_redis: object) -> Non
 
     with (
         patch(
-            "sophie_bot.modules.federations.services.chat.ChatModel.get_by_iid",
+            "src.telegram.modules.federations.services.chat.ChatModel.get_by_iid",
             new=AsyncMock(return_value=chat_model),
         ),
         patch(
-            "sophie_bot.modules.federations.services.chat.FederationCacheService.set_fed_id_for_chat",
+            "src.telegram.modules.federations.services.chat.FederationCacheService.set_fed_id_for_chat",
             new=AsyncMock(),
         ) as cache_set_fed_id_mock,
         patch(
-            "sophie_bot.modules.federations.services.chat.FederationCacheService.incr_chat_count",
+            "src.telegram.modules.federations.services.chat.FederationCacheService.incr_chat_count",
             new=AsyncMock(),
         ) as cache_incr_count_mock,
     ):
@@ -110,7 +110,7 @@ async def test_set_federation_log_channel_accepts_channel() -> None:
     federation = MagicMock(log_chat=None, save=AsyncMock())
 
     with patch(
-        "sophie_bot.modules.federations.services.manage.ChatModel.get_by_iid",
+        "src.telegram.modules.federations.services.manage.ChatModel.get_by_iid",
         new=AsyncMock(return_value=channel),
     ):
         await FederationManageService.set_federation_log_channel(federation, channel_iid)
@@ -135,15 +135,15 @@ async def test_remove_chat_from_federation_removes_matching_dbref_link(
 
     with (
         patch(
-            "sophie_bot.modules.federations.services.chat.ChatModel.get_by_iid",
+            "src.telegram.modules.federations.services.chat.ChatModel.get_by_iid",
             new=AsyncMock(return_value=chat_model),
         ),
         patch(
-            "sophie_bot.modules.federations.services.chat.FederationCacheService.invalidate_federation_for_chat",
+            "src.telegram.modules.federations.services.chat.FederationCacheService.invalidate_federation_for_chat",
             new=AsyncMock(),
         ) as cache_invalidate_mock,
         patch(
-            "sophie_bot.modules.federations.services.chat.FederationCacheService.incr_chat_count",
+            "src.telegram.modules.federations.services.chat.FederationCacheService.incr_chat_count",
             new=AsyncMock(),
         ) as cache_incr_count_mock,
     ):
@@ -210,14 +210,14 @@ async def test_ban_user_in_federation_chats_bans_only_detected_chats(
         patch.object(ban_service_module.ChatModel, "iid", new=MagicMock(), create=True),
         patch.object(ban_service_module.UserInGroupModel, "user", new=MagicMock(), create=True),
         patch.object(ban_service_module.UserInGroupModel, "group", new=MagicMock(), create=True),
-        patch("sophie_bot.modules.federations.services.ban.ChatModel.find", return_value=chat_query),
+        patch("src.telegram.modules.federations.services.ban.ChatModel.find", return_value=chat_query),
         patch(
-            "sophie_bot.modules.federations.services.ban.ChatModel.get_by_tid",
+            "src.telegram.modules.federations.services.ban.ChatModel.get_by_tid",
             new=AsyncMock(return_value=user_model),
         ),
-        patch("sophie_bot.modules.federations.services.ban.UserInGroupModel.find", return_value=user_in_group_query),
+        patch("src.telegram.modules.federations.services.ban.UserInGroupModel.find", return_value=user_in_group_query),
         patch(
-            "sophie_bot.modules.federations.services.ban.execute_restriction",
+            "src.telegram.modules.federations.services.ban.execute_restriction",
             new=AsyncMock(
                 return_value=RestrictionResult(
                     action=RestrictionAction.BAN,
@@ -266,14 +266,14 @@ async def test_ban_user_in_federation_chats_ignores_persisted_channel(
         patch.object(ban_service_module.ChatModel, "iid", new=MagicMock(), create=True),
         patch.object(ban_service_module.UserInGroupModel, "user", new=MagicMock(), create=True),
         patch.object(ban_service_module.UserInGroupModel, "group", new=MagicMock(), create=True),
-        patch("sophie_bot.modules.federations.services.ban.ChatModel.find", return_value=chat_query),
+        patch("src.telegram.modules.federations.services.ban.ChatModel.find", return_value=chat_query),
         patch(
-            "sophie_bot.modules.federations.services.ban.ChatModel.get_by_tid",
+            "src.telegram.modules.federations.services.ban.ChatModel.get_by_tid",
             new=AsyncMock(return_value=user_model),
         ),
-        patch("sophie_bot.modules.federations.services.ban.UserInGroupModel.find", return_value=user_in_group_query),
+        patch("src.telegram.modules.federations.services.ban.UserInGroupModel.find", return_value=user_in_group_query),
         patch(
-            "sophie_bot.modules.federations.services.ban.execute_restriction",
+            "src.telegram.modules.federations.services.ban.execute_restriction",
             new=AsyncMock(return_value=RestrictionResult(action=RestrictionAction.BAN, applied=True)),
         ) as execute_restriction,
     ):
@@ -300,19 +300,19 @@ async def test_lazy_ban_ignores_membership_in_persisted_channel(test_redis: obje
     with (
         patch.object(ban_service_module.ChatModel, "iid", new=MagicMock(), create=True),
         patch(
-            "sophie_bot.modules.federations.services.ban.FederationManageService.get_subscribed_by_chain",
+            "src.telegram.modules.federations.services.ban.FederationManageService.get_subscribed_by_chain",
             new=AsyncMock(return_value=[subscribing_federation]),
         ),
         patch(
-            "sophie_bot.modules.federations.services.ban.FederationBanService.is_user_banned",
+            "src.telegram.modules.federations.services.ban.FederationBanService.is_user_banned",
             new=AsyncMock(return_value=None),
         ),
         patch(
-            "sophie_bot.modules.federations.services.ban.ChatModel.get_by_tid",
+            "src.telegram.modules.federations.services.ban.ChatModel.get_by_tid",
             new=AsyncMock(return_value=user_model),
         ),
-        patch("sophie_bot.modules.federations.services.ban.ChatModel.find", return_value=chat_query),
-        patch("sophie_bot.modules.federations.services.ban.UserInGroupModel.find") as membership_find,
+        patch("src.telegram.modules.federations.services.ban.ChatModel.find", return_value=chat_query),
+        patch("src.telegram.modules.federations.services.ban.UserInGroupModel.find") as membership_find,
     ):
         lazy_bans = await FederationBanService.lazy_ban_in_subscribing_federations(
             origin_federation,
@@ -348,17 +348,17 @@ async def test_ban_user_in_federation_chats_returns_zero_if_user_not_found(
 
     with (
         patch.object(ban_service_module.ChatModel, "iid", new=MagicMock(), create=True),
-        patch("sophie_bot.modules.federations.services.ban.ChatModel.find", return_value=chat_query),
+        patch("src.telegram.modules.federations.services.ban.ChatModel.find", return_value=chat_query),
         patch(
-            "sophie_bot.modules.federations.services.ban.ChatModel.get_by_tid",
+            "src.telegram.modules.federations.services.ban.ChatModel.get_by_tid",
             new=AsyncMock(return_value=None),
         ),
         patch(
-            "sophie_bot.modules.federations.services.ban.UserInGroupModel.find",
+            "src.telegram.modules.federations.services.ban.UserInGroupModel.find",
             return_value=MagicMock(),
         ) as mock_user_in_group_find,
         patch(
-            "sophie_bot.modules.federations.services.ban.execute_restriction",
+            "src.telegram.modules.federations.services.ban.execute_restriction",
             new=AsyncMock(
                 return_value=RestrictionResult(
                     action=RestrictionAction.BAN,
@@ -416,14 +416,14 @@ async def test_ban_user_in_federation_chats_normalizes_dbref_group_links(
         patch.object(ban_service_module.ChatModel, "iid", new=MagicMock(), create=True),
         patch.object(ban_service_module.UserInGroupModel, "user", new=MagicMock(), create=True),
         patch.object(ban_service_module.UserInGroupModel, "group", new=MagicMock(), create=True),
-        patch("sophie_bot.modules.federations.services.ban.ChatModel.find", return_value=chat_query),
+        patch("src.telegram.modules.federations.services.ban.ChatModel.find", return_value=chat_query),
         patch(
-            "sophie_bot.modules.federations.services.ban.ChatModel.get_by_tid",
+            "src.telegram.modules.federations.services.ban.ChatModel.get_by_tid",
             new=AsyncMock(return_value=user_model),
         ),
-        patch("sophie_bot.modules.federations.services.ban.UserInGroupModel.find", return_value=user_in_group_query),
+        patch("src.telegram.modules.federations.services.ban.UserInGroupModel.find", return_value=user_in_group_query),
         patch(
-            "sophie_bot.modules.federations.services.ban.execute_restriction",
+            "src.telegram.modules.federations.services.ban.execute_restriction",
             new=AsyncMock(
                 return_value=RestrictionResult(
                     action=RestrictionAction.BAN,
@@ -483,14 +483,14 @@ async def test_ban_user_in_federation_chats_includes_current_chat_without_seen_r
         patch.object(ban_service_module.ChatModel, "iid", new=MagicMock(), create=True),
         patch.object(ban_service_module.UserInGroupModel, "user", new=MagicMock(), create=True),
         patch.object(ban_service_module.UserInGroupModel, "group", new=MagicMock(), create=True),
-        patch("sophie_bot.modules.federations.services.ban.ChatModel.find", return_value=chat_query),
+        patch("src.telegram.modules.federations.services.ban.ChatModel.find", return_value=chat_query),
         patch(
-            "sophie_bot.modules.federations.services.ban.ChatModel.get_by_tid",
+            "src.telegram.modules.federations.services.ban.ChatModel.get_by_tid",
             new=AsyncMock(return_value=user_model),
         ),
-        patch("sophie_bot.modules.federations.services.ban.UserInGroupModel.find", return_value=user_in_group_query),
+        patch("src.telegram.modules.federations.services.ban.UserInGroupModel.find", return_value=user_in_group_query),
         patch(
-            "sophie_bot.modules.federations.services.ban.execute_restriction",
+            "src.telegram.modules.federations.services.ban.execute_restriction",
             new=AsyncMock(
                 return_value=RestrictionResult(
                     action=RestrictionAction.BAN,
@@ -660,7 +660,7 @@ async def test_get_federation_with_user_multiple_federations_raises(
 
     with (
         patch(
-            "sophie_bot.modules.federations.services.manage.ChatModel.get_by_tid",
+            "src.telegram.modules.federations.services.manage.ChatModel.get_by_tid",
             new=AsyncMock(return_value=user_model),
         ),
         patch.object(

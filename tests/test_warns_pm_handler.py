@@ -17,8 +17,8 @@ import pytest
 
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.db.models.warns import WarnModel
-from sophie_bot.modules.warns.handlers.warns_pm import WarnsPMHandler
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.modules.warns.handlers.warns_pm import WarnsPMHandler
+from src.telegram.services.application import ApplicationServices
 
 
 async def _create_chat(chat_tid: int, title: str) -> ChatModel:

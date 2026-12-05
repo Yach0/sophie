@@ -33,14 +33,14 @@ from pydantic_ai.messages import (
 )
 from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.db.models.ai.ai_usage import AIUsageModel
-from sophie_bot.modules.ai.utils.cache_messages import get_cached_messages
-from sophie_bot.modules.ai.utils.media.image_generation import ReferenceImage
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
-from sophie_bot.modules.ai.utils.modern_context import user_prompt_text
+from src.shared.config import CONFIG
+from src.telegram.modules.ai.utils.cache_messages import get_cached_messages
+from src.telegram.modules.ai.utils.media.image_generation import ReferenceImage
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
+from src.telegram.modules.ai.utils.modern_context import user_prompt_text
 from tests.e2e.helpers import create_test_user_and_group, set_feature
 from tests.e2e.test_ai_filter_reply_pipeline import _telegram_rich_response
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
@@ -122,21 +122,21 @@ async def test_image_tool_through_chatbot(test_client: TestClient, streaming: bo
     plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=32000)])
     with ExitStack() as stack:
         _telegram_rich_response(test_client, stack, bind_bot=True)
-        stack.enter_context(patch("sophie_bot.modules.ai.agent_tools.image_generation.generate_image", provider))
-        stack.enter_context(patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model))
+        stack.enter_context(patch("src.telegram.modules.ai.agent_tools.image_generation.generate_image", provider))
+        stack.enter_context(patch("src.telegram.modules.ai.utils.ai_run.get_ai_model", return_value=model))
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
+                "src.telegram.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
             )
         )
         stack.enter_context(
-            patch("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
+            patch("src.telegram.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
         )
         stack.enter_context(patch.object(test_client.bot, "send_chat_action", AsyncMock(return_value=True)))
         if not streaming:
             stack.enter_context(
                 patch(
-                    "sophie_bot.modules.ai.utils.ai_chatbot_reply.build_message_streamer", AsyncMock(return_value=None)
+                    "src.telegram.modules.ai.utils.ai_chatbot_reply.build_message_streamer", AsyncMock(return_value=None)
                 )
             )
         middleware = test_client.bot.session.middleware
@@ -242,21 +242,21 @@ async def test_generated_image_and_mermaid_share_inline_slideshow(test_client: T
     plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=32000)])
     with ExitStack() as stack:
         _telegram_rich_response(test_client, stack, bind_bot=True)
-        stack.enter_context(patch("sophie_bot.modules.ai.agent_tools.image_generation.generate_image", provider))
+        stack.enter_context(patch("src.telegram.modules.ai.agent_tools.image_generation.generate_image", provider))
         stack.enter_context(
-            patch("sophie_bot.modules.ai.utils.delivery.mermaid_attachments._render_png", AsyncMock(return_value=mermaid_bytes))
+            patch("src.telegram.modules.ai.utils.delivery.mermaid_attachments._render_png", AsyncMock(return_value=mermaid_bytes))
         )
-        stack.enter_context(patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model))
+        stack.enter_context(patch("src.telegram.modules.ai.utils.ai_run.get_ai_model", return_value=model))
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
+                "src.telegram.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
             )
         )
         stack.enter_context(
-            patch("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
+            patch("src.telegram.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
         )
         stack.enter_context(
-            patch("sophie_bot.modules.ai.utils.ai_chatbot_reply.build_message_streamer", AsyncMock(return_value=None))
+            patch("src.telegram.modules.ai.utils.ai_chatbot_reply.build_message_streamer", AsyncMock(return_value=None))
         )
         middleware = test_client.bot.session.middleware
         middleware.register(capture)
@@ -345,22 +345,22 @@ async def test_profile_picture_inspected_and_passed_to_image_generation(
     plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=32000)])
     with ExitStack() as stack:
         _telegram_rich_response(test_client, stack, bind_bot=True)
-        stack.enter_context(patch("sophie_bot.modules.ai.agent_tools.image_generation.generate_image", provider))
+        stack.enter_context(patch("src.telegram.modules.ai.agent_tools.image_generation.generate_image", provider))
         stack.enter_context(patch.object(test_client.bot, "get_user_profile_photos", profile_photos))
         stack.enter_context(
             patch.object(test_client.bot, "download", AsyncMock(return_value=BytesIO(avatar_bytes)))
         )
-        stack.enter_context(patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model))
+        stack.enter_context(patch("src.telegram.modules.ai.utils.ai_run.get_ai_model", return_value=model))
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
+                "src.telegram.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
             )
         )
         stack.enter_context(
-            patch("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
+            patch("src.telegram.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
         )
         stack.enter_context(
-            patch("sophie_bot.modules.ai.utils.ai_chatbot_reply.build_message_streamer", AsyncMock(return_value=None))
+            patch("src.telegram.modules.ai.utils.ai_chatbot_reply.build_message_streamer", AsyncMock(return_value=None))
         )
         middleware = test_client.bot.session.middleware
         middleware.register(capture)
@@ -521,7 +521,7 @@ async def test_attached_and_replied_photos_forwarded_as_image_references(
     plan = build_model_plan([AIModelCandidate(model=model, model_name=model.model_name, context_window_tokens=32000)])
     with ExitStack() as stack:
         _telegram_rich_response(test_client, stack, bind_bot=True)
-        stack.enter_context(patch("sophie_bot.modules.ai.agent_tools.image_generation.generate_image", provider))
+        stack.enter_context(patch("src.telegram.modules.ai.agent_tools.image_generation.generate_image", provider))
         stack.enter_context(
             patch.object(
                 test_client.bot,
@@ -536,17 +536,17 @@ async def test_attached_and_replied_photos_forwarded_as_image_references(
                 AsyncMock(side_effect=lambda file_id: BytesIO(file_bytes[file_id])),
             )
         )
-        stack.enter_context(patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model))
+        stack.enter_context(patch("src.telegram.modules.ai.utils.ai_run.get_ai_model", return_value=model))
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
+                "src.telegram.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan", AsyncMock(return_value=plan)
             )
         )
         stack.enter_context(
-            patch("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
+            patch("src.telegram.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
         )
         stack.enter_context(
-            patch("sophie_bot.modules.ai.utils.ai_chatbot_reply.build_message_streamer", AsyncMock(return_value=None))
+            patch("src.telegram.modules.ai.utils.ai_chatbot_reply.build_message_streamer", AsyncMock(return_value=None))
         )
         middleware = test_client.bot.session.middleware
         middleware.register(capture)

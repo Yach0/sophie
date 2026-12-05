@@ -13,21 +13,21 @@ from mistralai.client.errors import SDKError
 from tenacity import wait_none
 
 from sophie_bot.db.models.ai.ai_moderator import AIModeratorModel, DetectionLevel
-from sophie_bot.modules.ai.callbacks import AIModeratorCategoryCallback
-from sophie_bot.modules.ai.handlers.aimoderator import CATEGORY_DESCRIPTIONS, _build_doc
-from sophie_bot.modules.ai.middlewares.ai_moderator import AiModeratorMiddleware
-from sophie_bot.modules.ai.utils import ai_errors
-from sophie_bot.modules.ai.utils.ai_errors import AIErrorContext
-from sophie_bot.modules.ai.utils.moderation import (
+from src.shared.utils.feature_flags import set_chat_override, set_value
+from src.telegram.modules.ai.callbacks import AIModeratorCategoryCallback
+from src.telegram.modules.ai.handlers.aimoderator import CATEGORY_DESCRIPTIONS, _build_doc
+from src.telegram.modules.ai.middlewares.ai_moderator import AiModeratorMiddleware
+from src.telegram.modules.ai.utils import ai_errors
+from src.telegram.modules.ai.utils.ai_errors import AIErrorContext
+from src.telegram.modules.ai.utils.moderation import (
     ModerationCategory,
     check_moderator,
     get_moderation_provider,
 )
-from sophie_bot.modules.ai.utils.moderation.providers.base import ModerationUnavailable, run_moderation_request
-from sophie_bot.modules.ai.utils.moderation.providers.mistral import MistralModerationProvider
-from sophie_bot.modules.ai.utils.moderation.settings import LEVEL_CYCLE, next_level
-from sophie_bot.modules.ai.utils.moderation.thresholds import resolve_level_multipliers, resolve_thresholds
-from sophie_bot.utils.feature_flags import set_chat_override, set_value
+from src.telegram.modules.ai.utils.moderation.providers.base import ModerationUnavailable, run_moderation_request
+from src.telegram.modules.ai.utils.moderation.providers.mistral import MistralModerationProvider
+from src.telegram.modules.ai.utils.moderation.settings import LEVEL_CYCLE, next_level
+from src.telegram.modules.ai.utils.moderation.thresholds import resolve_level_multipliers, resolve_thresholds
 from tests.utils.native_catalog import select_native_models
 from tests.utils.rich_html import parse_rich_html
 
@@ -57,7 +57,7 @@ def _mistral_returning(scores: dict[str, float] | None):
         classifiers=SimpleNamespace(moderate_chat_async=AsyncMock(return_value=_make_moderation_response(scores)))
     )
     return patch(
-        "sophie_bot.modules.ai.utils.moderation.providers.mistral.get_mistral_client",
+        "src.telegram.modules.ai.utils.moderation.providers.mistral.get_mistral_client",
         new=AsyncMock(return_value=client),
     )
 
@@ -65,7 +65,7 @@ def _mistral_returning(scores: dict[str, float] | None):
 @pytest.fixture(autouse=True)
 def mock_prompt(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.moderation.build_message_prompt", AsyncMock(return_value=["test message"])
+        "src.telegram.modules.ai.utils.moderation.build_message_prompt", AsyncMock(return_value=["test message"])
     )
 
 
@@ -137,7 +137,7 @@ async def test_mistral_moderation_retries_transient_503(
     monkeypatch.setattr(ai_errors, "AI_REQUEST_RETRY_WAIT", wait_none())
 
     with patch(
-        "sophie_bot.modules.ai.utils.moderation.providers.mistral.get_mistral_client",
+        "src.telegram.modules.ai.utils.moderation.providers.mistral.get_mistral_client",
         new=AsyncMock(return_value=client),
     ):
         result = await check_moderator(_make_message(), services=test_services)

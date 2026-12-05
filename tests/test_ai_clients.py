@@ -3,9 +3,9 @@ from __future__ import annotations
 import pytest
 
 from sophie_bot.db.models.ai.ai_catalog import AICatalogProviderModel, AIProviderKind
-from sophie_bot.modules.ai.utils import ai_clients
-from sophie_bot.modules.ai.utils.ai_clients import get_mistral_client, get_openai_client
-from sophie_bot.modules.ai.utils.models.ai_catalog import bump_version, load_catalog
+from src.telegram.modules.ai.utils import ai_clients
+from src.telegram.modules.ai.utils.ai_clients import get_mistral_client, get_openai_client
+from src.telegram.modules.ai.utils.models.ai_catalog import bump_version, load_catalog
 
 pytestmark = pytest.mark.usefixtures("db_init")
 

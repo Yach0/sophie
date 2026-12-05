@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 
-from sophie_bot.modules.warns.api import api_router
+from src.telegram.modules.warns.api import api_router
 
 
 def test_warn_operations_have_distinct_openapi_paths() -> None:

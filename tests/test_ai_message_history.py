@@ -17,14 +17,14 @@ from aiogram.types import (
     User,
 )
 
-from sophie_bot.config import CONFIG
-from sophie_bot.modules.ai.handlers.ai_cmd import AiCmd
-from sophie_bot.modules.ai.handlers.pm import AiPmHandle
-from sophie_bot.modules.ai.handlers.reply import AiReplyHandler
-from sophie_bot.modules.ai.middlewares.cache_bot_messages import CacheBotMessagesMiddleware
-from sophie_bot.modules.ai.utils import modern_context
-from sophie_bot.modules.ai.utils.ai_header import AI_BATTERY_CUSTOM_EMOJI_IDS, AI_CUSTOM_EMOJI_ID
-from sophie_bot.utils.handlers import SophieMessageHandler
+from src.shared.config import CONFIG
+from src.telegram.modules.ai.handlers.ai_cmd import AiCmd
+from src.telegram.modules.ai.handlers.pm import AiPmHandle
+from src.telegram.modules.ai.handlers.reply import AiReplyHandler
+from src.telegram.modules.ai.middlewares.cache_bot_messages import CacheBotMessagesMiddleware
+from src.telegram.modules.ai.utils import modern_context
+from src.telegram.modules.ai.utils.ai_header import AI_BATTERY_CUSTOM_EMOJI_IDS, AI_CUSTOM_EMOJI_ID
+from src.telegram.utils.handlers import SophieMessageHandler
 
 
 @pytest.mark.asyncio
@@ -41,7 +41,7 @@ async def test_chatbot_response_caches_only_the_answer(
         text="✨ (🙂 Search, 🙂 Memory) Answer\n🔋 50%",
     )
     cached = AsyncMock()
-    monkeypatch.setattr("sophie_bot.modules.ai.middlewares.cache_bot_messages.cache_message", cached)
+    monkeypatch.setattr("src.telegram.modules.ai.middlewares.cache_bot_messages.cache_message", cached)
 
     async def reply(_event: TelegramObject, _data: dict[str, Any]) -> Message:
         await cached("Answer")
@@ -115,7 +115,7 @@ async def test_cache_middleware_extracts_body_at_rich_message_boundary(
     body = "Answer\nSecond line\n🔋 92% of charge remains"
     sent = _rich_answer_message(body)
     cached = AsyncMock()
-    monkeypatch.setattr("sophie_bot.modules.ai.middlewares.cache_bot_messages.cache_message", cached)
+    monkeypatch.setattr("src.telegram.modules.ai.middlewares.cache_bot_messages.cache_message", cached)
 
     async def reply(_event: TelegramObject, _data: dict[str, Any]) -> Message:
         return sent

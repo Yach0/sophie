@@ -2,8 +2,8 @@ import pytest
 from ass_tg.entities import ArgEntities
 from ass_tg.exceptions import ArgCustomError
 
-from sophie_bot.modules.notes.utils.buttons_processor.ass_types.sophie_button_abc import AssButtonData
-from sophie_bot.modules.notes.utils.buttons_processor.ass_types.url_button import URLButton
+from src.telegram.modules.notes.utils.buttons_processor.ass_types.sophie_button_abc import AssButtonData
+from src.telegram.modules.notes.utils.buttons_processor.ass_types.url_button import URLButton
 
 
 @pytest.mark.asyncio

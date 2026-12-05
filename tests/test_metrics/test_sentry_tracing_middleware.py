@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from aiogram.types import Chat, Message, Update, User
 
-from sophie_bot.middlewares.sentry_tracing import SentryTracingMiddleware
+from src.telegram.middlewares.sentry_tracing import SentryTracingMiddleware
 
 
 @pytest.fixture
@@ -28,7 +28,7 @@ async def test_starts_span_for_update(mock_update: Update) -> None:
     data = {"services": SimpleNamespace(redis=object())}
 
     with (
-        patch("sophie_bot.middlewares.sentry_tracing.sentry_sdk.start_span", return_value=span) as start_span,
+        patch("src.telegram.middlewares.sentry_tracing.sentry_sdk.start_span", return_value=span) as start_span,
     ):
         result = await middleware(handler, mock_update, data)
 
@@ -54,7 +54,7 @@ async def test_span_wraps_handler_exception(mock_update: Update) -> None:
     data = {"services": SimpleNamespace(redis=object())}
 
     with (
-        patch("sophie_bot.middlewares.sentry_tracing.sentry_sdk.start_span", return_value=span),
+        patch("src.telegram.middlewares.sentry_tracing.sentry_sdk.start_span", return_value=span),
         pytest.raises(ValueError, match="boom"),
     ):
         await middleware(handler, mock_update, data)

@@ -10,10 +10,11 @@ from fakeredis import FakeAsyncRedis
 from sophie_bot.db.models.ai.ai_evidence_memory import AIEvidenceMemoryModel, MemoryFact, MemoryState
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatModel, ChatType
-from sophie_bot.modules.ai.schedules import write_memory
-from sophie_bot.modules.ai.utils.ai_mode import set_chat_mode
-from sophie_bot.modules.ai.utils.cache_messages import cache_message, get_cached_messages, get_context_epoch_key
-from sophie_bot.modules.ai.utils.memory.evidence_memory import (
+from src.shared.utils.feature_flags import set_chat_override
+from src.telegram.modules.ai.schedules import write_memory
+from src.telegram.modules.ai.utils.ai_mode import set_chat_mode
+from src.telegram.modules.ai.utils.cache_messages import cache_message, get_cached_messages, get_context_epoch_key
+from src.telegram.modules.ai.utils.memory.evidence_memory import (
     MemoryQuery,
     clear_memory,
     mutate_memory,
@@ -21,9 +22,8 @@ from sophie_bot.modules.ai.utils.memory.evidence_memory import (
     read_memory,
     retrieve_memory,
 )
-from sophie_bot.modules.ai.utils.memory.memory_writer import WriterOutput
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.utils.feature_flags import set_chat_override
+from src.telegram.modules.ai.utils.memory.memory_writer import WriterOutput
+from src.telegram.services.application import ApplicationServices
 
 
 async def test_cache_refreshes_retention_and_deduplicates_messages(test_redis: FakeAsyncRedis) -> None:

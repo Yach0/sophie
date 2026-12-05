@@ -21,7 +21,6 @@ from pymongo.errors import PyMongoError
 from redis.asyncio import Redis
 from redis.exceptions import ConnectionError as RedisConnectionError
 
-from sophie_bot.config import CONFIG
 from sophie_bot.constants import CACHE_ADMIN_TTL_SECONDS
 from sophie_bot.db.cache.locale import LocaleStore
 from sophie_bot.db.models.api_token import ApiTokenModel
@@ -33,25 +32,26 @@ from sophie_bot.db.models.federations_enums import FederationTaskType, TaskStatu
 from sophie_bot.db.models.log import LogModel
 from sophie_bot.db.models.refresh_token import RefreshTokenModel
 from sophie_bot.db.models.warns import WarnModel
-from sophie_bot.modules import discover_modules
-from sophie_bot.modules.disabling.api import api_router as disabling_router
-from sophie_bot.modules.federations.api import api_router as federations_router
-from sophie_bot.modules.federations.schedules.process_bans import ProcessFederationBans
-from sophie_bot.modules.filters.api import api_router as filters_router
-from sophie_bot.modules.logging.api import api_router as logging_router
-from sophie_bot.modules.notes.api import notes_router
-from sophie_bot.modules.rest import api_router as rest_router
-from sophie_bot.modules.rest.api.auth import EMBED_COOKIE, WIDGET_NONCE_COOKIE, create_tokens
-from sophie_bot.modules.utils_.admin import REFRESH_LOCK_PREFIX
-from sophie_bot.modules.warns.api import api_router as warns_router
-from sophie_bot.runtime import RestModeRuntime
-from sophie_bot.services.i18n import i18n
 from sophie_bot.services.rest import create_app
-from sophie_bot.shared.actions import ActionDefinition
-from sophie_bot.startup import initialize_rest_mode
 from sophie_bot.utils.api.auth import create_access_token, hash_token
 from sophie_bot.utils.cached import RedisCache
-from sophie_bot.utils.feature_flags import delete_override, set_enabled
+from src.shared.config import CONFIG
+from src.shared.services.i18n import i18n
+from src.shared.utils.feature_flags import delete_override, set_enabled
+from src.telegram.modules import discover_modules
+from src.telegram.modules.disabling.api import api_router as disabling_router
+from src.telegram.modules.federations.api import api_router as federations_router
+from src.telegram.modules.federations.schedules.process_bans import ProcessFederationBans
+from src.telegram.modules.filters.api import api_router as filters_router
+from src.telegram.modules.logging.api import api_router as logging_router
+from src.telegram.modules.notes.api import notes_router
+from src.telegram.modules.rest import api_router as rest_router
+from src.telegram.modules.rest.api.auth import EMBED_COOKIE, WIDGET_NONCE_COOKIE, create_tokens
+from src.telegram.modules.utils_.admin import REFRESH_LOCK_PREFIX
+from src.telegram.modules.warns.api import api_router as warns_router
+from src.telegram.runtime import RestModeRuntime
+from src.telegram.shared.actions import ActionDefinition
+from src.telegram.startup import initialize_rest_mode
 
 CSRF = {"X-Requested-With": "SophieHub"}
 STATIC_TOKEN = "rest-v1-integration"
@@ -132,7 +132,7 @@ async def test_widget_nonce(
     client: AsyncClient, rest_user: ChatModel, test_redis: Redis, monkeypatch: pytest.MonkeyPatch, nonce_case: str
 ) -> None:
     if nonce_case == "expired":
-        monkeypatch.setattr("sophie_bot.modules.rest.api.auth.WIDGET_NONCE_TTL", -1)
+        monkeypatch.setattr("src.telegram.modules.rest.api.auth.WIDGET_NONCE_TTL", -1)
     if nonce_case != "missing":
         issued = await client.post("/v1/auth/widget/nonce", headers=CSRF)
         assert issued.status_code == 204
@@ -653,7 +653,7 @@ async def test_duplicate_note_names_conflict_and_list_only_resolves_media_once(
 async def test_rest_rollout_controls_module_mounting(
     enabled: bool, test_redis: Redis, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr("sophie_bot.startup.init_database", AsyncMock())
+    monkeypatch.setattr("src.telegram.startup.init_database", AsyncMock())
     await set_enabled("rest_api_v1", enabled, redis=test_redis)
     services = SimpleNamespace(redis=test_redis, modules=discover_modules(["rest"]), db=object())
     app = create_app()

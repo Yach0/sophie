@@ -7,8 +7,8 @@ import pytest
 from aiogram.types import CallbackQuery, InaccessibleMessage, Message
 from stfu_tg import Doc
 
-from sophie_bot.modules.utils_.reply_or_edit import reply_or_edit_rich
 from sophie_bot.utils.exception import SophieException
+from src.telegram.modules.utils_.reply_or_edit import reply_or_edit_rich
 
 
 def _message() -> Message:

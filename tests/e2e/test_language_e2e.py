@@ -7,11 +7,11 @@ from aiogram.types import InlineKeyboardMarkup
 from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import MessageFactory, UserFactory
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
-from sophie_bot.modules.language.handlers.language import SelectLangCb
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.services.i18n import i18n
+from src.shared.config import CONFIG
+from src.shared.services.i18n import i18n
+from src.telegram.modules.language.handlers.language import SelectLangCb
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, next_user_id
 
 

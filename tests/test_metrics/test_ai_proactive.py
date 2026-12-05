@@ -4,7 +4,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from sophie_bot.metrics.ai import (
+from src.telegram.metrics.ai import (
     track_ai_proactive_action,
     track_ai_proactive_batch,
     track_ai_proactive_event,
@@ -20,12 +20,12 @@ def mock_config() -> MagicMock:
 
 @pytest.fixture(autouse=True)
 def setup_config(mock_config: MagicMock):
-    with patch("sophie_bot.metrics.ai.CONFIG", mock_config):
+    with patch("src.telegram.metrics.ai.CONFIG", mock_config):
         yield
 
 
 def test_track_ai_proactive_event_counts_sentry_metric() -> None:
-    with patch("sophie_bot.metrics.ai.count_metric") as count_metric_mock:
+    with patch("src.telegram.metrics.ai.count_metric") as count_metric_mock:
         track_ai_proactive_event("decision_generated", {"feature": "ai_proactive_replies"})
 
     count_metric_mock.assert_called_once_with(
@@ -35,7 +35,7 @@ def test_track_ai_proactive_event_counts_sentry_metric() -> None:
 
 
 def test_track_ai_proactive_action_counts_sentry_metric() -> None:
-    with patch("sophie_bot.metrics.ai.count_metric") as count_metric_mock:
+    with patch("src.telegram.metrics.ai.count_metric") as count_metric_mock:
         track_ai_proactive_action("answer", {"feature": "ai_proactive_replies"})
 
     count_metric_mock.assert_called_once_with(
@@ -45,7 +45,7 @@ def test_track_ai_proactive_action_counts_sentry_metric() -> None:
 
 
 def test_track_ai_proactive_batch_records_distributions() -> None:
-    with patch("sophie_bot.metrics.ai.distribution_metric") as distribution_metric_mock:
+    with patch("src.telegram.metrics.ai.distribution_metric") as distribution_metric_mock:
         track_ai_proactive_batch(15, 2, {"feature": "ai_proactive_replies"})
 
     assert distribution_metric_mock.call_count == 2
@@ -65,8 +65,8 @@ def test_track_ai_proactive_metrics_respect_metrics_flag(mock_config: MagicMock)
     mock_config.metrics_enable = False
 
     with (
-        patch("sophie_bot.metrics.ai.count_metric") as count_metric_mock,
-        patch("sophie_bot.metrics.ai.distribution_metric") as distribution_metric_mock,
+        patch("src.telegram.metrics.ai.count_metric") as count_metric_mock,
+        patch("src.telegram.metrics.ai.distribution_metric") as distribution_metric_mock,
     ):
         track_ai_proactive_event("eligible_message")
         track_ai_proactive_action("none")

@@ -7,9 +7,9 @@ from typing import Any
 import pytest
 
 from sophie_bot.db.models.chat import ChatModel, ChatType
-from sophie_bot.modules.locks.api.put import set_locked_types
-from sophie_bot.modules.locks.api.schemas import LocksPayload
-from sophie_bot.modules.locks.utils.cache import CACHE_KEY_PREFIX, set_cached_locks
+from src.telegram.modules.locks.api.put import set_locked_types
+from src.telegram.modules.locks.api.schemas import LocksPayload
+from src.telegram.modules.locks.utils.cache import CACHE_KEY_PREFIX, set_cached_locks
 
 CHAT_ID = -1001234567890
 

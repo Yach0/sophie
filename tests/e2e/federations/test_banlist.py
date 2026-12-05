@@ -7,7 +7,7 @@ from aiogram_test_framework import TestClient
 
 from sophie_bot.db.models.federations import FederationTask
 from sophie_bot.db.models.federations_enums import FederationTaskType
-from sophie_bot.modules.federations.services import FederationBanService
+from src.telegram.modules.federations.services import FederationBanService
 from tests.e2e.federations.conftest import create_federation_via_command
 from tests.e2e.helpers import create_test_user_and_group, grant_admin
 

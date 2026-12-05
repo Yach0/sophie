@@ -4,11 +4,11 @@ from typing import Any
 
 import pytest
 
-from sophie_bot.modules.ai.utils import chatbot_response
-from sophie_bot.modules.ai.utils.ai_chatbot_reply import _build_fitting_reply_doc
-from sophie_bot.modules.ai.utils.mention_usernames import build_mention_index
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.utils.feature_flags import set_chat_override
+from src.shared.utils.feature_flags import set_chat_override
+from src.telegram.modules.ai.utils import chatbot_response
+from src.telegram.modules.ai.utils.ai_chatbot_reply import _build_fitting_reply_doc
+from src.telegram.modules.ai.utils.mention_usernames import build_mention_index
+from src.telegram.services.application import ApplicationServices
 
 
 async def _render(text: str, *, redis: Any) -> str:
@@ -83,7 +83,7 @@ async def test_fitted_table_public_body_keeps_every_delivered_cell(
     render_limit: int,
     ragged: bool,
 ) -> None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_chatbot_reply.TELEGRAM_MESSAGE_SAFE_LIMIT", render_limit)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_chatbot_reply.TELEGRAM_MESSAGE_SAFE_LIMIT", render_limit)
     for feature, value in (
         ("ai_chatbot_table_max_columns", 3),
         ("ai_chatbot_table_max_rows", 2),

@@ -19,15 +19,15 @@ from aiogram_test_framework.mock_bot import MockBot
 from aiogram_test_framework.request_capture import RequestCapture
 from fakeredis import FakeAsyncRedis
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.cache.locale import LocaleStore
-from sophie_bot.middlewares import enable_middlewares
-from sophie_bot.modules import assemble_bot_modules, discover_modules, initialize_modules
-from sophie_bot.modules.utils_.delayed_delete import DelayedDeletionService
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.services.db import DatabaseResources
-from sophie_bot.services.i18n import i18n
 from sophie_bot.utils.cached import RedisCache
+from src.shared.config import CONFIG
+from src.shared.services.db import DatabaseResources
+from src.shared.services.i18n import i18n
+from src.telegram.middlewares import enable_middlewares
+from src.telegram.modules import assemble_bot_modules, discover_modules, initialize_modules
+from src.telegram.modules.utils_.delayed_delete import DelayedDeletionService
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import TEST_BOT_USERNAME
 from tests.utils.db_fixture import MOCK_MONGO, cleanup_beanie
 

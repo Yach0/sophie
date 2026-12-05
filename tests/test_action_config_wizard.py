@@ -8,10 +8,10 @@ import pytest
 from aiogram.types import InlineKeyboardButton
 from beanie import PydanticObjectId
 
-from sophie_bot.modules.utils_.action_config_wizard import ActionWizard
-from sophie_bot.modules.utils_.action_config_wizard.config import ActionDraft, ActionWizardConfig
-from sophie_bot.modules.utils_.action_config_wizard.views import render_home_view
-from sophie_bot.modules.utils_.wizard import (
+from src.telegram.modules.utils_.action_config_wizard import ActionWizard
+from src.telegram.modules.utils_.action_config_wizard.config import ActionDraft, ActionWizardConfig
+from src.telegram.modules.utils_.action_config_wizard.views import render_home_view
+from src.telegram.modules.utils_.wizard import (
     WizardCallback,
     WizardFSM,
     WizardScopeFilter,

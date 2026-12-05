@@ -15,7 +15,7 @@ from beanie import free_fall_migration
 from pymongo.asynchronous.client_session import AsyncClientSession
 
 from sophie_bot.services.migrations import MigrationResources
-from sophie_bot.utils.feature_flags import (
+from src.shared.utils.feature_flags import (
     FeatureValue,
     _chat_rollout_bucket,
     _coerce_db_value,

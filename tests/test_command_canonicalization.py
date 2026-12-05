@@ -10,11 +10,11 @@ from aiogram.dispatcher.event.handler import HandlerObject
 from aiogram.filters.command import CommandObject
 from aiogram.types import User
 
-from sophie_bot.filters.cmd import CMDFilter
-from sophie_bot.modules import discover_modules, get_module_manifest
-from sophie_bot.modules.help.utils.extract_info import gather_cmds_help
-from sophie_bot.modules.help.utils.format_help import format_handler, group_handlers
-from sophie_bot.utils.feature_flags import FEATURE_FLAGS
+from src.shared.utils.feature_flags import FEATURE_FLAGS
+from src.telegram.filters.cmd import CMDFilter
+from src.telegram.modules import discover_modules, get_module_manifest
+from src.telegram.modules.help.utils.extract_info import gather_cmds_help
+from src.telegram.modules.help.utils.format_help import format_handler, group_handlers
 from tools.wiki_gen.generate_pages import ModuleWikiPage
 
 # Semantic audit: short aliases and action prefixes are deliberately not expanded.

@@ -11,17 +11,17 @@ from aiogram.types import (
     User,
 )
 
-from sophie_bot.config import CONFIG
-from sophie_bot.modules.ai.handlers.reply import AiReplyHandler
-from sophie_bot.modules.ai.utils.ai_header import (
+from src.shared.config import CONFIG
+from src.telegram.modules.ai.handlers.reply import AiReplyHandler
+from src.telegram.modules.ai.utils.ai_header import (
     AI_BATTERY_CUSTOM_EMOJI_IDS,
     AI_CHATBOT_CUSTOM_EMOJI_ID,
     AI_CUSTOM_EMOJI_ID,
     AI_GENERATING_EMOJI_ID,
 )
-from sophie_bot.modules.ai.utils.ai_tool import AI_TOOLS_BY_NAME
-from sophie_bot.modules.ai.utils.self_reply import cut_titlebar, is_ai_message
-from sophie_bot.shared.message_text import message_text
+from src.telegram.modules.ai.utils.ai_tool import AI_TOOLS_BY_NAME
+from src.telegram.modules.ai.utils.self_reply import cut_titlebar, is_ai_message
+from src.telegram.shared.message_text import message_text
 
 
 def _rich_message(*blocks: RichBlockUnion) -> Message:

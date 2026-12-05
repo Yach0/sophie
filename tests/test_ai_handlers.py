@@ -9,18 +9,18 @@ import pytest
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.ai.ai_quota import AIQuotaModel
-from sophie_bot.modules.ai.handlers.op_prices import op_ai_prices_handler
-from sophie_bot.modules.ai.handlers.usage import AiUsage
-from sophie_bot.modules.ai.utils.ai_header import ai_credit_header
-from sophie_bot.modules.ai.utils.ai_quota import AIQuotaState, get_period_end, get_quota_info
-from sophie_bot.modules.ai.utils.ai_quota_docs import (
+from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT
+from src.telegram.modules.ai.handlers.op_prices import op_ai_prices_handler
+from src.telegram.modules.ai.handlers.usage import AiUsage
+from src.telegram.modules.ai.utils.ai_header import ai_credit_header
+from src.telegram.modules.ai.utils.ai_quota import AIQuotaState, get_period_end, get_quota_info
+from src.telegram.modules.ai.utils.ai_quota_docs import (
     build_chatbot_quota_exhausted_doc,
     build_feature_quota_exhausted_doc,
 )
-from sophie_bot.modules.ai.utils.ai_usage_service import ChatUsageBreakdownItem, ChatUsageView
-from sophie_bot.modules.ai.utils.models.ai_catalog import AICatalog, CatalogModel, CatalogProvider
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT
+from src.telegram.modules.ai.utils.ai_usage_service import ChatUsageBreakdownItem, ChatUsageView
+from src.telegram.modules.ai.utils.models.ai_catalog import AICatalog, CatalogModel, CatalogProvider
+from src.telegram.services.application import ApplicationServices
 
 
 def _build_ai_usage_handler(
@@ -44,7 +44,7 @@ def _build_ai_usage_handler(
 async def test_aiusage_shows_credit_breakdown(monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object) -> None:
     handler, event = _build_ai_usage_handler(test_services)
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.handlers.usage.get_chat_usage_view",
+        "src.telegram.modules.ai.handlers.usage.get_chat_usage_view",
         AsyncMock(
             return_value=ChatUsageView(
                 total_credits=20000,
@@ -97,8 +97,8 @@ async def test_quota_reset_display_is_next_month_boundary(
         usage=None,
         month_key=period_start.strftime("%Y-%m"),
     )
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_quota.get_quota_state", AsyncMock(return_value=state))
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_usage_service.get_quota_state", AsyncMock(return_value=state))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_quota.get_quota_state", AsyncMock(return_value=state))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_usage_service.get_quota_state", AsyncMock(return_value=state))
 
     quota_info = await get_quota_info(handler.connection.db_model.iid, redis=test_services.redis)
     assert quota_info is not None
@@ -123,7 +123,7 @@ def test_ai_credit_header_matches_usage_percentage() -> None:
 async def test_op_aiprices_lists_model_prices(monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object) -> None:
     message = SimpleNamespace(reply=AsyncMock())
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.handlers.op_prices.get_model_pricing",
+        "src.telegram.modules.ai.handlers.op_prices.get_model_pricing",
         AsyncMock(return_value=(0.15, 0.60)),
     )
     provider = CatalogProvider(name="openrouter", kind="openrouter", base_url=None, api_key="k")
@@ -137,7 +137,7 @@ async def test_op_aiprices_lists_model_prices(monkeypatch: pytest.MonkeyPatch, t
         },
         roles={(AIMode.entertainment, AIModelPurpose.chatbot): "some/model"},
     )
-    monkeypatch.setattr("sophie_bot.modules.ai.handlers.op_prices.get_catalog", AsyncMock(return_value=catalog))
+    monkeypatch.setattr("src.telegram.modules.ai.handlers.op_prices.get_catalog", AsyncMock(return_value=catalog))
 
     await op_ai_prices_handler(message, services=test_services)
 

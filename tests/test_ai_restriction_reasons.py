@@ -4,8 +4,8 @@ from unittest.mock import AsyncMock
 import pytest
 
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.modules.ai.utils.ai_mode import get_capabilities
-from sophie_bot.modules.ai.utils.ai_restriction_reasons import should_generate_ai_reason
+from src.telegram.modules.ai.utils.ai_mode import get_capabilities
+from src.telegram.modules.ai.utils.ai_restriction_reasons import should_generate_ai_reason
 
 
 @pytest.mark.parametrize("mode", list(AIMode))
@@ -13,9 +13,9 @@ async def test_ai_reason_availability_follows_whether_ai_is_enabled(
     monkeypatch: pytest.MonkeyPatch, mode: AIMode
 ) -> None:
     feature_enabled = AsyncMock(return_value=True)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_restriction_reasons.is_enabled", feature_enabled)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_restriction_reasons.is_enabled", feature_enabled)
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.ai_restriction_reasons.resolve_chat_capabilities",
+        "src.telegram.modules.ai.utils.ai_restriction_reasons.resolve_chat_capabilities",
         AsyncMock(return_value=get_capabilities(mode)),
     )
     chat = SimpleNamespace(tid=-100123)
@@ -38,11 +38,11 @@ async def test_ai_reason_feature_flag_disables_generation_in_an_enabled_mode(
 ) -> None:
     resolve_capabilities = AsyncMock(return_value=get_capabilities(AIMode.support))
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.ai_restriction_reasons.is_enabled",
+        "src.telegram.modules.ai.utils.ai_restriction_reasons.is_enabled",
         AsyncMock(return_value=False),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.ai_restriction_reasons.resolve_chat_capabilities",
+        "src.telegram.modules.ai.utils.ai_restriction_reasons.resolve_chat_capabilities",
         resolve_capabilities,
     )
 

@@ -10,10 +10,10 @@ from aiogram.exceptions import TelegramBadRequest
 from aiogram.types import Message
 
 from sophie_bot.constants import AI_FILTER_DAILY_LIMIT_PER_CHAT, AI_FILTER_NEW_USER_MAX_AGE_HOURS
-from sophie_bot.modules.ai.filters.ai_mode import AICapabilityFilter
-from sophie_bot.modules.filters.enforce_middleware import EnforceFiltersMiddleware
-from sophie_bot.modules.filters.utils_.handle_action import get_effective_filter_actions
-from sophie_bot.modules.filters.utils_.match_handler import (
+from src.telegram.modules.ai.filters.ai_mode import AICapabilityFilter
+from src.telegram.modules.filters.enforce_middleware import EnforceFiltersMiddleware
+from src.telegram.modules.filters.utils_.handle_action import get_effective_filter_actions
+from src.telegram.modules.filters.utils_.match_handler import (
     consume_ai_filter_daily_quota,
     match_ai_handler,
 )
@@ -28,7 +28,7 @@ async def test_ai_capability_notice_propagates_telegram_failure() -> None:
 
     with (
         patch(
-            "sophie_bot.modules.ai.filters.ai_mode.resolve_chat_capabilities",
+            "src.telegram.modules.ai.filters.ai_mode.resolve_chat_capabilities",
             AsyncMock(return_value=SimpleNamespace(ai_enabled=False)),
         ),
         pytest.raises(TelegramBadRequest) as raised,
@@ -48,9 +48,9 @@ async def test_match_ai_handler_skips_users_older_than_threshold(
     )
 
     with (
-        patch("sophie_bot.modules.filters.utils_.match_handler.is_enabled", AsyncMock(return_value=True)),
-        patch("sophie_bot.modules.filters.utils_.match_handler.extract_message_content", AsyncMock()) as extract_mock,
-        patch("sophie_bot.modules.filters.utils_.match_handler.run_structured_task", AsyncMock()) as ai_mock,
+        patch("src.telegram.modules.filters.utils_.match_handler.is_enabled", AsyncMock(return_value=True)),
+        patch("src.telegram.modules.filters.utils_.match_handler.extract_message_content", AsyncMock()) as extract_mock,
+        patch("src.telegram.modules.filters.utils_.match_handler.run_structured_task", AsyncMock()) as ai_mock,
     ):
         matched = await match_ai_handler(
             message,
@@ -76,21 +76,21 @@ async def test_match_ai_handler_routes_text_to_jev(
     jev_mock = AsyncMock(return_value=True)
 
     with (
-        patch("sophie_bot.modules.filters.utils_.match_handler.is_enabled", AsyncMock(return_value=True)),
+        patch("src.telegram.modules.filters.utils_.match_handler.is_enabled", AsyncMock(return_value=True)),
         patch(
-            "sophie_bot.modules.filters.utils_.match_handler._is_within_new_user_message_limit",
+            "src.telegram.modules.filters.utils_.match_handler._is_within_new_user_message_limit",
             AsyncMock(return_value=True),
         ),
         patch(
-            "sophie_bot.modules.filters.utils_.match_handler.consume_ai_filter_daily_quota",
+            "src.telegram.modules.filters.utils_.match_handler.consume_ai_filter_daily_quota",
             AsyncMock(return_value=True),
         ),
         patch(
-            "sophie_bot.modules.filters.utils_.match_handler.extract_message_content",
+            "src.telegram.modules.filters.utils_.match_handler.extract_message_content",
             AsyncMock(return_value=("message text", None)),
         ),
-        patch("sophie_bot.modules.filters.utils_.match_handler._match_jev_filter", jev_mock),
-        patch("sophie_bot.modules.filters.utils_.match_handler.run_structured_task", AsyncMock()) as ai_mock,
+        patch("src.telegram.modules.filters.utils_.match_handler._match_jev_filter", jev_mock),
+        patch("src.telegram.modules.filters.utils_.match_handler.run_structured_task", AsyncMock()) as ai_mock,
     ):
         matched = await match_ai_handler(
             message,
@@ -121,29 +121,29 @@ async def test_match_ai_handler_keeps_images_on_vision_model(
     )
 
     with (
-        patch("sophie_bot.modules.filters.utils_.match_handler.is_enabled", AsyncMock(return_value=True)),
+        patch("src.telegram.modules.filters.utils_.match_handler.is_enabled", AsyncMock(return_value=True)),
         patch(
-            "sophie_bot.modules.filters.utils_.match_handler._is_within_new_user_message_limit",
+            "src.telegram.modules.filters.utils_.match_handler._is_within_new_user_message_limit",
             AsyncMock(return_value=True),
         ),
         patch(
-            "sophie_bot.modules.filters.utils_.match_handler.consume_ai_filter_daily_quota",
+            "src.telegram.modules.filters.utils_.match_handler.consume_ai_filter_daily_quota",
             AsyncMock(return_value=True),
         ),
         patch(
-            "sophie_bot.modules.filters.utils_.match_handler.extract_message_content",
+            "src.telegram.modules.filters.utils_.match_handler.extract_message_content",
             AsyncMock(return_value=("image caption", b"image")),
         ),
-        patch("sophie_bot.modules.filters.utils_.match_handler._match_jev_filter", jev_mock),
+        patch("src.telegram.modules.filters.utils_.match_handler._match_jev_filter", jev_mock),
         patch(
-            "sophie_bot.modules.filters.utils_.match_handler.get_chat_filters_model_plan",
+            "src.telegram.modules.filters.utils_.match_handler.get_chat_filters_model_plan",
             AsyncMock(return_value="model-plan"),
         ),
         patch(
-            "sophie_bot.modules.filters.utils_.match_handler.resolve_chat_service_tier",
+            "src.telegram.modules.filters.utils_.match_handler.resolve_chat_service_tier",
             AsyncMock(return_value=None),
         ),
-        patch("sophie_bot.modules.filters.utils_.match_handler.run_structured_task", ai_mock),
+        patch("src.telegram.modules.filters.utils_.match_handler.run_structured_task", ai_mock),
     ):
         matched = await match_ai_handler(
             message,
@@ -175,7 +175,7 @@ async def test_consume_ai_filter_daily_quota_enforces_chat_limit(
             else 100
         )
 
-    with patch("sophie_bot.modules.filters.utils_.match_handler.get_value", get_value):
+    with patch("src.telegram.modules.filters.utils_.match_handler.get_value", get_value):
         for current_attempt in range(AI_FILTER_DAILY_LIMIT_PER_CHAT):
             assert (
                 await consume_ai_filter_daily_quota(
@@ -212,7 +212,7 @@ async def test_consume_ai_filter_daily_quota_enforces_user_limit(
         _ = chat_tid
         return 100 if feature == "ai_filter_daily_chat_limit" else 2
 
-    with patch("sophie_bot.modules.filters.utils_.match_handler.get_value", get_value):
+    with patch("src.telegram.modules.filters.utils_.match_handler.get_value", get_value):
         services = SimpleNamespace(redis=test_redis)
         assert await consume_ai_filter_daily_quota(
             chat_tid,
@@ -257,10 +257,10 @@ async def test_match_ai_handler_skips_after_new_user_message_limit(
         )
 
     with (
-        patch("sophie_bot.modules.filters.utils_.match_handler.is_enabled", AsyncMock(return_value=True)),
-        patch("sophie_bot.modules.filters.utils_.match_handler.get_value", get_value),
-        patch("sophie_bot.modules.filters.utils_.match_handler.extract_message_content", AsyncMock()) as extract_mock,
-        patch("sophie_bot.modules.filters.utils_.match_handler.run_structured_task", AsyncMock()) as ai_mock,
+        patch("src.telegram.modules.filters.utils_.match_handler.is_enabled", AsyncMock(return_value=True)),
+        patch("src.telegram.modules.filters.utils_.match_handler.get_value", get_value),
+        patch("src.telegram.modules.filters.utils_.match_handler.extract_message_content", AsyncMock()) as extract_mock,
+        patch("src.telegram.modules.filters.utils_.match_handler.run_structured_task", AsyncMock()) as ai_mock,
     ):
         matched = await match_ai_handler(
             message,
@@ -288,10 +288,10 @@ async def test_enforce_filters_evaluates_only_one_ai_filter_per_message(monkeypa
     ]
 
     monkeypatch.setattr(
-        "sophie_bot.modules.filters.enforce_middleware.FiltersModel.get_filters", AsyncMock(return_value=filters)
+        "src.telegram.modules.filters.enforce_middleware.FiltersModel.get_filters", AsyncMock(return_value=filters)
     )
     match_mock = AsyncMock(return_value=False)
-    monkeypatch.setattr("sophie_bot.modules.filters.enforce_middleware.match_filter_handler", match_mock)
+    monkeypatch.setattr("src.telegram.modules.filters.enforce_middleware.match_filter_handler", match_mock)
 
     await middleware._process_filters(
         message,
@@ -320,10 +320,10 @@ async def test_enforce_filters_skips_ai_when_deterministic_filter_matches(monkey
     ]
 
     monkeypatch.setattr(
-        "sophie_bot.modules.filters.enforce_middleware.FiltersModel.get_filters", AsyncMock(return_value=filters)
+        "src.telegram.modules.filters.enforce_middleware.FiltersModel.get_filters", AsyncMock(return_value=filters)
     )
     match_mock = AsyncMock(return_value=True)
-    monkeypatch.setattr("sophie_bot.modules.filters.enforce_middleware.match_filter_handler", match_mock)
+    monkeypatch.setattr("src.telegram.modules.filters.enforce_middleware.match_filter_handler", match_mock)
     monkeypatch.setattr(middleware, "_process_filter", AsyncMock(return_value=([], [])))
 
     with pytest.raises(SkipHandler):

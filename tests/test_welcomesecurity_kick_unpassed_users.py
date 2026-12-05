@@ -8,16 +8,16 @@ import pytest
 from beanie import PydanticObjectId
 
 from sophie_bot.db.models.greetings import WELCOMESECURITY_EXPIRE_DEFAULT_TIME
-from sophie_bot.modules.welcomesecurity.schedules.kick_unpassed_users import KickUnpassedUsers
-from sophie_bot.shared.actions import RestrictionAction, RestrictionResult
+from src.telegram.modules.welcomesecurity.schedules.kick_unpassed_users import KickUnpassedUsers
+from src.telegram.shared.actions import RestrictionAction, RestrictionResult
 
-_MODULE = "sophie_bot.modules.welcomesecurity.schedules.kick_unpassed_users"
+_MODULE = "src.telegram.modules.welcomesecurity.schedules.kick_unpassed_users"
 
 
 @pytest.fixture(autouse=True)
 def _untracked_membership(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.utils_.pending_session.UserInGroupModel.get_user_in_group",
+        "src.telegram.modules.welcomesecurity.utils_.pending_session.UserInGroupModel.get_user_in_group",
         AsyncMock(return_value=None),
     )
 

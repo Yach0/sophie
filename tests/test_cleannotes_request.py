@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 from aiogram.filters import CommandObject
 
-from sophie_bot.modules.notes.utils.clean import (
+from src.telegram.modules.notes.utils.clean import (
     is_standalone_command_request,
     is_standalone_hashtag_request,
 )

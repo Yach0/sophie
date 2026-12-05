@@ -13,7 +13,7 @@ from typing import TextIO
 from pymongo import AsyncMongoClient
 from pymongo.asynchronous.collection import AsyncCollection
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 
 DEFAULT_REASON_KEYWORDS = ("spam", "flood", "scam", "phishing")
 MONGO_URI_PREFIXES = ("mongodb://", "mongodb+srv://")

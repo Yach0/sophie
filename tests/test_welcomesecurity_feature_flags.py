@@ -7,9 +7,9 @@ import pytest
 from aiogram.dispatcher.event.bases import SkipHandler
 from beanie import PydanticObjectId
 
-from sophie_bot.modules.greetings.middlewares.new_user import NewUserMiddleware
-from sophie_bot.modules.welcomesecurity.middlewares.lock_muted_users import LockMutedUsers
-from sophie_bot.modules.welcomesecurity.schedules.kick_unpassed_users import KickUnpassedUsers
+from src.telegram.modules.greetings.middlewares.new_user import NewUserMiddleware
+from src.telegram.modules.welcomesecurity.middlewares.lock_muted_users import LockMutedUsers
+from src.telegram.modules.welcomesecurity.schedules.kick_unpassed_users import KickUnpassedUsers
 
 
 @pytest.mark.asyncio
@@ -42,29 +42,29 @@ async def test_new_user_middleware_falls_back_to_regular_welcome_when_captcha_fl
     handler = AsyncMock()
 
     monkeypatch.setattr(
-        "sophie_bot.modules.greetings.middlewares.new_user.NewUserMiddleware.is_join_request",
+        "src.telegram.modules.greetings.middlewares.new_user.NewUserMiddleware.is_join_request",
         AsyncMock(return_value=False),
     )
-    monkeypatch.setattr("sophie_bot.modules.greetings.middlewares.new_user.Message", SimpleNamespace)
+    monkeypatch.setattr("src.telegram.modules.greetings.middlewares.new_user.Message", SimpleNamespace)
     monkeypatch.setattr(
-        "sophie_bot.modules.greetings.middlewares.new_user.GreetingsModel.get_by_chat_iid",
+        "src.telegram.modules.greetings.middlewares.new_user.GreetingsModel.get_by_chat_iid",
         AsyncMock(return_value=greetings),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.greetings.middlewares.new_user.RulesModel.get_rules",
+        "src.telegram.modules.greetings.middlewares.new_user.RulesModel.get_rules",
         AsyncMock(return_value=None),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.greetings.middlewares.new_user.is_user_admin",
+        "src.telegram.modules.greetings.middlewares.new_user.is_user_admin",
         AsyncMock(return_value=False),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.greetings.middlewares.new_user.is_enabled",
+        "src.telegram.modules.greetings.middlewares.new_user.is_enabled",
         AsyncMock(return_value=False),
     )
-    monkeypatch.setattr("sophie_bot.modules.greetings.middlewares.new_user.send_welcome", send_welcome)
+    monkeypatch.setattr("src.telegram.modules.greetings.middlewares.new_user.send_welcome", send_welcome)
     monkeypatch.setattr(
-        "sophie_bot.modules.greetings.middlewares.new_user.NewUserMiddleware.on_captcha", captcha_handler
+        "src.telegram.modules.greetings.middlewares.new_user.NewUserMiddleware.on_captcha", captcha_handler
     )
 
     with pytest.raises(SkipHandler):
@@ -101,10 +101,10 @@ async def test_lock_muted_users_skips_enforcement_when_captcha_flag_disabled(
     )
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.middlewares.lock_muted_users.is_enabled",
+        "src.telegram.modules.welcomesecurity.middlewares.lock_muted_users.is_enabled",
         AsyncMock(return_value=False),
     )
-    monkeypatch.setattr("sophie_bot.modules.welcomesecurity.middlewares.lock_muted_users.Message", SimpleNamespace)
+    monkeypatch.setattr("src.telegram.modules.welcomesecurity.middlewares.lock_muted_users.Message", SimpleNamespace)
 
     result = await middleware(
         handler,
@@ -147,11 +147,11 @@ async def test_kick_unpassed_users_handle_skips_when_autokick_flag_disabled(
     )
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.schedules.kick_unpassed_users.ChatModel.get_by_iid",
+        "src.telegram.modules.welcomesecurity.schedules.kick_unpassed_users.ChatModel.get_by_iid",
         AsyncMock(side_effect=[user, group]),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.schedules.kick_unpassed_users.is_enabled",
+        "src.telegram.modules.welcomesecurity.schedules.kick_unpassed_users.is_enabled",
         AsyncMock(return_value=False),
     )
 

@@ -7,7 +7,7 @@ from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import ChatFactory
 
 from sophie_bot.db.models.chat import ChatModel
-from sophie_bot.modules.federations.services import (
+from src.telegram.modules.federations.services import (
     FederationAdminService,
     FederationBanService,
     FederationManageService,

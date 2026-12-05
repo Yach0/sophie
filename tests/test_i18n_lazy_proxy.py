@@ -1,7 +1,7 @@
 from typing import Any
 
-from sophie_bot.services.i18n import i18n as production_i18n
 from sophie_bot.utils.i18n import LazyProxy
+from src.shared.services.i18n import i18n as production_i18n
 
 
 def test_test_i18n_matches_production_and_actually_loads_catalogs(i18n_context: Any) -> None:

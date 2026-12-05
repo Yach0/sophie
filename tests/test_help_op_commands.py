@@ -3,10 +3,10 @@ from __future__ import annotations
 import pytest
 from aiogram import Router
 
-from sophie_bot.filters.chat_status import ChatTypeFilter
-from sophie_bot.filters.cmd import CMDFilter
-from sophie_bot.modules.help.handlers import op
-from sophie_bot.modules.help.utils.extract_info import HandlerHelp, ModuleHelp, gather_cmds_help
+from src.telegram.filters.chat_status import ChatTypeFilter
+from src.telegram.filters.cmd import CMDFilter
+from src.telegram.modules.help.handlers import op
+from src.telegram.modules.help.utils.extract_info import HandlerHelp, ModuleHelp, gather_cmds_help
 
 
 def _handler(command: str, description: str = "description") -> HandlerHelp:

@@ -17,10 +17,10 @@ from starlette.requests import ClientDisconnect
 from starlette.responses import Response
 from starlette.types import ASGIApp, ExceptionHandler
 
-from sophie_bot.config import CONFIG, Config
-from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.api.errors import ApiErrorResponse
 from sophie_bot.utils.api.rate_limiter import get_client_ip
+from src.shared.config import CONFIG, Config
+from src.telegram.services.application import ApplicationServices
 
 logger = structlog.get_logger(__name__)
 

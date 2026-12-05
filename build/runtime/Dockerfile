@@ -26,6 +26,7 @@ RUN uv run --no-sync python sophie_bot/utils/spam_classifier.py
 
 # Copy the project source code
 COPY sophie_bot sophie_bot
+COPY src src
 COPY locales locales
 COPY tools tools
 # Read at runtime by the AI help tool
@@ -60,6 +61,7 @@ COPY --from=builder --chown=sophie:sophie /app/.venv /app/.venv
 
 # Copy application source code and assets (editable install references these)
 COPY --from=builder --chown=sophie:sophie /app/sophie_bot /app/sophie_bot
+COPY --from=builder --chown=sophie:sophie /app/src /app/src
 COPY --from=builder --chown=sophie:sophie /app/locales /app/locales
 COPY --from=builder --chown=sophie:sophie /app/tools /app/tools
 COPY --from=builder --chown=sophie:sophie /app/wiki_docs /app/wiki_docs
@@ -72,7 +74,7 @@ WORKDIR /app
 # Switch to non-root user
 USER sophie
 
-# Liveness probe: dispatches on MODE (HTTP for rest, redis heartbeat for bot/scheduler)
+# Liveness probe: dispatches on MODE (HTTP for rest, Redis heartbeat for bot, Discord and scheduler)
 HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
     CMD ["python", "-m", "sophie_bot.healthcheck"]
 

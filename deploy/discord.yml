@@ -1,0 +1,56 @@
+---
+- name: Deploy Sophie Discord
+  hosts: all
+  gather_facts: false
+  vars:
+    discord_image: "{{ lookup('ansible.builtin.env', 'DISCORD_IMAGE') }}"
+    discord_token: "{{ lookup('ansible.builtin.env', 'DISCORD_TOKEN') }}"
+    discord_guild_id: "{{ lookup('ansible.builtin.env', 'DISCORD_GUILD_ID') }}"
+  tasks:
+    - name: Require an image, bot token and guild ID
+      ansible.builtin.assert:
+        that:
+          - discord_image | trim | length > 0
+          - discord_token | trim | length > 0
+          - discord_guild_id | int > 0
+        fail_msg: Set DISCORD_IMAGE, DISCORD_TOKEN and DISCORD_GUILD_ID before deploying.
+
+    - ansible.builtin.include_tasks: tasks/registry.yml
+      when: lookup('ansible.builtin.env', 'CI_REGISTRY_USER') | length > 0
+
+    - name: Pull the Discord runtime image
+      containers.podman.podman_image:
+        name: "{{ discord_image }}"
+
+    - name: Ensure the Sophie data directory exists
+      ansible.builtin.file:
+        path: /var/sophie/data
+        state: directory
+        owner: containers
+        group: containers
+        mode: '0755'
+
+    - name: Install Discord environment
+      ansible.builtin.template:
+        src: discord.env.j2
+        dest: /var/sophie/discord.env
+        owner: containers
+        group: containers
+        mode: '0600'
+      no_log: true
+      diff: false
+
+    - name: Install Discord quadlet
+      ansible.builtin.template:
+        src: sophie-discord.container.j2
+        dest: /home/containers/.config/containers/systemd/sophie-discord.container
+        owner: containers
+        group: containers
+        mode: '0644'
+
+    - name: Restart Discord
+      ansible.builtin.systemd_service:
+        name: sophie-discord
+        scope: user
+        daemon_reload: true
+        state: restarted

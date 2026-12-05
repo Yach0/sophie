@@ -1,7 +1,7 @@
 import pytest
 
-from sophie_bot.modules.ai.handlers.translate import _build_translate_reply_doc
-from sophie_bot.modules.ai.json_schemas.translate import AITranslateResponseSchema
+from src.telegram.modules.ai.handlers.translate import _build_translate_reply_doc
+from src.telegram.modules.ai.json_schemas.translate import AITranslateResponseSchema
 
 
 def _translation_response(text: str, notes: str | None = None) -> AITranslateResponseSchema:

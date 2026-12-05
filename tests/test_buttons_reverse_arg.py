@@ -4,8 +4,8 @@ from ass_tg.i18n import gettext_ctx
 from ass_tg.types import ReverseArg, TextArg
 
 import sophie_bot.utils.i18n
-from sophie_bot.modules.notes.utils.buttons_processor.ass_types.parse_arg import ButtonsArg
-from sophie_bot.modules.notes.utils.buttons_processor.ass_types.text_with_buttons_arg import TextWithButtonsArg
+from src.telegram.modules.notes.utils.buttons_processor.ass_types.parse_arg import ButtonsArg
+from src.telegram.modules.notes.utils.buttons_processor.ass_types.text_with_buttons_arg import TextWithButtonsArg
 
 
 class MockI18n:

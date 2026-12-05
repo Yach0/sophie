@@ -10,27 +10,27 @@ from beanie import PydanticObjectId
 from fastapi import HTTPException
 
 from sophie_bot.db.models.antiflood import AntifloodModel
-from sophie_bot.modules.antiflood.api.antiflood import (
+from src.telegram.modules.antiflood.api.antiflood import (
     ActionRequest,
     _validate_action_request,
 )
-from sophie_bot.modules.antiflood.domain import (
+from src.telegram.modules.antiflood.domain import (
     DEFAULT_MUTE_DURATION,
     get_action_duration,
 )
-from sophie_bot.modules.antiflood.middlewares.enforcer import (
+from src.telegram.modules.antiflood.middlewares.enforcer import (
     AntifloodEnforcerMiddleware,
 )
-from sophie_bot.modules.restrictions.actions.ban import (
+from src.telegram.modules.restrictions.actions.ban import (
     BanActionDataModel,
     BanModernAction,
 )
-from sophie_bot.modules.restrictions.actions.kick import KickModernAction
-from sophie_bot.modules.restrictions.actions.mute import (
+from src.telegram.modules.restrictions.actions.kick import KickModernAction
+from src.telegram.modules.restrictions.actions.mute import (
     MuteActionDataModel,
     MuteModernAction,
 )
-from sophie_bot.shared.actions import (
+from src.telegram.shared.actions import (
     ActionDefinition,
     RestrictionAction,
     RestrictionResult,
@@ -131,7 +131,7 @@ async def test_enforcer_uses_configured_duration(
     enforcer = _enforcer()
 
     with patch(
-        "sophie_bot.modules.antiflood.middlewares.enforcer.execute_restriction",
+        "src.telegram.modules.antiflood.middlewares.enforcer.execute_restriction",
         execute,
     ):
         assert await enforcer._execute_action(_flooding_message(), settings)
@@ -157,7 +157,7 @@ async def test_enforcer_uses_default_duration_without_configured_action() -> Non
     enforcer = _enforcer()
 
     with patch(
-        "sophie_bot.modules.antiflood.middlewares.enforcer.execute_restriction",
+        "src.telegram.modules.antiflood.middlewares.enforcer.execute_restriction",
         execute,
     ):
         assert await enforcer._execute_action(_flooding_message(), settings)

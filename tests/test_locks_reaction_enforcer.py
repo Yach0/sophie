@@ -10,9 +10,9 @@ from aiogram.dispatcher.event.bases import SkipHandler
 from aiogram.enums import ChatMemberStatus
 from aiogram.types import Chat, MessageReactionUpdated, ReactionTypeEmoji, User
 
-from sophie_bot.modules.locks.middlewares import reaction_enforcer
-from sophie_bot.modules.locks.middlewares.reaction_enforcer import ReactionLocksEnforcerMiddleware
-from sophie_bot.modules.locks.utils.lock_types import LockType
+from src.telegram.modules.locks.middlewares import reaction_enforcer
+from src.telegram.modules.locks.middlewares.reaction_enforcer import ReactionLocksEnforcerMiddleware
+from src.telegram.modules.locks.utils.lock_types import LockType
 
 
 def _reaction_event(**kwargs: Any) -> MessageReactionUpdated:

@@ -4,11 +4,11 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from sophie_bot.modules.ai.utils import ai_errors
-from sophie_bot.modules.ai.utils.ai_errors import AIErrorContext, AIRequestFailed, ai_request_failed_message
-from sophie_bot.modules.error.handlers import error as error_handler
-from sophie_bot.modules.error.utils import capture as error_capture
-from sophie_bot.modules.error.utils.error_message import generic_error_message
+from src.telegram.modules.ai.utils import ai_errors
+from src.telegram.modules.ai.utils.ai_errors import AIErrorContext, AIRequestFailed, ai_request_failed_message
+from src.telegram.modules.error.handlers import error as error_handler
+from src.telegram.modules.error.utils import capture as error_capture
+from src.telegram.modules.error.utils.error_message import generic_error_message
 
 
 @pytest.mark.parametrize("sentry_event_id", [None, "sentry-event"])

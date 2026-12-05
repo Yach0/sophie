@@ -6,7 +6,7 @@ from aiogram.exceptions import TelegramBadRequest
 from aiogram.methods import PromoteChatMember
 from aiogram.types import User
 
-from sophie_bot.modules.promotes.handlers.demote import DemoteUserHandler
+from src.telegram.modules.promotes.handlers.demote import DemoteUserHandler
 
 
 @pytest.mark.parametrize("reason", [None, "CHAT_ADMIN_REQUIRED", "RIGHT_FORBIDDEN", "USER_NOT_FOUND"])
@@ -23,8 +23,8 @@ async def test_demote_reports_telegram_outcome(reason: str | None, monkeypatch: 
     )
     refresh = AsyncMock()
     confirmation = AsyncMock()
-    monkeypatch.setattr("sophie_bot.modules.promotes.handlers.demote.get_admins_rights", refresh)
-    monkeypatch.setattr("sophie_bot.modules.promotes.handlers.demote.reply_or_answer", confirmation)
+    monkeypatch.setattr("src.telegram.modules.promotes.handlers.demote.get_admins_rights", refresh)
+    monkeypatch.setattr("src.telegram.modules.promotes.handlers.demote.reply_or_answer", confirmation)
     if reason is not None:
         promote.side_effect = TelegramBadRequest(
             method=PromoteChatMember(chat_id=-100123, user_id=654321), message=f"Bad Request: {reason}"

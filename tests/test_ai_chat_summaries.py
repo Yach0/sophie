@@ -14,9 +14,10 @@ from babel.dates import format_date, format_time
 
 from sophie_bot.db.models.ai.ai_chat_summary import AIChatSummaryLine, AIChatSummaryModel
 from sophie_bot.db.models.chat import ChatModel
-from sophie_bot.modules.ai.json_schemas.chat_summary import AIChatSummaryGroup
-from sophie_bot.modules.ai.schedules import generate_chat_summaries
-from sophie_bot.modules.ai.schedules.generate_chat_summaries import (
+from sophie_bot.utils.i18n import get_i18n
+from src.telegram.modules.ai.json_schemas.chat_summary import AIChatSummaryGroup
+from src.telegram.modules.ai.schedules import generate_chat_summaries
+from src.telegram.modules.ai.schedules.generate_chat_summaries import (
     GenerateChatSummaries,
     _build_message_url,
     _build_summary_doc,
@@ -24,12 +25,11 @@ from sophie_bot.modules.ai.schedules.generate_chat_summaries import (
     _build_summary_window,
     _derive_summary_line,
 )
-from sophie_bot.modules.ai.utils import chatbot_response
-from sophie_bot.modules.ai.utils.ai_quota import QuotaInfo
-from sophie_bot.modules.ai.utils.cache_messages import MessageType, get_cached_messages
-from sophie_bot.modules.ai.utils.summary_transcript import UNKNOWN_TIME, build_summary_transcript
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.utils.i18n import get_i18n
+from src.telegram.modules.ai.utils import chatbot_response
+from src.telegram.modules.ai.utils.ai_quota import QuotaInfo
+from src.telegram.modules.ai.utils.cache_messages import MessageType, get_cached_messages
+from src.telegram.modules.ai.utils.summary_transcript import UNKNOWN_TIME, build_summary_transcript
+from src.telegram.services.application import ApplicationServices
 
 
 def _summaries() -> GenerateChatSummaries:
@@ -179,11 +179,11 @@ async def test_process_chat_upserts_generated_summary(monkeypatch: pytest.Monkey
     )
     get_cached_messages_between = AsyncMock(return_value=cached_messages)
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.get_cached_messages_between",
+        "src.telegram.modules.ai.schedules.generate_chat_summaries.get_cached_messages_between",
         get_cached_messages_between,
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.get_for_date",
+        "src.telegram.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.get_for_date",
         AsyncMock(return_value=None),
     )
     monkeypatch.setattr(
@@ -198,7 +198,7 @@ async def test_process_chat_upserts_generated_summary(monkeypatch: pytest.Monkey
     )
     upsert_for_date = AsyncMock()
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.upsert_for_date",
+        "src.telegram.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.upsert_for_date",
         upsert_for_date,
     )
     send_summary = AsyncMock()
@@ -277,11 +277,11 @@ async def test_process_chat_tracks_summary_metrics(monkeypatch: pytest.MonkeyPat
         ),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.get_cached_messages_between",
+        "src.telegram.modules.ai.schedules.generate_chat_summaries.get_cached_messages_between",
         AsyncMock(return_value=cached_messages),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.get_for_date",
+        "src.telegram.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.get_for_date",
         AsyncMock(return_value=None),
     )
     monkeypatch.setattr(
@@ -295,12 +295,12 @@ async def test_process_chat_tracks_summary_metrics(monkeypatch: pytest.MonkeyPat
         ),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.upsert_for_date",
+        "src.telegram.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.upsert_for_date",
         AsyncMock(),
     )
     monkeypatch.setattr(GenerateChatSummaries, "send_summary", AsyncMock())
     count_metric = Mock()
-    monkeypatch.setattr("sophie_bot.modules.ai.schedules.generate_chat_summaries.count_metric", count_metric)
+    monkeypatch.setattr("src.telegram.modules.ai.schedules.generate_chat_summaries.count_metric", count_metric)
 
     await _summaries().process_chat(chat, summary_date, now=datetime(2026, 5, 3, 12, 0, tzinfo=UTC))
 
@@ -344,11 +344,11 @@ async def test_process_chat_upserts_empty_summary_when_no_lines_generated(monkey
         ),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.get_for_date",
+        "src.telegram.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.get_for_date",
         AsyncMock(return_value=None),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.get_cached_messages_between",
+        "src.telegram.modules.ai.schedules.generate_chat_summaries.get_cached_messages_between",
         AsyncMock(return_value=cached_messages),
     )
     monkeypatch.setattr(
@@ -363,7 +363,7 @@ async def test_process_chat_upserts_empty_summary_when_no_lines_generated(monkey
     )
     upsert_for_date = AsyncMock()
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.upsert_for_date",
+        "src.telegram.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.upsert_for_date",
         upsert_for_date,
     )
     send_summary = AsyncMock()
@@ -394,12 +394,12 @@ async def test_process_chat_skips_when_summary_already_exists(monkeypatch: pytes
             else []
         )
         monkeypatch.setattr(
-            "sophie_bot.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.get_for_date",
+            "src.telegram.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.get_for_date",
             AsyncMock(return_value=SimpleNamespace(lines=existing_lines, pinned=False, sent_message_id=None)),
         )
         get_cached_messages_between = AsyncMock()
         monkeypatch.setattr(
-            "sophie_bot.modules.ai.schedules.generate_chat_summaries.get_cached_messages_between",
+            "src.telegram.modules.ai.schedules.generate_chat_summaries.get_cached_messages_between",
             get_cached_messages_between,
         )
         generate_summary_groups = AsyncMock()
@@ -426,7 +426,7 @@ async def test_process_chat_force_bypasses_existing_summary(monkeypatch: pytest.
         usernames=["alice"],
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.get_for_date",
+        "src.telegram.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.get_for_date",
         AsyncMock(return_value=SimpleNamespace(lines=[existing_line])),
     )
     cached_messages = tuple(
@@ -440,7 +440,7 @@ async def test_process_chat_force_bypasses_existing_summary(monkeypatch: pytest.
         for user_id, msg_id in enumerate((100, 101, 102), start=1)
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.get_cached_messages_between",
+        "src.telegram.modules.ai.schedules.generate_chat_summaries.get_cached_messages_between",
         AsyncMock(return_value=cached_messages),
     )
     monkeypatch.setattr(
@@ -455,7 +455,7 @@ async def test_process_chat_force_bypasses_existing_summary(monkeypatch: pytest.
     )
     upsert_for_date = AsyncMock()
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.upsert_for_date",
+        "src.telegram.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.upsert_for_date",
         upsert_for_date,
     )
     send_summary = AsyncMock()
@@ -613,7 +613,7 @@ def test_build_summary_doc_orders_lines_by_first_message_time() -> None:
 def test_build_summary_doc_renders_lines_with_non_default_locale(monkeypatch: pytest.MonkeyPatch) -> None:
     locale = "de_DE"
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.get_i18n",
+        "src.telegram.modules.ai.schedules.generate_chat_summaries.get_i18n",
         lambda: SimpleNamespace(current_locale=locale),
     )
 
@@ -727,18 +727,18 @@ def _patch_process_chat_dependencies(
     generate_summary_groups: AsyncMock,
 ) -> tuple[AsyncMock, AsyncMock]:
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.get_for_date",
+        "src.telegram.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.get_for_date",
         AsyncMock(return_value=None),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.get_cached_messages_between",
+        "src.telegram.modules.ai.schedules.generate_chat_summaries.get_cached_messages_between",
         AsyncMock(return_value=_transcript_sample()),
     )
     _disable_feature_flags(monkeypatch)
     monkeypatch.setattr(GenerateChatSummaries, "generate_summary_groups", generate_summary_groups)
     upsert_for_date = AsyncMock()
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.upsert_for_date",
+        "src.telegram.modules.ai.schedules.generate_chat_summaries.AIChatSummaryModel.upsert_for_date",
         upsert_for_date,
     )
     send_summary = AsyncMock()

@@ -6,8 +6,8 @@ from aiogram_test_framework.factories import ChatFactory, MessageFactory, UserFa
 
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.warns import WarnSettingsModel
-from sophie_bot.modules.utils_.wizard import WizardCallback
-from sophie_bot.shared.actions import StoredAction
+from src.telegram.modules.utils_.wizard import WizardCallback
+from src.telegram.shared.actions import StoredAction
 from tests.e2e.helpers import get_wizard_session_id, grant_admin
 
 

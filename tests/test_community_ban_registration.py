@@ -6,12 +6,12 @@ from unittest.mock import AsyncMock
 import pytest
 from aiogram.filters.command import CommandException
 
-from sophie_bot.filters.cmd import CMDFilter
-from sophie_bot.modules import communities
-from sophie_bot.modules.communities.handlers.cban import CommunityBanHandler, SilentCommunityBanHandler
-from sophie_bot.modules.help.callbacks import PMHelpModule
-from sophie_bot.modules.help.handlers.pm_modules import PMModuleHelp
-from sophie_bot.modules.help.utils.extract_info import gather_module_help
+from src.telegram.filters.cmd import CMDFilter
+from src.telegram.modules import communities
+from src.telegram.modules.communities.handlers.cban import CommunityBanHandler, SilentCommunityBanHandler
+from src.telegram.modules.help.callbacks import PMHelpModule
+from src.telegram.modules.help.handlers.pm_modules import PMModuleHelp
+from src.telegram.modules.help.utils.extract_info import gather_module_help
 from tools.wiki_gen.generate_pages import ModuleWikiPage
 
 

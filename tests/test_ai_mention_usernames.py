@@ -14,18 +14,18 @@ from stfu_tg.doc import Element
 
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.modules.ai.utils import ai_chatbot_reply as chatbot_reply
-from sophie_bot.modules.ai.utils import mention_usernames
-from sophie_bot.modules.ai.utils.chatbot_response import build_reply_doc
-from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer
-from sophie_bot.modules.ai.utils.mention_usernames import (
+from src.telegram.modules.ai.utils import ai_chatbot_reply as chatbot_reply
+from src.telegram.modules.ai.utils import mention_usernames
+from src.telegram.modules.ai.utils.chatbot_response import build_reply_doc
+from src.telegram.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer
+from src.telegram.modules.ai.utils.mention_usernames import (
     MentionCandidate,
     MentionPolicy,
     build_mention_index,
     resolve_mentions,
 )
-from sophie_bot.modules.ai.utils.modern_context import ModernContext
-from sophie_bot.modules.ai.utils.proactive import proactive_replies
+from src.telegram.modules.ai.utils.modern_context import ModernContext
+from src.telegram.modules.ai.utils.proactive import proactive_replies
 
 pytestmark = pytest.mark.usefixtures("db_init")
 

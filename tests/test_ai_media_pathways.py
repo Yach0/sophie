@@ -27,11 +27,11 @@ from pydantic_ai.messages import BinaryContent, ModelRequest, UserPromptPart
 from pydantic_ai.models.test import TestModel
 
 from sophie_bot.constants import AI_MAX_VIDEO_SIZE_BYTES
-from sophie_bot.modules.ai.middlewares.cache_user_messages import CacheUserMessagesMiddleware
-from sophie_bot.modules.ai.utils import modern_context
-from sophie_bot.modules.ai.utils.ai_tokens import ModelTokenBudget
-from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
-from sophie_bot.modules.ai.utils.cache_messages import (
+from src.telegram.modules.ai.middlewares.cache_user_messages import CacheUserMessagesMiddleware
+from src.telegram.modules.ai.utils import modern_context
+from src.telegram.modules.ai.utils.ai_tokens import ModelTokenBudget
+from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext
+from src.telegram.modules.ai.utils.cache_messages import (
     CachedMedia,
     MessageType,
     cache_message,
@@ -39,20 +39,20 @@ from sophie_bot.modules.ai.utils.cache_messages import (
     get_context_epoch_key,
     reset_modern_context,
 )
-from sophie_bot.modules.ai.utils.media import (
+from src.telegram.modules.ai.utils.media import (
     animation_still,
     media_download,
     transcription,
     transform_animation,
     transform_audio,
 )
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate
-from sophie_bot.modules.ai.utils.modern_context import (
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate
+from src.telegram.modules.ai.utils.modern_context import (
     BackgroundMediaBudget,
     build_cached_message_parts,
     build_message_parts,
 )
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.services.application import ApplicationServices
 from tests.test_modern_context import CHAT_TID, OTHER_TID, _build, _byte_counter, _events, _message
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
 
@@ -135,11 +135,11 @@ async def test_media_processing_activity_depends_on_reference_reuse(
 
     downloaded = AsyncMock(side_effect=download)
     monkeypatch.setattr(test_services.bot, "download", downloaded)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.download_media", downloaded)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.download_media", downloaded)
     samples = AsyncMock(return_value=[transform_animation.AnimationSample(b"image", 0, 1, False)])
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.extract_animation_samples", samples)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.extract_animation_samples", samples)
     transcription = AsyncMock(return_value="video speech")
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.transform_video_to_text", transcription)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.transform_video_to_text", transcription)
     if source == "direct":
         parts = await build_message_parts(
             message,
@@ -264,15 +264,15 @@ async def test_context_media_activity_ownership(
         return BytesIO(b"image") if kind in {"photo", "sticker"} else b"image"
 
     monkeypatch.setattr(context.services.bot, "download", AsyncMock(side_effect=download))
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.download_media", AsyncMock(side_effect=download))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.download_media", AsyncMock(side_effect=download))
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.modern_context.extract_animation_samples",
+        "src.telegram.modules.ai.utils.modern_context.extract_animation_samples",
         AsyncMock(return_value=[transform_animation.AnimationSample(b"image", 0, 1, False)]),
     )
     voice = AsyncMock(return_value="voice speech")
     video = AsyncMock(return_value="video speech")
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.transform_voice_to_text", voice)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.transform_video_to_text", video)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.transform_voice_to_text", voice)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.transform_video_to_text", video)
     history = await _build(current, context, on_activity=activity)
     try:
         parts = str(history.prompt) + str(history.message_history)
@@ -451,13 +451,13 @@ async def test_captionless_background_cache_is_metadata_only_and_epoch_fenced(
     download = _download(test_services.bot, b"audio", monkeypatch)
     middleware = CacheUserMessagesMiddleware(excluded_commands=())
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.middlewares.cache_user_messages.resolve_chat_mode", AsyncMock(return_value="support")
+        "src.telegram.modules.ai.middlewares.cache_user_messages.resolve_chat_mode", AsyncMock(return_value="support")
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.middlewares.cache_user_messages.get_capabilities",
+        "src.telegram.modules.ai.middlewares.cache_user_messages.get_capabilities",
         lambda mode: SimpleNamespace(message_cache=True, memory=False, proactive_replies=False),
     )
-    monkeypatch.setattr("sophie_bot.modules.ai.middlewares.cache_user_messages.maybe_run_proactive_reply", AsyncMock())
+    monkeypatch.setattr("src.telegram.modules.ai.middlewares.cache_user_messages.maybe_run_proactive_reply", AsyncMock())
     await middleware(
         AsyncMock(),
         message,
@@ -586,7 +586,7 @@ async def test_old_cache_and_history_media_selection_bounds(
         redis=context.services.redis,
     )
     transcribe = AsyncMock(return_value="historical speech")
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.transform_voice_to_text", transcribe)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.transform_voice_to_text", transcribe)
     download = _download(context.services.bot, b"", monkeypatch)
     history = await _build(_message(20), context)
     try:
@@ -619,7 +619,7 @@ async def test_retained_metadata_replays_lazily_and_pruned_media_is_not_extracte
         redis=context.services.redis,
     )
     transcription = AsyncMock(return_value="cached transcript")
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.transform_voice_to_text", transcription)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.transform_voice_to_text", transcription)
     first = await _build(_message(10), context)
     await first.finish_run(_events(first), _message(11))
     transcription.reset_mock()
@@ -656,7 +656,7 @@ async def test_failed_cached_extraction_keeps_caption(
         redis=context.services.redis,
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.modern_context.transform_voice_to_text",
+        "src.telegram.modules.ai.utils.modern_context.transform_voice_to_text",
         AsyncMock(side_effect=transform_audio.EmptyAudioError("empty audio")),
     )
     history = await _build(_message(10), context)
@@ -765,7 +765,7 @@ async def test_retained_attachment_metadata_expires_with_cache_ttl(
         redis=context.services.redis,
     )
     transcription = AsyncMock(return_value="speech")
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.transform_voice_to_text", transcription)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.transform_voice_to_text", transcription)
     first = await _build(_message(10), context)
     for event in first._state.events:
         for row in event.media_rows:
@@ -916,7 +916,7 @@ async def test_background_video_never_enters_decoder(
     )
     download = _download(context.services.bot, b"thumbnail", monkeypatch)
     decoder = MagicMock(side_effect=AssertionError("background video must not decode"))
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.media.transform_video.av.open", decoder)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.media.transform_video.av.open", decoder)
     history = await _build(_message(10), context)
     try:
         assert "video caption" in str(history.message_history)
@@ -944,10 +944,10 @@ async def test_explicit_video_still_transcribes(
         redis=context.services.redis,
     )
     extract = AsyncMock(return_value=b"encoded audio")
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.media.transform_video.extract_audio_from_video", extract)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.media.transform_video.extract_audio_from_video", extract)
     complete = AsyncMock(return_value=SimpleNamespace(text="explicit video speech"))
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.media.transcription.get_mistral_client",
+        "src.telegram.modules.ai.utils.media.transcription.get_mistral_client",
         AsyncMock(
             return_value=SimpleNamespace(audio=SimpleNamespace(transcriptions=SimpleNamespace(complete_async=complete)))
         ),
@@ -1051,9 +1051,9 @@ async def test_pending_background_transcriptions_share_budget_and_can_retry(
     context: SophieAIToolContext,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.ChatModel.get_by_tid", AsyncMock(return_value=None))
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.BACKGROUND_MEDIA_TIMEOUT_SECONDS", 0.1)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.BACKGROUND_MEDIA_BUDGET_SECONDS", 0.15)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.ChatModel.get_by_tid", AsyncMock(return_value=None))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.BACKGROUND_MEDIA_TIMEOUT_SECONDS", 0.1)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.BACKGROUND_MEDIA_BUDGET_SECONDS", 0.15)
     attachment = _media_message("audio")
     for message_id in range(1, media_count + 1):
         await cache_message(
@@ -1113,10 +1113,10 @@ async def test_explicit_audio_does_not_use_background_deadlines(
     context: SophieAIToolContext,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.ChatModel.get_by_tid", AsyncMock(return_value=None))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.ChatModel.get_by_tid", AsyncMock(return_value=None))
     # An exhausted background budget must still allow explicit audio transcription.
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.BACKGROUND_MEDIA_TIMEOUT_SECONDS", 0)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.modern_context.BACKGROUND_MEDIA_BUDGET_SECONDS", 0)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.BACKGROUND_MEDIA_TIMEOUT_SECONDS", 0)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.modern_context.BACKGROUND_MEDIA_BUDGET_SECONDS", 0)
     attachment = _media_message("audio")
     await cache_message(
         "audio caption",

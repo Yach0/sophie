@@ -9,23 +9,23 @@ import pytest
 from babel.messages.extract import extract_from_file
 
 from sophie_bot.db.models.notes import Saveable
-from sophie_bot.modules.filters.api.utils import build_filter_action_catalog
-from sophie_bot.modules.filters.utils_.handle_action import (
+from src.telegram.modules.filters.api.utils import build_filter_action_catalog
+from src.telegram.modules.filters.utils_.handle_action import (
     EffectiveFilterAction,
     handle_effective_filter_action,
 )
-from sophie_bot.modules.notes.utils import send as send_module
-from sophie_bot.modules.purges.magic_handlers.modern_filter import DelMsgModern
-from sophie_bot.modules.restrictions.actions import ban as ban_action_module
-from sophie_bot.modules.restrictions.actions import mute as mute_action_module
-from sophie_bot.modules.restrictions.actions.ban import BanActionDataModel, BanModernAction
-from sophie_bot.modules.restrictions.actions.kick import KickModernAction
-from sophie_bot.modules.restrictions.actions.mute import MuteActionDataModel, MuteModernAction
-from sophie_bot.modules.rules.handlers.set import SetRulesHandler
-from sophie_bot.modules.rules.magic_handlers.modern_filter import SendRulesAction
-from sophie_bot.modules.warns.magic_handlers.modern_action import WarnModernAction
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.shared.actions import RestrictionResult
+from src.telegram.modules.notes.utils import send as send_module
+from src.telegram.modules.purges.magic_handlers.modern_filter import DelMsgModern
+from src.telegram.modules.restrictions.actions import ban as ban_action_module
+from src.telegram.modules.restrictions.actions import mute as mute_action_module
+from src.telegram.modules.restrictions.actions.ban import BanActionDataModel, BanModernAction
+from src.telegram.modules.restrictions.actions.kick import KickModernAction
+from src.telegram.modules.restrictions.actions.mute import MuteActionDataModel, MuteModernAction
+from src.telegram.modules.rules.handlers.set import SetRulesHandler
+from src.telegram.modules.rules.magic_handlers.modern_filter import SendRulesAction
+from src.telegram.modules.warns.magic_handlers.modern_action import WarnModernAction
+from src.telegram.services.application import ApplicationServices
+from src.telegram.shared.actions import RestrictionResult
 
 # Actions typed ModernActionABC[None]: they take no data, so data_object must resolve to None
 # rather than raising AttributeError.
@@ -112,7 +112,7 @@ async def test_restriction_filter_action_translates_plain_message_id(
         )
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.restrictions.actions.base.execute_restriction",
+        "src.telegram.modules.restrictions.actions.base.execute_restriction",
         execute_restriction_mock,
     )
     result = await action.handle(
@@ -153,24 +153,24 @@ def test_restriction_filter_action_message_id_is_extractable(module_file: str, m
 @pytest.mark.asyncio
 async def test_warn_filter_action_skips_admins(monkeypatch: pytest.MonkeyPatch) -> None:
     warn_user_mock = AsyncMock(return_value=(1, 3, None, SimpleNamespace(id="warn_iid")))
-    monkeypatch.setattr("sophie_bot.modules.warns.magic_handlers.modern_action.warn_user", warn_user_mock)
+    monkeypatch.setattr("src.telegram.modules.warns.magic_handlers.modern_action.warn_user", warn_user_mock)
     monkeypatch.setattr(
-        "sophie_bot.modules.filters.utils_.handle_action.is_user_group_whitelisted",
+        "src.telegram.modules.filters.utils_.handle_action.is_user_group_whitelisted",
         AsyncMock(return_value=False),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.filters.utils_.handle_action.is_user_admin",
+        "src.telegram.modules.filters.utils_.handle_action.is_user_admin",
         AsyncMock(return_value=True),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.warns.magic_handlers.modern_action.ChatModel.get_by_tid",
+        "src.telegram.modules.warns.magic_handlers.modern_action.ChatModel.get_by_tid",
         AsyncMock(return_value=SimpleNamespace(tid=1234, iid="bot_iid")),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.warns.magic_handlers.modern_action.generate_restriction_reason",
+        "src.telegram.modules.warns.magic_handlers.modern_action.generate_restriction_reason",
         AsyncMock(return_value=None),
     )
-    monkeypatch.setattr("sophie_bot.modules.warns.magic_handlers.modern_action.log_event", AsyncMock())
+    monkeypatch.setattr("src.telegram.modules.warns.magic_handlers.modern_action.log_event", AsyncMock())
 
     message = _make_message()
     data = _warn_action_data(message)
@@ -191,17 +191,17 @@ async def test_warn_filter_action_skips_whitelisted_users(monkeypatch: pytest.Mo
     warn_user_mock = AsyncMock(return_value=(1, 3, None, SimpleNamespace(id="warn_iid")))
     log_exemption_mock = AsyncMock()
 
-    monkeypatch.setattr("sophie_bot.modules.warns.magic_handlers.modern_action.warn_user", warn_user_mock)
+    monkeypatch.setattr("src.telegram.modules.warns.magic_handlers.modern_action.warn_user", warn_user_mock)
     monkeypatch.setattr(
-        "sophie_bot.modules.filters.utils_.handle_action.is_user_group_whitelisted",
+        "src.telegram.modules.filters.utils_.handle_action.is_user_group_whitelisted",
         AsyncMock(return_value=True),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.filters.utils_.handle_action.log_group_whitelist_exemption",
+        "src.telegram.modules.filters.utils_.handle_action.log_group_whitelist_exemption",
         log_exemption_mock,
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.filters.utils_.handle_action.is_user_admin",
+        "src.telegram.modules.filters.utils_.handle_action.is_user_admin",
         AsyncMock(return_value=False),
     )
 
@@ -225,21 +225,21 @@ async def test_warn_filter_action_still_warns_non_admins(monkeypatch: pytest.Mon
     warn_user_mock = AsyncMock(return_value=(1, 3, None, SimpleNamespace(id="warn_iid")))
     bot_db = SimpleNamespace(tid=1234, iid="bot_iid")
 
-    monkeypatch.setattr("sophie_bot.modules.warns.magic_handlers.modern_action.warn_user", warn_user_mock)
+    monkeypatch.setattr("src.telegram.modules.warns.magic_handlers.modern_action.warn_user", warn_user_mock)
     monkeypatch.setattr(
-        "sophie_bot.modules.filters.utils_.handle_action.is_user_group_whitelisted",
+        "src.telegram.modules.filters.utils_.handle_action.is_user_group_whitelisted",
         AsyncMock(return_value=False),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.filters.utils_.handle_action.is_user_admin",
+        "src.telegram.modules.filters.utils_.handle_action.is_user_admin",
         AsyncMock(return_value=False),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.warns.magic_handlers.modern_action.ChatModel.get_by_tid",
+        "src.telegram.modules.warns.magic_handlers.modern_action.ChatModel.get_by_tid",
         AsyncMock(return_value=bot_db),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.warns.magic_handlers.modern_action.generate_restriction_reason",
+        "src.telegram.modules.warns.magic_handlers.modern_action.generate_restriction_reason",
         AsyncMock(return_value=None),
     )
 
@@ -266,17 +266,17 @@ async def test_warn_action_data_survives_the_admin_gate(monkeypatch: pytest.Monk
         captured["reason"] = reason
         return 1, 3, None, SimpleNamespace(id="warn_iid")
 
-    monkeypatch.setattr("sophie_bot.modules.warns.magic_handlers.modern_action.warn_user", fake_warn_user)
+    monkeypatch.setattr("src.telegram.modules.warns.magic_handlers.modern_action.warn_user", fake_warn_user)
     monkeypatch.setattr(
-        "sophie_bot.modules.filters.utils_.handle_action.is_user_group_whitelisted",
+        "src.telegram.modules.filters.utils_.handle_action.is_user_group_whitelisted",
         AsyncMock(return_value=False),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.filters.utils_.handle_action.is_user_admin",
+        "src.telegram.modules.filters.utils_.handle_action.is_user_admin",
         AsyncMock(return_value=False),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.warns.magic_handlers.modern_action.ChatModel.get_by_tid",
+        "src.telegram.modules.warns.magic_handlers.modern_action.ChatModel.get_by_tid",
         AsyncMock(return_value=SimpleNamespace(tid=1234, iid="bot_iid")),
     )
 
@@ -313,7 +313,7 @@ async def test_send_rules_action_processes_fillings_for_text_only_rules(
 
     monkeypatch.setattr(send_module, "SendMessage", FakeSendMessage)
     monkeypatch.setattr(
-        "sophie_bot.modules.rules.magic_handlers.modern_filter.RulesModel.get_rules",
+        "src.telegram.modules.rules.magic_handlers.modern_filter.RulesModel.get_rules",
         AsyncMock(return_value=Saveable(text="Welcome {mention} to {chatname}", version=2)),
     )
 
@@ -343,9 +343,9 @@ async def test_set_rules_rejects_empty_content(
     test_services: ApplicationServices,
 ) -> None:
     set_rules_mock = AsyncMock()
-    monkeypatch.setattr("sophie_bot.modules.rules.handlers.set.RulesModel.set_rules", set_rules_mock)
+    monkeypatch.setattr("src.telegram.modules.rules.handlers.set.RulesModel.set_rules", set_rules_mock)
     monkeypatch.setattr(
-        "sophie_bot.modules.rules.handlers.set.parse_saveable",
+        "src.telegram.modules.rules.handlers.set.parse_saveable",
         AsyncMock(return_value=Saveable(text=None, version=2)),
     )
 

@@ -21,21 +21,21 @@ from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import MessageFactory, UserFactory
 from aiogram_test_framework.types import RequestType
 
-from sophie_bot.config import CONFIG
 from sophie_bot.constants import WELCOMESECURITY_KICK_TIMEOUT_HOURS
 from sophie_bot.db.models import ChatModel, GreetingsModel, RulesModel, WSUserModel
 from sophie_bot.db.models.greetings import WelcomeMute, WelcomeSecurity
 from sophie_bot.db.models.group_user_whitelist import GroupUserWhitelistModel
 from sophie_bot.db.models.notes import Saveable
-from sophie_bot.modules.restrictions.utils.restrictions import execute_restriction
-from sophie_bot.modules.welcomesecurity.callbacks import (
+from src.shared.config import CONFIG
+from src.telegram.modules.restrictions.utils.restrictions import execute_restriction
+from src.telegram.modules.welcomesecurity.callbacks import (
     WelcomeSecurityConfirmCB,
     WelcomeSecurityExpireCB,
     WelcomeSecurityRulesAgreeCB,
 )
-from sophie_bot.modules.welcomesecurity.schedules.kick_unpassed_users import KickUnpassedUsers
-from sophie_bot.modules.welcomesecurity.utils_.initiate_captcha import initiate_captcha
-from sophie_bot.shared.actions import RestrictionAction
+from src.telegram.modules.welcomesecurity.schedules.kick_unpassed_users import KickUnpassedUsers
+from src.telegram.modules.welcomesecurity.utils_.initiate_captcha import initiate_captcha
+from src.telegram.shared.actions import RestrictionAction
 from tests.e2e.helpers import (
     create_test_user_and_group,
     grant_admin,

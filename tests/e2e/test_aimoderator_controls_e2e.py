@@ -12,16 +12,16 @@ from aiogram_test_framework.factories import ChatFactory, MessageFactory, UserFa
 from aiogram_test_framework.mock_bot import MockSession
 from aiogram_test_framework.types import CapturedRequest, RequestType
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.db.models.ai.ai_moderator import AIModeratorModel, DetectionLevel
 from sophie_bot.db.models.chat_connections import ChatConnectionModel
-from sophie_bot.modules.ai.api import moderator as moderator_api
-from sophie_bot.modules.ai.api.schemas import ModeratorSettingsUpdate
-from sophie_bot.modules.ai.callbacks import AIModeratorCategoryCallback
-from sophie_bot.modules.ai.utils.moderation.categories import MODERATION_CATEGORIES_TITLES, ModerationCategory
-from sophie_bot.modules.ai.utils.moderation.settings import get_moderator_settings, set_category_level
+from src.shared.config import CONFIG
+from src.telegram.modules.ai.api import moderator as moderator_api
+from src.telegram.modules.ai.api.schemas import ModeratorSettingsUpdate
+from src.telegram.modules.ai.callbacks import AIModeratorCategoryCallback
+from src.telegram.modules.ai.utils.moderation.categories import MODERATION_CATEGORIES_TITLES, ModerationCategory
+from src.telegram.modules.ai.utils.moderation.settings import get_moderator_settings, set_category_level
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, set_feature
 from tests.utils.rich_html import parse_rich_html
 
@@ -57,7 +57,7 @@ async def test_picker_renders_enabled_and_each_category_control_in_its_row(test_
     await AIModeModel.set_mode(chat, AIMode.support)
     # Isolate the external classifier; no paid provider requests.
     with patch(
-        "sophie_bot.modules.ai.middlewares.ai_moderator.check_moderator",
+        "src.telegram.modules.ai.middlewares.ai_moderator.check_moderator",
         AsyncMock(return_value=SimpleNamespace(flagged=False)),
     ):
         requests = await test_client.send_command(command="aimoderator", from_user=admin, chat=group)
@@ -219,14 +219,14 @@ async def test_disabled_moderator_skips_provider_and_tr_still_translates(
         )
     )
     with (
-        patch("sophie_bot.modules.ai.utils.moderation.get_moderation_provider", provider),
-        patch("sophie_bot.modules.ai.handlers.translate.run_structured_task", translation),
+        patch("src.telegram.modules.ai.utils.moderation.get_moderation_provider", provider),
+        patch("src.telegram.modules.ai.handlers.translate.run_structured_task", translation),
         patch(
-            "sophie_bot.modules.ai.handlers.translate.get_chat_translations_model_plan",
+            "src.telegram.modules.ai.handlers.translate.get_chat_translations_model_plan",
             AsyncMock(return_value=SimpleNamespace(model_name="test-model")),
         ),
-        patch("sophie_bot.modules.ai.filters.quota.check_quota", AsyncMock(return_value=SimpleNamespace(allowed=True))),
-        patch("sophie_bot.modules.ai.filters.quota.get_quota_info", AsyncMock(return_value=None)),
+        patch("src.telegram.modules.ai.filters.quota.check_quota", AsyncMock(return_value=SimpleNamespace(allowed=True))),
+        patch("src.telegram.modules.ai.filters.quota.get_quota_info", AsyncMock(return_value=None)),
     ):
         requests = await test_client.send_command(command="tr", args="Hello world", from_user=user, chat=group)
     provider.assert_not_awaited()

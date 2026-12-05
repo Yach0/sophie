@@ -7,7 +7,7 @@ import httpx2
 import pytest
 from pydantic_ai import ModelHTTPError
 
-from sophie_bot.modules.ai.utils.ai_errors import AI_PROVIDER_EXCEPTIONS, is_retryable_ai_provider_error
+from src.telegram.modules.ai.utils.ai_errors import AI_PROVIDER_EXCEPTIONS, is_retryable_ai_provider_error
 
 
 def test_openrouter_provider_error_is_retryable() -> None:

@@ -18,13 +18,13 @@ import pytest
 
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.db.models.federations import Federation
-from sophie_bot.modules.federations.api.routers.manage import (
+from sophie_bot.utils.api.auth import AuthContext
+from src.telegram.modules.federations.api.routers.manage import (
     create_federation,
     get_federation,
     list_federations,
 )
-from sophie_bot.modules.federations.api.schemas import FederationCreate
-from sophie_bot.utils.api.auth import AuthContext
+from src.telegram.modules.federations.api.schemas import FederationCreate
 
 
 async def _create_chat(chat_tid: int, title: str) -> ChatModel:

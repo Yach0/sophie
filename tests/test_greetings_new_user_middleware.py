@@ -9,15 +9,15 @@ from aiogram.dispatcher.event.bases import SkipHandler
 from aiogram.exceptions import TelegramBadRequest
 from beanie import PydanticObjectId
 
-from sophie_bot.modules.greetings.middlewares.new_user import NewUserMiddleware
-from sophie_bot.modules.utils_.telegram_exceptions import REPLY_MESSAGE_INVALID
+from src.telegram.modules.greetings.middlewares.new_user import NewUserMiddleware
+from src.telegram.modules.utils_.telegram_exceptions import REPLY_MESSAGE_INVALID
 
 ADDER_TID = 111
 JOINER_TID = 222
 CHAT_TID = -100123
 SERVICE_MESSAGE_ID = 77
 
-MIDDLEWARE_PATH = "sophie_bot.modules.greetings.middlewares.new_user"
+MIDDLEWARE_PATH = "src.telegram.modules.greetings.middlewares.new_user"
 
 
 def _make_user(tid: int, first_name: str) -> SimpleNamespace:
@@ -147,7 +147,7 @@ async def test_welcome_fillings_resolve_to_the_joiner_not_the_adder(monkeypatch:
     send_saveable = AsyncMock(return_value=None)
     _patch_common(monkeypatch, greetings, is_admin=False)
     monkeypatch.setattr(f"{MIDDLEWARE_PATH}.NewUserMiddleware.is_join_request", AsyncMock(return_value=False))
-    monkeypatch.setattr("sophie_bot.modules.greetings.utils.send_welcome.send_saveable", send_saveable)
+    monkeypatch.setattr("src.telegram.modules.greetings.utils.send_welcome.send_saveable", send_saveable)
 
     with pytest.raises(SkipHandler):
         await NewUserMiddleware()(

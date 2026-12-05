@@ -10,8 +10,8 @@ from aiogram.exceptions import TelegramBadRequest
 from aiogram.methods import PromoteChatMember
 from aiogram.types import User
 
-from sophie_bot.config import CONFIG
-from sophie_bot.modules.promotes.handlers.promote import PROMOTE_PERMISSIONS, PromoteUserHandler
+from src.shared.config import CONFIG
+from src.telegram.modules.promotes.handlers.promote import PROMOTE_PERMISSIONS, PromoteUserHandler
 
 
 def _handler() -> tuple[PromoteUserHandler, AsyncMock, AsyncMock, int]:
@@ -40,8 +40,8 @@ async def test_promote_revoked_bot_rights_reports_failure(
     monkeypatch.setattr(CONFIG, "operators", [handler.event.from_user.id])
     cache_refresh = AsyncMock()
     confirmation = AsyncMock()
-    monkeypatch.setattr("sophie_bot.modules.promotes.handlers.promote.get_admins_rights", cache_refresh)
-    monkeypatch.setattr("sophie_bot.modules.promotes.handlers.promote.reply_or_answer", confirmation)
+    monkeypatch.setattr("src.telegram.modules.promotes.handlers.promote.get_admins_rights", cache_refresh)
+    monkeypatch.setattr("src.telegram.modules.promotes.handlers.promote.reply_or_answer", confirmation)
     promote.side_effect = TelegramBadRequest(
         method=PromoteChatMember(chat_id=-100123, user_id=target_id), message=reason
     )
@@ -63,8 +63,8 @@ async def test_promote_success_confirms_only_after_telegram_accepts(
     monkeypatch.setattr(CONFIG, "operators", [handler.event.from_user.id])
     cache_refresh = AsyncMock()
     confirmation = AsyncMock()
-    monkeypatch.setattr("sophie_bot.modules.promotes.handlers.promote.get_admins_rights", cache_refresh)
-    monkeypatch.setattr("sophie_bot.modules.promotes.handlers.promote.reply_or_answer", confirmation)
+    monkeypatch.setattr("src.telegram.modules.promotes.handlers.promote.get_admins_rights", cache_refresh)
+    monkeypatch.setattr("src.telegram.modules.promotes.handlers.promote.reply_or_answer", confirmation)
 
     await handler.handle()
 
@@ -84,7 +84,7 @@ async def test_promote_unrelated_telegram_error_is_not_hidden(monkeypatch: pytes
     handler, promote, reply, target_id = _handler()
     monkeypatch.setattr(CONFIG, "operators", [handler.event.from_user.id])
     confirmation = AsyncMock()
-    monkeypatch.setattr("sophie_bot.modules.promotes.handlers.promote.reply_or_answer", confirmation)
+    monkeypatch.setattr("src.telegram.modules.promotes.handlers.promote.reply_or_answer", confirmation)
     promote.side_effect = TelegramBadRequest(
         method=PromoteChatMember(chat_id=-100123, user_id=target_id), message="USER_NOT_FOUND"
     )

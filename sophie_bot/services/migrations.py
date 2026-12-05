@@ -12,11 +12,11 @@ from typing import TYPE_CHECKING, Any, cast
 from beanie import Document, init_beanie
 from redis.asyncio import Redis
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import models
 from sophie_bot.db.models.migrations import MigrationState
-from sophie_bot.services.db import DatabaseResources
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.services.db import DatabaseResources
+from src.shared.utils.logger import log
 
 if TYPE_CHECKING:
     from beanie.migrations.controllers.base import BaseMigrationController

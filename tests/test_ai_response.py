@@ -3,9 +3,9 @@ from __future__ import annotations
 import pytest
 from stfu_tg import BlockQuote
 
-from sophie_bot.modules.ai.utils.ai_header import AI_CHATBOT_CUSTOM_EMOJI_ID
-from sophie_bot.modules.ai.utils.ai_response import render_ai_response
-from sophie_bot.modules.ai.utils.ai_tool import AI_TOOLS_BY_NAME
+from src.telegram.modules.ai.utils.ai_header import AI_CHATBOT_CUSTOM_EMOJI_ID
+from src.telegram.modules.ai.utils.ai_response import render_ai_response
+from src.telegram.modules.ai.utils.ai_tool import AI_TOOLS_BY_NAME
 
 MARKDOWN = "**First** & `code`.\n\nSecond *paragraph*.\n\nThird [link](https://example.com)."
 PARAGRAPHS = '<p>Second <i>paragraph</i>.</p>\n<p>Third <a href="https://example.com">link</a>.</p>'

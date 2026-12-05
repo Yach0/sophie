@@ -29,20 +29,20 @@ from pydantic_ai.usage import RunUsage
 
 from sophie_bot.db.models import AIAutotranslateModel, ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
-from sophie_bot.modules.ai.utils.ai_header import (
+from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT, AI_FEATURE_TRANSLATE
+from src.shared.utils.feature_flags import is_enabled
+from src.telegram.modules.ai.utils.ai_errors import AIRequestFailed
+from src.telegram.modules.ai.utils.ai_header import (
     AI_GENERATING_EMOJI_ID,
     AI_PROGRESS_LINE_EMOJI_IDS,
 )
-from sophie_bot.modules.ai.utils.ai_usage_service import (
+from src.telegram.modules.ai.utils.ai_usage_service import (
     ChatUsageBreakdownItem,
     ChatUsageView,
 )
-from sophie_bot.modules.ai.utils.cache_messages import cache_message, get_cached_messages
-from sophie_bot.modules.ai.utils.proactive.proactive_tracking import decision_failure_key
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT, AI_FEATURE_TRANSLATE
-from sophie_bot.utils.feature_flags import is_enabled
+from src.telegram.modules.ai.utils.cache_messages import cache_message, get_cached_messages
+from src.telegram.modules.ai.utils.proactive.proactive_tracking import decision_failure_key
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import grant_admin, send_reply_command, set_feature
 
 # ---------------------------------------------------------------------------
@@ -53,7 +53,7 @@ from tests.e2e.helpers import grant_admin, send_reply_command, set_feature
 def _apply_ai_moderation_off(stack: ExitStack) -> None:
     """Keep the AI moderator out of the way: it now runs whenever the chat's mode enables it."""
     stack.enter_context(
-        patch("sophie_bot.modules.ai.middlewares.ai_moderator.is_enabled", AsyncMock(return_value=False))
+        patch("src.telegram.modules.ai.middlewares.ai_moderator.is_enabled", AsyncMock(return_value=False))
     )
 
 
@@ -65,14 +65,14 @@ def _apply_ai_admin_patches(stack: ExitStack) -> None:
     _apply_ai_moderation_off(stack)
     stack.enter_context(
         patch(
-            "sophie_bot.modules.ai.middlewares.cache_user_messages.resolve_chat_mode",
+            "src.telegram.modules.ai.middlewares.cache_user_messages.resolve_chat_mode",
             AsyncMock(return_value=AIMode.support),
         )
     )
     stack.enter_context(
-        patch("sophie_bot.modules.ai.filters.quota.check_quota", AsyncMock(return_value=SimpleNamespace(allowed=True)))
+        patch("src.telegram.modules.ai.filters.quota.check_quota", AsyncMock(return_value=SimpleNamespace(allowed=True)))
     )
-    stack.enter_context(patch("sophie_bot.modules.ai.filters.quota.get_quota_info", AsyncMock(return_value=None)))
+    stack.enter_context(patch("src.telegram.modules.ai.filters.quota.get_quota_info", AsyncMock(return_value=None)))
 
 
 def _apply_ai_non_admin_patches(stack: ExitStack) -> None:
@@ -80,14 +80,14 @@ def _apply_ai_non_admin_patches(stack: ExitStack) -> None:
     _apply_ai_moderation_off(stack)
     stack.enter_context(
         patch(
-            "sophie_bot.modules.ai.middlewares.cache_user_messages.resolve_chat_mode",
+            "src.telegram.modules.ai.middlewares.cache_user_messages.resolve_chat_mode",
             AsyncMock(return_value=AIMode.support),
         )
     )
     stack.enter_context(
-        patch("sophie_bot.modules.ai.filters.quota.check_quota", AsyncMock(return_value=SimpleNamespace(allowed=True)))
+        patch("src.telegram.modules.ai.filters.quota.check_quota", AsyncMock(return_value=SimpleNamespace(allowed=True)))
     )
-    stack.enter_context(patch("sophie_bot.modules.ai.filters.quota.get_quota_info", AsyncMock(return_value=None)))
+    stack.enter_context(patch("src.telegram.modules.ai.filters.quota.get_quota_info", AsyncMock(return_value=None)))
 
 
 # ---------------------------------------------------------------------------
@@ -179,7 +179,7 @@ async def test_aiusage_shows_usage_info(test_client: TestClient) -> None:
         _apply_ai_admin_patches(stack)
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.handlers.usage.get_chat_usage_view",
+                "src.telegram.modules.ai.handlers.usage.get_chat_usage_view",
                 AsyncMock(return_value=mock_usage_view),
             )
         )
@@ -211,7 +211,7 @@ async def test_aiusage_not_available(test_client: TestClient) -> None:
         _apply_ai_admin_patches(stack)
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.handlers.usage.get_chat_usage_view",
+                "src.telegram.modules.ai.handlers.usage.get_chat_usage_view",
                 AsyncMock(return_value=None),
             )
         )
@@ -254,7 +254,7 @@ async def test_aireset_success(test_client: TestClient) -> None:
 
     with ExitStack() as stack:
         _apply_ai_admin_patches(stack)
-        stack.enter_context(patch("sophie_bot.modules.ai.handlers.reset_context.AIMemoryModel.clear", mock_clear))
+        stack.enter_context(patch("src.telegram.modules.ai.handlers.reset_context.AIMemoryModel.clear", mock_clear))
         requests = await test_client.send_command(
             command="aireset",
             from_user=admin_wrapper.user,
@@ -369,13 +369,13 @@ async def test_translate_success(test_client: TestClient, command: str) -> None:
         _simulate_rich_send_response(test_client, stack)
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.handlers.translate.run_structured_task",
+                "src.telegram.modules.ai.handlers.translate.run_structured_task",
                 AsyncMock(return_value=mock_ai_result),
             )
         )
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.handlers.translate.get_chat_translations_model_plan",
+                "src.telegram.modules.ai.handlers.translate.get_chat_translations_model_plan",
                 AsyncMock(return_value=SimpleNamespace(model_name="test-model")),
             )
         )
@@ -431,19 +431,19 @@ async def test_autotranslate_sends_only_rich_final(test_client: TestClient) -> N
         _apply_ai_admin_patches(stack)
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.middlewares.auto_translate.check_quota",
+                "src.telegram.modules.ai.middlewares.auto_translate.check_quota",
                 AsyncMock(return_value=SimpleNamespace(allowed=True)),
             )
         )
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.handlers.translate.run_structured_task",
+                "src.telegram.modules.ai.handlers.translate.run_structured_task",
                 AsyncMock(return_value=mock_ai_result),
             )
         )
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.handlers.translate.get_chat_translations_model_plan",
+                "src.telegram.modules.ai.handlers.translate.get_chat_translations_model_plan",
                 AsyncMock(return_value=SimpleNamespace(model_name="test-model")),
             )
         )
@@ -502,22 +502,22 @@ async def test_translate_replied_video_includes_thumbnail_and_audio(test_client:
     with ExitStack() as stack:
         _apply_ai_admin_patches(stack)
         _simulate_rich_send_response(test_client, stack)
-        stack.enter_context(patch("sophie_bot.modules.ai.handlers.translate.run_structured_task", run_task))
+        stack.enter_context(patch("src.telegram.modules.ai.handlers.translate.run_structured_task", run_task))
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.handlers.translate.get_chat_translations_model_plan",
+                "src.telegram.modules.ai.handlers.translate.get_chat_translations_model_plan",
                 AsyncMock(return_value=SimpleNamespace(model_name="test-model")),
             )
         )
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.utils.modern_context.download_media",
+                "src.telegram.modules.ai.utils.modern_context.download_media",
                 AsyncMock(return_value=b"thumbnail-bytes"),
             )
         )
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.utils.modern_context.transform_video_to_text",
+                "src.telegram.modules.ai.utils.modern_context.transform_video_to_text",
                 AsyncMock(return_value="spoken words"),
             )
         )
@@ -586,13 +586,13 @@ async def test_translate_replied_voice_shows_transcription_before_starting_work(
     with ExitStack() as stack:
         _apply_ai_admin_patches(stack)
         _simulate_rich_send_response(test_client, stack)
-        stack.enter_context(patch("sophie_bot.modules.ai.handlers.translate.transform_voice_to_text", transcribe_voice))
+        stack.enter_context(patch("src.telegram.modules.ai.handlers.translate.transform_voice_to_text", transcribe_voice))
         stack.enter_context(
-            patch("sophie_bot.modules.ai.handlers.translate.run_structured_task", AsyncMock(return_value=result))
+            patch("src.telegram.modules.ai.handlers.translate.run_structured_task", AsyncMock(return_value=result))
         )
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.handlers.translate.get_chat_translations_model_plan",
+                "src.telegram.modules.ai.handlers.translate.get_chat_translations_model_plan",
                 AsyncMock(return_value=SimpleNamespace(model_name="test-model")),
             )
         )
@@ -621,7 +621,7 @@ async def test_translate_empty_voice_replaces_transcription_progress(test_client
         _apply_ai_admin_patches(stack)
         _simulate_rich_send_response(test_client, stack)
         stack.enter_context(
-            patch("sophie_bot.modules.ai.handlers.translate.transform_voice_to_text", AsyncMock(return_value=""))
+            patch("src.telegram.modules.ai.handlers.translate.transform_voice_to_text", AsyncMock(return_value=""))
         )
         requests = await send_reply_command(
             test_client, command="tr", from_user=user_wrapper.user, group=group_chat, replied=replied_voice
@@ -649,7 +649,7 @@ async def test_translate_empty_text_error(test_client: TestClient) -> None:
         _apply_ai_admin_patches(stack)
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.handlers.translate.get_chat_translations_model_plan",
+                "src.telegram.modules.ai.handlers.translate.get_chat_translations_model_plan",
                 AsyncMock(return_value=SimpleNamespace(model_name="test-model")),
             )
         )
@@ -682,13 +682,13 @@ async def test_translate_ai_failure(test_client: TestClient, test_services: Appl
         _simulate_rich_send_response(test_client, stack)
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.handlers.translate.run_structured_task",
+                "src.telegram.modules.ai.handlers.translate.run_structured_task",
                 AsyncMock(side_effect=AIRequestFailed("fake-sentry-id")),
             )
         )
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.handlers.translate.get_chat_translations_model_plan",
+                "src.telegram.modules.ai.handlers.translate.get_chat_translations_model_plan",
                 AsyncMock(return_value=SimpleNamespace(model_name="test-model")),
             )
         )
@@ -727,13 +727,13 @@ async def test_explicit_ai_request_failure_stays_visible(
         _simulate_rich_send_response(test_client, stack, bind_bot=True)
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan",
+                "src.telegram.modules.ai.utils.ai_chatbot_reply.get_chat_default_model_plan",
                 AsyncMock(return_value=SimpleNamespace(primary=TestModel())),
             )
         )
         stack.enter_context(
             patch(
-                "sophie_bot.modules.ai.utils.ai_chatbot_reply.run_chatbot",
+                "src.telegram.modules.ai.utils.ai_chatbot_reply.run_chatbot",
                 AsyncMock(side_effect=AIRequestFailed("known-reference")),
             )
         )
@@ -831,7 +831,7 @@ async def test_translate_voice_failure_removes_progress(test_client: TestClient,
         _apply_ai_admin_patches(stack)
         _simulate_rich_send_response(test_client, stack)
         stack.enter_context(
-            patch("sophie_bot.modules.ai.handlers.translate.transform_voice_to_text", AsyncMock(side_effect=failure))
+            patch("src.telegram.modules.ai.handlers.translate.transform_voice_to_text", AsyncMock(side_effect=failure))
         )
         requests = await send_reply_command(
             test_client, command="tr", from_user=member, group=group_chat, replied=replied_voice

@@ -11,14 +11,14 @@ from sophie_bot.db.models.chat import ChatModel, UserInGroupModel
 from sophie_bot.db.models.greetings import GreetingsModel, WelcomeSecurity
 from sophie_bot.db.models.notes import Saveable
 from sophie_bot.db.models.rules import RulesModel
-from sophie_bot.modules.welcomesecurity.callbacks import (
+from src.telegram.modules.welcomesecurity.callbacks import (
     WelcomeSecurityConfirmCB,
     WelcomeSecurityRulesAgreeCB,
 )
-from sophie_bot.modules.welcomesecurity.utils_.initiate_captcha import (
+from src.telegram.modules.welcomesecurity.utils_.initiate_captcha import (
     initiate_captcha,
 )
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.services.application import ApplicationServices
 
 
 @pytest.mark.asyncio
@@ -48,7 +48,7 @@ async def test_legacy_welcomesecurity_start_uses_live_membership_check(
     assert membership.id is not None
     await membership.delete()
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.legacy_button.WSUserModel.is_user",
+        "src.telegram.modules.welcomesecurity.handlers.legacy_button.WSUserModel.is_user",
         AsyncMock(return_value=SimpleNamespace(is_join_request=False)),
     )
 
@@ -98,15 +98,15 @@ async def test_join_request_captcha_e2e_preserves_state_across_rules_agreement(
     rules = RulesModel(chat=group_db.iid, text="Be nice to each other.")
 
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.captcha_confirm.RulesModel.get_rules",
+        "src.telegram.modules.welcomesecurity.handlers.captcha_confirm.RulesModel.get_rules",
         AsyncMock(return_value=rules),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.captcha_confirm.GreetingsModel.get_by_chat_iid",
+        "src.telegram.modules.welcomesecurity.handlers.captcha_confirm.GreetingsModel.get_by_chat_iid",
         AsyncMock(return_value=greetings),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.utils_.complete_captcha.ws_on_user_passed",
+        "src.telegram.modules.welcomesecurity.utils_.complete_captcha.ws_on_user_passed",
         AsyncMock(return_value=True),
     )
 

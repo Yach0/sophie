@@ -8,21 +8,21 @@ import pytest
 
 from sophie_bot.db.models.ai.ai_evidence_memory import AIEvidenceMemoryModel, MemoryFact, StoredMemoryState
 from sophie_bot.db.models.chat import ChatModel, ChatType
-from sophie_bot.db.models.feature_flag import FeatureFlagOverride
-from sophie_bot.modules.ai.schedules.write_memory import WriteMemory
-from sophie_bot.modules.ai.utils.memory.evidence_memory import (
-    MEMORY_POLICY_MIGRATION,
-    memory_cutoff,
-    require_memory_policy_migration,
-)
-from sophie_bot.services.application import ApplicationServices
 from sophie_bot.services.migrations import (
     MigrationResources,
     _bind_migration_resources,
     _run_single_migration,
     run_migration_backward,
 )
-from sophie_bot.utils.feature_flags import is_enabled
+from src.shared.db.feature_flag import FeatureFlagOverride
+from src.shared.utils.feature_flags import is_enabled
+from src.telegram.modules.ai.schedules.write_memory import WriteMemory
+from src.telegram.modules.ai.utils.memory.evidence_memory import (
+    MEMORY_POLICY_MIGRATION,
+    memory_cutoff,
+    require_memory_policy_migration,
+)
+from src.telegram.services.application import ApplicationServices
 
 migration = importlib.import_module(f"sophie_bot.db.migrations.{MEMORY_POLICY_MIGRATION}")
 

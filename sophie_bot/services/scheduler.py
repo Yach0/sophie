@@ -4,7 +4,7 @@ from apscheduler.jobstores.memory import MemoryJobStore
 from apscheduler.jobstores.mongodb import MongoDBJobStore
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
-from sophie_bot.config import Config
+from src.shared.config import Config
 
 
 def create_scheduler(config: Config) -> AsyncIOScheduler:

@@ -8,7 +8,7 @@ from pydantic import Field, field_validator, model_validator
 
 from sophie_bot.constants import WARN_MAX_ACTIONS
 from sophie_bot.db.models._link_type import Link
-from sophie_bot.shared.actions import StoredAction
+from src.telegram.shared.actions import StoredAction
 
 from .chat import ChatModel
 

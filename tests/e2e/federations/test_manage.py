@@ -8,8 +8,8 @@ from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import MessageFactory, UserFactory
 
 from sophie_bot.db.models.federations import Federation
-from sophie_bot.modules.federations.handlers.delete import FederationDeleteCallback
-from sophie_bot.modules.federations.services import FederationManageService
+from src.telegram.modules.federations.handlers.delete import FederationDeleteCallback
+from src.telegram.modules.federations.services import FederationManageService
 from tests.e2e.federations.conftest import (
     create_federation_via_command,
 )

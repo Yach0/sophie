@@ -128,3 +128,27 @@ restarting the service.
 Check that the beta deployment has created the `logs` index on `chat.$id`
 ascending and `timestamp` descending before rolling out the log pagination
 change. REST starts with index creation disabled.
+
+## Discord Rules pilot
+
+Sophie Discord is a dedicated service. It runs with `MODE=discord` and uses
+MongoDB and Redis for rules and feature flags. It needs a Discord bot token
+and guild ID. The pilot uses slash commands and needs no privileged Gateway
+intents.
+
+Set `DISCORD_IMAGE` to the tagged Sophie runtime image and provide
+`DISCORD_TOKEN` and `DISCORD_GUILD_ID` in the deployment environment. Run
+`ansible-playbook -i "$ANSIBLE_INV" deploy/discord.yml --limit <host>` to install
+or update `sophie-discord.service`. The playbook only deploys Discord. It
+defaults to the local Sophie MongoDB and Redis services. Set
+`DISCORD_MONGO_HOST`, `DISCORD_MONGO_DB`, `DISCORD_REDIS_HOST`,
+`DISCORD_REDIS_PORT`, `DISCORD_REDIS_USERNAME`, and `DISCORD_REDIS_PASSWORD`
+as needed for the target host.
+
+Enable `discord_rules` with `/op_ff discord_rules true` from a Telegram operator
+chat connected to the same database. Members can run `/rules show`. Users
+with Manage Server can update rules through `/rules set`. Rules are stored
+per Discord guild.
+
+For development, set `DISCORD_TOKEN` and `DISCORD_GUILD_ID` and run
+`make dev_discord`. Use `make dev-libs` when testing local STFU changes.

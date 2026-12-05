@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import timedelta
 
 from sophie_bot.db.models.greetings import WelcomeMute, WelcomeSecurity
-from sophie_bot.modules.welcomesecurity.utils_.db_time_convert import convert_timedelta_or_str
+from src.telegram.modules.welcomesecurity.utils_.db_time_convert import convert_timedelta_or_str
 
 
 def test_convert_timedelta_or_str_accepts_compact_duration() -> None:

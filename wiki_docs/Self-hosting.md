@@ -360,7 +360,7 @@ video stream before it.
 Completed replies replace the animation with a static AI emoji, eligible used-tool titles
 without tool icons (Search first when used), and a battery footer in its own paragraph.
 Each tool has its own `display_in_ai_header` setting in
-`sophie_bot/modules/ai/utils/ai_tool.py`; set it to `False` to hide that tool from the
+`src/telegram/modules/ai/utils/ai_tool.py`; set it to `False` to hide that tool from the
 final header without hiding its in-progress activity. Custom emoji IDs remain in the
 tool metadata but are not rendered in the progress activity or completed header.
 The low, middle, and high battery icons correspond to 0–32%, 33–65%, and 66–100%.

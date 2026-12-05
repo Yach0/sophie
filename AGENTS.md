@@ -89,6 +89,9 @@
 
 - Handler and library conventions: `wiki_docs/Development/Making ASS args definitions.md`
 - STFU usage patterns: `wiki_docs/Development/Using STFU formatting tools.md`
-- Feature flag source of truth: `sophie_bot/utils/feature_flags.py`
+- Feature flag source of truth: `src/shared/utils/feature_flags.py`
 - Chat lookup helper: `sophie_bot/db/models/chat.py`
-- Main bot code: `sophie_bot/`
+- Telegram bot: `src/telegram/`
+- Discord bot: `src/discord/`
+- Shared platform services: `src/shared/`
+- Application entry point and translation API: `sophie_bot/`

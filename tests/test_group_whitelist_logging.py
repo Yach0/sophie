@@ -3,8 +3,8 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from sophie_bot.modules.logging.events import LOG_EVENT_STRINGS, LogEvent
-from sophie_bot.utils import group_whitelist_logging
+from src.telegram.modules.logging.events import LOG_EVENT_STRINGS, LogEvent
+from src.telegram.utils import group_whitelist_logging
 
 
 @pytest.mark.asyncio
