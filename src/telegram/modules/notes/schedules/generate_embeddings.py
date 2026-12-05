@@ -5,7 +5,7 @@ from typing import cast
 from beanie import PydanticObjectId
 
 from sophie_bot.db.models import ChatModel, NoteModel
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.ai_mode import resolve_chat_capabilities
 from src.telegram.modules.utils_.scheduler.chat_language import UseChatLanguage
 from src.telegram.modules.utils_.scheduler.for_chats import ForChats

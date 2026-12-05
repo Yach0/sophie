@@ -6,7 +6,7 @@ import time
 import psutil
 
 from sophie_bot.services.sentry_metrics import set_gauge_metric
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 
 def start_background_tasks() -> set[asyncio.Task[object]]:

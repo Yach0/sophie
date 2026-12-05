@@ -25,13 +25,13 @@ from aiogram.methods import (
 from aiogram.types import Chat, Message, User
 from aiogram_test_framework import TestClient
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel, GreetingsModel, WSUserModel
 from sophie_bot.db.models.button_action import ButtonAction
 from sophie_bot.db.models.chat import UserInGroupModel
 from sophie_bot.db.models.greetings import CleanWelcome, WelcomeSecurity
 from sophie_bot.db.models.notes import NoteFile, Saveable
 from sophie_bot.db.models.notes_buttons import Button
+from src.shared.config import CONFIG
 from src.telegram.modules.welcomesecurity.callbacks import WelcomeSecurityConfirmCB
 from src.telegram.modules.welcomesecurity.schedules.kick_unpassed_users import KickUnpassedUsers
 from src.telegram.modules.welcomesecurity.utils_.initiate_captcha import initiate_captcha

@@ -21,7 +21,6 @@ from pymongo.errors import PyMongoError
 from redis.asyncio import Redis
 from redis.exceptions import ConnectionError as RedisConnectionError
 
-from sophie_bot.config import CONFIG
 from sophie_bot.constants import CACHE_ADMIN_TTL_SECONDS
 from sophie_bot.db.cache.locale import LocaleStore
 from sophie_bot.db.models.api_token import ApiTokenModel
@@ -33,11 +32,12 @@ from sophie_bot.db.models.federations_enums import FederationTaskType, TaskStatu
 from sophie_bot.db.models.log import LogModel
 from sophie_bot.db.models.refresh_token import RefreshTokenModel
 from sophie_bot.db.models.warns import WarnModel
-from sophie_bot.services.i18n import i18n
 from sophie_bot.services.rest import create_app
 from sophie_bot.utils.api.auth import create_access_token, hash_token
 from sophie_bot.utils.cached import RedisCache
-from sophie_bot.utils.feature_flags import delete_override, set_enabled
+from src.shared.config import CONFIG
+from src.shared.services.i18n import i18n
+from src.shared.utils.feature_flags import delete_override, set_enabled
 from src.telegram.modules import discover_modules
 from src.telegram.modules.disabling.api import api_router as disabling_router
 from src.telegram.modules.federations.api import api_router as federations_router

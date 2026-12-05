@@ -9,8 +9,8 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from sophie_bot.db.models import ChatModel, RulesModel
-from sophie_bot.utils.feature_flags import get_value, is_enabled
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import get_value, is_enabled
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.ai_chat_models import get_moderation_reason_model_plan
 from src.telegram.modules.ai.utils.ai_mode import resolve_chat_capabilities
 from src.telegram.modules.ai.utils.ai_tasks import AIStructuredTask, run_structured_task

@@ -33,10 +33,10 @@ from pydantic_ai.messages import (
 )
 from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.db.models.ai.ai_usage import AIUsageModel
+from src.shared.config import CONFIG
 from src.telegram.modules.ai.utils.cache_messages import get_cached_messages
 from src.telegram.modules.ai.utils.media.image_generation import ReferenceImage
 from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan

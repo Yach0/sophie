@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from aiogram.types import Chat, Message, Update, User
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 from src.telegram.metrics.middleware import MetricsMiddleware
 from src.telegram.metrics.update_info import extract_command_name, extract_update_info, get_message_kind
 

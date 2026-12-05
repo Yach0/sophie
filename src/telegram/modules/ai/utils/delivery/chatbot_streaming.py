@@ -14,9 +14,9 @@ from redis.asyncio import Redis
 from stfu_tg import Doc, Italic, Template, render_rich_payload
 from stfu_tg.doc import Element
 
-from sophie_bot.utils.feature_flags import get_value
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import get_value
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.ai_header import build_ai_progress_doc
 from src.telegram.modules.ai.utils.ai_progress import random_ai_thinking_text
 from src.telegram.modules.ai.utils.ai_tool import AI_TOOLS_BY_NAME

@@ -13,9 +13,9 @@ from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import MessageFactory, UserFactory
 from aiogram_test_framework.types import RequestType
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel, LocksModel
 from sophie_bot.db.models.group_user_whitelist import GroupUserWhitelistModel
+from src.shared.config import CONFIG
 from src.telegram.modules.locks.callbacks import UnlockAllCallback
 from src.telegram.utils.group_whitelist import add_user_to_group_whitelist
 from tests.e2e.helpers import (

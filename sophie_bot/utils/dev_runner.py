@@ -11,7 +11,7 @@ from typing import Literal
 
 from watchfiles import Change, run_process
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 
 def run_with_reload(mode: Literal["bot", "scheduler"]) -> None:

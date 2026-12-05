@@ -8,7 +8,7 @@ from openapi_client.models.search_result import SearchResult
 from pydantic import BaseModel, Field
 from pydantic_ai import Tool
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 from src.telegram.metrics import track_ai_tool
 
 

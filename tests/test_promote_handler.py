@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 import pytest
 from aiogram.types import User
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 from src.telegram.modules.promotes.handlers.promote import PROMOTE_PERMISSIONS, PromoteUserHandler
 
 

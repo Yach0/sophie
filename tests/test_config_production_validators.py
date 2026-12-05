@@ -12,7 +12,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from sophie_bot.config import Config
+from src.shared.config import Config
 
 PRODUCTION_SAFE: dict[str, Any] = {
     "mode": "rest",

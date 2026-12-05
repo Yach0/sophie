@@ -6,7 +6,7 @@ from redis.asyncio import Redis
 
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.ai_clients import get_mistral_client, get_openai_client
 from src.telegram.modules.ai.utils.ai_errors import (
     AI_PROVIDER_EXCEPTIONS,

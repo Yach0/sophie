@@ -13,8 +13,8 @@ from sophie_bot.db.models import AIQuotaModel, AIUsageModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.utils.ai_features import AIFeature
-from sophie_bot.utils.feature_flags import get_value
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import get_value
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.ai_mode import get_chat_mode
 from src.telegram.modules.ai.utils.models.ai_model_pricing import estimate_model_credit_cost
 

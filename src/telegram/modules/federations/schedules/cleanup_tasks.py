@@ -8,7 +8,7 @@ from beanie.odm.operators.find.logical import And, Or
 from sophie_bot.constants import FEDERATION_EXPORT_TTL_DAYS, FEDERATION_TASK_STALE_AFTER_MINUTES
 from sophie_bot.db.models.federations import FederationTask
 from sophie_bot.db.models.federations_enums import TaskStatus
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.modules.federations.utils.task_failure import notify_task_failed
 from src.telegram.services.application import ApplicationServices
 

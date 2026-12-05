@@ -7,12 +7,12 @@ from pydantic_ai import Agent, UsageLimits
 from pydantic_ai.common_tools.tavily import tavily_search_tool
 from pydantic_ai.models import Model
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.ai.ai_usage import AIUsageModel
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT
-from sophie_bot.utils.feature_flags import get_default_value, get_value, is_enabled
+from src.shared.config import CONFIG
+from src.shared.utils.feature_flags import get_default_value, get_value, is_enabled
 from src.telegram.modules.ai.agent_tools.image_generation import generate_image_tool
 from src.telegram.modules.ai.agent_tools.kagi_search import kagi_search_tool
 from src.telegram.modules.ai.agent_tools.memory import (

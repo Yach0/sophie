@@ -18,12 +18,12 @@ from aiogram.types import RichBlockParagraph, RichMessage, User
 from aiogram_test_framework import TestClient
 from aiogram_test_framework.types import RequestType
 
-from sophie_bot.config import CONFIG
 from sophie_bot.constants import WELCOMESECURITY_JOIN_TIMEOUT_MINUTES
 from sophie_bot.db.models import ChatModel, GreetingsModel, RulesModel
 from sophie_bot.db.models.chat import UserInGroupModel
 from sophie_bot.db.models.group_user_whitelist import GroupUserWhitelistModel
 from sophie_bot.db.models.notes import Saveable
+from src.shared.config import CONFIG
 from src.telegram.modules.error.handlers.error import SophieErrorHandler
 from src.telegram.modules.utils_.telegram_exceptions import REPLIED_NOT_FOUND
 from src.telegram.services.application import ApplicationServices

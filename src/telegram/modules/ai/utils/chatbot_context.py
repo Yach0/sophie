@@ -3,9 +3,9 @@ from __future__ import annotations
 import sentry_sdk
 from aiogram.types import Message
 
-from sophie_bot.utils.feature_flags import get_value
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import get_value
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.ai_errors import AIErrorContext, ai_request_failed_from_error
 from src.telegram.modules.ai.utils.ai_run import modern_context_candidates
 from src.telegram.modules.ai.utils.ai_tokens import ModelTokenBudget, load_token_counter

@@ -18,8 +18,8 @@ from sophie_bot.db.models.ai.ai_evidence_memory import (
     MemoryState,
 )
 from sophie_bot.db.models.chat import ChatModel
-from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import gettext as _
+from src.shared.utils.feature_flags import is_enabled
 from src.telegram.modules.ai.utils.cache_messages import get_context_epoch_key
 from src.telegram.modules.ai.utils.memory.evidence_memory import (
     apply_actions,

@@ -23,8 +23,8 @@ from sophie_bot.db.models.ai.ai_evidence_memory import (
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.services.sentry_metrics import count_metric
 from sophie_bot.utils.ai_features import AI_FEATURE_MEMORY_WRITER
-from sophie_bot.utils.feature_flags import is_enabled
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.ai_errors import (
     AI_PROVIDER_EXCEPTIONS,
     AIErrorContext,

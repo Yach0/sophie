@@ -31,10 +31,10 @@ from tokenizers import Tokenizer
 from tokenizers.models import WordLevel
 from tokenizers.pre_tokenizers import Whitespace
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import AIChatSummaryLine, AIChatSummaryModel, ChatModel, NoteModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatType
+from src.shared.config import CONFIG
 from src.telegram.middlewares.connections import ChatConnection
 from src.telegram.modules.ai.agent_tools import memory as memory_tools
 from src.telegram.modules.ai.utils import ai_run, ai_tokens, chatbot_context, modern_context

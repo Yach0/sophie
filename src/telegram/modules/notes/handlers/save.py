@@ -12,7 +12,7 @@ from sophie_bot.db.models.notes import Saveable, normalize_notenames
 from sophie_bot.utils.exception import SophieException
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.filters.admin_rights import UserRestricting
 from src.telegram.filters.cmd import CMDFilter
 from src.telegram.metrics.notes import track_note_saved

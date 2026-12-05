@@ -7,7 +7,7 @@ from stfu_tg import Bold, Italic, Template
 
 from sophie_bot.db.models import ChatModel
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.metrics.welcome import track_captcha_sent
 from src.telegram.modules.welcomesecurity.callbacks import WelcomeSecurityConfirmCB, WelcomeSecurityMoveCB
 from src.telegram.modules.welcomesecurity.fsm import WelcomeSecurityFSM

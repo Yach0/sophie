@@ -10,7 +10,7 @@ from aiogram.exceptions import TelegramBadRequest
 from aiogram.methods import PromoteChatMember
 from aiogram.types import User
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 from src.telegram.modules.promotes.handlers.promote import PROMOTE_PERMISSIONS, PromoteUserHandler
 
 

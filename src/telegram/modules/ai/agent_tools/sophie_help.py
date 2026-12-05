@@ -5,9 +5,9 @@ from pydantic_ai import RunContext, Tool
 from stfu_tg import Doc, KeyValue, Section, VList
 from stfu_tg.doc import Element
 
-from sophie_bot.config import CONFIG
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.logger import log
 from src.telegram.metrics import track_ai_tool
 from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from src.telegram.modules.help.utils.wiki_pages import get_wiki_pages, read_wiki_page

@@ -1,16 +1,15 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 
-from beanie import init_beanie
+from beanie import Document, init_beanie
 from pymongo import AsyncMongoClient
 from pymongo.asynchronous.database import AsyncDatabase
 
-from sophie_bot.config import Config
-from sophie_bot.db.models import models
+from src.shared.config import Config
 
 
 @dataclass(slots=True)
@@ -31,14 +30,20 @@ async def open_database(config: Config) -> AsyncGenerator[DatabaseResources]:
         await mongo.close()
 
 
-async def init_db(database: AsyncDatabase, *, config: Config, skip_indexes: bool | None = None) -> None:
+async def init_db(
+    database: AsyncDatabase,
+    document_models: Sequence[type[Document]],
+    *,
+    config: Config,
+    skip_indexes: bool | None = None,
+) -> None:
     """Initialize Beanie against the explicitly owned database."""
     if skip_indexes is None:
         skip_indexes = config.mongo_skip_indexes
 
     await init_beanie(
         database=database,
-        document_models=models,
+        document_models=document_models,
         allow_index_dropping=config.mongo_allow_index_dropping,
         skip_indexes=skip_indexes,
     )

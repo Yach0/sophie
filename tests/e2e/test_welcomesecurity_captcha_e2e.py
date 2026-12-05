@@ -21,12 +21,12 @@ from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import MessageFactory, UserFactory
 from aiogram_test_framework.types import RequestType
 
-from sophie_bot.config import CONFIG
 from sophie_bot.constants import WELCOMESECURITY_KICK_TIMEOUT_HOURS
 from sophie_bot.db.models import ChatModel, GreetingsModel, RulesModel, WSUserModel
 from sophie_bot.db.models.greetings import WelcomeMute, WelcomeSecurity
 from sophie_bot.db.models.group_user_whitelist import GroupUserWhitelistModel
 from sophie_bot.db.models.notes import Saveable
+from src.shared.config import CONFIG
 from src.telegram.modules.restrictions.utils.restrictions import execute_restriction
 from src.telegram.modules.welcomesecurity.callbacks import (
     WelcomeSecurityConfirmCB,

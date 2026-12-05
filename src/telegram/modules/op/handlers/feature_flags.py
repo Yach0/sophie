@@ -9,7 +9,9 @@ from ass_tg.types import BooleanArg, IntArg, KeyValueArg, KeyValuesArg, Optional
 from ass_tg.types.base_abc import ArgFabric, ParsedArg
 from stfu_tg import BlockQuote, Code, Doc, Template
 
-from sophie_bot.utils.feature_flags import (
+from sophie_bot.utils.i18n import gettext as _
+from sophie_bot.utils.i18n import lazy_gettext as l_
+from src.shared.utils.feature_flags import (
     FEATURE_FLAGS,
     ChatFeatureOverride,
     FeatureRole,
@@ -41,8 +43,6 @@ from sophie_bot.utils.feature_flags import (
     set_timed_rollout,
     set_value,
 )
-from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.i18n import lazy_gettext as l_
 from src.telegram.filters.cmd import CMDFilter
 from src.telegram.filters.user_status import IsOP
 from src.telegram.utils import flags

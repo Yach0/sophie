@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from sophie_bot.config import CONFIG
 from sophie_bot.services.sentry_metrics import count_metric
+from src.shared.config import CONFIG
 
 
 def track_note_saved(*, has_media: bool, chat_type: str = "unknown") -> None:

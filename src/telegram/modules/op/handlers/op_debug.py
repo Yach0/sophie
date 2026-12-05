@@ -12,12 +12,12 @@ from aiogram.types import Message
 from redis.asyncio import Redis
 from stfu_tg import BlockQuote, Bold, Code, Doc, Italic, KeyValue, Section, Title
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.op_debug_snapshot import OpDebugSnapshotModel
 from sophie_bot.modes import SOPHIE_MODE
-from sophie_bot.utils.feature_flags import FEATURE_FLAGS, get_default_value, list_all
 from sophie_bot.utils.i18n import lazy_gettext as l_
 from sophie_bot.versions import SOPHIE_BRANCH, SOPHIE_COMMIT, SOPHIE_VERSION
+from src.shared.config import CONFIG
+from src.shared.utils.feature_flags import FEATURE_FLAGS, get_default_value, list_all
 from src.telegram.filters.chat_status import ChatTypeFilter
 from src.telegram.filters.cmd import CMDFilter
 from src.telegram.filters.user_status import IsOP

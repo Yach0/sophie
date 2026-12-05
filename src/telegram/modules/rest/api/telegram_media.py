@@ -23,7 +23,7 @@ from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.services.rest import ServicesDep
 from sophie_bot.utils.api.auth import get_current_user
 from sophie_bot.utils.api.rate_limiter import rate_limit
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.services.telegram_media import (
     ResolvedMedia,
     ResolveResult,

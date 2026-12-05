@@ -5,11 +5,11 @@ from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 from stfu_tg import BlockQuote, Doc, Italic, Title
 from stfu_tg.doc import Element
 
-from sophie_bot.config import CONFIG
 from sophie_bot.utils.exception import SophieException
 from sophie_bot.utils.i18n import LazyProxy
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
+from src.shared.config import CONFIG
 from src.telegram.modules.ai.utils.ai_errors import (
     AIRequestFailed,
     ai_action_failure_text,

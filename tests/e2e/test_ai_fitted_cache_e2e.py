@@ -13,7 +13,7 @@ from pydantic_ai.models.function import AgentInfo, DeltaThinkingPart, DeltaToolC
 
 from sophie_bot.db.models import ChatModel, FiltersModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
-from sophie_bot.utils.feature_flags import set_chat_override
+from src.shared.utils.feature_flags import set_chat_override
 from src.telegram.modules.ai.utils.cache_messages import get_cached_messages
 from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
 from src.telegram.modules.ai.utils.modern_context import ModernContext, _Session

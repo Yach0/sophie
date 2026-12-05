@@ -4,7 +4,7 @@ import os
 
 from redis.asyncio import Redis
 
-from sophie_bot.config import Config
+from src.shared.config import Config
 
 
 def create_redis(config: Config) -> Redis:

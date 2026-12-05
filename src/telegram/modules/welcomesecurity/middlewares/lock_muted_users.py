@@ -6,8 +6,8 @@ from aiogram.dispatcher.event.bases import SkipHandler
 from aiogram.types import Message, TelegramObject
 
 from sophie_bot.db.models import ChatModel, WSUserModel
-from sophie_bot.utils.feature_flags import is_enabled
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 from src.telegram.modules.utils_.admin import is_user_admin
 from src.telegram.modules.utils_.common_try import common_try
 from src.telegram.utils.group_whitelist import is_user_group_whitelisted

@@ -1,7 +1,7 @@
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest, TelegramForbiddenError
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 _EXPECTED_DELETION_ERRORS = (
     "message to delete not found",

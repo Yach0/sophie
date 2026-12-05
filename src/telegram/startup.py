@@ -5,12 +5,13 @@ from asyncio import gather
 from aiogram import Bot
 from redis.asyncio import Redis
 
-from sophie_bot.config import Config
+from sophie_bot.db.models import models
 from sophie_bot.db.models.chat import ChatModel
-from sophie_bot.services.db import DatabaseResources, init_db
 from sophie_bot.services.migrations import MigrationResources, run_migrations
-from sophie_bot.utils.feature_flags import is_enabled
-from sophie_bot.utils.logger import log
+from src.shared.config import Config
+from src.shared.services.db import DatabaseResources, init_db
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 from src.telegram.modules import (
     assemble_api_modules,
     assemble_bot_modules,
@@ -25,12 +26,12 @@ async def init_database(database: DatabaseResources, redis: Redis, *, config: Co
     async with database.initialization_lock:
         if database.initialized:
             return
-        await init_db(database.database, config=config, skip_indexes=True)
+        await init_db(database.database, models, config=config, skip_indexes=True)
         if config.run_migrations_on_startup:
             await run_migrations(MigrationResources(database=database, redis=redis))
         else:
             log.info("Migrations disabled by configuration")
-        await init_db(database.database, config=config)
+        await init_db(database.database, models, config=config)
         database.initialized = True
 
 

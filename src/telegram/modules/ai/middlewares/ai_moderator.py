@@ -6,13 +6,13 @@ from aiogram.dispatcher.event.bases import SkipHandler
 from aiogram.types import Message, TelegramObject
 from stfu_tg import Doc, Italic, KeyValue, Section, Title, UserLink, VList
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import AIModeratorModel, ChatModel
 from sophie_bot.db.models.chat import ChatType
-from sophie_bot.utils.feature_flags import get_value, is_enabled
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import ngettext as pl_
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.feature_flags import get_value, is_enabled
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.ai_mode import ModeCapabilities
 from src.telegram.modules.ai.utils.moderation import (
     MODERATION_CATEGORIES_TRANSLATES,

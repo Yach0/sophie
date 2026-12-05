@@ -7,17 +7,17 @@ from unittest.mock import Mock, call
 import pytest
 from httpx2 import ASGITransport, AsyncClient
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.cache.locale import LocaleStore
 from sophie_bot.db.models.ai.ai_catalog import (
     AICatalogModelModel,
     AICatalogProviderModel,
 )
 from sophie_bot.db.models.chat import ChatModel, ChatType
-from sophie_bot.services.i18n import i18n
 from sophie_bot.services.rest import create_app
 from sophie_bot.utils.api import auth as auth_utils
 from sophie_bot.utils.cached import RedisCache
+from src.shared.config import CONFIG
+from src.shared.services.i18n import i18n
 from src.telegram.modules.ai.api import api_router as ai_api_router
 from src.telegram.modules.ai.api import catalog
 from src.telegram.modules.rest.api import auth, auth_router, feature_flags_router

@@ -14,8 +14,8 @@ from aiogram.types import Message, RichBlockParagraph, RichMessage, RichTextCust
 from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import ChatFactory, MessageFactory
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.ai.ai_mode import AIMode
+from src.shared.config import CONFIG
 from src.telegram.middlewares.connections import ChatConnection
 from src.telegram.modules.ai.utils.ai_header import AI_BATTERY_CUSTOM_EMOJI_IDS, AI_CUSTOM_EMOJI_ID
 from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext

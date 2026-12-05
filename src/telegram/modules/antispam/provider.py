@@ -6,7 +6,7 @@ from enum import Flag, StrEnum, auto
 from types import MappingProxyType
 from typing import Any, Protocol
 
-from sophie_bot.utils.feature_flags import FeatureType
+from src.shared.utils.feature_flags import FeatureType
 
 
 class ProviderCapability(Flag):

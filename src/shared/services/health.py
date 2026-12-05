@@ -17,8 +17,8 @@ import time
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
-from sophie_bot.config import CONFIG
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.logger import log
 
 HEARTBEAT_TTL_SECONDS = 45
 HEARTBEAT_INTERVAL_SECONDS = 15

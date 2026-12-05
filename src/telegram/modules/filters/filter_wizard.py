@@ -12,9 +12,9 @@ from stfu_tg import Button, ButtonRow, Buttons, KeyValue, Section
 
 from sophie_bot.constants import FILTER_MAX_ACTIONS
 from sophie_bot.db.models.filters import FiltersModel
-from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
+from src.shared.utils.feature_flags import is_enabled
 from src.telegram.filters.admin_rights import UserRestricting
 from src.telegram.filters.feature_flag import FeatureFlagFilter
 from src.telegram.filters.is_connected import GroupOrConnectedFilter

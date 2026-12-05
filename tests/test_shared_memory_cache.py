@@ -10,7 +10,7 @@ from fakeredis import FakeAsyncRedis
 from sophie_bot.db.models.ai.ai_evidence_memory import AIEvidenceMemoryModel, MemoryFact, MemoryState
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatModel, ChatType
-from sophie_bot.utils.feature_flags import set_chat_override
+from src.shared.utils.feature_flags import set_chat_override
 from src.telegram.modules.ai.schedules import write_memory
 from src.telegram.modules.ai.utils.ai_mode import set_chat_mode
 from src.telegram.modules.ai.utils.cache_messages import cache_message, get_cached_messages, get_context_epoch_key

@@ -9,12 +9,12 @@ from aiogram.types import Chat, Message, TelegramObject, User
 from beanie import PydanticObjectId
 from stfu_tg import Doc
 
-from sophie_bot.config import CONFIG
 from sophie_bot.constants import FILTERS_MAX_TRIGGERS, FILTERS_SILENT_MODE_DELETE_DELAY_SECONDS
 from sophie_bot.db.models import FiltersModel
 from sophie_bot.utils.exception import SophieException
-from sophie_bot.utils.feature_flags import is_enabled
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 from src.telegram.filters.cmd import CMDFilter
 from src.telegram.modules.ai.utils.ai_header import build_ai_message_doc
 from src.telegram.modules.ai.utils.delivery.ai_send import send_ai_rich_message

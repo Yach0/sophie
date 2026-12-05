@@ -5,8 +5,8 @@ from aiogram.types import Message
 from redis.exceptions import RedisError
 
 from sophie_bot.db.models import FiltersModel
-from sophie_bot.utils.feature_flags import is_enabled
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 from src.telegram.modules.filters.utils_.stats import record_filter_action
 from src.telegram.modules.utils_.admin import is_user_admin
 from src.telegram.shared.actions import ActionCompletion, ActionResult, ModernActionABC

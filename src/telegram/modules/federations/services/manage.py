@@ -9,11 +9,11 @@ from beanie import PydanticObjectId
 from bson import DBRef
 from redis.asyncio import Redis
 
-from sophie_bot.config import CONFIG
 from sophie_bot.constants import MAX_FEDERATION_NAME_LENGTH, MAX_FEDERATIONS_PER_USER
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.db.models.federations import Federation, FederationBan
 from sophie_bot.utils.i18n import gettext as _
+from src.shared.config import CONFIG
 from src.telegram.middlewares.connections import ChatConnection
 from src.telegram.modules.federations.exceptions import (
     FederationAlreadyExistsError,

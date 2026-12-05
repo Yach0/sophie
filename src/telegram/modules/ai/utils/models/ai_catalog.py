@@ -14,7 +14,7 @@ from sophie_bot.db.models.ai.ai_catalog import (
     AIProviderKind,
 )
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 # Bumped on every catalog mutation. Processes compare it against the version their snapshot was
 # built from, so an operator change reaches the bot, scheduler and API without a restart.

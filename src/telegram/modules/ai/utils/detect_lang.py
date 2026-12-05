@@ -4,7 +4,7 @@ import re
 
 from lingua import Language
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.shared.lang_detect import confidence_for_language, detect_languages
 
 _AUTO_TRANSLATE_SOURCE_CONFIDENCE_THRESHOLD = 0.40

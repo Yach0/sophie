@@ -9,11 +9,11 @@ from ass_tg.types import IntArg, KeyValueArg, KeyValuesArg, OneOf, OptionalArg
 from ass_tg.types.base_abc import ArgFabric, ParsedArg
 from stfu_tg import Code, Italic, KeyValue, Section, Template
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel, GlobalSettings
 from sophie_bot.db.models.beta import BetaModeModel, PreferredMode
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
+from src.shared.config import CONFIG
 from src.telegram.filters.cmd import CMDFilter
 from src.telegram.filters.user_status import IsOP
 from src.telegram.utils import flags

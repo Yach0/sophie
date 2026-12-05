@@ -10,7 +10,7 @@ from aiogram.exceptions import (
 )
 from aiogram.methods import TelegramMethod
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.modules.utils_.telegram_exceptions import (
     CAN_NOT_BE_DELETED,
     CHANNEL_PRIVATE,

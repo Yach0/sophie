@@ -5,8 +5,8 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup, LinkPreviewOptions
 from stfu_tg import Doc, Template, Url
 
-from sophie_bot.config import CONFIG
 from sophie_bot.utils.i18n import gettext as _
+from src.shared.config import CONFIG
 from src.telegram.filters.chat_status import ChatTypeFilter
 from src.telegram.filters.cmd import CMDFilter
 from src.telegram.filters.message_status import NoArgs

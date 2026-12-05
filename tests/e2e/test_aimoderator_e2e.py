@@ -20,11 +20,11 @@ from mistralai.client.errors import SDKError
 from openai import InternalServerError, RateLimitError
 from tenacity import wait_none
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.db.models.ai.ai_moderator import DetectionLevel
-from sophie_bot.utils.feature_flags import set_chat_override
+from src.shared.config import CONFIG
+from src.shared.utils.feature_flags import set_chat_override
 from src.telegram.modules.ai.callbacks import AIModeratorCategoryCallback
 from src.telegram.modules.ai.utils import ai_errors
 from src.telegram.modules.ai.utils.cache_messages import get_cached_messages

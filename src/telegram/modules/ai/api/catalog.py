@@ -14,8 +14,8 @@ from sophie_bot.db.models.ai.ai_catalog import (
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.services.rest import get_services
 from sophie_bot.utils.api.auth import CurrentOperator, get_current_operator
-from sophie_bot.utils.feature_flags import SERVICE_TIER_VALUES
-from sophie_bot.utils.logger import log, security_log
+from src.shared.utils.feature_flags import SERVICE_TIER_VALUES
+from src.shared.utils.logger import log, security_log
 from src.telegram.modules.ai.utils.ai_chat_models import MODEL_OVERRIDE_FLAG_BY_PURPOSE
 from src.telegram.modules.ai.utils.models.ai_catalog import (
     CATALOG_MODES,

@@ -7,8 +7,8 @@ import pytest
 from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import ChatFactory
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
+from src.shared.config import CONFIG
 from src.telegram.modules.ai.utils.cache_messages import cache_message, reset_messages
 
 

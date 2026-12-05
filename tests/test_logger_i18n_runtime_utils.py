@@ -2,8 +2,8 @@ import logging
 from pathlib import Path
 from types import SimpleNamespace
 
-from sophie_bot.utils import logger
 from sophie_bot.utils.i18n import I18nNew, LocaleStats
+from src.shared.utils import logger
 
 
 def test_not_handled_filter_suppresses_unhandled_update_noise() -> None:

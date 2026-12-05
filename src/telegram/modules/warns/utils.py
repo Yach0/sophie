@@ -10,9 +10,9 @@ from redis.asyncio import Redis
 
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.warns import WarnModel, WarnSettingsModel
-from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 from src.telegram.metrics.moderation import track_moderation_action, track_warn_threshold_reached
 from src.telegram.middlewares.request_context import RequestContext
 from src.telegram.modules.restrictions.utils.restrictions import (

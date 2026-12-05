@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.services.rest import get_services
 from sophie_bot.utils.api.auth import CurrentOperator, get_current_operator
-from sophie_bot.utils.feature_flags import (
+from src.shared.utils.feature_flags import (
     FEATURE_FLAGS,
     FeatureRole,
     FeatureRollout,
@@ -36,10 +36,10 @@ from sophie_bot.utils.feature_flags import (
     set_timed_rollout,
     set_value,
 )
-from sophie_bot.utils.feature_flags import (
+from src.shared.utils.feature_flags import (
     get_all_overrides as get_global_overrides,
 )
-from sophie_bot.utils.logger import security_log
+from src.shared.utils.logger import security_log
 from src.telegram.services.application import ApplicationServices
 
 ServicesDep = Annotated[ApplicationServices, Depends(get_services)]

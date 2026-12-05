@@ -9,13 +9,13 @@ from aiogram.fsm.storage.redis import RedisStorage
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from fastapi import FastAPI
 
-from sophie_bot.config import CONFIG, Config
 from sophie_bot.db.cache.locale import LocaleStore
-from sophie_bot.services.db import DatabaseResources, open_database
-from sophie_bot.services.i18n import i18n
-from sophie_bot.services.redis import create_redis
 from sophie_bot.services.scheduler import create_scheduler
 from sophie_bot.utils.cached import RedisCache
+from src.shared.config import CONFIG, Config
+from src.shared.services.db import DatabaseResources, open_database
+from src.shared.services.i18n import i18n
+from src.shared.services.redis import create_redis
 from src.telegram.modules import discover_modules
 from src.telegram.modules.utils_.delayed_delete import DelayedDeletionService
 from src.telegram.services.application import ApplicationServices

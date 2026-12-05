@@ -9,8 +9,8 @@ from fakeredis import FakeAsyncRedis
 from pymongo import ASCENDING
 from pymongo.errors import DuplicateKeyError
 
-from sophie_bot.services.db import DatabaseResources
 from sophie_bot.services.migrations import MigrationResources, _bind_migration_resources
+from src.shared.services.db import DatabaseResources
 from tests.utils.mongo_mock import AsyncMongoMockClient
 
 migration = importlib.import_module("sophie_bot.db.migrations.20261203_084432_deduplicate_ai_usage_by_chat")

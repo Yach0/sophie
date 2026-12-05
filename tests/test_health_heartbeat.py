@@ -6,8 +6,8 @@ from typing import Any, Self
 import pytest
 
 from sophie_bot import healthcheck
-from sophie_bot.services import health
-from sophie_bot.services.health import check_heartbeat, write_heartbeat
+from src.shared.services import health
+from src.shared.services.health import check_heartbeat, write_heartbeat
 
 
 async def test_write_then_check_is_fresh(test_redis: object) -> None:

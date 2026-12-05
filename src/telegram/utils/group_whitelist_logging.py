@@ -1,4 +1,4 @@
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.modules.logging.events import LogEvent
 from src.telegram.modules.logging.utils import log_event
 

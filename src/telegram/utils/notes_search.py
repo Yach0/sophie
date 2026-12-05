@@ -8,9 +8,9 @@ from beanie import PydanticObjectId
 from openai import APIConnectionError, APIStatusError, AsyncOpenAI
 from redis.asyncio import Redis
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import NoteModel
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.ai_errors import (
     AI_REQUEST_RETRY_ATTEMPTS,
     AIErrorContext,

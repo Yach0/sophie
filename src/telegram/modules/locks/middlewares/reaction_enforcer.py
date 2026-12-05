@@ -10,8 +10,8 @@ from aiogram.exceptions import TelegramAPIError
 from aiogram.types import MessageReactionUpdated, TelegramObject
 
 from sophie_bot.db.models.chat import ChatModel
-from sophie_bot.utils.feature_flags import is_enabled
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 from src.telegram.modules.locks.utils.cache import get_cached_locks
 from src.telegram.modules.locks.utils.lock_types import LockType
 from src.telegram.utils.group_whitelist import is_user_group_whitelisted

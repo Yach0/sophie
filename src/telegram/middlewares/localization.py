@@ -5,10 +5,10 @@ from typing import Any
 from aiogram.types import TelegramObject, Update, User
 from aiogram.utils.i18n.middleware import I18nMiddleware
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.cache.locale import LocaleStore
 from sophie_bot.db.models.chat import ChatType
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.logger import log
 from src.telegram.middlewares.request_context import RequestContext
 
 

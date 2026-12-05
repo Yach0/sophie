@@ -9,8 +9,8 @@ from sophie_bot.db.models.greetings import (
     GreetingsModel,
 )
 from sophie_bot.db.models.ws_user import WSUserModel
-from sophie_bot.utils.feature_flags import is_enabled
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 from src.telegram.metrics.welcome import track_captcha_failed
 from src.telegram.modules.greetings.utils.delete_noise import delete_noise
 from src.telegram.modules.restrictions.utils.restrictions import execute_restriction

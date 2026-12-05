@@ -13,10 +13,10 @@ from redis.asyncio import Redis
 from stfu_tg import Code, Doc, Italic, KeyValue, Section, Template
 
 from sophie_bot.db.models import NoteModel
-from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
 from sophie_bot.utils.pagination import PaginationPage, build_pagination_row, paginate
+from src.shared.utils.feature_flags import is_enabled
 from src.telegram.filters.cmd import CMDFilter
 from src.telegram.modules.ai.utils.ai_quota import check_quota
 from src.telegram.modules.notes.callbacks import NotesPageCallback

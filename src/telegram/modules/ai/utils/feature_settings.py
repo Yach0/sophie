@@ -6,7 +6,7 @@ from typing import Final, cast
 from pydantic import BaseModel
 from redis.asyncio import Redis
 
-from sophie_bot.utils.feature_flags import FeatureType, get_service_tier, get_value
+from src.shared.utils.feature_flags import FeatureType, get_service_tier, get_value
 
 _DEFAULT_PROACTIVE_BATCH_SIZE: Final[int] = 15
 _DEFAULT_PROACTIVE_WINDOW_SECONDS: Final[int] = 180

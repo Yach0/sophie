@@ -16,9 +16,9 @@ from pydantic_ai.exceptions import ModelHTTPError
 from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, UserPromptPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel, FiltersModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
+from src.shared.config import CONFIG
 from src.telegram.modules.ai.utils.ai_header import AI_CHATBOT_CUSTOM_EMOJI_ID, AI_GENERATING_EMOJI_ID
 from src.telegram.modules.ai.utils.cache_messages import cache_message, get_cached_messages
 from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan

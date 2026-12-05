@@ -7,7 +7,6 @@ from aiogram.enums import ChatMemberStatus
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.types import InaccessibleMessage, Message
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import (
     ChatModel,
     GreetingsModel,
@@ -15,7 +14,8 @@ from sophie_bot.db.models import (
     WSUserModel,
 )
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.logger import log
 from src.telegram.modules.federations.services import FederationBanService, FederationManageService
 from src.telegram.modules.restrictions.utils.restrictions import (
     execute_restriction,

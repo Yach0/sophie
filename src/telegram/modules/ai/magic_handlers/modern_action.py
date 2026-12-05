@@ -13,9 +13,9 @@ from sophie_bot.constants import AI_EMOJI
 from sophie_bot.db.models import ChatModel
 from sophie_bot.utils.ai_features import AI_FEATURE_FILTER
 from sophie_bot.utils.exception import SophieException
-from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
+from src.shared.utils.feature_flags import is_enabled
 from src.telegram.middlewares.connections import ChatConnection
 from src.telegram.modules.ai.filters.quota import AIQuotaFilter
 from src.telegram.modules.ai.utils.ai_chat_models import get_chat_default_model_plan

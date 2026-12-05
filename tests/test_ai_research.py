@@ -12,9 +12,9 @@ from pydantic_ai.models import Model
 from pydantic_ai.usage import RunUsage
 from stfu_tg import Title
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.utils.exception import SophieException
+from src.shared.config import CONFIG
 from src.telegram.middlewares.connections import ChatConnection
 from src.telegram.modules.ai.agent_tools.kagi_search import KagiSearchResult, kagi_search_tool
 from src.telegram.modules.ai.agent_tools.research import research_topic

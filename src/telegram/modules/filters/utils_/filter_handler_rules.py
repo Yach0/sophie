@@ -13,7 +13,7 @@ from sophie_bot.constants import AI_FILTER_LIMIT_PER_CHAT
 from sophie_bot.db.models import FiltersModel
 from sophie_bot.utils.i18n import LazyProxy
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.modules.locks.utils.conflicts import get_lock_type_owner
 from src.telegram.modules.locks.utils.lock_types import is_supported_lock_type
 

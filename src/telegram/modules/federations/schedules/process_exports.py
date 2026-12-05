@@ -14,7 +14,7 @@ from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.federations import FederationBan, FederationTask
 from sophie_bot.db.models.federations_enums import FederationTaskType, TaskStatus
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.modules.federations.utils.task_failure import notify_task_failed
 from src.telegram.services.application import ApplicationServices
 

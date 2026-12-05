@@ -4,7 +4,7 @@ from typing import Any
 
 import pytest
 
-from sophie_bot.utils.feature_flags import set_chat_override
+from src.shared.utils.feature_flags import set_chat_override
 from src.telegram.modules.ai.utils import chatbot_response
 from src.telegram.modules.ai.utils.ai_chatbot_reply import _build_fitting_reply_doc
 from src.telegram.modules.ai.utils.mention_usernames import build_mention_index

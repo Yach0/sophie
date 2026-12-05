@@ -5,7 +5,7 @@ from aiogram import BaseMiddleware
 from aiogram.types import TelegramObject, Update
 from devtools import Debug
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 debug = Debug(highlight=True)
 

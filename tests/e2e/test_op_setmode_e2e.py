@@ -7,9 +7,9 @@ from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import ChatFactory
 from beanie import PydanticObjectId
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.beta import BetaModeModel, PreferredMode
+from src.shared.config import CONFIG
 
 
 async def _stored_preferred_mode(chat_iid: PydanticObjectId) -> PreferredMode | None:

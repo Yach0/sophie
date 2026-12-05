@@ -12,11 +12,11 @@ from aiogram_test_framework.factories import ChatFactory, MessageFactory, UserFa
 from aiogram_test_framework.mock_bot import MockSession
 from aiogram_test_framework.types import CapturedRequest, RequestType
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.db.models.ai.ai_moderator import AIModeratorModel, DetectionLevel
 from sophie_bot.db.models.chat_connections import ChatConnectionModel
+from src.shared.config import CONFIG
 from src.telegram.modules.ai.api import moderator as moderator_api
 from src.telegram.modules.ai.api.schemas import ModeratorSettingsUpdate
 from src.telegram.modules.ai.callbacks import AIModeratorCategoryCallback

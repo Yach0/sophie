@@ -7,7 +7,7 @@ from beanie import PydanticObjectId
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_mode import SELECTABLE_MODES, AIMode
 from sophie_bot.db.models.chat import ChatType
-from sophie_bot.utils.feature_flags import set_chat_override
+from src.shared.utils.feature_flags import set_chat_override
 from src.telegram.modules.ai.utils.ai_chat_models import (
     get_chat_default_model_plan,
     get_chat_filters_model_plan,

@@ -11,13 +11,13 @@ from pydantic import BaseModel, Field
 from redis.asyncio import Redis
 from stfu_tg import Template
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel, NoteModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT
-from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 from src.telegram.metrics import track_ai_proactive_event
 from src.telegram.modules.ai.utils.ai_errors import (
     AI_PROVIDER_EXCEPTIONS,

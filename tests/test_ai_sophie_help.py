@@ -9,7 +9,7 @@ from pydantic_ai import RunContext
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RunUsage
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 from src.telegram.filters.cmd import CMDFilter
 from src.telegram.filters.feature_flag import FeatureFlagFilter
 from src.telegram.filters.user_status import IsOP

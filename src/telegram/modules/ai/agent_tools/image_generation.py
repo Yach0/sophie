@@ -5,9 +5,9 @@ from pydantic_ai import RunContext, Tool
 
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_usage import AIUsageModel
-from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 from src.telegram.metrics import track_ai_tool
 from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from src.telegram.modules.ai.utils.media.image_generation import (

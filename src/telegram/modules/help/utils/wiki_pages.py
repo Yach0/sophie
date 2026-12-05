@@ -3,7 +3,7 @@ from __future__ import annotations
 from functools import cache
 from pathlib import Path
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 WIKI_ROOT = Path(__file__).resolve().parents[5] / "wiki_docs"
 

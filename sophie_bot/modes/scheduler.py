@@ -5,8 +5,8 @@ from contextlib import suppress
 from datetime import UTC, datetime
 from functools import partial
 
-from sophie_bot.config import CONFIG
-from sophie_bot.services.health import HEARTBEAT_INTERVAL_SECONDS, write_heartbeat_guarded
+from src.shared.config import CONFIG
+from src.shared.services.health import HEARTBEAT_INTERVAL_SECONDS, write_heartbeat_guarded
 from src.telegram.modules import track_scheduler_callback
 from src.telegram.runtime import build_scheduler_runtime
 from src.telegram.startup import initialize_scheduler_mode

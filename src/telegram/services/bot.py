@@ -9,8 +9,8 @@ from aiogram.fsm.storage.memory import SimpleEventIsolation
 from aiogram.fsm.storage.redis import RedisStorage
 from redis.asyncio import Redis
 
-from sophie_bot.config import Config
-from sophie_bot.utils.logger import log
+from src.shared.config import Config
+from src.shared.utils.logger import log
 from src.telegram.utils.update_sanitizer import sanitizing_json_loads
 
 

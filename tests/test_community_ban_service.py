@@ -7,8 +7,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from beanie import PydanticObjectId
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.chat import ChatType
+from src.shared.config import CONFIG
 from src.telegram.modules.communities.exceptions import CommunityBanValidationError
 from src.telegram.modules.communities.services import CommunityBanService
 from src.telegram.modules.communities.services import ban as ban_service_module

@@ -40,14 +40,14 @@ from redis.asyncio import Redis
 from redis.exceptions import WatchError
 from stfu_tg import Doc, HList, Template
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import AIChatSummaryModel, AIMemoryModel, ChatModel, NoteModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatType
 from sophie_bot.utils.exception import SophieException
-from sophie_bot.utils.feature_flags import FeatureType, get_value, is_enabled
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.feature_flags import FeatureType, get_value, is_enabled
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.ai_errors import AIRequestFailed
 from src.telegram.modules.ai.utils.ai_mode import get_capabilities
 from src.telegram.modules.ai.utils.ai_tokens import ModelTokenBudget, TokenCounter

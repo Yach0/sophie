@@ -8,10 +8,10 @@ from ass_tg.types import OneOf, OptionalArg, WordArg
 from stfu_tg import Bold, HList, Italic, Template, Title
 from stfu_tg.doc import Element
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import NoteModel
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
+from src.shared.config import CONFIG
 from src.telegram.filters.cmd import CMDFilter
 from src.telegram.metrics.notes import track_note_retrieved
 from src.telegram.middlewares.connections import ChatConnection

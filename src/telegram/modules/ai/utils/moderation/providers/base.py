@@ -7,8 +7,8 @@ from typing import Protocol
 from openai import APIConnectionError
 from redis.asyncio import Redis
 
-from sophie_bot.utils.feature_flags import FeatureType
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import FeatureType
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.ai_errors import (
     AI_PROVIDER_EXCEPTIONS,
     AIErrorContext,

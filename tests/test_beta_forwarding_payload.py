@@ -11,9 +11,9 @@ import pytest
 from aiogram import Dispatcher
 from aiogram.types import CallbackQuery, Chat, InaccessibleMessage, InlineQuery, Message, PollAnswer, Update, User
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import BetaModeModel, ChatModel
 from sophie_bot.db.models.beta import CurrentMode
+from src.shared.config import CONFIG
 from src.telegram.middlewares import enable_middlewares
 from src.telegram.middlewares.beta import BetaMiddleware
 from src.telegram.middlewares.save_chats import SaveChatsMiddleware

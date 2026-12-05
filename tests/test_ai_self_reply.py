@@ -11,7 +11,7 @@ from aiogram.types import (
     User,
 )
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 from src.telegram.modules.ai.handlers.reply import AiReplyHandler
 from src.telegram.modules.ai.utils.ai_header import (
     AI_BATTERY_CUSTOM_EMOJI_IDS,

@@ -5,8 +5,8 @@ from collections.abc import Iterator
 
 from redis.asyncio import Redis
 
-from sophie_bot.config import Config
-from sophie_bot.utils.feature_flags import is_enabled
+from src.shared.config import Config
+from src.shared.utils.feature_flags import is_enabled
 from src.telegram.modules.antispam.cas import CasProvider
 from src.telegram.modules.antispam.ofd import OfdProvider
 from src.telegram.modules.antispam.provider import AntispamProvider, ProviderCapability

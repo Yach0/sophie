@@ -9,10 +9,10 @@ from ass_tg.types import TextArg
 from ass_tg.types.base_abc import ArgFabric
 from stfu_tg import Code, Doc, Template, Title
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel, Federation
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
+from src.shared.config import CONFIG
 from src.telegram.filters.cmd import CMDFilter
 from src.telegram.modules.federations.args.fed_id import FedIdArg
 from src.telegram.modules.federations.handlers.base import FederationCommandHandler

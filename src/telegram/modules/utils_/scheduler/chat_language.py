@@ -4,7 +4,7 @@ from typing import Self
 from beanie import PydanticObjectId
 
 from sophie_bot.db.cache.locale import LocaleStore
-from sophie_bot.services.i18n import i18n
+from src.shared.services.i18n import i18n
 
 
 class UseChatLanguage:

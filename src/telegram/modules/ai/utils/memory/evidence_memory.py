@@ -22,9 +22,9 @@ from sophie_bot.db.models.ai.ai_evidence_memory import (
     StoredMemoryState,
 )
 from sophie_bot.db.models.chat import ChatModel
-from sophie_bot.db.models.feature_flag import FeatureFlagOverride
 from sophie_bot.db.models.migrations import MigrationState
-from sophie_bot.utils.feature_flags import is_enabled
+from src.shared.db.feature_flag import FeatureFlagOverride
+from src.shared.utils.feature_flags import is_enabled
 from src.telegram.modules.ai.utils.cache_messages import (
     MessageType,
     get_cached_messages,

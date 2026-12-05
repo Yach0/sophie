@@ -15,9 +15,9 @@ from pydantic_ai.messages import (
 from pydantic_ai.models import Model
 from pydantic_ai.usage import RunUsage
 
-from sophie_bot.config import CONFIG
 from sophie_bot.services.sentry_metrics import MetricAttributes, change_gauge_metric, count_metric, distribution_metric
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.logger import log
 
 ProactiveAIEvent = Literal[
     "eligible_message",

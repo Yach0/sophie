@@ -17,7 +17,7 @@ from aiogram.types import (
     User,
 )
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 from src.telegram.modules.ai.handlers.ai_cmd import AiCmd
 from src.telegram.modules.ai.handlers.pm import AiPmHandle
 from src.telegram.modules.ai.handlers.reply import AiReplyHandler

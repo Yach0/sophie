@@ -6,7 +6,7 @@ from aiogram.dispatcher.event.bases import SkipHandler
 from aiogram.types import Message, TelegramObject
 
 from sophie_bot.db.models.disabling import DisablingModel
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.modules.utils_.admin import is_user_admin
 from src.telegram.utils.flags import get_disableable_name
 

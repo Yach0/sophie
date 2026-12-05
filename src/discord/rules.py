@@ -10,10 +10,10 @@ from stfu_tg.doc import Element
 
 import discord
 from discord import app_commands, ui
-from sophie_bot.services.i18n import i18n
-from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.services.i18n import i18n
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 
 MAX_RULES_LENGTH = 1800
 

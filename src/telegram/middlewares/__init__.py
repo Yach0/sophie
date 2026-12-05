@@ -6,8 +6,8 @@ from aiogram import Dispatcher
 from aiogram.fsm.middleware import FSMContextMiddleware
 from aiogram.utils.i18n import ConstI18nMiddleware
 
-from sophie_bot.config import CONFIG
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.logger import log
 from src.telegram.middlewares.admincache import AdmincacheMiddleware
 from src.telegram.middlewares.args import ArgsMiddleware
 from src.telegram.middlewares.beta import BetaMiddleware

@@ -7,10 +7,10 @@ from typing import TYPE_CHECKING
 from aiogram import Bot
 from redis.asyncio import Redis
 
-from sophie_bot.config import CONFIG, Config
 from sophie_bot.db.cache.locale import LocaleStore
-from sophie_bot.services.db import DatabaseResources
 from sophie_bot.utils.cached import RedisCache
+from src.shared.config import CONFIG, Config
+from src.shared.services.db import DatabaseResources
 from src.telegram.modules import LoadedModuleRegistry
 from src.telegram.modules.utils_.delayed_delete import DelayedDeletionService
 

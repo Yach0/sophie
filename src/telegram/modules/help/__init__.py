@@ -3,9 +3,9 @@ from __future__ import annotations
 from aiogram import Router
 from stfu_tg import Doc
 
-from sophie_bot.utils.feature_flags import list_all
 from sophie_bot.utils.i18n import LazyProxy
 from sophie_bot.utils.i18n import lazy_gettext as l_
+from src.shared.utils.feature_flags import list_all
 from src.telegram.modules import ModuleManifest
 from src.telegram.services.application import ApplicationServices
 

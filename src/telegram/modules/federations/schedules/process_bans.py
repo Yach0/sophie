@@ -9,7 +9,7 @@ from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.federations import Federation, FederationBan, FederationTask
 from sophie_bot.db.models.federations_enums import FederationTaskType, TaskStatus
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.modules.federations.services import FederationBanService, FederationManageService
 from src.telegram.modules.federations.utils.ban_docs import (
     build_ban_log_doc,

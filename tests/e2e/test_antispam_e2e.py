@@ -17,7 +17,6 @@ from aiogram_test_framework.factories import MessageFactory
 from aiogram_test_framework.types import CapturedRequest, RequestType
 from pyfederation import AsyncFederationClient
 
-from sophie_bot.config import Config, OfdServerConfig
 from sophie_bot.db.models.antispam import (
     AntispamConfirmedSpamModel,
     AntispamExclusionModel,
@@ -34,6 +33,7 @@ from sophie_bot.db.models.log import LogModel
 from sophie_bot.db.models.spam_match import SpamMatchModel
 from sophie_bot.db.models.ws_user import WSUserModel
 from sophie_bot.utils.spam_classifier import match_spam
+from src.shared.config import Config, OfdServerConfig
 from src.telegram.modules.antispam import ussr
 from src.telegram.modules.antispam.callbacks import AntispamIncidentCallback, IncidentOperation
 from src.telegram.modules.antispam.cas import CasProvider

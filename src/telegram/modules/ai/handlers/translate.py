@@ -19,13 +19,13 @@ from stfu_tg import (
 )
 from stfu_tg.doc import Element
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.utils.ai_features import AI_FEATURE_AUTO_TRANSLATE, AI_FEATURE_TRANSLATE
-from sophie_bot.utils.feature_flags import get_value
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.feature_flags import get_value
+from src.shared.utils.logger import log
 from src.telegram.filters.cmd import CMDFilter
 from src.telegram.modules.ai.filters.ai_mode import AICapabilityFilter
 from src.telegram.modules.ai.filters.quota import AIQuotaFilter

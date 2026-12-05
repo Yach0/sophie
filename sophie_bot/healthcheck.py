@@ -2,7 +2,7 @@
 
 Dispatches on `CONFIG.mode`. REST is probed over HTTP against its own /health
 endpoint; the non-HTTP modes (bot, scheduler) are probed via the redis
-heartbeat written by `sophie_bot.services.health`. Exit code 0 means healthy,
+heartbeat written by `src.shared.services.health`. Exit code 0 means healthy,
 1 means unhealthy.
 """
 
@@ -14,9 +14,9 @@ import sys
 
 import httpx2
 
-from sophie_bot.config import CONFIG
-from sophie_bot.services.health import HEARTBEAT_TTL_SECONDS, check_heartbeat
-from sophie_bot.services.redis import create_redis
+from src.shared.config import CONFIG
+from src.shared.services.health import HEARTBEAT_TTL_SECONDS, check_heartbeat
+from src.shared.services.redis import create_redis
 
 HTTP_TIMEOUT_SECONDS = 5.0
 

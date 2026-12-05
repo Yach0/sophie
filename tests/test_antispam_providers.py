@@ -10,7 +10,7 @@ import pytest
 from fakeredis import FakeAsyncRedis
 from pydantic import ValidationError
 
-from sophie_bot.config import Config, OfdServerConfig
+from src.shared.config import Config, OfdServerConfig
 from src.telegram.modules.antispam import cas
 from src.telegram.modules.antispam.ofd import OfdProvider
 from src.telegram.modules.antispam.provider import ProtectionUnavailable, ThreatCategory

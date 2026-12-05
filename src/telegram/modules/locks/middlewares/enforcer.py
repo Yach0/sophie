@@ -8,8 +8,8 @@ from aiogram.dispatcher.event.bases import SkipHandler
 from aiogram.enums import ChatType
 from aiogram.types import Message, TelegramObject
 
-from sophie_bot.utils.feature_flags import is_enabled
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 from src.telegram.modules.locks.utils.cache import get_cached_locks
 from src.telegram.modules.locks.utils.detect_lock import check_locks
 from src.telegram.modules.utils_.admin import is_user_admin

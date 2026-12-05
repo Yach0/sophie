@@ -13,7 +13,7 @@ from mistralai.client.errors import SDKError
 from tenacity import wait_none
 
 from sophie_bot.db.models.ai.ai_moderator import AIModeratorModel, DetectionLevel
-from sophie_bot.utils.feature_flags import set_chat_override, set_value
+from src.shared.utils.feature_flags import set_chat_override, set_value
 from src.telegram.modules.ai.callbacks import AIModeratorCategoryCallback
 from src.telegram.modules.ai.handlers.aimoderator import CATEGORY_DESCRIPTIONS, _build_doc
 from src.telegram.modules.ai.middlewares.ai_moderator import AiModeratorMiddleware

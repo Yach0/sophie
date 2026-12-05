@@ -13,12 +13,12 @@ from aiogram.methods import SendMediaGroup, SendRichMessage, SendVideo, SendVide
 from aiogram.types import Chat, Message, RichBlockParagraph, RichMessage
 from stfu_tg import Bold
 
-from sophie_bot.config import CONFIG
 from sophie_bot.constants import TELEGRAM_MESSAGE_LENGTH_LIMIT
 from sophie_bot.db.models.button_action import ButtonAction
 from sophie_bot.db.models.notes import NoteFile, Saveable
 from sophie_bot.db.models.notes_buttons import Button
 from sophie_bot.utils.exception import SophieException
+from src.shared.config import CONFIG
 from src.telegram.modules.notes.utils import send as send_module
 from src.telegram.modules.notes.utils.media import MEDIA_CAPTION_LENGTH_LIMIT
 from src.telegram.modules.utils_.telegram_exceptions import REPLIED_NOT_FOUND

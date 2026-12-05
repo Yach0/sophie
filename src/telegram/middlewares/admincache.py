@@ -7,7 +7,7 @@ from aiogram import BaseMiddleware
 from aiogram.exceptions import TelegramAPIError
 from aiogram.types import TelegramObject, Update
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.middlewares.request_context import RequestContext
 from src.telegram.modules.utils_.admin import AdminSnapshotBusyError, ensure_admin_snapshot
 from src.telegram.services.application import ApplicationServices

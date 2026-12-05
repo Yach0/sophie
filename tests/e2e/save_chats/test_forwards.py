@@ -9,8 +9,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.chat import ChatModel
+from src.shared.config import CONFIG
 
 
 class TestForwardedMessageHandling:

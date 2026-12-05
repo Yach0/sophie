@@ -30,7 +30,7 @@ from pydantic_ai.usage import RunUsage
 from sophie_bot.db.models import AIAutotranslateModel, ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT, AI_FEATURE_TRANSLATE
-from sophie_bot.utils.feature_flags import is_enabled
+from src.shared.utils.feature_flags import is_enabled
 from src.telegram.modules.ai.utils.ai_errors import AIRequestFailed
 from src.telegram.modules.ai.utils.ai_header import (
     AI_GENERATING_EMOJI_ID,

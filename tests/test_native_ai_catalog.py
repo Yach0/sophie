@@ -17,9 +17,9 @@ from sophie_bot.db.models.ai.ai_catalog import AICatalogModelModel, AICatalogPro
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.db.models.ai.ai_moderator import AIModeratorModel
 from sophie_bot.db.models.chat import ChatModel
-from sophie_bot.db.models.feature_flag import FeatureFlagOverride
 from sophie_bot.services.migrations import MigrationResources, _bind_migration_resources
-from sophie_bot.utils.feature_flags import delete_chat_override, get_chat_override, set_chat_override, set_rollout
+from src.shared.db.feature_flag import FeatureFlagOverride
+from src.shared.utils.feature_flags import delete_chat_override, get_chat_override, set_chat_override, set_rollout
 from src.telegram.modules.ai.api import catalog as catalog_api
 from src.telegram.modules.ai.api.catalog_schemas import ModelCreate
 from src.telegram.modules.ai.utils.ai_errors import AIRequestFailed

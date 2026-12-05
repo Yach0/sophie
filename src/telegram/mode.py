@@ -11,9 +11,9 @@ from aiohttp.typedefs import Middleware
 from aiohttp.web_app import Application
 from aiohttp.web_runner import AppRunner, TCPSite
 
-from sophie_bot.config import CONFIG
-from sophie_bot.services.health import heartbeat_loop
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.services.health import heartbeat_loop
+from src.shared.utils.logger import log
 from src.telegram.middlewares import enable_middlewares
 from src.telegram.runtime import BotModeRuntime, build_bot_runtime
 from src.telegram.startup import initialize_bot_mode

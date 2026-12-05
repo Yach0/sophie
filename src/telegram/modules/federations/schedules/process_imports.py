@@ -10,12 +10,12 @@ from beanie import PydanticObjectId
 from beanie.odm.operators.find.comparison import In
 from stfu_tg import Doc, KeyValue, Title
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.federations import Federation, FederationBan, FederationTask
 from sophie_bot.db.models.federations_enums import FederationTaskType, TaskStatus
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.logger import log
 from src.telegram.metrics.federation import track_federation_import_completed
 from src.telegram.modules.federations.utils.cache_service import FederationCacheService
 from src.telegram.modules.federations.utils.task_failure import notify_task_failed

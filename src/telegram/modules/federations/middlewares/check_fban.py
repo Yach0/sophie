@@ -7,7 +7,7 @@ from aiogram.types import Message, TelegramObject
 from stfu_tg import Template, UserLink
 
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.modules.federations.services import FederationBanService, FederationManageService
 from src.telegram.modules.federations.services.common import normalize_chat_iids
 from src.telegram.modules.restrictions.utils.restrictions import (

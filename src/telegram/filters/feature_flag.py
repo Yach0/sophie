@@ -3,8 +3,8 @@ from __future__ import annotations
 from aiogram.filters import BaseFilter
 from aiogram.types import CallbackQuery, Message
 
-from sophie_bot.utils.feature_flags import FeatureType, is_enabled
 from sophie_bot.utils.i18n import gettext as _
+from src.shared.utils.feature_flags import FeatureType, is_enabled
 from src.telegram.middlewares.request_context import RequestContext
 from src.telegram.services.application import ApplicationServices
 

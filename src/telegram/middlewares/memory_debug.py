@@ -7,7 +7,7 @@ from aiogram import BaseMiddleware
 from aiogram.types import TelegramObject
 from mem_top import mem_top
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 
 class TracemallocMiddleware(BaseMiddleware):

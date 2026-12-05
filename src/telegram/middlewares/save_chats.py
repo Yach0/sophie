@@ -6,11 +6,11 @@ from aiogram import BaseMiddleware
 from aiogram.enums import ChatMemberStatus, ChatType
 from aiogram.types import CallbackQuery, Chat, ChatJoinRequest, ChatMemberUpdated, Message, TelegramObject, Update, User
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.chat import ChatTopicModel, UserInGroupModel
 from sophie_bot.db.models.communities import CommunityModel
 from sophie_bot.db.models.ws_user import WSUserModel
+from src.shared.config import CONFIG
 from src.telegram.middlewares.request_context import RequestContext
 from src.telegram.services.application import ApplicationServices
 from src.telegram.utils.community_api import (

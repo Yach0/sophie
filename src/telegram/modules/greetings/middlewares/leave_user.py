@@ -5,8 +5,8 @@ from aiogram import BaseMiddleware
 from aiogram.dispatcher.event.bases import SkipHandler
 from aiogram.types import Message, TelegramObject
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import GreetingsModel
+from src.shared.config import CONFIG
 from src.telegram.modules.greetings.utils.delete_noise import delete_noise
 from src.telegram.modules.utils_.common_try import common_try
 

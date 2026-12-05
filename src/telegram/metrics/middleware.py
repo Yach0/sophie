@@ -9,7 +9,7 @@ from aiogram import BaseMiddleware
 from aiogram.types import TelegramObject
 
 from sophie_bot.services.sentry_metrics import change_gauge_metric, count_metric, distribution_metric
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.metrics.update_info import extract_command_name, extract_update_info
 
 

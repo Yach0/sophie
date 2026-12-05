@@ -8,8 +8,8 @@ import sentry_sdk
 from aiogram.types import Message
 from redis.asyncio import Redis
 
-from sophie_bot.config import CONFIG
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.cache_messages import MessageType, get_cached_messages
 from src.telegram.modules.ai.utils.feature_settings import ProactiveReplySettings
 

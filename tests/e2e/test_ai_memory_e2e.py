@@ -30,8 +30,8 @@ from sophie_bot.db.models.ai.ai_memory import AIMemoryModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.ai.ai_usage import AIUsageModel
 from sophie_bot.db.models.chat import ChatModel
-from sophie_bot.utils.feature_flags import list_all
 from sophie_bot.utils.pagination import telegram_html_length
+from src.shared.utils.feature_flags import list_all
 from src.telegram.modules.ai.callbacks import AIMemoryEditCallback, AIMemoryPageCallback
 from src.telegram.modules.ai.utils.ai_chatbot_reply import _send_memory_edit_confirmation
 from src.telegram.modules.ai.utils.ai_mode import set_chat_mode

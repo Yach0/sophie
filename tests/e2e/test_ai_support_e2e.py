@@ -13,9 +13,9 @@ from aiogram_test_framework.types import RequestType
 from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel, NoteModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
+from src.shared.config import CONFIG
 from src.telegram.modules.ai.handlers import ai_cmd, reply
 from src.telegram.modules.ai.utils import support_replies
 from src.telegram.modules.ai.utils.ai_header import AI_CUSTOM_EMOJI_ID

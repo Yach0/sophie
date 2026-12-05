@@ -16,8 +16,8 @@ from pydantic_ai.messages import ModelRequest, ModelResponse, ThinkingPart, Tool
 from pydantic_ai.models.openrouter import OpenRouterModel
 from pydantic_ai.providers.openrouter import OpenRouterProvider
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.ai.ai_mode import AIMode
+from src.shared.config import CONFIG
 from src.telegram.middlewares.connections import ChatConnection
 from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from src.telegram.modules.ai.utils.chatbot_agent import build_chatbot_agent

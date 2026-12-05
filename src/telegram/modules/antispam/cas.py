@@ -10,8 +10,8 @@ from pydantic import BaseModel, ValidationError
 from redis.asyncio import Redis
 from redis.exceptions import RedisError, WatchError
 
-from sophie_bot.utils.feature_flags import FeatureType
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import FeatureType
+from src.shared.utils.logger import log
 from src.telegram.modules.antispam.cache import cached_verdict
 from src.telegram.modules.antispam.provider import (
     ProtectionUnavailable,

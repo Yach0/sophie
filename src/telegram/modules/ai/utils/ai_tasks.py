@@ -14,7 +14,7 @@ from pydantic_ai.usage import RunUsage, UsageLimits
 from redis.asyncio import Redis
 
 from sophie_bot.utils.ai_features import AIFeature
-from sophie_bot.utils.feature_flags import FeatureType, get_service_tier
+from src.shared.utils.feature_flags import FeatureType, get_service_tier
 from src.telegram.modules.ai.utils.ai_errors import AIErrorContext, ai_error_scope
 from src.telegram.modules.ai.utils.ai_run import AIAgentResult, AIRequestOptions, run_ai_structured
 from src.telegram.modules.ai.utils.ai_usage_service import charge_ai_usage

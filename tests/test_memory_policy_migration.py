@@ -8,14 +8,14 @@ import pytest
 
 from sophie_bot.db.models.ai.ai_evidence_memory import AIEvidenceMemoryModel, MemoryFact, StoredMemoryState
 from sophie_bot.db.models.chat import ChatModel, ChatType
-from sophie_bot.db.models.feature_flag import FeatureFlagOverride
 from sophie_bot.services.migrations import (
     MigrationResources,
     _bind_migration_resources,
     _run_single_migration,
     run_migration_backward,
 )
-from sophie_bot.utils.feature_flags import is_enabled
+from src.shared.db.feature_flag import FeatureFlagOverride
+from src.shared.utils.feature_flags import is_enabled
 from src.telegram.modules.ai.schedules.write_memory import WriteMemory
 from src.telegram.modules.ai.utils.memory.evidence_memory import (
     MEMORY_POLICY_MIGRATION,

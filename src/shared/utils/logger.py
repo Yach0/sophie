@@ -8,7 +8,7 @@ from aiohttp.log import access_logger
 from structlog.dev import plain_traceback
 from structlog.typing import EventDict
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 
 timestamper = structlog.processors.TimeStamper(fmt="%Y-%m-%d %H:%M:%S")
 

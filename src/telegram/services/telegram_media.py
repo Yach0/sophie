@@ -16,7 +16,7 @@ from aiogram.types import Sticker
 from pydantic import BaseModel, ValidationError
 from redis.asyncio import Redis
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 TG_EMOJI_PATTERN = re.compile(r'<tg-emoji\s+emoji-id="(\d+)"', re.IGNORECASE)
 

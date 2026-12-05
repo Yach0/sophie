@@ -21,8 +21,8 @@ from aiogram.types import (
     User,
 )
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.chat import ChatModel, ChatType
+from src.shared.config import CONFIG
 from tests.e2e.save_chats.conftest import TestDataFactory
 
 

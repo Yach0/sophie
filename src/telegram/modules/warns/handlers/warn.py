@@ -9,10 +9,10 @@ from ass_tg.types import OptionalArg, TextArg
 from ass_tg.types.base_abc import ArgFabric
 from stfu_tg import Doc, Italic, KeyValue, Section, Template, Title, UserLink
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel, RulesModel
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
+from src.shared.config import CONFIG
 from src.telegram.args.users import SophieUserArg
 from src.telegram.filters.admin_rights import BotHasPermissions, UserRestricting
 from src.telegram.filters.cmd import CMDFilter

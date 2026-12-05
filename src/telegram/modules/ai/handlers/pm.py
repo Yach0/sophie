@@ -5,11 +5,11 @@ from aiogram.dispatcher.event.handler import CallbackType
 from aiogram.types import KeyboardButton, ReplyKeyboardMarkup, ReplyKeyboardRemove
 from stfu_tg import Bold, Doc, Template, Url
 
-from sophie_bot.config import CONFIG
 from sophie_bot.constants import AI_EMOJI
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
+from src.shared.config import CONFIG
 from src.telegram.filters.chat_status import ChatTypeFilter
 from src.telegram.filters.cmd import CMDFilter
 from src.telegram.modules.ai.callbacks import AIChatCallback, AIHelpStartUrlCallback

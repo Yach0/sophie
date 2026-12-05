@@ -7,7 +7,7 @@ from collections.abc import Callable
 from aiogram.enums import MessageEntityType
 from aiogram.types import Message, MessageEntity, RichBlockListItem, RichBlockUnion
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.modules.locks.utils.lock_types import (
     LockType,
     get_language_code,

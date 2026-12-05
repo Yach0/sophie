@@ -14,7 +14,7 @@ from redis.exceptions import RedisError
 from sophie_bot.db.models.ai.ai_evidence_memory import AIEvidenceMemoryModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatModel
-from sophie_bot.utils.feature_flags import set_chat_override
+from src.shared.utils.feature_flags import set_chat_override
 from src.telegram.middlewares.request_context import RequestContext
 from src.telegram.modules.ai.middlewares import cache_user_messages
 from src.telegram.modules.ai.schedules.write_memory import WriteMemory

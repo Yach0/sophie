@@ -5,7 +5,7 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, status
 
 from sophie_bot.services.rest import get_services
-from sophie_bot.utils.feature_flags import is_enabled
+from src.shared.utils.feature_flags import is_enabled
 from src.telegram.services.application import ApplicationServices
 
 

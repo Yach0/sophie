@@ -218,7 +218,7 @@ class TestNewChatMembers:
         """Test that bot being added as member is handled."""
         from aiogram.types import Chat, Message, Update, User
 
-        from sophie_bot.config import CONFIG
+        from src.shared.config import CONFIG
 
         # Arrange
         admin_user = User(id=123456789, first_name="Admin", is_bot=False)
@@ -255,7 +255,7 @@ class TestNewChatMembers:
         """Test new member added by the bot itself."""
         from aiogram.types import Chat, Message, Update, User
 
-        from sophie_bot.config import CONFIG
+        from src.shared.config import CONFIG
 
         # Arrange
         bot_user = User(id=CONFIG.bot_id, first_name="Bot", is_bot=True)

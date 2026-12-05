@@ -10,13 +10,13 @@ from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import ChatFactory, MessageFactory, UserFactory
 from bson.dbref import DBRef
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.button_action import ButtonAction
 from sophie_bot.db.models.chat import ChatModel, UserInGroupModel
 from sophie_bot.db.models.chat_connections import ChatConnectionModel
 from sophie_bot.db.models.notes import NoteModel
 from sophie_bot.db.models.notes_buttons import Button
 from sophie_bot.db.models.rules import RulesModel
+from src.shared.config import CONFIG
 from src.telegram.modules.connections.utils.connection import check_connection_permissions
 
 

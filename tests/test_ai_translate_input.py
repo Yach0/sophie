@@ -6,7 +6,7 @@ import pytest
 from aiogram.types import Message
 from pydantic_ai.messages import BinaryContent
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 from src.telegram.modules.ai.handlers import translate
 from src.telegram.modules.ai.handlers.translate import _resolve_translation_input
 from src.telegram.modules.ai.json_schemas.translate import AITranslateResponseSchema

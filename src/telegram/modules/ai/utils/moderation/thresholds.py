@@ -5,7 +5,7 @@ from typing import Final
 from redis.asyncio import Redis
 
 from sophie_bot.db.models.ai.ai_moderator import AIModeratorModel, DetectionLevel
-from sophie_bot.utils.feature_flags import FeatureType, get_value
+from src.shared.utils.feature_flags import FeatureType, get_value
 from src.telegram.modules.ai.utils.moderation.providers.base import ModerationProvider
 
 _MIN_THRESHOLD: Final[float] = 0.01

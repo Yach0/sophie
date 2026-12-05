@@ -28,10 +28,10 @@ from pydantic_ai.messages import (
 )
 from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
-from sophie_bot.utils.feature_flags import set_chat_override
+from src.shared.config import CONFIG
+from src.shared.utils.feature_flags import set_chat_override
 from src.telegram.modules.ai.agent_tools.kagi_search import KagiSearchResult
 from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import create_test_user_and_group, next_message_id

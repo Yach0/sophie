@@ -12,7 +12,6 @@ from pydantic import BaseModel
 from pymongo.errors import PyMongoError
 from redis.exceptions import RedisError
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.db_exceptions import DBNotFoundException
 from sophie_bot.db.models.api_token import ApiTokenModel
 from sophie_bot.db.models.chat import ChatModel
@@ -29,7 +28,8 @@ from sophie_bot.utils.api.auth import (
 )
 from sophie_bot.utils.api.errors import ApiErrorResponse
 from sophie_bot.utils.api.rate_limiter import rate_limit
-from sophie_bot.utils.logger import security_log
+from src.shared.config import CONFIG
+from src.shared.utils.logger import security_log
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 REFRESH_TTL = timedelta(days=7)

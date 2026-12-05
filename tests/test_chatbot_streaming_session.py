@@ -28,7 +28,7 @@ async def test_delete_failure_preserves_original_exception(
     streamer.response_message = SimpleNamespace(chat=source.chat, message_id=3, bot=bot)
 
     with (
-        patch("sophie_bot.utils.logger.log.warning") as warning,
+        patch("src.shared.utils.logger.log.warning") as warning,
         pytest.raises(ValueError) as raised,
     ):
         async with chatbot_streaming_session(streamer):
@@ -58,7 +58,7 @@ async def test_stop_failure_preserves_original_exception(
     streamer.stop = AsyncMock(side_effect=stop_error)
 
     with (
-        patch("sophie_bot.utils.logger.log.warning") as warning,
+        patch("src.shared.utils.logger.log.warning") as warning,
         pytest.raises(original_error_type) as raised,
     ):
         async with chatbot_streaming_session(streamer):

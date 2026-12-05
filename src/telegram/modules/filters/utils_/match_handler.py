@@ -15,9 +15,9 @@ from sophie_bot.constants import AI_FILTER_NEW_USER_MAX_AGE_HOURS
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.chat import UserInGroupModel
 from sophie_bot.utils.exception import SophieException
-from sophie_bot.utils.feature_flags import FeatureType, get_value, is_enabled
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import FeatureType, get_value, is_enabled
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.ai_chat_models import get_chat_filters_model_plan, resolve_chat_service_tier
 from src.telegram.modules.ai.utils.ai_tasks import AIStructuredTask, run_structured_task
 from src.telegram.modules.ai.utils.models.ai_catalog import get_catalog

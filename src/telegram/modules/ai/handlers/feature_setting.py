@@ -4,9 +4,9 @@ from aiogram.dispatcher.event.handler import CallbackType
 from stfu_tg import Template
 
 from sophie_bot.constants import AI_EMOJI
-from sophie_bot.utils.feature_flags import FeatureType, is_enabled, set_chat_override
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
+from src.shared.utils.feature_flags import FeatureType, is_enabled, set_chat_override
 from src.telegram.filters.admin_rights import UserRestricting
 from src.telegram.filters.cmd import CMDFilter
 from src.telegram.modules.utils_.status_handler import StatusBoolHandlerABC

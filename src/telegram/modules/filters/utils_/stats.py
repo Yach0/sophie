@@ -9,7 +9,7 @@ from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
 from sophie_bot.db.models.filters import FiltersModel
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 
 @dataclass(frozen=True, slots=True)

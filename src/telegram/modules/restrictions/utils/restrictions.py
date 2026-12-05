@@ -19,7 +19,7 @@ from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from sophie_bot.db.models.mute_permissions import MutePermissionsLockModel, MutePermissionsModel
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.shared.actions import RestrictionAction, RestrictionResult
 
 _RESTRICTION_EXCEPTIONS = (TelegramBadRequest, TelegramForbiddenError, TelegramUnauthorizedError)

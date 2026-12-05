@@ -12,7 +12,7 @@ from redis.exceptions import WatchError
 
 if TYPE_CHECKING:
     from sophie_bot.db.models.group_user_whitelist import GroupUserWhitelistModel
-    from sophie_bot.utils.feature_flags import FeatureType
+    from src.shared.utils.feature_flags import FeatureType
 
 GROUP_USER_WHITELIST_CACHE_KEY_PREFIX: Final[str] = "sophie:group_user_whitelist"
 GROUP_USER_WHITELIST_CACHE_TTL_SECONDS: Final[int] = 60
@@ -31,7 +31,7 @@ def _whitelist_model() -> type[GroupUserWhitelistModel]:
 async def is_enabled(feature: FeatureType, *, chat_tid: int, redis: Redis) -> bool:
     # feature_flags also imports a db.models submodule, so it must follow the
     # same dependency-safe boundary as the whitelist model above.
-    from sophie_bot.utils.feature_flags import is_enabled as feature_is_enabled
+    from src.shared.utils.feature_flags import is_enabled as feature_is_enabled
 
     return await feature_is_enabled(feature, chat_tid=chat_tid, redis=redis)
 

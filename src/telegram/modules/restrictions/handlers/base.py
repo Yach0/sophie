@@ -9,11 +9,11 @@ from ass_tg.types.base_abc import ArgFabric
 from babel.dates import format_timedelta
 from stfu_tg import KeyValue, Section, Template, UserLink
 
-from sophie_bot.config import CONFIG
 from sophie_bot.utils.exception import SophieException
 from sophie_bot.utils.i18n import LazyProxy
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
+from src.shared.config import CONFIG
 from src.telegram.args.users import SophieUserArg
 from src.telegram.metrics.moderation import track_moderation_action
 from src.telegram.modules.ai.utils.ai_restriction_reasons import generate_restriction_reason

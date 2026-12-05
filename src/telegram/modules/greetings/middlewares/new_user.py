@@ -10,15 +10,15 @@ from aiogram.types import InlineKeyboardButton, Message, TelegramObject, User
 from aiogram.utils.keyboard import InlineKeyboardBuilder
 from stfu_tg import Doc
 
-from sophie_bot.config import CONFIG
 from sophie_bot.constants import WELCOMESECURITY_JOIN_TIMEOUT_MINUTES
 from sophie_bot.db.models import ChatModel, GreetingsModel, RulesModel, WSUserModel
 from sophie_bot.db.models.button_action import ButtonAction
 from sophie_bot.db.models.notes import Saveable
 from sophie_bot.db.models.notes_buttons import Button
-from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 from src.telegram.modules.greetings.default_welcome import (
     get_default_security_message,
     get_default_welcome_message,

@@ -10,7 +10,7 @@ from aiogram_test_framework.factories import ChatFactory, UserFactory
 
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.warns import WarnModel, WarnSettingsModel
-from sophie_bot.utils.feature_flags import get_default_value, set_chat_override, set_enabled
+from src.shared.utils.feature_flags import get_default_value, set_chat_override, set_enabled
 from src.telegram.modules.warns.api.get_user_warns import get_user_warns
 from src.telegram.modules.warns.handlers.warns_pm import WarnsPMHandler
 from src.telegram.modules.warns.utils import expire_warns

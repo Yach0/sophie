@@ -20,7 +20,7 @@ from redis.asyncio import Redis
 from redis.asyncio.client import Pipeline
 from redis.exceptions import WatchError
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 
 MESSAGE_CACHE_TTL = timedelta(hours=48)
 

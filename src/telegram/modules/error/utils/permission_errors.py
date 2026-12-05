@@ -8,7 +8,7 @@ from aiogram.exceptions import TelegramBadRequest
 from aiogram.types import Chat
 
 from sophie_bot.db.models import ChatLeaveLogModel, ChatModel
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 
 def is_no_rights_error(exception: Exception) -> bool:

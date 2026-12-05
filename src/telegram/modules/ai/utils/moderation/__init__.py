@@ -8,8 +8,8 @@ from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.ai.ai_moderator import AIModeratorModel, DetectionLevel
 from sophie_bot.db.models.chat import ChatModel
-from sophie_bot.utils.feature_flags import get_chat_override, get_value
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import get_chat_override, get_value
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.ai_errors import AIErrorContext, ai_error_boundary
 from src.telegram.modules.ai.utils.ai_mode import get_chat_mode
 from src.telegram.modules.ai.utils.models.ai_catalog import resolve_native_model

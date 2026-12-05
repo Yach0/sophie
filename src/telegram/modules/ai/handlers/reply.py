@@ -3,8 +3,8 @@ from typing import Any
 from aiogram.dispatcher.event.handler import CallbackType
 from aiogram.types import Message
 
-from sophie_bot.config import CONFIG
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT
+from src.shared.config import CONFIG
 from src.telegram.modules.ai.filters.ai_mode import AICapabilityFilter
 from src.telegram.modules.ai.filters.quota import AIQuotaFilter
 from src.telegram.modules.ai.utils.ai_chatbot_reply import ai_chatbot_reply

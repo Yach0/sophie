@@ -23,9 +23,9 @@ from pydantic_core import ValidationError
 from pymongo.errors import PyMongoError
 from redis.exceptions import RedisError
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.services.rest import ServicesDep
+from src.shared.config import CONFIG
 from src.telegram.modules.utils_.admin import AdminSnapshotBusyError, ensure_admin_snapshot, get_admin_record
 from src.telegram.services.application import ApplicationServices
 

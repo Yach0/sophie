@@ -6,8 +6,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from sophie_bot.config import Config
 from src.discord import mode
+from src.shared.config import Config
+from src.shared.db.feature_flag import FeatureFlagOverride
 
 DISCORD_GUILD_ID = 101
 
@@ -77,5 +78,5 @@ async def test_discord_owns_connection_and_closes_resources_on_gateway_error(
         with pytest.raises(RuntimeError, match="gateway failed"):
             await mode.run_discord(config)
 
-    init_db.assert_awaited_once_with(database, config=config, skip_indexes=True)
+    init_db.assert_awaited_once_with(database, [FeatureFlagOverride], config=config, skip_indexes=True)
     assert events == ["heartbeat stopped", "discord closed", "redis closed", "mongo closed"]

@@ -4,7 +4,7 @@ import httpx2
 from pydantic import BaseModel, Field
 from pydantic_ai import Tool
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 from src.telegram.metrics import track_ai_tool
 
 _TINYFISH_SEARCH_URL = "https://api.search.tinyfish.ai"

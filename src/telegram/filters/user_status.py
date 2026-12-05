@@ -1,7 +1,7 @@
 from aiogram.filters import Filter
 from aiogram.types import Message
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 
 
 class IsOwner(Filter):

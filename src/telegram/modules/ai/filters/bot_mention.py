@@ -2,8 +2,8 @@ from aiogram import Bot
 from aiogram.filters import Filter
 from aiogram.types import Message, MessageEntity
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.ai.ai_mode import AIMode
+from src.shared.config import CONFIG
 
 
 class AIBotMentionFilter(Filter):

@@ -6,7 +6,7 @@ from beanie import PydanticObjectId
 from beanie.odm.operators.find.comparison import NotIn
 
 from sophie_bot.db.models import ChatAdminModel, ChatModel
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 
 async def save_chat_member(

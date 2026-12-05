@@ -6,9 +6,9 @@ from beanie import PydanticObjectId
 
 from sophie_bot.db.models import BetaModeModel, ChatModel, NoteModel
 from sophie_bot.db.models.beta import CurrentMode
-from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.json_schemas.update_note_description import AIUpdateNoteData
 from src.telegram.modules.ai.utils.ai_chat_models import get_chat_default_model_plan
 from src.telegram.modules.ai.utils.ai_errors import AIErrorContext, ai_error_boundary

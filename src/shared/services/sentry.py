@@ -19,6 +19,7 @@
 import json
 import logging
 import re
+from collections.abc import Callable, Sequence
 from typing import Any
 
 import sentry_sdk
@@ -30,16 +31,10 @@ from sentry_sdk.integrations.pymongo import PyMongoIntegration
 from sentry_sdk.integrations.redis import RedisIntegration
 from sentry_sdk.types import Breadcrumb, BreadcrumbHint, Event, Hint, Log, SpanJSON
 
-from sophie_bot.config import CONFIG
 from sophie_bot.modes import SOPHIE_MODE
-from sophie_bot.utils.logger import log
 from sophie_bot.versions import SOPHIE_COMMIT, SOPHIE_VERSION
-from src.telegram.modules.ai.utils.ai_errors import (
-    AIRequestFailed,
-    current_ai_error_context,
-    is_ai_provider_failure,
-)
-from src.telegram.modules.error.utils.ignored import SENTRY_IGNORED_EXCEPTIONS
+from src.shared.config import CONFIG
+from src.shared.utils.logger import log
 
 _BOT_TOKEN_RE = re.compile(r"(/bot)\d+:[A-Za-z0-9_-]+")
 _MAX_STACK_VARIABLE_BYTES = 128 * 1024
@@ -99,49 +94,6 @@ def _limit_stack_variables(event: Event) -> None:
                 frame["vars"] = kept
 
 
-def _before_send(event: Event, hint: dict[str, Any]) -> Event | None:
-    """Drop provider retry events only while Sophie's AI boundary owns reporting.
-
-    PydanticAIIntegration hooks Agent.run and emits an unhandled error event on every failing
-    attempt before retries/failovers occur. Sophie's ai_run candidate loop handles retries with
-    exponential backoff and reports terminal failures with full AI context and fingerprinting.
-    """
-    request = event.get("request")
-    if request is not None and isinstance(url := request.get("url"), str):
-        request["url"] = _scrub_bot_token(url)
-    exc_values = event.get("exception", {}).get("values", [])
-    exc_info = hint.get("exc_info")
-    error = exc_info[1] if exc_info else None
-    context = current_ai_error_context()
-    for exc in exc_values:
-        mechanism = exc.get("mechanism")
-        if mechanism and mechanism.get("type") == "pydantic_ai" and not mechanism.get("handled"):
-            if (
-                context is not None
-                and isinstance(error, BaseException)
-                and (isinstance(error, AIRequestFailed) or is_ai_provider_failure(error))
-            ):
-                return None
-            if isinstance(error, Exception):
-                if isinstance(getattr(error, "sentry_event_id", None), str):
-                    return None
-                # Preserve unexpected integration events and reuse their reference at the global
-                # handler, rather than emitting the same exception for a second time.
-                error.__dict__["sentry_event_id"] = event.get("event_id")
-                if context is not None:
-                    event.setdefault("tags", {}).update(
-                        {"ai.origin": context.origin, "ai.operation": context.operation}
-                    )
-                    event.setdefault("contexts", {})["ai_request"] = {
-                        "origin": context.origin,
-                        "operation": context.operation,
-                        "model": context.model_name,
-                        "error_type": type(error).__name__,
-                    }
-    _limit_stack_variables(event)
-    return event
-
-
 def build_release() -> str:
     """Build a per-build Sentry release identifier.
 
@@ -153,15 +105,30 @@ def build_release() -> str:
     return f"{SOPHIE_VERSION}+{SOPHIE_COMMIT}"
 
 
-def init_sentry() -> None:
+def init_sentry(
+    *,
+    event_filter: Callable[[Event, Hint], Event | None] | None = None,
+    ignore_errors: Sequence[type[Exception]] = (),
+) -> None:
     log.info("Starting sentry.io integraion...")
 
     integrations: list[Integration] = [
         RedisIntegration(),
         AioHttpIntegration(),
         PyMongoIntegration(),
-        PydanticAIIntegration(handled_tool_call_exceptions=False),
     ]
+
+    if event_filter is not None:
+        integrations.append(PydanticAIIntegration(handled_tool_call_exceptions=False))
+
+    def before_send(event: Event, hint: Hint) -> Event | None:
+        request = event.get("request")
+        if request is not None and isinstance(url := request.get("url"), str):
+            request["url"] = _scrub_bot_token(url)
+        filtered = event_filter(event, hint) if event_filter is not None else event
+        if filtered is not None:
+            _limit_stack_variables(filtered)
+        return filtered
 
     if CONFIG.sentry_enable_logs:
         integrations.append(
@@ -176,7 +143,7 @@ def init_sentry() -> None:
         integrations=integrations,
         environment=f"{CONFIG.environment}_{SOPHIE_MODE}",
         release=build_release(),
-        ignore_errors=SENTRY_IGNORED_EXCEPTIONS,
+        ignore_errors=list(ignore_errors),
         default_integrations=False,
         # Preserve the sanitized message-only AI failure events.
         attach_stacktrace=False,
@@ -191,5 +158,5 @@ def init_sentry() -> None:
         before_breadcrumb=_before_breadcrumb,
         before_send_log=_before_send_log,
         before_send_span=_before_send_span,
-        before_send=_before_send,
+        before_send=before_send,
     )

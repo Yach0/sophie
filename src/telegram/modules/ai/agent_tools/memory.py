@@ -7,7 +7,7 @@ import sentry_sdk
 from pydantic_ai import ModelRetry, RunContext, Tool
 
 from sophie_bot.db.models.ai.ai_memory import AIMemoryModel
-from sophie_bot.utils.feature_flags import is_enabled
+from src.shared.utils.feature_flags import is_enabled
 from src.telegram.metrics import track_ai_tool
 from src.telegram.modules.ai.utils.ai_mode import resolve_chat_capabilities
 from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext

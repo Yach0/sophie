@@ -2,10 +2,10 @@ from urllib.parse import urlparse
 
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.button_action import ButtonAction
 from sophie_bot.db.models.notes_buttons import Button, ButtonStyle
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.logger import log
 from src.telegram.modules.utils_.legacy_buttons import (
     LEGACY_CONNECTION_BUTTON_PREFIX,
     LEGACY_DELETE_MESSAGE_BUTTON_PREFIX,

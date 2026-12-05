@@ -14,7 +14,7 @@ from mistralai.client.sdk import Mistral
 from openai import AsyncOpenAI
 from redis.asyncio import Redis
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.models.ai_catalog import get_catalog
 
 MISTRAL_PROVIDER_NAME: Final[str] = "mistral"

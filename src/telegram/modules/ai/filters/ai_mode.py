@@ -7,7 +7,7 @@ from aiogram.types import Message
 from stfu_tg import Doc, Italic, Template
 
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.middlewares.request_context import RequestContext
 from src.telegram.modules.ai.utils.ai_mode import ModeCapabilities, resolve_chat_capabilities
 from src.telegram.modules.utils_.admin import is_user_admin

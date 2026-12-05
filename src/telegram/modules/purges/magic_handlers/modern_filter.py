@@ -1,9 +1,9 @@
 from aiogram.types import Message
 from stfu_tg.doc import Element
 
-from sophie_bot.config import CONFIG
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
+from src.shared.config import CONFIG
 from src.telegram.modules.logging.events import LogEvent
 from src.telegram.modules.logging.utils import log_event
 from src.telegram.modules.utils_.common_try import common_try

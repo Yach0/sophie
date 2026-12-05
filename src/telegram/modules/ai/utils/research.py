@@ -29,11 +29,11 @@ from stfu_tg import (
 )
 from stfu_tg.doc import Element
 
-from sophie_bot.config import CONFIG
 from sophie_bot.utils.ai_features import AI_FEATURE_RESEARCH
 from sophie_bot.utils.exception import SophieException
-from sophie_bot.utils.feature_flags import get_value
 from sophie_bot.utils.i18n import gettext as _
+from src.shared.config import CONFIG
+from src.shared.utils.feature_flags import get_value
 from src.telegram.middlewares.connections import ChatConnection
 from src.telegram.modules.ai.agent_tools.kagi_search import KagiSearchResult, search_kagi
 from src.telegram.modules.ai.agent_tools.tinyfish_search import TinyFishSearchResult, search_tinyfish

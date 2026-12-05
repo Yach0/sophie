@@ -11,7 +11,7 @@ from pydantic_ai.usage import RunUsage
 
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.utils.feature_flags import get_default_value
+from src.shared.utils.feature_flags import get_default_value
 from src.telegram.modules.ai.fsm.pm import AI_PM_STOP_HELP_TEXT
 from src.telegram.modules.ai.utils.ai_mode import get_capabilities
 from src.telegram.modules.ai.utils.help_tip import build_help_mode_keyboard, should_offer_help_mode

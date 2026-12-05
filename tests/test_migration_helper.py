@@ -18,15 +18,15 @@ from bson import DBRef, ObjectId
 from fakeredis import FakeAsyncRedis, FakeRedis, FakeServer
 from pymongo.errors import DuplicateKeyError, InvalidName
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.ai.ai_moderator import AIModeratorModel, DetectionLevel
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.db.models.migrations import MigrationState
-from sophie_bot.services import db as database_service
 from sophie_bot.services import migrations as migration_service
-from sophie_bot.services.db import DatabaseResources
 from sophie_bot.services.migrations import MigrationResources, _bind_migration_resources
+from src.shared.config import CONFIG
+from src.shared.services import db as database_service
+from src.shared.services.db import DatabaseResources
 from src.telegram.modules.ai.utils.moderation.categories import ModerationCategory
 from src.telegram.modules.ai.utils.moderation.settings import get_enabled, set_category_level
 from tests.utils.db_fixture import MOCK_MONGO, initialize_beanie
@@ -105,7 +105,7 @@ async def cli_scenario(
     monkeypatch.setattr(migration_helper, "CONFIG", config)
     monkeypatch.setattr(migration_service, "CONFIG", config)
     monkeypatch.setattr(database_service, "AsyncMongoClient", lambda *_args: mongo)
-    monkeypatch.setattr(database_service, "models", [MigrationState])
+    monkeypatch.setattr(migration_helper, "models", [MigrationState])
     monkeypatch.setattr(migration_helper, "create_redis", create_redis)
     try:
         yield scenario

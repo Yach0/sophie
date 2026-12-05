@@ -30,7 +30,7 @@ from pydantic_ai.models.openrouter import OpenRouterModel
 from pydantic_ai.settings import ModelSettings
 from pydantic_ai.usage import RunUsage, UsageLimits
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 from src.telegram.metrics import (
     count_retries_from_messages,
     track_ai_agent_result,

@@ -7,7 +7,7 @@ from aiogram.exceptions import TelegramBadRequest
 
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.filters.admin_rights import BotHasPermissions, UserRestricting
 from src.telegram.filters.chat_status import ChatTypeFilter
 from src.telegram.filters.cmd import CMDFilter

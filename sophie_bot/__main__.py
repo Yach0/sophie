@@ -1,12 +1,16 @@
 import tracemalloc
+from importlib import import_module
 
-from sophie_bot.config import CONFIG
 from sophie_bot.modes import SOPHIE_MODE, SophieModes
-from sophie_bot.services.sentry import init_sentry
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.services.sentry import init_sentry
+from src.shared.utils.logger import log
 
 if CONFIG.sentry_url:
-    init_sentry()
+    if SOPHIE_MODE == SophieModes.discord:
+        init_sentry()
+    else:
+        import_module("src.telegram.services.sentry").init_telegram_sentry()
 
 if CONFIG.memory_debug:
     log.warning("Enabling memory debug!")

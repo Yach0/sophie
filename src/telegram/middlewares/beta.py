@@ -8,11 +8,11 @@ import sentry_sdk
 from aiogram import BaseMiddleware
 from aiogram.types import TelegramObject
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import BetaModeModel, ChatModel, GlobalSettings
 from sophie_bot.db.models.beta import CurrentMode, PreferredMode
-from sophie_bot.utils.logger import log
 from sophie_bot.utils.serialization import serialize_bot_default
+from src.shared.config import CONFIG
+from src.shared.utils.logger import log
 
 
 class BetaMiddleware(BaseMiddleware):

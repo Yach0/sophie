@@ -20,7 +20,7 @@ from sophie_bot.db.models.ai.ai_evidence_memory import (
 )
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatModel, ChatType
-from sophie_bot.utils.feature_flags import set_chat_override
+from src.shared.utils.feature_flags import set_chat_override
 from src.telegram.modules.ai.schedules import write_memory
 from src.telegram.modules.ai.schedules.generate_chat_summaries import GenerateChatSummaries
 from src.telegram.modules.ai.utils.ai_mode import get_capabilities, set_chat_mode

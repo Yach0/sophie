@@ -4,7 +4,7 @@ from typing import Any
 from aiogram import BaseMiddleware
 from aiogram.types import TelegramObject
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 
 class OrMiddleware(BaseMiddleware):

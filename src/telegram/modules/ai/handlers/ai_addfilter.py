@@ -11,9 +11,9 @@ from stfu_tg import Code, Doc, KeyValue, Section, Template, Title, VList
 from sophie_bot.constants import AI_FILTER_DAILY_LIMIT_PER_CHAT
 from sophie_bot.utils.ai_features import AI_FEATURE_FILTER
 from sophie_bot.utils.exception import SophieException
-from sophie_bot.utils.feature_flags import get_value
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
+from src.shared.utils.feature_flags import get_value
 from src.telegram.filters.admin_rights import UserRestricting
 from src.telegram.filters.chat_status import ChatTypeFilter
 from src.telegram.filters.cmd import CMDFilter

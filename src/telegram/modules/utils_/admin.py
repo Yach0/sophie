@@ -12,11 +12,11 @@ from beanie import PydanticObjectId
 from redis.asyncio import Redis
 from redis.exceptions import WatchError
 
-from sophie_bot.config import CONFIG
 from sophie_bot.constants import CACHE_ADMIN_TTL_SECONDS, TELEGRAM_ANONYMOUS_ADMIN_BOT_ID
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.chat_admin import ChatAdminModel
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.logger import log
 from src.telegram.modules.utils_.anonymous_admin import normalize_admin_title
 from src.telegram.modules.utils_.chat_member import update_chat_members
 

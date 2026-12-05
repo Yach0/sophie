@@ -7,7 +7,7 @@ from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
 from sophie_bot.db.models import LocksModel
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 CACHE_KEY_PREFIX = "locks:"
 CACHE_TTL = 300

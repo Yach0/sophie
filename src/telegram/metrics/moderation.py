@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-from sophie_bot.config import CONFIG
 from sophie_bot.services.sentry_metrics import count_metric, distribution_metric
+from src.shared.config import CONFIG
 
 
 def track_moderation_action(

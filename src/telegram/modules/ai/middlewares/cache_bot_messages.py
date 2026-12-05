@@ -6,9 +6,9 @@ from aiogram import BaseMiddleware
 from aiogram.dispatcher.flags import get_flag
 from aiogram.types import Message, TelegramObject
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.ai_mode import ModeCapabilities
 from src.telegram.modules.ai.utils.cache_messages import cache_message
 from src.telegram.modules.ai.utils.self_reply import cut_titlebar, is_ai_message

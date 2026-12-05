@@ -8,11 +8,11 @@ from aiogram.types import Message
 from ass_tg.types.base_abc import ArgFabric
 from stfu_tg import KeyValue, Section, UserLink
 
-from sophie_bot.config import CONFIG
 from sophie_bot.utils.exception import SophieException
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.logger import log
 from src.telegram.args.users import SophieUserArg
 from src.telegram.filters.admin_rights import BotHasPermissions, UserRestricting
 from src.telegram.filters.chat_status import ChatTypeFilter

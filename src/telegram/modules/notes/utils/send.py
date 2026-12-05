@@ -33,7 +33,7 @@ from sophie_bot.constants import TELEGRAM_MESSAGE_LENGTH_LIMIT
 from sophie_bot.db.models.notes import NoteFile, Saveable
 from sophie_bot.utils.exception import SophieException
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.middlewares.connections import ChatConnection
 from src.telegram.modules.notes.utils._random_parser import parse_random_text
 from src.telegram.modules.notes.utils.buttons.compat import parse_legacy_text_buttons

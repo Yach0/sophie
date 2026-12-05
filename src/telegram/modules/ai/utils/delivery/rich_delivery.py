@@ -14,7 +14,7 @@ from aiogram.types import (
 )
 from stfu_tg import RichPayload, Slideshow, UploadPhoto
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 
 def build_rich_photo_block(photos: Sequence[UploadPhoto]) -> UploadPhoto | Slideshow:

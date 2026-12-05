@@ -13,7 +13,7 @@ from pydantic_ai.providers.openai import OpenAIProvider
 from tokenizers import Tokenizer
 
 from sophie_bot.utils.ai_tokenizer_assets import load_encoding
-from sophie_bot.utils.feature_flags import get_default_value
+from src.shared.utils.feature_flags import get_default_value
 from src.telegram.modules.ai.utils import ai_run
 from src.telegram.modules.ai.utils.ai_run import AIRequestOptions
 from src.telegram.modules.ai.utils.ai_tokens import (

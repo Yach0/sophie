@@ -13,11 +13,11 @@ from aiogram_test_framework import TestClient
 from aiogram_test_framework.types import RequestType
 from pydantic_ai.messages import ModelRequest, ModelResponse, TextPart, UserPromptPart
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel, DisablingModel, FiltersModel, GlobalSettings, RulesModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
 from sophie_bot.db.models.communities import CommunityBanModel, CommunityModel, CommunityTask
 from sophie_bot.db.models.federations import FederationBan, FederationTask
+from src.shared.config import CONFIG
 from src.telegram.middlewares.connections import ConnectionsMiddleware
 from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext
 from src.telegram.modules.ai.utils.cache_messages import cache_message, get_cached_messages, get_message_cache_key

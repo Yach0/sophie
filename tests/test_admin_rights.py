@@ -12,10 +12,10 @@ from aiogram.enums import ChatMemberStatus
 from aiogram.types import ChatMemberAdministrator, ResultChatMemberUnion, User
 from bson import ObjectId
 
-from sophie_bot.config import CONFIG
 from sophie_bot.constants import TELEGRAM_ANONYMOUS_ADMIN_BOT_ID
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.db.models.chat_admin import ChatAdminModel
+from src.shared.config import CONFIG
 from src.telegram.filters.admin_rights import BotHasPermissions, UserRestricting
 from src.telegram.middlewares.connections import ChatConnection
 from src.telegram.middlewares.request_context import RequestContext

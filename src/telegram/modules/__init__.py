@@ -12,7 +12,7 @@ from aiogram import Dispatcher, Router
 from fastapi import APIRouter, FastAPI
 
 from sophie_bot.utils.api.errors import ApiErrorResponse
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 if TYPE_CHECKING:
     from apscheduler.schedulers.asyncio import AsyncIOScheduler

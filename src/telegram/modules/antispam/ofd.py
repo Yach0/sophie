@@ -18,9 +18,9 @@ from pyfederation import (
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
-from sophie_bot.config import OfdServerConfig
-from sophie_bot.utils.feature_flags import FeatureType
-from sophie_bot.utils.logger import log
+from src.shared.config import OfdServerConfig
+from src.shared.utils.feature_flags import FeatureType
+from src.shared.utils.logger import log
 from src.telegram.modules.antispam.cache import cached_verdict
 from src.telegram.modules.antispam.provider import (
     ProtectionUnavailable,

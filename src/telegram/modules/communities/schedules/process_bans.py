@@ -8,7 +8,7 @@ from sophie_bot.db.models import ChatModel, CommunityBanModel, CommunityModel
 from sophie_bot.db.models.communities import CommunityTask
 from sophie_bot.db.models.communities_enums import CommunityTaskType
 from sophie_bot.db.models.federations_enums import TaskStatus
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.modules.communities.services import CommunityBanService
 from src.telegram.modules.communities.utils.ban_docs import (
     build_ban_reply_doc,

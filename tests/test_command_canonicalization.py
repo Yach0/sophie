@@ -10,7 +10,7 @@ from aiogram.dispatcher.event.handler import HandlerObject
 from aiogram.filters.command import CommandObject
 from aiogram.types import User
 
-from sophie_bot.utils.feature_flags import FEATURE_FLAGS
+from src.shared.utils.feature_flags import FEATURE_FLAGS
 from src.telegram.filters.cmd import CMDFilter
 from src.telegram.modules import discover_modules, get_module_manifest
 from src.telegram.modules.help.utils.extract_info import gather_cmds_help

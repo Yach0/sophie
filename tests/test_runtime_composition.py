@@ -9,7 +9,7 @@ from aiogram import Bot, Dispatcher, Router
 from fakeredis import FakeAsyncRedis
 from fastapi import APIRouter, FastAPI
 
-from sophie_bot.services.db import DatabaseResources
+from src.shared.services.db import DatabaseResources
 from src.telegram import modules as module_loader
 from src.telegram.modules import (
     LoadedModuleRegistry,

@@ -13,8 +13,8 @@ from pydantic import BaseModel
 from stfu_tg import Template
 from stfu_tg.doc import Element
 
-from sophie_bot.services.i18n import i18n
 from sophie_bot.utils.i18n import LazyProxy
+from src.shared.services.i18n import i18n
 
 from .spec import ActionSetupTryAgainException
 

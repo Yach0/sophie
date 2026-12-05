@@ -5,9 +5,9 @@ import asyncio
 from pymongo.errors import PyMongoError
 
 from sophie_bot.db.models.spam_match import SpamMatchModel
-from sophie_bot.utils.feature_flags import FeatureType
-from sophie_bot.utils.logger import log
 from sophie_bot.utils.spam_classifier import match_spam
+from src.shared.utils.feature_flags import FeatureType
+from src.shared.utils.logger import log
 from src.telegram.modules.antispam.provider import (
     ProtectionUnavailable,
     ProtectionVerdict,

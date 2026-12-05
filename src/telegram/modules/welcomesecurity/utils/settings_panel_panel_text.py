@@ -6,8 +6,8 @@ from stfu_tg import Doc, KeyValue, Section
 
 from sophie_bot.db.models import GreetingsModel
 from sophie_bot.db.models.greetings import WELCOMEMUTE_DEFAULT_TIME
-from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import gettext as _
+from src.shared.utils.feature_flags import is_enabled
 from src.telegram.modules.welcomesecurity.handlers.status_overall import _effective_expiry
 
 

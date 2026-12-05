@@ -7,7 +7,7 @@ from aiogram import Bot
 from aiogram.types import Message
 from redis.asyncio import Redis
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.modules.utils_.common_try import common_try
 
 _GETCHAT_COOLDOWN_SECONDS = 3600

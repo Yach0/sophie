@@ -6,11 +6,12 @@ from contextlib import suppress
 
 from redis.asyncio import Redis
 
-from sophie_bot.config import CONFIG, Config
-from sophie_bot.services.db import init_db, open_database
-from sophie_bot.services.health import heartbeat_loop
-from sophie_bot.services.redis import create_redis
 from src.discord.client import DiscordClient
+from src.shared.config import CONFIG, Config
+from src.shared.db.feature_flag import FeatureFlagOverride
+from src.shared.services.db import init_db, open_database
+from src.shared.services.health import heartbeat_loop
+from src.shared.services.redis import create_redis
 
 
 async def _heartbeat(client: DiscordClient, redis: Redis) -> None:
@@ -25,7 +26,7 @@ async def run_discord(config: Config) -> None:
         raise ValueError("Discord mode requires DISCORD_TOKEN and DISCORD_GUILD_ID")
 
     async with open_database(config) as resources, create_redis(config) as redis:
-        await init_db(resources.database, config=config, skip_indexes=True)
+        await init_db(resources.database, [FeatureFlagOverride], config=config, skip_indexes=True)
         async with DiscordClient(guild_id, resources.database, redis) as client:
             heartbeat = asyncio.create_task(_heartbeat(client, redis), name="discord-heartbeat")
             try:

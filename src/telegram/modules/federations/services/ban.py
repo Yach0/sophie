@@ -11,10 +11,10 @@ from beanie.odm.fields import Link as BeanieLink
 from beanie.odm.operators.find.comparison import In
 from redis.asyncio import Redis
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.chat import ChatModel, ChatType, UserInGroupModel
 from sophie_bot.db.models.federations import Federation, FederationBan, FederationTask
 from sophie_bot.db.models.federations_enums import FederationTaskType, TaskStatus
+from src.shared.config import CONFIG
 from src.telegram.metrics.federation import track_federation_ban
 from src.telegram.modules.federations.exceptions import FederationBanValidationError
 from src.telegram.modules.federations.services.common import normalize_chat_iids

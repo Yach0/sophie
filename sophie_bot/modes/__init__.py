@@ -1,6 +1,6 @@
 from enum import Enum
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 
 
 class SophieModes(str, Enum):

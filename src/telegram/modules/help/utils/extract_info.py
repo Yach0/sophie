@@ -14,8 +14,8 @@ from ass_tg.types.base_abc import ArgFabric
 from babel.support import LazyProxy
 from stfu_tg import Doc
 
-from sophie_bot.utils.feature_flags import FeatureType, FeatureValue
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import FeatureType, FeatureValue
+from src.shared.utils.logger import log
 from src.telegram.filters.admin_rights import UserRestricting
 from src.telegram.filters.chat_status import ChatTypeFilter
 from src.telegram.filters.cmd import CMDFilter

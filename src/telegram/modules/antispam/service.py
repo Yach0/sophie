@@ -31,10 +31,10 @@ from sophie_bot.db.models.antispam import (
     AntispamSettingsModel,
 )
 from sophie_bot.db.models.chat import ChatModel, UserInGroupModel
-from sophie_bot.utils.feature_flags import get_value, is_enabled
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import get_value, is_enabled
+from src.shared.utils.logger import log
 from src.telegram.modules.antispam.callbacks import AntispamIncidentCallback, IncidentOperation
 from src.telegram.modules.antispam.provider import (
     AntispamProvider,

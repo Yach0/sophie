@@ -12,7 +12,7 @@ from aiogram.types import (
     Update,
 )
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 
 
 class UpdateInfo(TypedDict):

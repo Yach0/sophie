@@ -10,7 +10,7 @@ from openai import AsyncOpenAI, InternalServerError
 from openai.types.moderation import Moderation
 from tenacity import wait_none
 
-from sophie_bot.utils.feature_flags import set_value
+from src.shared.utils.feature_flags import set_value
 from src.telegram.modules.ai.utils import ai_errors
 from src.telegram.modules.ai.utils.moderation import ModerationCategory, check_moderator
 from src.telegram.modules.ai.utils.moderation.providers.base import ModerationUnavailable

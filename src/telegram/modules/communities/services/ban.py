@@ -9,9 +9,9 @@ from aiogram import Bot
 from beanie import PydanticObjectId
 from beanie.odm.operators.find.comparison import In
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel, CommunityBanModel
 from sophie_bot.db.models.chat import ChatType, UserInGroupModel
+from src.shared.config import CONFIG
 from src.telegram.modules.communities.exceptions import CommunityBanValidationError
 from src.telegram.modules.federations.services.common import normalize_chat_iids
 from src.telegram.modules.restrictions.utils.restrictions import execute_restriction

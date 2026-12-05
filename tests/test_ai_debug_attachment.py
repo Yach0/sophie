@@ -31,7 +31,7 @@ from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RunUsage
 from redis.exceptions import ConnectionError as RedisConnectionError
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 from src.telegram.middlewares.connections import ChatConnection
 from src.telegram.modules.ai.utils import ai_chatbot_reply as chatbot_reply
 from src.telegram.modules.ai.utils import ai_run, chatbot_agent, chatbot_debug

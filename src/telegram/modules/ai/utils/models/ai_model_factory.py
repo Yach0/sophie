@@ -10,7 +10,7 @@ from redis.asyncio import Redis
 
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose, AIProviderKind
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.utils.feature_flags import get_value
+from src.shared.utils.feature_flags import get_value
 from src.telegram.modules.ai.utils.models.ai_catalog import (
     CatalogModel,
     ResolvedRole,

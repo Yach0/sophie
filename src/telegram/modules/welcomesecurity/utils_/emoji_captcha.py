@@ -10,7 +10,7 @@ from PIL.ImageDraw import Draw
 from PIL.ImageFont import FreeTypeFont, truetype
 from pydantic import BaseModel
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 
 class EmojiCaptchaData(BaseModel):

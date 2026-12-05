@@ -9,7 +9,7 @@ from pydantic import TypeAdapter, ValidationError
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.modules.antispam.provider import ProtectionVerdict
 
 VERDICT = TypeAdapter(ProtectionVerdict)

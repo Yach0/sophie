@@ -10,8 +10,8 @@ from pydantic import BaseModel
 from stfu_tg import KeyValue, Template, Title, UserLink
 from stfu_tg.doc import Doc, Element
 
-from sophie_bot.config import CONFIG
 from sophie_bot.utils.i18n import gettext as _
+from src.shared.config import CONFIG
 from src.telegram.modules.ai.utils.ai_restriction_reasons import generate_restriction_reason
 from src.telegram.modules.logging.events import LogEvent
 from src.telegram.modules.logging.utils import log_event

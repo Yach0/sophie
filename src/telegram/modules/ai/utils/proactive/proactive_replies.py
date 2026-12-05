@@ -12,11 +12,11 @@ from pydantic_ai.exceptions import UsageLimitExceeded
 from pydantic_ai.messages import UserContent
 from sentry_sdk.ai import set_conversation_id
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.utils.ai_features import AI_FEATURE_CHATBOT
-from sophie_bot.utils.feature_flags import get_service_tier, is_enabled
+from src.shared.config import CONFIG
+from src.shared.utils.feature_flags import get_service_tier, is_enabled
 from src.telegram.metrics import (
     track_ai_conversation,
     track_ai_proactive_action,

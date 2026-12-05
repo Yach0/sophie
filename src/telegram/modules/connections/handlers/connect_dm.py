@@ -12,10 +12,10 @@ from stfu_tg.doc import Element
 
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.chat_connections import ChatConnectionModel
-from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import LazyProxy
 from sophie_bot.utils.i18n import gettext as _
 from sophie_bot.utils.i18n import lazy_gettext as l_
+from src.shared.utils.feature_flags import is_enabled
 from src.telegram.args.chats import SophieChatArg
 from src.telegram.filters.chat_status import ChatTypeFilter
 from src.telegram.filters.cmd import CMDFilter

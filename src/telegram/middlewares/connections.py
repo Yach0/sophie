@@ -12,7 +12,7 @@ from redis.asyncio import Redis
 from sophie_bot.db.models import ChatConnectionModel, ChatConnectionSettingsModel, ChatModel
 from sophie_bot.db.models.chat import ChatType
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.middlewares.request_context import RequestContext
 from src.telegram.modules.utils_.admin import is_user_admin
 from src.telegram.modules.utils_.common_try import common_try

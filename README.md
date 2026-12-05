@@ -218,5 +218,6 @@ SophieHub retains its original [GNU GPLv3](dashboard/LICENSE).
 ## Source layout
 
 Telegram code lives in `src/telegram/` and Discord code lives in `src/discord/`.
-The `sophie_bot/` package provides the application entry point and shared
-configuration, storage, and services.
+Shared configuration, services, and feature flags live in `src/shared/`.
+The `sophie_bot/` package provides the application entry point, translation API,
+and the MongoDB models and migrations.

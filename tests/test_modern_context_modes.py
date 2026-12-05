@@ -21,12 +21,12 @@ from pydantic_ai.messages import (
 )
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.ai.ai_evidence_memory import MemoryAction, MemoryActions, MemorySource, MemoryState
 from sophie_bot.db.models.ai.ai_memory import AIMemoryModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatModel, ChatType
-from sophie_bot.utils.feature_flags import delete_chat_override, list_chat_overrides, set_chat_override
+from src.shared.config import CONFIG
+from src.shared.utils.feature_flags import delete_chat_override, list_chat_overrides, set_chat_override
 from src.telegram.middlewares.connections import ChatConnection
 from src.telegram.modules.ai.utils import ai_run, chatbot_agent
 from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext

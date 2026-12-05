@@ -9,10 +9,10 @@ from stfu_tg.doc import Element
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.db.models.chat_connection_settings import ChatConnectionSettingsModel
 from sophie_bot.db.models.chat_connections import ChatConnectionModel
-from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import LazyProxy
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 from src.telegram.modules.connections.utils.constants import CONNECTION_DISCONNECT_TEXT
 from src.telegram.modules.connections.utils.texts import CONNECTION_OBSOLETE_NOTICE
 from src.telegram.modules.utils_.admin import is_user_admin

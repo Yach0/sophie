@@ -9,7 +9,7 @@ from aiogram.filters.command import CommandException, CommandObject
 from aiogram.types import Chat, Message, MessageEntity
 from magic_filter import MagicFilter
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 from src.telegram.utils.command_names import normalize_command_name
 
 CMD_TYPE: TypeAlias = str | Pattern  # noqa: UP040

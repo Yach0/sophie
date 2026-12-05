@@ -13,8 +13,8 @@ from pydantic_ai.models.openai import OpenAIChatModel, OpenAIResponsesModel
 from pydantic_ai.models.openrouter import OpenRouterModel
 from pydantic_ai.usage import RunUsage, UsageLimits
 
-from sophie_bot.config import CONFIG
-from sophie_bot.utils.feature_flags import FeatureType, get_value
+from src.shared.config import CONFIG
+from src.shared.utils.feature_flags import FeatureType, get_value
 from src.telegram.modules.ai.utils.ai_run import AIAgentResult
 from src.telegram.modules.ai.utils.ai_tokens import TOOL_SCHEMA_TOKEN_RESERVE
 from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext

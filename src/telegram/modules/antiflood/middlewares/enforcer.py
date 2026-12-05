@@ -13,9 +13,9 @@ from stfu_tg import Doc, KeyValue, Title, UserLink
 
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.antiflood import AntifloodModel
-from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 from src.telegram.modules.antiflood.domain import (
     FLOOD_COUNT_KEY,
     FLOOD_STATE_KEY,

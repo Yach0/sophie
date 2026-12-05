@@ -9,8 +9,8 @@ from aiogram.filters import CommandObject, Filter
 from aiogram.types import Chat, Message
 from pydantic import BaseModel
 
-from sophie_bot.config import CONFIG
 from sophie_bot.constants import TELEGRAM_CALLBACK_DATA_MAX_LENGTH
+from src.shared.config import CONFIG
 from src.telegram.filters.cmd import CMDFilter
 
 

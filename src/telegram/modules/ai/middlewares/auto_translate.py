@@ -6,9 +6,9 @@ from aiogram.types import Message, TelegramObject
 
 from sophie_bot.db.models import AIAutotranslateModel, ChatModel
 from sophie_bot.db.models.chat import ChatType
-from sophie_bot.utils.feature_flags import is_enabled
 from sophie_bot.utils.i18n import I18nNew
-from sophie_bot.utils.logger import log
+from src.shared.utils.feature_flags import is_enabled
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.handlers.translate import AiTranslate
 from src.telegram.modules.ai.utils.ai_errors import AIErrorContext, ai_error_scope
 from src.telegram.modules.ai.utils.ai_quota import check_quota

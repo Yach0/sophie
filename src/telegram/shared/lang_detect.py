@@ -17,9 +17,9 @@ from lingua import (
     LanguageDetectorBuilder,
 )
 
-from sophie_bot.services.i18n import i18n
 from sophie_bot.utils.exception import SophieException
-from sophie_bot.utils.logger import log
+from src.shared.services.i18n import i18n
+from src.shared.utils.logger import log
 
 _FALLBACK_LANGUAGES: tuple[Language, ...] = (Language.ENGLISH,)
 _TEXT_LANGUAGE_CONFIDENCE_THRESHOLD = 0.35

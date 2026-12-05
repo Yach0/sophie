@@ -8,10 +8,10 @@ from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import MessageFactory, UserFactory
 from aiogram_test_framework.types import RequestType
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel, GreetingsModel, WSUserModel
 from sophie_bot.db.models.chat_admin import ChatAdminModel
 from sophie_bot.db.models.greetings import WelcomeMute, WelcomeSecurity
+from src.shared.config import CONFIG
 from src.telegram.modules.welcomesecurity.callbacks import WelcomeSecuritySettingsCB
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, next_message_id, next_user_id, set_feature
 

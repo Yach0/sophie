@@ -14,7 +14,7 @@ from redis.asyncio import Redis
 from sophie_bot.constants import AI_MAX_VIDEO_SIZE_BYTES
 from sophie_bot.utils.exception import SophieException
 from sophie_bot.utils.i18n import gettext as _
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 from src.telegram.modules.ai.utils.media.transcription import transcribe_audio
 
 

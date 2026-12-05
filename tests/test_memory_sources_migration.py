@@ -10,8 +10,8 @@ from fakeredis import FakeAsyncRedis
 from redis.exceptions import RedisError
 
 from sophie_bot.db.models.ai.ai_evidence_memory import MemorySource
-from sophie_bot.services.db import DatabaseResources
 from sophie_bot.services.migrations import MigrationResources, _bind_migration_resources
+from src.shared.services.db import DatabaseResources
 from src.telegram.modules.ai.utils.cache_messages import cache_message, get_cached_messages
 from tests.utils.mongo_mock import AsyncMongoMockClient
 

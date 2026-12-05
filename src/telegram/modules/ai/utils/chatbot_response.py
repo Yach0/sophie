@@ -14,7 +14,7 @@ from stfu_tg.doc import Element
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatType
-from sophie_bot.utils.feature_flags import get_value, is_enabled
+from src.shared.utils.feature_flags import get_value, is_enabled
 from src.telegram.modules.ai.utils.ai_header import ai_credit_header
 from src.telegram.modules.ai.utils.ai_quota import get_quota_info
 from src.telegram.modules.ai.utils.ai_response import AIResponseDoc, render_ai_response

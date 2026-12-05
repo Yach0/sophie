@@ -3,9 +3,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 import discord
-from sophie_bot.utils.feature_flags import set_enabled
 from src.discord.client import DiscordClient
 from src.discord.rules import DiscordRulesCommands, DiscordRulesModal
+from src.shared.utils.feature_flags import set_enabled
 from src.telegram.services.application import ApplicationServices
 
 GUILD_ID = 101

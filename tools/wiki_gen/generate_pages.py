@@ -5,9 +5,9 @@ from stfu_tg import BlockQuote, Doc, HList, Italic, Template, Title, Url
 from stfu_tg.doc import Element
 from stfu_tg.md.table import TableMD
 
-from sophie_bot.services.i18n import i18n
 from sophie_bot.utils.i18n import LazyProxy
-from sophie_bot.utils.logger import log
+from src.shared.services.i18n import i18n
+from src.shared.utils.logger import log
 from src.telegram.modules.help.utils.extract_info import (
     HandlerHelp,
     ModuleHelp,

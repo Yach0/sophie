@@ -9,7 +9,7 @@ from babel.core import Locale
 from babel.support import LazyProxy as BabelLazyProxy
 from flag import flag
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 LANG_STATS_REGEX = re.compile(
     r"^(?P<translated>\d+) translated messages?(, (?P<fuzzy>\d+) fuzzy translation)?"

@@ -11,9 +11,9 @@ from typing import Any, Final, Literal, TypeAlias, TypedDict, cast, get_args
 from redis.asyncio import Redis
 from sentry_sdk import feature_flags as sentry_feature_flags
 
-from sophie_bot.config import CONFIG
 from sophie_bot.constants import AI_MODERATION_NOTICE_DELETE_DELAY_SECONDS
-from sophie_bot.db.models.feature_flag import FeatureFlagOverride, FeatureFlagOverrideSource
+from src.shared.config import CONFIG
+from src.shared.db.feature_flag import FeatureFlagOverride, FeatureFlagOverrideSource
 
 
 class FeatureRole(StrEnum):

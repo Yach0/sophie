@@ -15,11 +15,10 @@ from fastapi import FastAPI
 from pymongo import IndexModel
 from pymongo.errors import DuplicateKeyError
 
-from sophie_bot.config import CONFIG, Config
 from sophie_bot.db.models.chat import ChatModel
-from sophie_bot.services import db as database_service
-from sophie_bot.services.db import DatabaseResources
 from sophie_bot.services.migrations import MigrationResources
+from src.shared.config import CONFIG, Config
+from src.shared.services.db import DatabaseResources
 from src.telegram import startup
 from src.telegram.runtime import build_bot_runtime, build_rest_runtime, build_scheduler_runtime
 from tests.utils.mongo_mock import AsyncMongoMockClient
@@ -51,7 +50,7 @@ async def test_startup_persists_bot_identity(bot_full_info: BotFullInfo, monkeyp
 @pytest.fixture
 async def database(monkeypatch: pytest.MonkeyPatch) -> AsyncIterator[DatabaseResources]:
     mongo = AsyncMongoMockClient()
-    monkeypatch.setattr(database_service, "models", [IndexPolicyDocument])
+    monkeypatch.setattr(startup, "models", [IndexPolicyDocument])
     try:
         yield DatabaseResources(mongo=cast(Any, mongo), database=cast(Any, mongo["startup_policy"]))
     finally:
