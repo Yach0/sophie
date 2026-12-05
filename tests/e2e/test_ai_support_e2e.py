@@ -13,15 +13,15 @@ from aiogram_test_framework.types import RequestType
 from pydantic_ai.messages import ModelMessage, ModelResponse, ToolCallPart
 from pydantic_ai.models.function import AgentInfo, FunctionModel
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel, NoteModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
-from sophie_bot.modules.ai.handlers import ai_cmd, reply
-from sophie_bot.modules.ai.utils import support_replies
-from sophie_bot.modules.ai.utils.ai_header import AI_CUSTOM_EMOJI_ID
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
-from sophie_bot.modules.ai.utils.support_replies import SupportDecision
-from sophie_bot.services.application import ApplicationServices
+from src.shared.config import CONFIG
+from src.telegram.modules.ai.handlers import ai_cmd, reply
+from src.telegram.modules.ai.utils import support_replies
+from src.telegram.modules.ai.utils.ai_header import AI_CUSTOM_EMOJI_ID
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
+from src.telegram.modules.ai.utils.support_replies import SupportDecision
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, next_message_id, next_user_id, set_feature
 from tests.e2e.test_ai_commands_e2e import _simulate_rich_send_response
 
@@ -67,8 +67,8 @@ async def test_proactive_support(
     )
     await NoteModel(chat_id=group.id, chat=chat, names=("beta",), text=note_text, embedding=[1.0]).insert()
     embed = AsyncMock(return_value=[1.0])
-    monkeypatch.setattr("sophie_bot.utils.notes_search.create_embedding", embed)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
+    monkeypatch.setattr("src.telegram.utils.notes_search.create_embedding", embed)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=0))
 
     async def feed(
         sender: User, text: str, *, parent: Message | None = None, sender_chat: Chat | None = None
@@ -221,7 +221,7 @@ async def test_direct_reply_to_sophie_with_proactive_support(
     direct_reply = AsyncMock()
     monkeypatch.setattr(reply, "ai_chatbot_reply", direct_reply)
     embed = AsyncMock(return_value=None)
-    monkeypatch.setattr("sophie_bot.utils.notes_search.create_embedding", embed)
+    monkeypatch.setattr("src.telegram.utils.notes_search.create_embedding", embed)
     monkeypatch.setattr(support_replies, "sleep", AsyncMock())
 
     parent = Message(

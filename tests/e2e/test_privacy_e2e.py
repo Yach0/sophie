@@ -7,8 +7,8 @@ from aiogram.types import Chat, Message, User
 from aiogram_test_framework import TestClient
 from aiogram_test_framework.request_capture import RequestType
 
-from sophie_bot.config import CONFIG
-from sophie_bot.modules.privacy import PrivacyMenuCallback
+from src.shared.config import CONFIG
+from src.telegram.modules.privacy import PrivacyMenuCallback
 from tests.e2e.helpers import next_user_id
 
 

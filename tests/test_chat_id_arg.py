@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from sophie_bot.args.chats import SophieChatIDArg
+from src.telegram.args.chats import SophieChatIDArg
 
 
 @pytest.mark.parametrize(

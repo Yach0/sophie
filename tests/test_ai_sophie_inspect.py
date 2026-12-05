@@ -11,18 +11,18 @@ from pydantic_ai.usage import RunUsage
 
 from sophie_bot.db.models.ai.ai_catalog import AIModelPurpose
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.modules.ai.fsm.pm import AI_PM_STOP_HELP_TEXT
-from sophie_bot.modules.ai.utils.ai_mode import get_capabilities
-from sophie_bot.modules.ai.utils.help_tip import build_help_mode_keyboard, should_offer_help_mode
-from sophie_bot.modules.ai.utils.models.ai_catalog import AICatalog, ResolvedRole, load_catalog
-from sophie_bot.modules.ai.utils.sophie_inspect import _parse_chat_ids, is_sophie_inspect_chat, run_sophie_inspect
-from sophie_bot.modules.ai.utils.sophie_inspect_source import (
+from src.shared.utils.feature_flags import get_default_value
+from src.telegram.modules.ai.fsm.pm import AI_PM_STOP_HELP_TEXT
+from src.telegram.modules.ai.utils.ai_mode import get_capabilities
+from src.telegram.modules.ai.utils.help_tip import build_help_mode_keyboard, should_offer_help_mode
+from src.telegram.modules.ai.utils.models.ai_catalog import AICatalog, ResolvedRole, load_catalog
+from src.telegram.modules.ai.utils.sophie_inspect import _parse_chat_ids, is_sophie_inspect_chat, run_sophie_inspect
+from src.telegram.modules.ai.utils.sophie_inspect_source import (
     MAX_READ_LINES,
     MAX_SEARCH_MATCHES,
     read_source,
     search_source,
 )
-from sophie_bot.utils.feature_flags import get_default_value
 
 
 def test_search_is_capped() -> None:
@@ -33,7 +33,7 @@ def test_search_is_capped() -> None:
 
 
 def test_read_window_is_capped() -> None:
-    window = read_source("modules/ai/utils/sophie_inspect.py", 1)
+    window = read_source("src/telegram/modules/ai/utils/sophie_inspect.py", 1)
 
     assert window is not None
     assert len(window.splitlines()) <= MAX_READ_LINES + 1  # plus the continuation hint
@@ -56,10 +56,10 @@ async def test_daily_limit_stops_further_runs(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.sophie_inspect._consume_daily_quota", AsyncMock(return_value=False)
+        "src.telegram.modules.ai.utils.sophie_inspect._consume_daily_quota", AsyncMock(return_value=False)
     )
     started = AsyncMock()
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect.run_ai_text", started)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.sophie_inspect.run_ai_text", started)
 
     answer = await run_sophie_inspect("how do notes work", PydanticObjectId(), services=test_services)
 
@@ -80,10 +80,10 @@ def _patch_model_resolution(monkeypatch: pytest.MonkeyPatch, *role_models: str) 
         if role_models
         else {},
     )
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.models.ai_catalog.get_catalog", AsyncMock(return_value=catalog))
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.models.ai_model_factory.catalog", lambda: catalog)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.models.ai_catalog.get_catalog", AsyncMock(return_value=catalog))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.models.ai_model_factory.catalog", lambda: catalog)
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.models.ai_model_factory.get_ai_model",
+        "src.telegram.modules.ai.utils.models.ai_model_factory.get_ai_model",
         lambda model_name, reasoning_effort=None: SimpleNamespace(model_name=model_name),
     )
 
@@ -91,7 +91,7 @@ def _patch_model_resolution(monkeypatch: pytest.MonkeyPatch, *role_models: str) 
 async def test_a_run_is_bounded_and_charged(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect._consume_daily_quota", AsyncMock(return_value=True))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.sophie_inspect._consume_daily_quota", AsyncMock(return_value=True))
     values = {
         "ai_sophie_inspect_model": "cheap/model",
         "ai_sophie_inspect_request_limit": 6,
@@ -99,19 +99,19 @@ async def test_a_run_is_bounded_and_charged(
         "ai_sophie_inspect_output_tokens_limit": 700,
     }
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.sophie_inspect.get_value",
+        "src.telegram.modules.ai.utils.sophie_inspect.get_value",
         AsyncMock(side_effect=lambda feature, chat_tid=None, **kwargs: values[feature]),
     )
     _patch_model_resolution(monkeypatch, "catalog/model")
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect._build_agent", lambda model: SimpleNamespace())
+    monkeypatch.setattr("src.telegram.modules.ai.utils.sophie_inspect._build_agent", lambda model: SimpleNamespace())
     run = AsyncMock(
         return_value=SimpleNamespace(
             output="Notes are saved with /save.", usage=RunUsage(input_tokens=8, output_tokens=2), served_model=None
         )
     )
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect.run_ai_text", run)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.sophie_inspect.run_ai_text", run)
     charge = AsyncMock()
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect.charge_ai_usage", charge)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.sophie_inspect.charge_ai_usage", charge)
     chat_iid = PydanticObjectId()
 
     answer = await run_sophie_inspect("how do notes work", chat_iid, services=test_services)
@@ -132,20 +132,20 @@ async def test_the_model_comes_from_the_catalog(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
     """Without a model override the sophie_inspect role decides the model."""
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect._consume_daily_quota", AsyncMock(return_value=True))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.sophie_inspect._consume_daily_quota", AsyncMock(return_value=True))
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.sophie_inspect.get_value",
+        "src.telegram.modules.ai.utils.sophie_inspect.get_value",
         AsyncMock(side_effect=lambda feature, chat_tid=None, **kwargs: 8 if "limit" in feature else ""),
     )
     _patch_model_resolution(monkeypatch, "catalog/model", "catalog/backup")
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect._build_agent", lambda model: SimpleNamespace())
+    monkeypatch.setattr("src.telegram.modules.ai.utils.sophie_inspect._build_agent", lambda model: SimpleNamespace())
     run = AsyncMock(
         return_value=SimpleNamespace(
             output="answer", usage=RunUsage(input_tokens=4, output_tokens=1), served_model=None
         )
     )
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect.run_ai_text", run)
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect.charge_ai_usage", AsyncMock())
+    monkeypatch.setattr("src.telegram.modules.ai.utils.sophie_inspect.run_ai_text", run)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.sophie_inspect.charge_ai_usage", AsyncMock())
 
     await run_sophie_inspect("how do notes work", PydanticObjectId(), services=test_services)
 
@@ -156,15 +156,15 @@ async def test_the_model_comes_from_the_catalog(
 async def test_running_out_of_budget_propagates_to_global_error_handler(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect._consume_daily_quota", AsyncMock(return_value=True))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.sophie_inspect._consume_daily_quota", AsyncMock(return_value=True))
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.sophie_inspect.get_value",
+        "src.telegram.modules.ai.utils.sophie_inspect.get_value",
         AsyncMock(side_effect=lambda feature, chat_tid=None, **kwargs: 8 if "limit" in feature else "cheap/model"),
     )
     _patch_model_resolution(monkeypatch, "catalog/model")
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.sophie_inspect._build_agent", lambda model: SimpleNamespace())
+    monkeypatch.setattr("src.telegram.modules.ai.utils.sophie_inspect._build_agent", lambda model: SimpleNamespace())
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.sophie_inspect.run_ai_text",
+        "src.telegram.modules.ai.utils.sophie_inspect.run_ai_text",
         AsyncMock(side_effect=UsageLimitExceeded("Exceeded the output_tokens_limit")),
     )
 
@@ -193,7 +193,7 @@ async def test_a_listed_group_may_use_source_inspection(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.sophie_inspect.get_value", AsyncMock(return_value="-1001202504432 -100777")
+        "src.telegram.modules.ai.utils.sophie_inspect.get_value", AsyncMock(return_value="-1001202504432 -100777")
     )
 
     assert await is_sophie_inspect_chat(-100777, redis=test_redis)
@@ -208,7 +208,7 @@ def _history_with_tool(tool_name: str) -> list:
 async def test_the_help_mode_tip_follows_a_documentation_answer(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.help_tip.is_sophie_inspect_chat", AsyncMock(return_value=False))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.help_tip.is_sophie_inspect_chat", AsyncMock(return_value=False))
     message = SimpleNamespace(chat=SimpleNamespace(id=-100123, type="supergroup"))
 
     assert await should_offer_help_mode(message, AIMode.support, _history_with_tool("sophie_help"), redis=test_redis)
@@ -219,7 +219,7 @@ async def test_the_help_mode_tip_follows_a_documentation_answer(
 async def test_no_tip_where_the_assistant_is_already_the_help_one(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.help_tip.is_sophie_inspect_chat", AsyncMock(return_value=False))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.help_tip.is_sophie_inspect_chat", AsyncMock(return_value=False))
     message = SimpleNamespace(chat=SimpleNamespace(id=1, type="private"))
 
     assert not await should_offer_help_mode(
@@ -231,7 +231,7 @@ async def test_no_tip_where_source_inspection_is_available(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
     """That chat already answers more than the documentation, so the tip would be a downgrade."""
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.help_tip.is_sophie_inspect_chat", AsyncMock(return_value=True))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.help_tip.is_sophie_inspect_chat", AsyncMock(return_value=True))
     message = SimpleNamespace(chat=SimpleNamespace(id=-1001202504432, type="supergroup"))
 
     assert not await should_offer_help_mode(

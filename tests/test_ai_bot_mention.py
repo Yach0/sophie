@@ -6,7 +6,7 @@ from aiogram import Bot
 from aiogram.types import Chat, Message, MessageEntity, User
 
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.modules.ai.filters.bot_mention import AIBotMentionFilter
+from src.telegram.modules.ai.filters.bot_mention import AIBotMentionFilter
 
 
 @pytest.mark.asyncio

@@ -9,7 +9,7 @@ from aiogram_test_framework.types import RequestType
 
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.db.models.chat_connections import ChatConnectionModel
-from sophie_bot.modules.connections.handlers.connect_dm import ConnectToChatCb
+from src.telegram.modules.connections.handlers.connect_dm import ConnectToChatCb
 from tests.e2e.helpers import create_test_user_and_group, next_group_id
 
 

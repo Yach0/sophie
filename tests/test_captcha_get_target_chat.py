@@ -10,9 +10,9 @@ import pytest
 pytestmark = [pytest.mark.asyncio, pytest.mark.usefixtures("db_init")]
 
 from sophie_bot.db.models.chat import ChatModel, ChatType
-from sophie_bot.modules.welcomesecurity.callbacks import WelcomeSecurityConfirmCB, WelcomeSecurityMoveCB
-from sophie_bot.modules.welcomesecurity.handlers.captcha_get import CaptchaGetHandler
-from sophie_bot.modules.welcomesecurity.utils_.emoji_captcha import EmojiCaptcha
+from src.telegram.modules.welcomesecurity.callbacks import WelcomeSecurityConfirmCB, WelcomeSecurityMoveCB
+from src.telegram.modules.welcomesecurity.handlers.captcha_get import CaptchaGetHandler
+from src.telegram.modules.welcomesecurity.utils_.emoji_captcha import EmojiCaptcha
 
 GROUP_A_TID = -1006001
 GROUP_B_TID = -1006002

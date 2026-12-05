@@ -23,6 +23,10 @@
       "command": "DEV_RELOAD=false MODE=bot uv run python -m sophie_bot"
     },
     {
+      "name": "Discord",
+      "command": "make dev_discord"
+    },
+    {
       "name": "REST API",
       "command": "DEV_RELOAD=false MODE=rest uv run python -m sophie_bot"
     },

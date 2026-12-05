@@ -15,8 +15,12 @@ from sophie_bot.constants import TELEGRAM_ANONYMOUS_ADMIN_BOT_ID
 from sophie_bot.db.models.chat import ChatModel, UserInGroupModel
 from sophie_bot.db.models.federations import Federation, FederationBan, FederationTask
 from sophie_bot.db.models.federations_enums import FederationTaskType
-from sophie_bot.modules.federations.exceptions import FederationBanValidationError
-from sophie_bot.modules.federations.services import FederationBanService, FederationChatService, FederationManageService
+from src.telegram.modules.federations.exceptions import FederationBanValidationError
+from src.telegram.modules.federations.services import (
+    FederationBanService,
+    FederationChatService,
+    FederationManageService,
+)
 from tests.e2e.federations.conftest import (
     create_federation_via_command,
 )

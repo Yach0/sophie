@@ -9,16 +9,16 @@ from pydantic_ai import RunContext
 from pydantic_ai.models.test import TestModel
 from pydantic_ai.usage import RunUsage
 
-from sophie_bot.config import CONFIG
-from sophie_bot.filters.cmd import CMDFilter
-from sophie_bot.filters.feature_flag import FeatureFlagFilter
-from sophie_bot.filters.user_status import IsOP
-from sophie_bot.middlewares.connections import ChatConnection
-from sophie_bot.modules import LoadedModuleRegistry
-from sophie_bot.modules.ai.agent_tools.sophie_help import sophie_help
-from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
-from sophie_bot.modules.help.utils.extract_info import ModuleHelp, gather_cmds_help
-from sophie_bot.services.application import ApplicationServices
+from src.shared.config import CONFIG
+from src.telegram.filters.cmd import CMDFilter
+from src.telegram.filters.feature_flag import FeatureFlagFilter
+from src.telegram.filters.user_status import IsOP
+from src.telegram.middlewares.connections import ChatConnection
+from src.telegram.modules import LoadedModuleRegistry
+from src.telegram.modules.ai.agent_tools.sophie_help import sophie_help
+from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext
+from src.telegram.modules.help.utils.extract_info import ModuleHelp, gather_cmds_help
+from src.telegram.services.application import ApplicationServices
 
 
 async def _callback() -> None:
@@ -145,7 +145,7 @@ async def test_only_nonpublic_modules_returns_no_modules(monkeypatch: pytest.Mon
 
 async def test_wiki_page_reading_is_unchanged(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.agent_tools.sophie_help.read_wiki_page",
+        "src.telegram.modules.ai.agent_tools.sophie_help.read_wiki_page",
         lambda page: "Full wiki text" if page == "notes" else None,
     )
     assert await sophie_help(_context(LoadedModuleRegistry()), page="notes") == "Full wiki text"

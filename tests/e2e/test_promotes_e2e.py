@@ -19,8 +19,8 @@ from tests.e2e.helpers import create_test_user_and_group, grant_admin, grant_bot
 
 @pytest.fixture(autouse=True)
 def _stub_admin_cache_refresh(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr("sophie_bot.modules.promotes.handlers.promote.get_admins_rights", AsyncMock())
-    monkeypatch.setattr("sophie_bot.modules.promotes.handlers.demote.get_admins_rights", AsyncMock())
+    monkeypatch.setattr("src.telegram.modules.promotes.handlers.promote.get_admins_rights", AsyncMock())
+    monkeypatch.setattr("src.telegram.modules.promotes.handlers.demote.get_admins_rights", AsyncMock())
 
 
 async def _moderated_group(test_client: TestClient) -> tuple[object, object, object]:

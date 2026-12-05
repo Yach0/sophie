@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from sophie_bot.modules.federations.utils.ban_docs import build_ban_log_doc, build_ban_reply_doc
+from src.telegram.modules.federations.utils.ban_docs import build_ban_log_doc, build_ban_reply_doc
 
 
 @pytest.mark.parametrize(

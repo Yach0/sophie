@@ -6,12 +6,12 @@ from contextlib import asynccontextmanager
 import uvicorn
 from fastapi import FastAPI
 
-from sophie_bot.config import CONFIG, Config
-from sophie_bot.runtime import build_rest_runtime
-from sophie_bot.services.db import DatabaseResources
 from sophie_bot.services.rest import create_app
-from sophie_bot.startup import initialize_rest_mode
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG, Config
+from src.shared.services.db import DatabaseResources
+from src.shared.utils.logger import log
+from src.telegram.runtime import build_rest_runtime
+from src.telegram.startup import initialize_rest_mode
 
 
 def create_rest_app(

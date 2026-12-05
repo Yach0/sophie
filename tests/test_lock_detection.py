@@ -6,9 +6,9 @@ import pytest
 from aiogram.enums import MessageEntityType
 from aiogram.types import Chat, LinkPreviewOptions, Message, MessageEntity, User
 
-from sophie_bot.modules.locks.utils.detect_lock import LOCK_TYPE_CHECKS, check_locks
-from sophie_bot.modules.locks.utils.lock_types import ALL_LOCK_TYPES, LockType
-from sophie_bot.shared.lock_constants import ENTITY_TYPES, LOCK_TYPE_DESCRIPTIONS
+from src.telegram.modules.locks.utils.detect_lock import LOCK_TYPE_CHECKS, check_locks
+from src.telegram.modules.locks.utils.lock_types import ALL_LOCK_TYPES, LockType
+from src.telegram.shared.lock_constants import ENTITY_TYPES, LOCK_TYPE_DESCRIPTIONS
 
 
 def _message(**kwargs: object) -> Message:

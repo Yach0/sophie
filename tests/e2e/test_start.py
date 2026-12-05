@@ -17,7 +17,7 @@ from aiogram.methods.base import TelegramType
 from aiogram_test_framework import TestClient
 
 from sophie_bot.db.models.chat import ChatModel
-from sophie_bot.modules.error.handlers.error import SophieErrorHandler
+from src.telegram.modules.error.handlers.error import SophieErrorHandler
 from tests.e2e.helpers import create_test_user_and_group
 
 

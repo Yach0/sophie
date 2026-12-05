@@ -7,11 +7,11 @@ import pytest
 from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import ChatFactory
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
-from sophie_bot.db.models.feature_flag import FeatureFlagOverride
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.utils.feature_flags import get_value, list_all, set_chat_override
+from src.shared.config import CONFIG
+from src.shared.db.feature_flag import FeatureFlagOverride
+from src.shared.utils.feature_flags import get_value, list_all, set_chat_override
+from src.telegram.services.application import ApplicationServices
 
 
 @pytest.fixture(autouse=True)

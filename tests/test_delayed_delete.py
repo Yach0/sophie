@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from sophie_bot.modules.utils_.delayed_delete import DelayedDeletionService
+from src.telegram.modules.utils_.delayed_delete import DelayedDeletionService
 
 CHAT_TID = -1001234567890
 
@@ -20,7 +20,7 @@ async def test_delete_messages_after_delay_uses_bot_delete_messages(
         SimpleNamespace(delete_messages=delete_mock),
     )
 
-    monkeypatch.setattr("sophie_bot.modules.utils_.delayed_delete.asyncio.sleep", sleep_mock)
+    monkeypatch.setattr("src.telegram.modules.utils_.delayed_delete.asyncio.sleep", sleep_mock)
 
     await service.delete_messages_after_delay(
         CHAT_TID,
@@ -47,7 +47,7 @@ async def test_schedule_message_deletion_retains_and_clears_task(
         started.set()
         await real_sleep(0)
 
-    monkeypatch.setattr("sophie_bot.modules.utils_.delayed_delete.asyncio.sleep", fake_sleep)
+    monkeypatch.setattr("src.telegram.modules.utils_.delayed_delete.asyncio.sleep", fake_sleep)
 
     service.schedule(CHAT_TID, [1], delay_seconds=99)
 

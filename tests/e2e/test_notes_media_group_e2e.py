@@ -23,11 +23,11 @@ from aiogram_test_framework.types import RequestType
 from sophie_bot.db.models.button_action import ButtonAction
 from sophie_bot.db.models.notes import NoteFile, Saveable
 from sophie_bot.db.models.notes_buttons import Button
-from sophie_bot.middlewares.media_group import MediaGroupAggregatorMiddleware, MemoryMediaGroupAggregator
-from sophie_bot.modules.notes.utils.buttons import ButtonLayout
-from sophie_bot.modules.notes.utils.parse import parse_saveable
-from sophie_bot.modules.notes.utils.send import send_saveable
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.middlewares.media_group import MediaGroupAggregatorMiddleware, MemoryMediaGroupAggregator
+from src.telegram.modules.notes.utils.buttons import ButtonLayout
+from src.telegram.modules.notes.utils.parse import parse_saveable
+from src.telegram.modules.notes.utils.send import send_saveable
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import grant_admin
 
 CHAT_ID = -1002900000001
@@ -151,7 +151,7 @@ async def test_save_reply_to_album_saves_first_and_warns(
     update = UpdateFactory.create_message_update(command_message)
 
     with (
-        patch("sophie_bot.modules.logging.utils.log.log_event", AsyncMock()),
+        patch("src.telegram.modules.logging.utils.log.log_event", AsyncMock()),
     ):
         start = len(test_client.capture)
         await test_client.dispatcher.feed_update(bot=test_client.bot, update=update)

@@ -13,7 +13,7 @@ from typing import Any, ParamSpec, TypeVar, cast
 import ujson
 from redis.asyncio import Redis
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 T = TypeVar("T")
 P = ParamSpec("P")

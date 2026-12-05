@@ -17,9 +17,9 @@ from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.filters import FiltersModel
 from sophie_bot.db.models.notes import NoteFile, NoteModel, Saveable
 from sophie_bot.db.models.rules import RulesModel
-from sophie_bot.modules.filters.utils_.stats import get_filter_stats, record_filter_action
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.utils.feature_flags import get_default_value, set_chat_override
+from src.shared.utils.feature_flags import get_default_value, set_chat_override
+from src.telegram.modules.filters.utils_.stats import get_filter_stats, record_filter_action
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import create_test_user_and_group, grant_admin, set_feature
 
 

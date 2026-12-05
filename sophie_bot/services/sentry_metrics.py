@@ -6,7 +6,7 @@ from typing import Any, Final
 
 import sentry_sdk
 
-from sophie_bot.config import CONFIG
+from src.shared.config import CONFIG
 
 type MetricAttributeValue = str | bool | float | int
 type MetricAttributes = Mapping[str, MetricAttributeValue | None]

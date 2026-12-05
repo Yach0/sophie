@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import pytest
 
-from sophie_bot.modules.ai.handlers.translate import _build_translate_reply_doc
-from sophie_bot.modules.ai.json_schemas.translate import AITranslateResponseSchema
-from sophie_bot.modules.ai.utils.ai_header import AI_CUSTOM_EMOJI_ID
+from src.telegram.modules.ai.handlers.translate import _build_translate_reply_doc
+from src.telegram.modules.ai.json_schemas.translate import AITranslateResponseSchema
+from src.telegram.modules.ai.utils.ai_header import AI_CUSTOM_EMOJI_ID
 
 
 def _build_rendered_translation(translation_explanations: str | None) -> str:

@@ -19,17 +19,17 @@ from aiogram.types import User
 from beanie import PydanticObjectId
 from beanie.odm.operators.find.comparison import In
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.cache.locale import LocaleStore
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.db.models.language import LanguageModel
-from sophie_bot.middlewares.connections import ChatConnection
-from sophie_bot.middlewares.localization import LocalizationMiddleware, _locale_for_language
-from sophie_bot.middlewares.request_context import RequestContext
-from sophie_bot.modules.language.handlers.language import LanguageCallbackHandler, SelectLangCb
-from sophie_bot.modules.utils_.scheduler.chat_language import UseChatLanguage
-from sophie_bot.services.i18n import i18n
 from sophie_bot.utils.cached import RedisCache
+from src.shared.config import CONFIG
+from src.shared.services.i18n import i18n
+from src.telegram.middlewares.connections import ChatConnection
+from src.telegram.middlewares.localization import LocalizationMiddleware, _locale_for_language
+from src.telegram.middlewares.request_context import RequestContext
+from src.telegram.modules.language.handlers.language import LanguageCallbackHandler, SelectLangCb
+from src.telegram.modules.utils_.scheduler.chat_language import UseChatLanguage
 
 _CLIENT_LOCALE = "en"  # What Telegram reports; not a Sophie locale directory
 _SELECTED_LOCALE = "ru_RU"

@@ -15,8 +15,8 @@ from bson.objectid import ObjectId
 
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.db.models.chat_connections import ChatConnectionModel
-from sophie_bot.middlewares.connections import ConnectionsMiddleware
-from sophie_bot.modules.connections.utils.connection import set_connected_chat
+from src.telegram.middlewares.connections import ConnectionsMiddleware
+from src.telegram.modules.connections.utils.connection import set_connected_chat
 
 
 def build_private_event_chat(user_tid: int, first_name: str) -> Chat:

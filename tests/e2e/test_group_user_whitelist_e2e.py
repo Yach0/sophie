@@ -8,10 +8,10 @@ from redis.asyncio import Redis
 
 from sophie_bot.db.models import ChatModel, GreetingsModel, GroupUserWhitelistModel, WSUserModel
 from sophie_bot.db.models.greetings import WelcomeSecurity
-from sophie_bot.modules.restrictions.utils.restrictions import execute_restriction
-from sophie_bot.modules.whitelist.callbacks import WhitelistPageCallback, WhitelistRemoveCallback
-from sophie_bot.shared.actions import RestrictionAction
-from sophie_bot.utils.group_whitelist import (
+from src.telegram.modules.restrictions.utils.restrictions import execute_restriction
+from src.telegram.modules.whitelist.callbacks import WhitelistPageCallback, WhitelistRemoveCallback
+from src.telegram.shared.actions import RestrictionAction
+from src.telegram.utils.group_whitelist import (
     add_user_to_group_whitelist,
     group_user_whitelist_cache_key,
     is_user_group_whitelisted,

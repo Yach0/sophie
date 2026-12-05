@@ -1,13 +1,13 @@
 import pytest
 from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.button_action import ButtonAction
 from sophie_bot.db.models.notes_buttons import Button
-from sophie_bot.modules.notes.utils.buttons.compat import parse_legacy_text_buttons
-from sophie_bot.modules.notes.utils.buttons.parser import parse_buttons_from_text
-from sophie_bot.modules.notes.utils.buttons.renderer import render_button, render_buttons
-from sophie_bot.modules.notes.utils.buttons.storage import (
+from src.shared.config import CONFIG
+from src.telegram.modules.notes.utils.buttons.compat import parse_legacy_text_buttons
+from src.telegram.modules.notes.utils.buttons.parser import parse_buttons_from_text
+from src.telegram.modules.notes.utils.buttons.renderer import render_button, render_buttons
+from src.telegram.modules.notes.utils.buttons.storage import (
     UnknownMessageButtonTypeError,
     button_from_markup,
     buttons_from_markup,

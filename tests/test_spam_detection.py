@@ -4,8 +4,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from sophie_bot.modules.antispam import ussr
-from sophie_bot.modules.antispam.provider import ProtectionUnavailable, ThreatCategory
+from src.telegram.modules.antispam import ussr
+from src.telegram.modules.antispam.provider import ProtectionUnavailable, ThreatCategory
 
 
 @pytest.mark.parametrize("probability,expected_match", [(0.9, True), (None, False)])

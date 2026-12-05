@@ -37,7 +37,6 @@ from sophie_bot.db.models.communities import (
     CommunityTask,
 )
 from sophie_bot.db.models.disabling import DisablingModel
-from sophie_bot.db.models.feature_flag import FeatureFlagOverride
 from sophie_bot.db.models.federations import (
     Federation,
     FederationBan,
@@ -60,6 +59,7 @@ from sophie_bot.db.models.settings_keyvalue import GlobalSettings
 from sophie_bot.db.models.spam_match import SpamMatchModel
 from sophie_bot.db.models.warns import WarnModel, WarnSettingsModel
 from sophie_bot.db.models.ws_user import WSUserModel
+from src.shared.db.feature_flag import FeatureFlagOverride
 
 models: list[type[Document]] = [
     ChatModel,
@@ -149,7 +149,6 @@ __all__ = [
     "CommunityModel",
     "CommunityTask",
     "DisablingModel",
-    "FeatureFlagOverride",
     "Federation",
     "FederationBan",
     "FederationTask",

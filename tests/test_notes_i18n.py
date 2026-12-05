@@ -14,8 +14,8 @@ from pathlib import Path
 
 from babel.messages.extract import extract_from_file
 
-from sophie_bot.modules.notes.handlers import delete as delete_handler
-from sophie_bot.modules.notes.handlers import save as save_handler
+from src.telegram.modules.notes.handlers import delete as delete_handler
+from src.telegram.modules.notes.handlers import save as save_handler
 
 
 def _extracted_msgids(module_file: str) -> set[str]:

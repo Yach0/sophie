@@ -15,8 +15,8 @@ from beanie import free_fall_migration
 from bson import ObjectId
 from pymongo.asynchronous.client_session import AsyncClientSession
 
-from sophie_bot.modules.ai.utils.models.ai_catalog import bump_version
 from sophie_bot.services.migrations import MigrationResources
+from src.telegram.modules.ai.utils.models.ai_catalog import bump_version
 
 MODEL_NAME = "gpt-6.1-terra"
 ROLE = {"mode": "entertainment", "purpose": "memory_writer"}

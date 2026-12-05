@@ -5,7 +5,7 @@
 [![uv](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json)](https://github.com/astral-sh/uv)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 
-Sophie is a modern, fast, and feature-rich Telegram chat manager bot built with [aiogram 3](https://github.com/aiogram/aiogram). It's designed to be modular, scalable, and easy to extend.
+Sophie manages chats on Telegram with [aiogram 3](https://github.com/aiogram/aiogram) and runs a separate Discord Rules service. It's designed to be modular, scalable, and easy to extend.
 
 This repository contains the bot, REST API and scheduler in `sophie_bot/` and
 the SophieHub web dashboard in [dashboard/](dashboard/README.md).
@@ -214,3 +214,10 @@ Translation quotations become expandable only when the rendered text is estimate
 
 The Sophie bot, REST API and scheduler use the [GNU AGPLv3](LICENSE).
 SophieHub retains its original [GNU GPLv3](dashboard/LICENSE).
+
+## Source layout
+
+Telegram code lives in `src/telegram/` and Discord code lives in `src/discord/`.
+Shared configuration, services, and feature flags live in `src/shared/`.
+The `sophie_bot/` package provides the application entry point, translation API,
+and the MongoDB models and migrations.

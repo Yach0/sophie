@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pymongo import TEXT
 from pymongo.results import DeleteResult
 
-from sophie_bot.utils.rich_message import StoredRichMessage
+from src.telegram.utils.rich_message import StoredRichMessage
 
 from ._link_type import Link
 from .chat import ChatModel

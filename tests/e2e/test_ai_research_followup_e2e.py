@@ -28,12 +28,12 @@ from pydantic_ai.messages import (
 )
 from pydantic_ai.models.function import AgentInfo, DeltaToolCall, FunctionModel
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode, AIModeModel
-from sophie_bot.modules.ai.agent_tools.kagi_search import KagiSearchResult
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.utils.feature_flags import set_chat_override
+from src.shared.config import CONFIG
+from src.shared.utils.feature_flags import set_chat_override
+from src.telegram.modules.ai.agent_tools.kagi_search import KagiSearchResult
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import create_test_user_and_group, next_message_id
 
 
@@ -152,19 +152,19 @@ async def test_research_followups_only_attach_new_reports(test_client: TestClien
 
     model = FunctionModel(llm_response, stream_function=llm_stream)
     with (
-        patch("sophie_bot.modules.ai.utils.models.ai_model_factory.get_ai_model", return_value=model),
-        patch("sophie_bot.modules.ai.utils.models.ai_model_factory.registered_context_window_tokens", return_value=32000),
-        patch("sophie_bot.modules.ai.utils.ai_run.get_ai_model", return_value=model),
-        patch("sophie_bot.utils.notes_search.create_embedding", AsyncMock(return_value=None)),
+        patch("src.telegram.modules.ai.utils.models.ai_model_factory.get_ai_model", return_value=model),
+        patch("src.telegram.modules.ai.utils.models.ai_model_factory.registered_context_window_tokens", return_value=32000),
+        patch("src.telegram.modules.ai.utils.ai_run.get_ai_model", return_value=model),
+        patch("src.telegram.utils.notes_search.create_embedding", AsyncMock(return_value=None)),
         patch.object(CONFIG, "kagi_api_key", "test-key"),
         patch(
-            "sophie_bot.modules.ai.utils.models.ai_model_pricing.ai_http_client.get",
+            "src.telegram.modules.ai.utils.models.ai_model_pricing.ai_http_client.get",
             AsyncMock(
                 return_value=Response(200, json={"data": []}, request=Request("GET", "https://example.com/models"))
             ),
         ),
         patch(
-            "sophie_bot.modules.ai.utils.research.search_kagi",
+            "src.telegram.modules.ai.utils.research.search_kagi",
             AsyncMock(
                 return_value=[
                     KagiSearchResult(title="Evidence", url="https://example.com/evidence", snippet="Source evidence")

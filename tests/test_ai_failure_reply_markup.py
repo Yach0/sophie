@@ -12,14 +12,14 @@ from beanie import PydanticObjectId
 from pydantic_ai.models.test import TestModel
 from stfu_tg import Doc
 
-from sophie_bot.middlewares.connections import ChatConnection
-from sophie_bot.modules.ai.utils import ai_chatbot_reply as chatbot_reply
-from sophie_bot.modules.ai.utils import ai_errors, ai_run, chatbot_context
-from sophie_bot.modules.ai.utils.ai_chatbot_reply import _send_chatbot_ai_failure_reply
-from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
-from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.middlewares.connections import ChatConnection
+from src.telegram.modules.ai.utils import ai_chatbot_reply as chatbot_reply
+from src.telegram.modules.ai.utils import ai_errors, ai_run, chatbot_context
+from src.telegram.modules.ai.utils.ai_chatbot_reply import _send_chatbot_ai_failure_reply
+from src.telegram.modules.ai.utils.ai_errors import AIRequestFailed
+from src.telegram.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
+from src.telegram.services.application import ApplicationServices
 
 REPLY_KEYBOARD = ReplyKeyboardMarkup(keyboard=[[KeyboardButton(text="Exit AI help")]], resize_keyboard=True)
 INLINE_KEYBOARD = InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text="Help", callback_data="help")]])

@@ -16,13 +16,13 @@ from pydantic_ai.messages import ModelRequest, ModelResponse, ThinkingPart, Tool
 from pydantic_ai.models.openrouter import OpenRouterModel
 from pydantic_ai.providers.openrouter import OpenRouterProvider
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.middlewares.connections import ChatConnection
-from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
-from sophie_bot.modules.ai.utils.chatbot_agent import build_chatbot_agent
-from sophie_bot.modules.ai.utils.modern_context import ModernContext
-from sophie_bot.services.application import ApplicationServices
+from src.shared.config import CONFIG
+from src.telegram.middlewares.connections import ChatConnection
+from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext
+from src.telegram.modules.ai.utils.chatbot_agent import build_chatbot_agent
+from src.telegram.modules.ai.utils.modern_context import ModernContext
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import next_group_id, next_message_id, next_user_id
 from tests.utils.ai_tokenizers import bundled_test_tokenizers  # noqa: F401
 

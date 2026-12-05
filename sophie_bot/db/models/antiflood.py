@@ -5,7 +5,7 @@ from typing import ClassVar
 from beanie import Document, PydanticObjectId
 from pydantic import ConfigDict, Field, field_validator
 
-from sophie_bot.shared.actions import StoredAction
+from src.telegram.shared.actions import StoredAction
 
 from ._link_type import Link
 from .chat import ChatModel

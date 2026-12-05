@@ -10,10 +10,10 @@ from aiogram.enums import ChatMemberStatus
 from aiogram.types import ChatJoinRequest, ChatMemberAdministrator, ChatMemberOwner, Message, Update, User
 from aiogram_test_framework.factories import ChatFactory
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models.chat import ChatModel
 from sophie_bot.db.models.chat_admin import ChatAdminModel
-from sophie_bot.utils import feature_flags
+from src.shared.config import CONFIG
+from src.shared.utils import feature_flags
 
 if TYPE_CHECKING:
     from aiogram.types import Chat

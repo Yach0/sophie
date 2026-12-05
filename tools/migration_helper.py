@@ -10,8 +10,7 @@ from pathlib import Path
 
 from beanie.migrations.controllers.base import BaseMigrationController
 
-from sophie_bot.config import CONFIG
-from sophie_bot.services.db import init_db, open_database
+from sophie_bot.db.models import models
 from sophie_bot.services.migrations import (
     MigrationResources,
     _run_single_migration,
@@ -20,7 +19,9 @@ from sophie_bot.services.migrations import (
     run_migration_backward,
     run_migrations,
 )
-from sophie_bot.services.redis import create_redis
+from src.shared.config import CONFIG
+from src.shared.services.db import init_db, open_database
+from src.shared.services.redis import create_redis
 
 MIGRATION_TEMPLATE = '''"""Migration: {name}
 
@@ -219,7 +220,7 @@ async def run_database_command(args: argparse.Namespace) -> None:
         async with open_database(CONFIG) as database:
             redis = create_redis(CONFIG)
             try:
-                await init_db(database.database, config=CONFIG, skip_indexes=True)
+                await init_db(database.database, models, config=CONFIG, skip_indexes=True)
                 resources = MigrationResources(database=database, redis=redis)
                 match args.command:
                     case "up":

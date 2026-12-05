@@ -61,16 +61,16 @@ test:
           FAILED="${FAILED} ${name}"
         fi
       }
-    - run pycln uv run pycln sophie_bot tests tools -a -c
-    - run ruff-format uv run ruff format sophie_bot/ --check
-    - run ruff-check uv run ruff check sophie_bot tests tools
+    - run pycln uv run pycln sophie_bot src tests tools -a -c
+    - run ruff-format uv run ruff format sophie_bot/ src/ --check
+    - run ruff-check uv run ruff check sophie_bot src tests tools
     - run types uv run ty check
     - run pyrefly uv run pyrefly check
     - run openapi uv run python tools/openapi_gen/generate.py
     - run openapi-diff git diff --exit-code -- dashboard/openapi.json
     # Unit tests start real media subprocesses with short deadlines. Bound
     # xdist's CPU-based auto sizing so busy runners do not starve them.
-    - run unit uv run pytest tests/ -v --ignore=tests/e2e --ignore=tests/test_migration_helper.py --alluredir=allure_results/unit -x -n auto --maxprocesses=2 --cov=sophie_bot --cov-report=xml:coverage.xml --cov-report=term-missing:skip-covered
+    - run unit uv run pytest tests/ -v --ignore=tests/e2e --ignore=tests/test_migration_helper.py --alluredir=allure_results/unit -x -n auto --maxprocesses=2 --cov=sophie_bot --cov=src --cov-report=xml:coverage.xml --cov-report=term-missing:skip-covered
     - run migrations env RUN_MIGRATIONS_ON_STARTUP=true MONGO_DB=sophie_test_migrations uv run pytest tests/test_migration_helper.py -v --alluredir=allure_results/migrations
     - run e2e uv run pytest tests/e2e -v -n auto --alluredir=allure_results/e2e
     - |

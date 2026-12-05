@@ -9,8 +9,8 @@ from fastapi import Depends, FastAPI, HTTPException
 from httpx2 import ASGITransport, AsyncClient
 from redis.exceptions import RedisError
 
-from sophie_bot.config import CONFIG
 from sophie_bot.utils.api.rate_limiter import get_client_ip, rate_limit
+from src.shared.config import CONFIG
 
 RATE_LIMIT_KEY = "rate_limit:/api/test:203.0.113.10"
 

@@ -7,9 +7,9 @@ import pytest
 from fastapi import HTTPException
 
 from sophie_bot.db.models.chat import ChatModel
-from sophie_bot.modules.rest.api import feature_flags as api
-from sophie_bot.modules.rest.api.feature_flags import FeatureFlagUpdate, RolloutBump, RolloutSet
-from sophie_bot.utils import feature_flags as flags
+from src.shared.utils import feature_flags as flags
+from src.telegram.modules.rest.api import feature_flags as api
+from src.telegram.modules.rest.api.feature_flags import FeatureFlagUpdate, RolloutBump, RolloutSet
 
 ACTOR = Mock(spec=ChatModel, tid=123)
 

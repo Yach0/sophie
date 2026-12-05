@@ -11,9 +11,9 @@ from aiogram.filters.command import CommandException, CommandObject
 from aiogram.types import Chat, Message, MessageEntity, User
 from ass_tg.types import AndArg, TextArg
 
-from sophie_bot.filters.cmd import CMDFilter
-from sophie_bot.middlewares.args import ArgsMiddleware
 from sophie_bot.utils.i18n import I18nNew
+from src.telegram.filters.cmd import CMDFilter
+from src.telegram.middlewares.args import ArgsMiddleware
 
 
 @pytest.fixture

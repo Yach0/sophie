@@ -8,12 +8,12 @@ import pytest
 from aiogram.dispatcher.event.bases import SkipHandler
 from aiogram.types import CallbackQuery, Chat, Message, User
 
-from sophie_bot.db.models.feature_flag import FeatureFlagOverride
-from sophie_bot.filters.feature_flag import FeatureFlagFilter
-from sophie_bot.filters.is_connected import GroupOrConnectedFilter
-from sophie_bot.middlewares.request_context import RequestContext
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.utils.feature_flags import set_chat_override, set_enabled
+from src.shared.db.feature_flag import FeatureFlagOverride
+from src.shared.utils.feature_flags import set_chat_override, set_enabled
+from src.telegram.filters.feature_flag import FeatureFlagFilter
+from src.telegram.filters.is_connected import GroupOrConnectedFilter
+from src.telegram.middlewares.request_context import RequestContext
+from src.telegram.services.application import ApplicationServices
 
 PRIVATE_CHAT_ID = 42
 

@@ -30,17 +30,17 @@ import mistralai.client.sdk
 import pytest
 from fakeredis import FakeAsyncRedis
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.cache.locale import LocaleStore
 from sophie_bot.db.models.ai.ai_catalog import AICatalogModelModel, AICatalogProviderModel
-from sophie_bot.db.models.feature_flag import FeatureFlagOverride
-from sophie_bot.modules import LoadedModuleRegistry
-from sophie_bot.modules.ai.utils.models import ai_catalog
-from sophie_bot.modules.utils_.delayed_delete import DelayedDeletionService
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.services.db import DatabaseResources
 from sophie_bot.utils.cached import RedisCache
 from sophie_bot.utils.i18n import I18nNew
+from src.shared.config import CONFIG
+from src.shared.db.feature_flag import FeatureFlagOverride
+from src.shared.services.db import DatabaseResources
+from src.telegram.modules import LoadedModuleRegistry
+from src.telegram.modules.ai.utils.models import ai_catalog
+from src.telegram.modules.utils_.delayed_delete import DelayedDeletionService
+from src.telegram.services.application import ApplicationServices
 from tests.utils.db_fixture import MOCK_MONGO, cleanup_beanie, initialize_beanie
 from tests.utils.native_catalog import select_native_models
 from tests.utils.sentry import runtime_sentry_events  # noqa: F401
@@ -94,7 +94,7 @@ def i18n_context() -> Any:
     """Provide i18n context for all tests.
 
     Built with the same domain and default locale as the production instance in
-    sophie_bot/services/i18n.py. Without `domain="sophie"` this falls back to aiogram's
+    src/shared/services/i18n.py. Without `domain="sophie"` this falls back to aiogram's
     default domain ("messages"), matches none of Sophie's catalogs, and silently yields an
     i18n with zero available locales -- so any code under test that checks
     `available_locales` sees an empty tuple and rejects every locale.

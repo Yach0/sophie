@@ -1,7 +1,7 @@
 from aiogram import Router
 
-from sophie_bot.filters.cmd import CMDFilter
-from sophie_bot.modules.locks.handlers.lockable import ListLockableHandler
+from src.telegram.filters.cmd import CMDFilter
+from src.telegram.modules.locks.handlers.lockable import ListLockableHandler
 
 
 def test_lockable_aliases_share_registered_handler_filter() -> None:

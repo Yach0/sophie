@@ -12,10 +12,10 @@ from aiogram.types import User
 from beanie import PydanticObjectId
 
 from sophie_bot.db.models.chat import ChatModel, ChatType
-from sophie_bot.middlewares.connections import ChatConnection
-from sophie_bot.middlewares.request_context import RequestContext
-from sophie_bot.modules.connections.handlers import connect_dm
-from sophie_bot.modules.connections.handlers.connect_dm import ConnectCallback, ConnectDMCmd
+from src.telegram.middlewares.connections import ChatConnection
+from src.telegram.middlewares.request_context import RequestContext
+from src.telegram.modules.connections.handlers import connect_dm
+from src.telegram.modules.connections.handlers.connect_dm import ConnectCallback, ConnectDMCmd
 
 USER_TID = 5001
 CHAT_A_TID = -1005001

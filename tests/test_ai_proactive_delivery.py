@@ -20,23 +20,23 @@ from stfu_tg import Bold, Doc
 
 from sophie_bot.db.models import AIUsageModel, ChatModel
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.modules.ai.utils import ai_run, chatbot_agent
-from sophie_bot.modules.ai.utils.ai_run import AIRequestOptions
-from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
-from sophie_bot.modules.ai.utils.cache_messages import CachedMedia, cache_message, get_cached_messages
-from sophie_bot.modules.ai.utils.chatbot_agent import ChatbotRunConfig
-from sophie_bot.modules.ai.utils.delivery.ai_send import send_ai_rich_message
-from sophie_bot.modules.ai.utils.media import transcription
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
-from sophie_bot.modules.ai.utils.modern_context import ModernContext
-from sophie_bot.modules.ai.utils.proactive import proactive_replies
-from sophie_bot.modules.ai.utils.proactive.proactive_replies import (
+from src.telegram.modules.ai.utils import ai_run, chatbot_agent
+from src.telegram.modules.ai.utils.ai_run import AIRequestOptions
+from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext
+from src.telegram.modules.ai.utils.cache_messages import CachedMedia, cache_message, get_cached_messages
+from src.telegram.modules.ai.utils.chatbot_agent import ChatbotRunConfig
+from src.telegram.modules.ai.utils.delivery.ai_send import send_ai_rich_message
+from src.telegram.modules.ai.utils.media import transcription
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, AIModelPlan
+from src.telegram.modules.ai.utils.modern_context import ModernContext
+from src.telegram.modules.ai.utils.proactive import proactive_replies
+from src.telegram.modules.ai.utils.proactive.proactive_replies import (
     ProactiveAction,
     ProactiveDecision,
     ProactiveReplySettings,
 )
-from sophie_bot.modules.ai.utils.proactive.proactive_tracking import decision_failure_key, eligible_key, lock_key
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.modules.ai.utils.proactive.proactive_tracking import decision_failure_key, eligible_key, lock_key
+from src.telegram.services.application import ApplicationServices
 from tests.e2e.helpers import next_group_id
 from tests.test_ai_media_pathways import _download, _media_message
 from tests.test_transcription_provider_errors import billing_failure
@@ -111,7 +111,7 @@ async def delivery(
         AsyncMock(return_value=False),
     )
     # The only external catalog lookup is replaced; the production usage charge still runs.
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=1))
+    monkeypatch.setattr("src.telegram.modules.ai.utils.ai_quota.estimate_model_credit_cost", AsyncMock(return_value=1))
 
     async def prepare(message: Message, context: SophieAIToolContext, **kwargs: object) -> ModernContext:
         history = await ModernContext.build(

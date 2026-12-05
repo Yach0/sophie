@@ -19,9 +19,9 @@ from pydantic_ai.messages import (
 )
 from pydantic_ai.models.function import AgentInfo, DeltaThinkingPart, DeltaToolCall, FunctionModel
 
-from sophie_bot.modules.ai.utils.ai_errors import AIRequestFailed
-from sophie_bot.modules.ai.utils.ai_run import run_ai_stream, run_ai_structured, run_ai_text
-from sophie_bot.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
+from src.telegram.modules.ai.utils.ai_errors import AIRequestFailed
+from src.telegram.modules.ai.utils.ai_run import run_ai_stream, run_ai_structured, run_ai_text
+from src.telegram.modules.ai.utils.models.ai_model_plan import AIModelCandidate, build_model_plan
 
 PUBLIC_ROUNDS = ("Before lookup.\n", "Between lookups.\n", "Final answer.")
 PUBLIC_ANSWER = "".join(PUBLIC_ROUNDS)

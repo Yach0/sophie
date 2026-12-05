@@ -19,11 +19,11 @@ from sophie_bot.constants import FEDERATION_EXPORT_TTL_DAYS, FEDERATION_TASK_STA
 from sophie_bot.db.models.chat import ChatModel, UserInGroupModel
 from sophie_bot.db.models.federations import Federation, FederationBan, FederationTask
 from sophie_bot.db.models.federations_enums import FederationTaskType, TaskStatus
-from sophie_bot.modules.federations.schedules.cleanup_tasks import CleanupOldTasks
-from sophie_bot.modules.federations.schedules.process_bans import ProcessFederationBans
-from sophie_bot.modules.federations.utils.task_failure import build_task_failed_doc
-from sophie_bot.modules.utils_.telegram_exceptions import MSG_TO_EDIT_NOT_FOUND
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.modules.federations.schedules.cleanup_tasks import CleanupOldTasks
+from src.telegram.modules.federations.schedules.process_bans import ProcessFederationBans
+from src.telegram.modules.federations.utils.task_failure import build_task_failed_doc
+from src.telegram.modules.utils_.telegram_exceptions import MSG_TO_EDIT_NOT_FOUND
+from src.telegram.services.application import ApplicationServices
 
 BANNER_TID = 900_001
 TARGET_TID = 900_002
@@ -83,17 +83,17 @@ async def _make_ban_task(
     )
     if mock_propagation:
         monkeypatch.setattr(
-            "sophie_bot.modules.federations.schedules.process_bans.FederationBanService.ban_user_in_federation_chats",
+            "src.telegram.modules.federations.schedules.process_bans.FederationBanService.ban_user_in_federation_chats",
             ban_in_chats,
         )
     if mock_lazy_bans:
         monkeypatch.setattr(
-            "sophie_bot.modules.federations.schedules.process_bans.FederationBanService."
+            "src.telegram.modules.federations.schedules.process_bans.FederationBanService."
             "lazy_ban_in_subscribing_federations",
             AsyncMock(return_value=[]),
         )
     monkeypatch.setattr(
-        "sophie_bot.modules.federations.schedules.process_bans.FederationManageService.post_federation_log",
+        "src.telegram.modules.federations.schedules.process_bans.FederationManageService.post_federation_log",
         AsyncMock(),
     )
 
@@ -219,17 +219,17 @@ async def test_ban_task_reports_successful_subscriber_chat_count_in_reply_and_lo
         ]
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.federations.schedules.process_bans.FederationBanService.ban_user_in_federation_chats",
+        "src.telegram.modules.federations.schedules.process_bans.FederationBanService.ban_user_in_federation_chats",
         ban_in_chats,
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.federations.schedules.process_bans.FederationBanService."
+        "src.telegram.modules.federations.schedules.process_bans.FederationBanService."
         "lazy_ban_in_subscribing_federations",
         lazy_ban,
     )
     post_log = AsyncMock()
     monkeypatch.setattr(
-        "sophie_bot.modules.federations.schedules.process_bans.FederationManageService.post_federation_log",
+        "src.telegram.modules.federations.schedules.process_bans.FederationManageService.post_federation_log",
         post_log,
     )
 
@@ -261,17 +261,17 @@ async def test_ban_task_reports_zero_successful_subscriber_chats(
 ) -> None:
     _task, edit_message = await _make_ban_task(monkeypatch, test_services=test_services, banned_count=2)
     monkeypatch.setattr(
-        "sophie_bot.modules.federations.schedules.process_bans.FederationBanService.ban_user_in_federation_chats",
+        "src.telegram.modules.federations.schedules.process_bans.FederationBanService.ban_user_in_federation_chats",
         AsyncMock(side_effect=[2, 0]),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.federations.schedules.process_bans.FederationBanService."
+        "src.telegram.modules.federations.schedules.process_bans.FederationBanService."
         "lazy_ban_in_subscribing_federations",
         AsyncMock(return_value=[(Mock(), Mock())]),
     )
     post_log = AsyncMock()
     monkeypatch.setattr(
-        "sophie_bot.modules.federations.schedules.process_bans.FederationManageService.post_federation_log",
+        "src.telegram.modules.federations.schedules.process_bans.FederationManageService.post_federation_log",
         post_log,
     )
 
@@ -339,7 +339,7 @@ async def test_successful_ban_survives_final_reply_bad_request(
     monkeypatch.setattr(test_services.bot, "send_message", send_message)
     post_log = AsyncMock()
     monkeypatch.setattr(
-        "sophie_bot.modules.federations.schedules.process_bans.FederationManageService.post_federation_log",
+        "src.telegram.modules.federations.schedules.process_bans.FederationManageService.post_federation_log",
         post_log,
     )
 
@@ -375,7 +375,7 @@ async def test_anonymous_banner_is_hidden_in_reply_but_kept_in_log(db_init: Any,
 
     post_log = AsyncMock()
     monkeypatch.setattr(
-        "sophie_bot.modules.federations.schedules.process_bans.FederationManageService.post_federation_log",
+        "src.telegram.modules.federations.schedules.process_bans.FederationManageService.post_federation_log",
         post_log,
     )
 

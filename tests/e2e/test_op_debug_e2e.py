@@ -7,9 +7,9 @@ import pytest
 from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import ChatFactory
 
-from sophie_bot.config import CONFIG
 from sophie_bot.db.models import ChatModel
-from sophie_bot.modules.ai.utils.cache_messages import cache_message, reset_messages
+from src.shared.config import CONFIG
+from src.telegram.modules.ai.utils.cache_messages import cache_message, reset_messages
 
 
 def _join_response_texts(requests: list) -> str:

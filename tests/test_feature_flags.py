@@ -6,9 +6,9 @@ from typing import ClassVar
 
 import pytest
 
-from sophie_bot.db.models.feature_flag import FeatureFlagOverride
-from sophie_bot.utils import feature_flags as ff
-from sophie_bot.utils.feature_flags import (
+from src.shared.db.feature_flag import FeatureFlagOverride
+from src.shared.utils import feature_flags as ff
+from src.shared.utils.feature_flags import (
     FEATURE_FLAGS,
     FeatureRollout,
     FeatureType,

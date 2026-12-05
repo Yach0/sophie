@@ -8,8 +8,8 @@ from aiogram.exceptions import TelegramBadRequest
 from aiogram.types import CallbackQuery, Chat, Message, User
 
 from sophie_bot.db.models.ai.ai_mode import AIMode
-from sophie_bot.modules.ai.callbacks import AIModeCallback
-from sophie_bot.modules.ai.handlers.aimode import AIModeSelectCallback
+from src.telegram.modules.ai.callbacks import AIModeCallback
+from src.telegram.modules.ai.handlers.aimode import AIModeSelectCallback
 
 
 @pytest.mark.asyncio
@@ -40,15 +40,15 @@ async def test_mode_callback_answers_before_updating_mode_and_keyboard(
         timeline.append("edit_reply_markup")
 
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.handlers.aimode.is_user_admin",
+        "src.telegram.modules.ai.handlers.aimode.is_user_admin",
         AsyncMock(return_value=True),
     )
     monkeypatch.setattr(CallbackQuery, "answer", answer)
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.handlers.aimode.get_chat_mode",
+        "src.telegram.modules.ai.handlers.aimode.get_chat_mode",
         AsyncMock(return_value=AIMode.disabled),
     )
-    monkeypatch.setattr("sophie_bot.modules.ai.handlers.aimode.set_chat_mode", set_mode)
+    monkeypatch.setattr("src.telegram.modules.ai.handlers.aimode.set_chat_mode", set_mode)
     monkeypatch.setattr(Message, "edit_reply_markup", edit_reply_markup)
 
     handler = AIModeSelectCallback(

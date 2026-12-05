@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 
 from aiogram.types import Chat, Community, CommunityChatAdded, CommunityChatRemoved, Message, User
 
-from sophie_bot.utils.community_api import (
+from src.telegram.utils.community_api import (
     CommunityChangeKind,
     CommunityRef,
     extract_community_change,

@@ -14,14 +14,14 @@ from redis.asyncio import Redis
 from redis.exceptions import ConnectionError as RedisConnectionError
 
 from sophie_bot.db.models import ChatModel
-from sophie_bot.modules.ai.utils.cache_messages import MessageType
-from sophie_bot.modules.ai.utils.proactive import proactive_replies
-from sophie_bot.modules.ai.utils.proactive.proactive_replies import (
+from src.telegram.modules.ai.utils.cache_messages import MessageType
+from src.telegram.modules.ai.utils.proactive import proactive_replies
+from src.telegram.modules.ai.utils.proactive.proactive_replies import (
     ProactiveAction,
     ProactiveDecision,
     ProactiveReplySettings,
 )
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.services.application import ApplicationServices
 
 
 def make_services(redis: Redis, *, bot_id: int = 123, **chat_fields: object) -> ApplicationServices:

@@ -11,8 +11,8 @@ from aiogram.types import Message
 from sophie_bot.db.models import ChatModel, GreetingsModel
 from sophie_bot.db.models.chat import ChatType
 from sophie_bot.db.models.greetings import WELCOMEMUTE_DEFAULT_TIME
-from sophie_bot.middlewares.connections import ChatConnection
-from sophie_bot.modules.welcomesecurity.handlers.enable_welcomemute import EnableWelcomeMute
+from src.telegram.middlewares.connections import ChatConnection
+from src.telegram.modules.welcomesecurity.handlers.enable_welcomemute import EnableWelcomeMute
 
 
 @pytest.fixture
@@ -36,7 +36,7 @@ async def greetings(db_init: Any, monkeypatch: pytest.MonkeyPatch) -> Any:
 
     model = GreetingsModel(chat=chat)
     monkeypatch.setattr(
-        "sophie_bot.modules.welcomesecurity.handlers.enable_welcomemute.GreetingsModel.get_by_chat_iid",
+        "src.telegram.modules.welcomesecurity.handlers.enable_welcomemute.GreetingsModel.get_by_chat_iid",
         AsyncMock(return_value=model),
     )
 

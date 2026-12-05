@@ -5,10 +5,10 @@ import pytest
 from aiogram.enums import ChatType
 from beanie import PydanticObjectId
 
-from sophie_bot.modules.utils_.message import is_real_reply
-from sophie_bot.modules.utils_.scheduler import chat_language, for_chats
-from sophie_bot.modules.utils_.scheduler.chat_language import UseChatLanguage
-from sophie_bot.modules.utils_.scheduler.for_chats import ForChats
+from src.telegram.modules.utils_.message import is_real_reply
+from src.telegram.modules.utils_.scheduler import chat_language, for_chats
+from src.telegram.modules.utils_.scheduler.chat_language import UseChatLanguage
+from src.telegram.modules.utils_.scheduler.for_chats import ForChats
 
 
 def test_is_real_reply_requires_reply_message() -> None:

@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from sophie_bot.modules.utils_.status_handler import StatusHandlerABC, StatusIntHandlerABC
+from src.telegram.modules.utils_.status_handler import StatusHandlerABC, StatusIntHandlerABC
 
 
 class BooleanStatusHandler(StatusHandlerABC[bool]):

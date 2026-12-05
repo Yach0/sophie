@@ -12,13 +12,13 @@ from aiogram.types import Message
 from fakeredis.aioredis import FakeRedis
 from stfu_tg import Doc
 
-from sophie_bot.modules.ai.utils.ai_header import (
+from src.telegram.modules.ai.utils.ai_header import (
     ai_credit_header,
     build_ai_message_doc,
 )
-from sophie_bot.modules.ai.utils.ai_retry_status import ai_retry_status, report_provider_retry
-from sophie_bot.modules.ai.utils.ai_tool import AI_TOOLS_BY_NAME
-from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer
+from src.telegram.modules.ai.utils.ai_retry_status import ai_retry_status, report_provider_retry
+from src.telegram.modules.ai.utils.ai_tool import AI_TOOLS_BY_NAME
+from src.telegram.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer
 
 pytestmark = pytest.mark.usefixtures("db_init")
 
@@ -97,7 +97,7 @@ async def test_tool_status_keeps_reasoning_activity_received_during_edit_backoff
 @pytest.mark.asyncio
 async def test_reasoning_activity_and_tool_call_remain_visible_together(monkeypatch: pytest.MonkeyPatch) -> None:
     response_message = _response_message()
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
+    monkeypatch.setattr("src.telegram.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
     streamer = ChatbotMessageStreamer(
         source_message=cast(Message, SimpleNamespace(chat=SimpleNamespace(id=-100123))),
         status="Thinking...",

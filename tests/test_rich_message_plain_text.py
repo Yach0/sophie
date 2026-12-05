@@ -15,10 +15,10 @@ from aiogram.types import (
     RichTextCustomEmoji,
 )
 
-from sophie_bot.modules.ai.utils.ai_header import AI_BATTERY_CUSTOM_EMOJI_IDS, AI_CUSTOM_EMOJI_ID
-from sophie_bot.modules.ai.utils.self_reply import cut_titlebar
-from sophie_bot.shared.message_text import message_text
-from sophie_bot.utils.rich_message import rich_message_to_plain_text
+from src.telegram.modules.ai.utils.ai_header import AI_BATTERY_CUSTOM_EMOJI_IDS, AI_CUSTOM_EMOJI_ID
+from src.telegram.modules.ai.utils.self_reply import cut_titlebar
+from src.telegram.shared.message_text import message_text
+from src.telegram.utils.rich_message import rich_message_to_plain_text
 
 
 def test_list_labels_and_nested_block_boundaries_are_preserved() -> None:

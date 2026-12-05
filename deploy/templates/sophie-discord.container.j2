@@ -1,0 +1,20 @@
+[Unit]
+Description=Sophie Discord
+After=mongo.service redis.service
+
+[Service]
+Restart=always
+
+[Container]
+ContainerName=sophie-discord
+Image={{ discord_image }}
+EnvironmentFile=/var/sophie/discord.env
+Volume=/var/sophie/data:/data:rw,z
+HealthCmd=env RUNTIME_LOG_FILE=/dev/null python -m sophie_bot.healthcheck
+HealthInterval=30s
+HealthTimeout=10s
+HealthRetries=3
+HealthStartPeriod=60s
+
+[Install]
+WantedBy=default.target

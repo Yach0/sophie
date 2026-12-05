@@ -4,8 +4,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from sophie_bot.db.models.notes import NoteFile, SaveableParseMode
 from sophie_bot.db.models.notes_buttons import Button
-from sophie_bot.modules.notes.utils.rich import rich_message_to_html_fallback, validate_rich_message_api
-from sophie_bot.utils.rich_message import StoredRichMessage
+from src.telegram.modules.notes.utils.rich import rich_message_to_html_fallback, validate_rich_message_api
+from src.telegram.utils.rich_message import StoredRichMessage
 
 
 class RestSaveable(BaseModel):

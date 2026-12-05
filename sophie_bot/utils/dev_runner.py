@@ -11,7 +11,7 @@ from typing import Literal
 
 from watchfiles import Change, run_process
 
-from sophie_bot.utils.logger import log
+from src.shared.utils.logger import log
 
 
 def run_with_reload(mode: Literal["bot", "scheduler"]) -> None:
@@ -25,7 +25,7 @@ def run_with_reload(mode: Literal["bot", "scheduler"]) -> None:
         mode: The mode to run ('bot' or 'scheduler')
     """
     project_root = Path(__file__).parent.parent.parent
-    watch_dirs = [str(project_root / "sophie_bot")]
+    watch_dirs = [str(project_root / name) for name in ("sophie_bot", "src")]
     log.info(f"Starting {mode} mode with hot-reload enabled...")
     log.info(f"Watching directories: {watch_dirs}")
 

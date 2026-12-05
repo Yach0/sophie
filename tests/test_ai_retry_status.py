@@ -14,8 +14,8 @@ from pydantic_ai.models.openrouter import OpenRouterModel
 from pydantic_ai.providers.openai import OpenAIProvider
 from pydantic_ai.providers.openrouter import OpenRouterProvider
 
-from sophie_bot.modules.ai.utils import ai_retry_status
-from sophie_bot.modules.ai.utils.ai_run import run_ai_stream, run_ai_text
+from src.telegram.modules.ai.utils import ai_retry_status
+from src.telegram.modules.ai.utils.ai_run import run_ai_stream, run_ai_text
 
 
 @pytest.mark.parametrize("streaming", [False, True])
@@ -70,7 +70,7 @@ async def test_chat_sdk_retries_report_each_attempt(
             else OpenAIChatModel("openai/test", provider=OpenAIProvider(api_key="offline", http_client=http_client))
         )
         agent = Agent(model)
-        monkeypatch.setattr("sophie_bot.modules.ai.utils.ai_run._last_resort_candidate", lambda candidates: None)
+        monkeypatch.setattr("src.telegram.modules.ai.utils.ai_run._last_resort_candidate", lambda candidates: None)
         if streaming:
             result = await run_ai_stream(agent, "hello", AsyncMock(), on_retry=progress)
         else:

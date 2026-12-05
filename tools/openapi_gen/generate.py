@@ -1,10 +1,10 @@
 import json
 from pathlib import Path
 
-from sophie_bot.config import CONFIG
-from sophie_bot.modules import assemble_api_modules, discover_modules
 from sophie_bot.services.rest import create_app
-from sophie_bot.utils.logger import log
+from src.shared.config import CONFIG
+from src.shared.utils.logger import log
+from src.telegram.modules import assemble_api_modules, discover_modules
 
 
 def generate_openapi() -> None:

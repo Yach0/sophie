@@ -20,14 +20,15 @@ from sophie_bot.db.models.ai.ai_evidence_memory import (
 )
 from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.chat import ChatModel, ChatType
-from sophie_bot.modules.ai.schedules import write_memory
-from sophie_bot.modules.ai.schedules.generate_chat_summaries import GenerateChatSummaries
-from sophie_bot.modules.ai.utils.ai_mode import get_capabilities, set_chat_mode
-from sophie_bot.modules.ai.utils.ai_tool_context import SophieAIToolContext
-from sophie_bot.modules.ai.utils.cache_messages import cache_message, get_context_epoch_key
-from sophie_bot.modules.ai.utils.chatbot_agent import build_chatbot_usage_limits, get_chatbot_tools
-from sophie_bot.modules.ai.utils.memory import evidence_memory
-from sophie_bot.modules.ai.utils.memory.evidence_memory import (
+from src.shared.utils.feature_flags import set_chat_override
+from src.telegram.modules.ai.schedules import write_memory
+from src.telegram.modules.ai.schedules.generate_chat_summaries import GenerateChatSummaries
+from src.telegram.modules.ai.utils.ai_mode import get_capabilities, set_chat_mode
+from src.telegram.modules.ai.utils.ai_tool_context import SophieAIToolContext
+from src.telegram.modules.ai.utils.cache_messages import cache_message, get_context_epoch_key
+from src.telegram.modules.ai.utils.chatbot_agent import build_chatbot_usage_limits, get_chatbot_tools
+from src.telegram.modules.ai.utils.memory import evidence_memory
+from src.telegram.modules.ai.utils.memory.evidence_memory import (
     MemoryQuery,
     apply_actions,
     capture_source,
@@ -38,10 +39,9 @@ from sophie_bot.modules.ai.utils.memory.evidence_memory import (
     read_memory,
     retrieve_memory,
 )
-from sophie_bot.modules.ai.utils.memory.memory_edits import MemoryEditRejected, delete_memory_facts
-from sophie_bot.modules.ai.utils.memory.memory_writer import WriterAction, WriterOutput
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.utils.feature_flags import set_chat_override
+from src.telegram.modules.ai.utils.memory.memory_edits import MemoryEditRejected, delete_memory_facts
+from src.telegram.modules.ai.utils.memory.memory_writer import WriterAction, WriterOutput
+from src.telegram.services.application import ApplicationServices
 
 START = datetime.now(UTC) - timedelta(hours=2)
 

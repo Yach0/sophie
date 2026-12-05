@@ -20,14 +20,14 @@ from aiogram.types import File
 from sophie_bot.db.models.chat import ChatModel, ChatType
 from sophie_bot.db.models.federations import Federation, FederationBan, FederationTask
 from sophie_bot.db.models.federations_enums import FederationTaskType
-from sophie_bot.modules.federations.schedules import process_imports
-from sophie_bot.modules.federations.schedules.process_imports import (
+from src.telegram.modules.federations.schedules import process_imports
+from src.telegram.modules.federations.schedules.process_imports import (
     BanValidationError,
     _execute_import_task,
     check_ban_permissions,
 )
-from sophie_bot.modules.federations.utils.cache_service import FederationCacheService
-from sophie_bot.services.application import ApplicationServices
+from src.telegram.modules.federations.utils.cache_service import FederationCacheService
+from src.telegram.services.application import ApplicationServices
 
 
 async def _create_chat(chat_tid: int, title: str) -> ChatModel:

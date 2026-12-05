@@ -15,7 +15,7 @@ from pydantic_ai.messages import BinaryContent, ModelResponse, ToolCallPart
 from pydantic_ai.models import Model
 from stfu_tg.ai_md import ai_markdown_to_doc
 
-from sophie_bot.modules.ai.utils.ai_header import (
+from src.telegram.modules.ai.utils.ai_header import (
     AI_CHATBOT_CUSTOM_EMOJI_ID,
     AI_CUSTOM_EMOJI_ID,
     AI_GENERATING_EMOJI_ID,
@@ -23,15 +23,15 @@ from sophie_bot.modules.ai.utils.ai_header import (
     ai_credit_header,
     build_ai_message_doc,
 )
-from sophie_bot.modules.ai.utils.ai_tool import AI_TOOLS_BY_NAME
-from sophie_bot.modules.ai.utils.chatbot_response import (
+from src.telegram.modules.ai.utils.ai_tool import AI_TOOLS_BY_NAME
+from src.telegram.modules.ai.utils.chatbot_response import (
     build_chatbot_header,
     build_reply_doc,
     model_display_name,
     used_tool_labels,
 )
-from sophie_bot.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer, build_message_streamer
-from sophie_bot.modules.ai.utils.modern_context import build_message_prompt
+from src.telegram.modules.ai.utils.delivery.chatbot_streaming import ChatbotMessageStreamer, build_message_streamer
+from src.telegram.modules.ai.utils.modern_context import build_message_prompt
 
 pytestmark = pytest.mark.usefixtures("db_init")
 
@@ -87,7 +87,7 @@ async def _streamer(
     monkeypatch: pytest.MonkeyPatch,
     test_redis: object,
 ) -> ChatbotMessageStreamer | None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.delivery.chatbot_streaming.get_value", _get_value)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.delivery.chatbot_streaming.get_value", _get_value)
     return await build_message_streamer(
         cast(Message, message),
         False,
@@ -100,7 +100,7 @@ async def test_thinking_placeholder_is_not_a_table_row(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
     quota = _quota()
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.chatbot_response.get_quota_info", quota)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.chatbot_response.get_quota_info", quota)
 
     message = _message()
     streamer = await _streamer(message, monkeypatch, test_redis)
@@ -115,7 +115,7 @@ async def test_progress_updates_stay_plain(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
     quota = _quota()
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.chatbot_response.get_quota_info", quota)
+    monkeypatch.setattr("src.telegram.modules.ai.utils.chatbot_response.get_quota_info", quota)
 
     response_message = _response_message()
     streamer = ChatbotMessageStreamer(
@@ -139,7 +139,7 @@ async def test_draft_displays_action_below_body_and_removes_it_after_new_text(
     test_redis: object, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     response_message = _response_message()
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
+    monkeypatch.setattr("src.telegram.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
     streamer = ChatbotMessageStreamer(
         source_message=cast(Message, _message()),
         status="Thinking...",
@@ -182,11 +182,11 @@ async def test_media_preparation_stacks_video_voice_and_image_activities(
     download = AsyncMock(side_effect=download_to_buffer)
     services = cast(Any, SimpleNamespace(bot=SimpleNamespace(download=download), redis=test_redis))
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.modern_context.transform_video_to_text",
+        "src.telegram.modules.ai.utils.modern_context.transform_video_to_text",
         AsyncMock(return_value="video speech"),
     )
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.modern_context.transform_voice_to_text",
+        "src.telegram.modules.ai.utils.modern_context.transform_voice_to_text",
         AsyncMock(return_value="voice speech"),
     )
     video_message = Message.model_validate(
@@ -243,9 +243,9 @@ async def test_first_tool_clears_random_working_header_until_text_arrives(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.delivery.chatbot_streaming.random_ai_thinking_text", lambda: "Working on it..."
+        "src.telegram.modules.ai.utils.delivery.chatbot_streaming.random_ai_thinking_text", lambda: "Working on it..."
     )
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
+    monkeypatch.setattr("src.telegram.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
     message = _message()
     streamer = await _streamer(message, monkeypatch, test_redis)
     assert streamer is not None
@@ -271,7 +271,7 @@ async def test_initial_reasoning_is_inline_and_stays_private_through_tool_and_te
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.delivery.chatbot_streaming.random_ai_thinking_text", lambda: "Working on it..."
+        "src.telegram.modules.ai.utils.delivery.chatbot_streaming.random_ai_thinking_text", lambda: "Working on it..."
     )
     message = _message()
     streamer = await _streamer(message, monkeypatch, test_redis)
@@ -309,7 +309,7 @@ async def test_initial_reasoning_is_inline_and_stays_private_through_tool_and_te
 async def test_reasoning_after_progress_stays_on_a_new_line(
     prior_activity: str, monkeypatch: pytest.MonkeyPatch, test_redis: object
 ) -> None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
+    monkeypatch.setattr("src.telegram.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
     streamer = ChatbotMessageStreamer(
         source_message=cast(Message, _message()), status="Working on it...", throttle_seconds=0, redis=test_redis
     )
@@ -338,7 +338,7 @@ async def test_reasoning_after_progress_stays_on_a_new_line(
 async def test_late_reasoning_preserves_public_text_and_tool_activity(
     with_tool: bool, monkeypatch: pytest.MonkeyPatch, test_redis: object
 ) -> None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
+    monkeypatch.setattr("src.telegram.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
     streamer = ChatbotMessageStreamer(
         source_message=cast(Message, _message()), status="Working on it...", throttle_seconds=0, redis=test_redis
     )
@@ -367,7 +367,7 @@ async def test_late_reasoning_preserves_public_text_and_tool_activity(
 async def test_stacked_activity_keeps_every_tool_retry_and_only_first_reasoning(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
+    monkeypatch.setattr("src.telegram.modules.ai.utils.delivery.chatbot_streaming.choice", lambda texts: texts[0])
     monkeypatch.setitem(
         AI_TOOLS_BY_NAME,
         "web_search",
@@ -584,7 +584,7 @@ async def test_placeholder_emoji_stays_the_same_on_every_edit(
 async def test_finished_reply_uses_custom_ai_emoji_and_battery_footer(
     monkeypatch: pytest.MonkeyPatch, test_redis: object, test_services: object
 ) -> None:
-    monkeypatch.setattr("sophie_bot.modules.ai.utils.chatbot_response.get_quota_info", _quota())
+    monkeypatch.setattr("src.telegram.modules.ai.utils.chatbot_response.get_quota_info", _quota())
 
     header = await build_chatbot_header(cast(Any, "chat-iid"), redis=test_redis)
 
@@ -603,7 +603,7 @@ async def test_finished_reply_without_quota_keeps_battery_without_percentage(
     monkeypatch: pytest.MonkeyPatch, test_redis: object
 ) -> None:
     monkeypatch.setattr(
-        "sophie_bot.modules.ai.utils.chatbot_response.get_quota_info",
+        "src.telegram.modules.ai.utils.chatbot_response.get_quota_info",
         AsyncMock(return_value=None),
     )
 

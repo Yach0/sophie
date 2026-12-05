@@ -3,7 +3,7 @@ from unittest.mock import MagicMock
 
 from aiogram.types import Chat, Message, User
 
-from sophie_bot.modules.notes.utils.fillings import process_fillings
+from src.telegram.modules.notes.utils.fillings import process_fillings
 
 
 class TestProcessFillings(unittest.TestCase):

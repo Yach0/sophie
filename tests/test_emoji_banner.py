@@ -4,8 +4,8 @@ import pytest
 from PIL import Image
 from PIL.ImageFont import FreeTypeFont
 
-from sophie_bot.utils import emoji_banner
-from sophie_bot.utils.emoji_banner import EmojiBanner
+from src.telegram.utils import emoji_banner
+from src.telegram.utils.emoji_banner import EmojiBanner
 
 
 class TinyEmojiBanner(EmojiBanner):

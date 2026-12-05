@@ -12,7 +12,6 @@ from redis.exceptions import RedisError
 from starlette.responses import Response
 from starlette.types import Receive, Scope, Send
 
-from sophie_bot.config import CONFIG
 from sophie_bot.services.rest import (
     GLOBAL_RATE_LIMIT,
     GLOBAL_RATE_WINDOW,
@@ -23,6 +22,7 @@ from sophie_bot.services.rest import (
     SecurityHeadersMiddleware,
     create_app,
 )
+from src.shared.config import CONFIG
 
 
 async def dummy_app(scope: Scope, receive: Receive, send: Send) -> None:

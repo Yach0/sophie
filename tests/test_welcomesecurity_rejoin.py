@@ -11,11 +11,11 @@ from beanie import PydanticObjectId
 
 from sophie_bot.db.models.chat import ChatModel, ChatType, UserInGroupModel
 from sophie_bot.db.models.ws_user import WSUserModel
-from sophie_bot.middlewares.save_chats import SaveChatsMiddleware
-from sophie_bot.modules.welcomesecurity.schedules.kick_unpassed_users import KickUnpassedUsers
-from sophie_bot.modules.welcomesecurity.utils_.on_new_user import ws_on_new_user_mute
-from sophie_bot.services.application import ApplicationServices
-from sophie_bot.shared.actions import RestrictionAction, RestrictionResult
+from src.telegram.middlewares.save_chats import SaveChatsMiddleware
+from src.telegram.modules.welcomesecurity.schedules.kick_unpassed_users import KickUnpassedUsers
+from src.telegram.modules.welcomesecurity.utils_.on_new_user import ws_on_new_user_mute
+from src.telegram.services.application import ApplicationServices
+from src.telegram.shared.actions import RestrictionAction, RestrictionResult
 from tests.utils.db_fixture import cleanup_beanie
 
 
@@ -266,8 +266,8 @@ async def test_pending_rejoin_initialization_waits_for_inflight_expiry(
     pending.added_at = datetime.now(UTC) - timedelta(hours=100)
     await pending.save()
 
-    scheduler_module = "sophie_bot.modules.welcomesecurity.schedules.kick_unpassed_users"
-    new_user_module = "sophie_bot.modules.welcomesecurity.utils_.on_new_user"
+    scheduler_module = "src.telegram.modules.welcomesecurity.schedules.kick_unpassed_users"
+    new_user_module = "src.telegram.modules.welcomesecurity.utils_.on_new_user"
     expiry_loaded = asyncio.Event()
     finish_expiry = asyncio.Event()
     initialization_waiting = asyncio.Event()
