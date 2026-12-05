@@ -1,11 +1,12 @@
 from __future__ import annotations
 
-from typing import Protocol, TypedDict
+from typing import TypedDict
 
 import discord
 from discord import app_commands, ui
 from pymongo.asynchronous.collection import AsyncCollection
 from stfu_tg import Doc, Heading, Template
+from stfu_tg.discord.renderer import render_message, render_modal
 from stfu_tg.doc import Element
 
 from sophie_bot.filters.feature_flag import FeatureFlagFilter
@@ -22,22 +23,10 @@ class DiscordStoredRules(TypedDict):
     text: str
 
 
-class DiscordRenderedMessage(Protocol):
-    view: ui.LayoutView
-    files: list[discord.File]
-
-
-class DiscordRenderer(Protocol):
-    def render_message(self, message: Element, /) -> DiscordRenderedMessage: ...
-
-    def render_modal(self, modal: ui.Modal, *items: ui.Item) -> ui.Modal: ...
-
-
 class DiscordRulesCommands(app_commands.Group):
-    def __init__(self, services: ApplicationServices, renderer: DiscordRenderer) -> None:
+    def __init__(self, services: ApplicationServices) -> None:
         super().__init__(name="rules", description=_("Manage server rules."), guild_only=True)
         self.services = services
-        self.renderer = renderer
         self.rules: AsyncCollection[DiscordStoredRules] = services.db.database.get_collection("discord_rules")
         self.enabled = FeatureFlagFilter("discord_rules")
         self.show.description = _("Show this server's rules.")
@@ -55,7 +44,7 @@ class DiscordRulesCommands(app_commands.Group):
         return False
 
     async def reply(self, interaction: discord.Interaction, message: Element, *, ephemeral: bool) -> None:
-        rendered = self.renderer.render_message(message)
+        rendered = render_message(message)
         if interaction.response.is_done():
             await interaction.edit_original_response(view=rendered.view, attachments=rendered.files)
         else:
@@ -110,7 +99,7 @@ class DiscordRulesModal(ui.Modal):
         super().__init__(title=_("Edit server rules"), timeout=300)
         self.commands = commands
         self.rules = ui.TextInput(style=discord.TextStyle.paragraph, max_length=MAX_RULES_LENGTH)
-        commands.renderer.render_modal(self, ui.Label(text=_("Rules"), component=self.rules))
+        render_modal(self, ui.Label(text=_("Rules"), component=self.rules))
 
     async def on_submit(self, interaction: discord.Interaction) -> None:
         await self.commands.save(interaction, self.rules.value)

@@ -142,7 +142,5 @@ Enable the `discord_rules` feature flag for the beta role with
 Users with Manage Server can update the rules through the `/rules set` modal.
 Rules are plain text and stored per Discord guild in MongoDB.
 
-The installed STFU revision needs to provide `stfu_tg.discord`. For local
-development, use `make dev-libs` and `make dev_bot` with that renderer present
-in the STFU checkout. Update Sophie's STFU lock after the renderer is published
-and before enabling Discord on a deployed instance.
+The locked STFU dependency includes the Discord renderer. Use `make dev-libs`
+when testing changes to STFU locally.

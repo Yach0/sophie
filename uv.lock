@@ -2035,7 +2035,7 @@ dependencies = [
     { name = "redis" },
     { name = "regex" },
     { name = "sentry-sdk" },
-    { name = "stfu-tg" },
+    { name = "stfu-tg", extra = ["discord"] },
     { name = "structlog" },
     { name = "tenacity" },
     { name = "tiktoken" },
@@ -2108,7 +2108,7 @@ requires-dist = [
     { name = "redis", specifier = ">=8.1,<9" },
     { name = "regex", specifier = ">=2026.9.10" },
     { name = "sentry-sdk", specifier = ">=3,<4" },
-    { name = "stfu-tg", git = "https://gitlab.com/SophieBot/stf.git?branch=master" },
+    { name = "stfu-tg", extras = ["discord"], git = "https://gitlab.com/SophieBot/stf.git?rev=8cc506b9f8c25434947e97c65301240bc4dee0eb" },
     { name = "structlog", specifier = ">=26.1,<27" },
     { name = "tenacity", specifier = ">=9.1.4,<10" },
     { name = "tiktoken", specifier = ">=0.12,<1" },
@@ -2175,9 +2175,14 @@ wheels = [
 [[package]]
 name = "stfu-tg"
 version = "4.7"
-source = { git = "https://gitlab.com/SophieBot/stf.git?branch=master#735cf8ffa47c6549a51677687a762f8ff29841f8" }
+source = { git = "https://gitlab.com/SophieBot/stf.git?rev=8cc506b9f8c25434947e97c65301240bc4dee0eb#8cc506b9f8c25434947e97c65301240bc4dee0eb" }
 dependencies = [
     { name = "markdown-it-py" },
+]
+
+[package.optional-dependencies]
+discord = [
+    { name = "discord-py" },
 ]
 
 [[package]]

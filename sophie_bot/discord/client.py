@@ -3,23 +3,21 @@ from __future__ import annotations
 import asyncio
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from importlib import import_module
-from typing import cast
 
 import discord
 from discord import app_commands
 
-from sophie_bot.discord.rules import DiscordRenderer, DiscordRulesCommands
+from sophie_bot.discord.rules import DiscordRulesCommands
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.logger import log
 
 
 class DiscordClient(discord.Client):
-    def __init__(self, services: ApplicationServices, guild_id: int, renderer: DiscordRenderer) -> None:
+    def __init__(self, services: ApplicationServices, guild_id: int) -> None:
         super().__init__(intents=discord.Intents.none(), allowed_mentions=discord.AllowedMentions.none())
         self.guild = discord.Object(id=guild_id)
         self.tree = app_commands.CommandTree(self)
-        self.tree.add_command(DiscordRulesCommands(services, renderer), guild=self.guild)
+        self.tree.add_command(DiscordRulesCommands(services), guild=self.guild)
 
     async def setup_hook(self) -> None:
         await self.tree.sync(guild=self.guild)
@@ -45,16 +43,7 @@ async def run_discord(services: ApplicationServices) -> AsyncGenerator[None]:
         yield
         return
 
-    try:
-        renderer = cast(DiscordRenderer, import_module("stfu_tg.discord.renderer"))
-    except ModuleNotFoundError as error:
-        if error.name not in {"stfu_tg.discord", "stfu_tg.discord.renderer"}:
-            raise
-        log.error("Discord requires an STFU build with the Discord renderer")
-        yield
-        return
-
-    async with DiscordClient(services, guild_id, renderer) as client:
+    async with DiscordClient(services, guild_id) as client:
         task = asyncio.create_task(client.start(token.get_secret_value()), name="discord-client")
         task.add_done_callback(report_exit)
         try:

@@ -1,13 +1,10 @@
 from dataclasses import replace
-from typing import cast
 from unittest.mock import AsyncMock, MagicMock
 
 import discord
-import pytest
-from discord import ui
 
 from sophie_bot.discord.client import DiscordClient
-from sophie_bot.discord.rules import DiscordRenderedMessage, DiscordRenderer, DiscordRulesCommands, DiscordRulesModal
+from sophie_bot.discord.rules import DiscordRulesCommands, DiscordRulesModal
 from sophie_bot.services.application import ApplicationServices
 from sophie_bot.utils.feature_flags import set_enabled
 
@@ -25,19 +22,10 @@ def interaction(guild_id: int = GUILD_ID, *, manage_guild: bool = True) -> Magic
     return result
 
 
-def make_renderer() -> MagicMock:
-    renderer = MagicMock(spec=DiscordRenderer)
-    renderer.render_message.side_effect = lambda _: MagicMock(
-        spec=DiscordRenderedMessage, view=ui.LayoutView(), files=[]
-    )
-    return renderer
-
-
 async def test_rules_are_guild_scoped_and_server_managers_can_save(test_services: ApplicationServices) -> None:
     services = replace(test_services, config=test_services.config.model_copy(update={"discord_guild_id": GUILD_ID}))
     await set_enabled("discord_rules", True, redis=services.redis)
-    renderer = make_renderer()
-    rules = DiscordRulesCommands(services, renderer)
+    rules = DiscordRulesCommands(services)
     try:
         wrong_guild = interaction(GUILD_ID + 1)
         assert not await rules.interaction_check(wrong_guild)
@@ -55,11 +43,12 @@ async def test_rules_are_guild_scoped_and_server_managers_can_save(test_services
         await rules.set_rules.callback(rules, admin)
         modal = admin.response.send_modal.await_args.args[0]
         assert isinstance(modal, DiscordRulesModal)
-        assert isinstance(renderer.render_modal.call_args.args[1], ui.Label)
+        assert modal.to_components()[0]["component"]["type"] == discord.ComponentType.text_input.value
         await rules.save(interaction(), "  Be kind.  ")
         await rules.save(interaction(), "Welcome.")
         await rules.show.callback(rules, admin)
-        assert "Welcome." in str(renderer.render_message.call_args.args[0])
+        view = admin.edit_original_response.await_args.kwargs["view"]
+        assert view.to_components() == [{"type": 10, "content": "# Rules\nWelcome."}]
         assert await rules.rules.find_one({"_id": GUILD_ID}) == {"_id": GUILD_ID, "text": "Welcome."}
         admin.edit_original_response.assert_awaited_once()
 
@@ -72,8 +61,7 @@ async def test_rules_are_guild_scoped_and_server_managers_can_save(test_services
 
 
 async def test_discord_registers_only_guild_commands(test_services: ApplicationServices) -> None:
-    renderer = cast(DiscordRenderer, make_renderer())
-    async with DiscordClient(test_services, GUILD_ID, renderer) as client:
+    async with DiscordClient(test_services, GUILD_ID) as client:
         assert client.tree.get_commands() == []
         rules = client.tree.get_command("rules", guild=discord.Object(id=GUILD_ID))
         assert isinstance(rules, DiscordRulesCommands)
@@ -81,11 +69,10 @@ async def test_discord_registers_only_guild_commands(test_services: ApplicationS
         assert not client.intents.message_content
 
 
-async def test_rules_render_with_local_stfu(test_services: ApplicationServices) -> None:
-    renderer = cast(DiscordRenderer, pytest.importorskip("stfu_tg.discord.renderer"))
+async def test_rules_render_with_stfu(test_services: ApplicationServices) -> None:
     services = replace(test_services, config=test_services.config.model_copy(update={"discord_guild_id": GUILD_ID}))
     await set_enabled("discord_rules", True, redis=services.redis)
-    rules = DiscordRulesCommands(services, renderer)
+    rules = DiscordRulesCommands(services)
     try:
         submitted = interaction()
         await rules.save(submitted, "No **spam**. <@42>")
