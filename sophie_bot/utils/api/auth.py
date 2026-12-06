@@ -173,10 +173,7 @@ async def get_chat_or_404(chat_iid: PydanticObjectId) -> ChatModel:
 
 async def verify_admin_snapshot(chat: ChatModel, services: ApplicationServices, *, force: bool = False) -> None:
     try:
-        if force:
-            await ensure_admin_snapshot(chat, bot=services.bot, redis=services.redis, force=True)
-        else:
-            await ensure_admin_snapshot(chat, bot=services.bot, redis=services.redis)
+        await ensure_admin_snapshot(chat, bot=services.bot, redis=services.redis, force=force)
     except (AdminSnapshotBusyError, PyMongoError, RedisError, TelegramAPIError, TimeoutError) as error:
         logger.warning("Could not verify admin snapshot", chat_tid=chat.tid)
         raise HTTPException(
