@@ -68,6 +68,12 @@ Streaming uses accepted history as its prefix when a new response starts, then
 uses the completed run to produce the final answer. Structured output keeps the
 native validated terminal result.
 
+If the foreground image generation session attempted generation but has no photo,
+final delivery replaces the accumulated answer with “Image generation failed. No
+photo was generated.” This also replaces any streamed draft and supplies the public
+reply cache. Normal replies and successful image replies retain their model text.
+Image generation is not retried.
+
 Native fallback can recover a stream failure before its first event. After
 stream output starts, a failure reaches the caller. The agent is not restarted.
 Response-based fallback is disabled for streamed requests, including text calls
