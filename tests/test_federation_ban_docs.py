@@ -20,15 +20,15 @@ from src.telegram.modules.federations.utils.ban_docs import build_ban_log_doc, b
             1,
             0,
             8,
-            "User banned in 0 out of 8 chats in the federation\nUser banned in 0 chats in subscribed federations",
+            "User banned in 0 out of 8 chats in the federation\nBan recorded in 1 subscribed federation. Applied in 0 chats.",
             id="subscribed-zero",
         ),
         pytest.param(
             0,
-            1,
+            3,
             1,
             8,
-            "User banned in 0 out of 8 chats in the federation\nUser banned in 1 chat in subscribed federations",
+            "User banned in 0 out of 8 chats in the federation\nBan recorded in 3 subscribed federations. Applied in 1 chat.",
             id="subscribed-singular",
         ),
         pytest.param(
@@ -36,7 +36,7 @@ from src.telegram.modules.federations.utils.ban_docs import build_ban_log_doc, b
             2,
             3,
             4,
-            "User banned in 2 out of 4 chats in the federation\nUser banned in 3 chats in subscribed federations",
+            "User banned in 2 out of 4 chats in the federation\nBan recorded in 2 subscribed federations. Applied in 3 chats.",
             id="mixed-plural",
         ),
     ],
@@ -99,7 +99,7 @@ def test_ban_reply_and_log_have_exact_harmonized_presentation(
         assert "Also banned in" not in rendered
         assert "Banned in" not in rendered
         assert "Federation chats" not in rendered
-        assert "Subscribed federations" not in rendered
+        assert ("Ban recorded in" in rendered) == (federation_count > 0)
         assert "Subscribed-federation chats" not in rendered
         assert rendered.count("<code>123456789</code>") == 1
         for unsafe in ("Fed <&>", "fed<&>", "User <&>", "Admin <&>", "Reason <&>", "Original <&>"):
