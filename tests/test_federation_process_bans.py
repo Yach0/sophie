@@ -239,7 +239,7 @@ async def test_ban_task_reports_successful_subscriber_chat_count_in_reply_and_lo
     log_text = post_log.await_args.args[1]
     for rendered in (reply_text, log_text):
         assert f"User banned in {direct_count} out of 8 chats in the federation" in rendered
-        assert "Ban recorded in 2 subscribed federations. Applied in 3 chats." in rendered
+        assert "User banned in 3 chats of 2 subscribed federations" in rendered
         assert f"(<code>{TARGET_TID}</code>)" in rendered
     assert "fed-1" not in reply_text
     assert "#FedBan" not in reply_text
@@ -277,8 +277,8 @@ async def test_ban_task_reports_zero_successful_subscriber_chats(
     await ProcessFederationBans(test_services).handle()
 
     reply_text = _edited_text(edit_message)
-    assert "Ban recorded in 1 subscribed federation. Applied in 0 chats." in reply_text
-    assert "Ban recorded in 1 subscribed federation. Applied in 0 chats." in post_log.await_args.args[1]
+    assert "User banned in 0 chats of 1 subscribed federation" in reply_text
+    assert "User banned in 0 chats of 1 subscribed federation" in post_log.await_args.args[1]
 
 
 @pytest.mark.asyncio

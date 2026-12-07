@@ -112,7 +112,7 @@ def test_federation_ban_result_separates_chat_and_federation_counts() -> None:
     rendered = _render_federation_ban_result(1, lazy_ban_count=1)
 
     assert "User banned in 1 out of 8 chats in the federation" in rendered
-    assert "Ban recorded in 1 subscribed federation. Applied in 0 chats." in rendered
+    assert "User banned in 0 chats of 1 subscribed federation" in rendered
 
 
 def test_federation_unban_result_uses_plural_for_multiple_chats() -> None:

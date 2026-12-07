@@ -50,18 +50,19 @@ def _build_ban_doc(
         )
         if subscribed_federation_count > 0:
             doc += Template(
-                "{recorded} {applied}",
-                recorded=Template(
+                pl_(
+                    "User banned in {count} chat of {federations}",
+                    "User banned in {count} chats of {federations}",
+                    subscribed_banned_count,
+                ),
+                count=subscribed_banned_count,
+                federations=Template(
                     pl_(
-                        "Ban recorded in {count} subscribed federation.",
-                        "Ban recorded in {count} subscribed federations.",
+                        "{count} subscribed federation",
+                        "{count} subscribed federations",
                         subscribed_federation_count,
                     ),
                     count=subscribed_federation_count,
-                ),
-                applied=Template(
-                    pl_("Applied in {count} chat.", "Applied in {count} chats.", subscribed_banned_count),
-                    count=subscribed_banned_count,
                 ),
             )
     return doc
