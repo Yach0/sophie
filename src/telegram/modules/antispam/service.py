@@ -622,6 +622,10 @@ class AntispamService:
         membership: UserInGroupModel | None = None,
         joining: bool = False,
     ) -> bool:
+        if message is not None and not joining and request is None:
+            text = message.text or message.caption or ""
+            if sum(character.isalpha() for character in text) < 3:
+                return False
         if await exempt(
             self.chat,
             user,

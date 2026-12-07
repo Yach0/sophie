@@ -102,6 +102,44 @@ def test_trusted_member_age_threshold(age_days: int, threshold_days: int | None,
 
 
 @pytest.mark.parametrize("caption", [False, True])
+@pytest.mark.parametrize(("content", "should_evaluate"), [("123 🎉!", False), ("я界123 🎉!", False), ("я界é", True)])
+async def test_protect_requires_three_unicode_letters(
+    caption: bool,
+    content: str,
+    should_evaluate: bool,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    user = User(id=123, first_name="Member", is_bot=False)
+    message = Message(
+        message_id=1,
+        chat=Chat(id=-1001234, type="supergroup"),
+        date=datetime.now(UTC),
+        from_user=user,
+        text=None if caption else content,
+        caption=content if caption else None,
+    )
+    exempt = AsyncMock(return_value=False)
+    evaluate = AsyncMock(return_value=[])
+    monkeypatch.setattr(service, "exempt", exempt)
+    monkeypatch.setattr(service.AntispamService, "_evaluate", evaluate)
+    protection = service.AntispamService(
+        SimpleNamespace(),
+        SimpleNamespace(tid=message.chat.id),
+        AntispamPolicy(mode=AntispamMode.NORMAL),
+        (),
+    )
+
+    assert await protection.protect(user, message=message) is False
+
+    if should_evaluate:
+        exempt.assert_awaited_once()
+        evaluate.assert_awaited_once_with(user.id, message=message, membership=None, joining=False, join_request=False)
+    else:
+        exempt.assert_not_awaited()
+        evaluate.assert_not_awaited()
+
+
+@pytest.mark.parametrize("caption", [False, True])
 async def test_content_scan_receives_embedded_destinations(caption: bool) -> None:
     destination = "https://example.test/guide"
     entity = MessageEntity(type="text_link", offset=0, length=5, url=destination)

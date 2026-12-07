@@ -5,6 +5,8 @@ icon: 🛡
 
 ### Protect groups with built-in and third-party anti-spam.
 
+Regular messages are checked only when their text or caption contains at least three Unicode letters; join checks are unaffected.
+
 
 ## Available commands
 
