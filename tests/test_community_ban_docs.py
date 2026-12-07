@@ -108,12 +108,11 @@ def test_community_unban_result_uses_singular_for_one_chat() -> None:
     assert "Unbanned in <code>1</code> chat" in rendered
 
 
-def test_federation_ban_result_uses_sentences_without_federation_count() -> None:
+def test_federation_ban_result_separates_chat_and_federation_counts() -> None:
     rendered = _render_federation_ban_result(1, lazy_ban_count=1)
 
     assert "User banned in 1 out of 8 chats in the federation" in rendered
-    assert "User banned in 0 chats in subscribed federations" in rendered
-    assert "Subscribed federations" not in rendered
+    assert "User banned in 0 chats of 1 subscribed federation" in rendered
 
 
 def test_federation_unban_result_uses_plural_for_multiple_chats() -> None:
