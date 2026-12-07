@@ -15,6 +15,7 @@ from pydantic_ai import Agent, UsageLimits
 from pydantic_ai.messages import ModelMessage, ModelResponse, TextPart, ToolCallPart, ToolReturnPart
 from pydantic_ai.models.function import AgentInfo, DeltaToolCall, DeltaToolCalls, FunctionModel
 
+from sophie_bot.db.models.ai.ai_mode import AIMode
 from sophie_bot.db.models.ai.ai_usage import AIUsageModel
 from src.telegram.modules.ai.agent_tools import image_generation as image_tool
 from src.telegram.modules.ai.utils import ai_chatbot_reply as chatbot_reply
@@ -29,10 +30,15 @@ from src.telegram.services.application import ApplicationServices
 FAILURE_TEXT = "Image generation failed. No photo was generated."
 PREFACE = "I will use softer phrasing and generate it."
 REFUSAL = "I cannot help with that request; try asking differently."
+BLOCKED_RESPONSES = {
+    "mode": "Image generation is not available in this chat mode.",
+    "flag": "Image generation is not enabled for this chat.",
+    "pro": "Image generation requires Pro for this chat.",
+}
 
 
 @pytest.mark.parametrize("stream_backoff", [None, 0, 60])
-@pytest.mark.parametrize("outcome", ["failure", "success", "no_attempt"])
+@pytest.mark.parametrize("outcome", ["failure", "invalid_image", "success", "no_attempt", "mode", "flag", "pro"])
 async def test_image_reply_lifecycle(
     monkeypatch: pytest.MonkeyPatch,
     test_services: ApplicationServices,
@@ -70,9 +76,13 @@ async def test_image_reply_lifecycle(
                     parts=[TextPart(PREFACE), ToolCallPart("generate_image", {"prompt": "a picture"}, "image-1")]
                 )
             assert len(returns) == 1
-            if outcome == "failure":
+            if outcome in {"failure", "invalid_image"}:
                 assert "No photo was generated" in str(returns[0].content)
-            return ModelResponse(parts=[TextPart(REFUSAL if outcome == "failure" else "Here is your picture.")])
+                return ModelResponse(parts=[TextPart(REFUSAL)])
+            if outcome in BLOCKED_RESPONSES:
+                assert returns[0].content == BLOCKED_RESPONSES[outcome]
+                return ModelResponse(parts=[TextPart(BLOCKED_RESPONSES[outcome])])
+            return ModelResponse(parts=[TextPart("Here is your picture.")])
 
         async def stream(messages: list[ModelMessage], info: AgentInfo) -> AsyncIterator[str | DeltaToolCalls]:
             for part_index, part in enumerate(respond(messages, info).parts):
@@ -113,8 +123,8 @@ async def test_image_reply_lifecycle(
         monkeypatch.setattr(chatbot_agent, "charge_ai_usage", AsyncMock())
         monkeypatch.setattr(ai_run, "_last_resort_candidate", lambda candidates: None)
         monkeypatch.setattr(ai_run, "_STREAM_DEBOUNCE_SECONDS", 0)
-        monkeypatch.setattr(image_tool, "is_enabled", AsyncMock(return_value=True))
-        monkeypatch.setattr(AIUsageModel, "is_pro", AsyncMock(return_value=True))
+        monkeypatch.setattr(image_tool, "is_enabled", AsyncMock(return_value=outcome != "flag"))
+        monkeypatch.setattr(AIUsageModel, "is_pro", AsyncMock(return_value=outcome != "pro"))
         request = httpx.Request("POST", "https://example.test/images")
         response = httpx.Response(400, request=request, json={"error": {"message": "Moderation refusal"}})
         provider = AsyncMock(
@@ -122,6 +132,8 @@ async def test_image_reply_lifecycle(
             side_effect=(
                 httpx.HTTPStatusError("Moderation refusal", request=request, response=response)
                 if outcome == "failure"
+                else ValueError("Invalid image data")
+                if outcome == "invalid_image"
                 else None
             ),
         )
@@ -130,13 +142,18 @@ async def test_image_reply_lifecycle(
         telegram = AsyncMock(return_value=sent)
         with patch.object(bot.session, "make_request", telegram):
             async with asyncio.timeout(10):
-                final = await chatbot_reply.ai_chatbot_reply(source, connection, services=test_services)
+                final = await chatbot_reply.ai_chatbot_reply(
+                    source,
+                    connection,
+                    services=test_services,
+                    mode=AIMode.sophie_help if outcome == "mode" else AIMode.support,
+                )
 
         assert final.message_id == sent.message_id
         final_method = telegram.await_args.args[1]
         final_html = final_method.rich_message.html
         cached = history.finish_run.await_args.kwargs["cached_message"]
-        if outcome == "failure":
+        if outcome in {"failure", "invalid_image"}:
             assert final_html == f"<p>{FAILURE_TEXT}</p>"
             assert cached.text == f"<p>{FAILURE_TEXT}</p>"
             assert PREFACE not in final_html and REFUSAL not in final_html
@@ -145,10 +162,16 @@ async def test_image_reply_lifecycle(
             assert "Here is your picture." in final_html
             assert final_method.rich_message.media
             assert FAILURE_TEXT not in final_html
+            assert "Here is your picture." in cached.text
+        elif outcome in BLOCKED_RESPONSES:
+            assert BLOCKED_RESPONSES[outcome] in final_html
+            assert cached.text == final_html
+            assert FAILURE_TEXT not in final_html
+            assert not final_method.rich_message.media
         else:
             assert final_html == "<p>Normal answer</p>"
             assert cached.text == "<p>Normal answer</p>"
-        assert provider.await_count == (0 if outcome == "no_attempt" else 1)
+        assert provider.await_count == (1 if outcome in {"failure", "invalid_image", "success"} else 0)
         assert model_calls == (1 if outcome == "no_attempt" else 2)
         if streamer is not None:
             assert streamer.final_message_sent

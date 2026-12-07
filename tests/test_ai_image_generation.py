@@ -78,6 +78,8 @@ async def test_direct_tool_rechecks_flag_and_pro_before_provider(
         "ai_chatbot_image_generation", chat_tid=context.chat_tid, redis=context.services.redis
     )
     assert context.image_generation is not None
+    assert context.image_generation.attempted
+    assert not context.image_generation.generation_failed
     if not flag_enabled:
         entitlement.assert_not_called()
         provider.assert_not_called()
@@ -136,9 +138,77 @@ async def test_provider_failure_does_not_retry_or_attach_photo(monkeypatch: pyte
     assert "failed" in result
     assert context.image_generation is not None
     assert context.image_generation.photo is None
+    assert context.image_generation.generation_failed
     second = await image_tool.generate_image_for_user(SimpleNamespace(deps=context), "another cat")
     assert "Do not retry" in second
     provider.assert_awaited_once()
+
+
+@pytest.mark.parametrize("blocked", [False, True])
+@pytest.mark.parametrize("eligibility_check", ["flag", "pro"])
+async def test_image_attempt_is_claimed_before_awaiting_eligibility(
+    monkeypatch: pytest.MonkeyPatch, blocked: bool, eligibility_check: str
+) -> None:
+    context = _context()
+    checking_eligibility = asyncio.Event()
+    resume_check = asyncio.Event()
+
+    async def check_eligibility(*args: object, **kwargs: object) -> bool:
+        checking_eligibility.set()
+        await resume_check.wait()
+        return not blocked
+
+    monkeypatch.setattr(
+        image_tool, "is_enabled", check_eligibility if eligibility_check == "flag" else AsyncMock(return_value=True)
+    )
+    monkeypatch.setattr(
+        AIUsageModel, "is_pro", check_eligibility if eligibility_check == "pro" else AsyncMock(return_value=True)
+    )
+    provider = AsyncMock(return_value=b"photo")
+    monkeypatch.setattr(image_tool, "generate_image", provider)
+    async with asyncio.timeout(5):
+        async with asyncio.TaskGroup() as tasks:
+            first = tasks.create_task(image_tool.generate_image_for_user(SimpleNamespace(deps=context), "a cat"))
+            await checking_eligibility.wait()
+            second = await image_tool.generate_image_for_user(SimpleNamespace(deps=context), "another cat")
+            assert "Do not retry" in second
+            provider.assert_not_awaited()
+            resume_check.set()
+    assert context.image_generation is not None
+    assert context.image_generation.attempted
+    assert not context.image_generation.generation_failed
+    if blocked:
+        assert ("not enabled" if eligibility_check == "flag" else "requires Pro") in first.result()
+        provider.assert_not_awaited()
+    else:
+        assert "attached inline" in first.result()
+        provider.assert_awaited_once()
+    third = await image_tool.generate_image_for_user(SimpleNamespace(deps=context), "yet another cat")
+    assert "Do not retry" in third
+    assert provider.await_count == (0 if blocked else 1)
+
+
+async def test_mode_refusal_claims_attempt_without_marking_generation_failed(monkeypatch: pytest.MonkeyPatch) -> None:
+    context = replace(_context(), mode=AIMode.sophie_help)
+    flag = AsyncMock(return_value=True)
+    entitlement = AsyncMock(return_value=True)
+    provider = AsyncMock()
+    monkeypatch.setattr(image_tool, "is_enabled", flag)
+    monkeypatch.setattr(AIUsageModel, "is_pro", entitlement)
+    monkeypatch.setattr(image_tool, "generate_image", provider)
+
+    result = await image_tool.generate_image_for_user(SimpleNamespace(deps=context), "a cat")
+
+    assert result == "Image generation is not available in this chat mode."
+    assert context.image_generation is not None
+    assert context.image_generation.attempted
+    assert not context.image_generation.generation_failed
+    assert context.image_generation.photo is None
+    second = await image_tool.generate_image_for_user(SimpleNamespace(deps=context), "another cat")
+    assert "Do not retry" in second
+    flag.assert_not_awaited()
+    entitlement.assert_not_awaited()
+    provider.assert_not_awaited()
 
 
 @pytest.mark.parametrize("flag_enabled", [False, True])
@@ -449,7 +519,9 @@ async def test_profile_picture_tool_resolves_self_speaker_and_group_member(
     assert bot.get_user_profile_photos.await_count == 2
 
     # 3. @username for same member reuses cached ref_2 without re-fetching
-    mention_result = await profile_picture_tool.get_profile_picture_for_user(SimpleNamespace(deps=context), "@ALICE_DEV")
+    mention_result = await profile_picture_tool.get_profile_picture_for_user(
+        SimpleNamespace(deps=context), "@ALICE_DEV"
+    )
     assert isinstance(mention_result, ToolReturn)
     assert "ref_2" in str(mention_result.return_value)
     assert bot.get_user_profile_photos.await_count == 2
@@ -534,7 +606,9 @@ async def test_register_prompt_image_references_and_agent_instructions(monkeypat
         mermaid_attachments=False,
     )
     assert free_context.image_generation is not None and not free_context.image_generation.references
-    assert "Available image references" not in "\n".join(str(item.instruction) for item in free_config.agent._instructions)
+    assert "Available image references" not in "\n".join(
+        str(item.instruction) for item in free_config.agent._instructions
+    )
 
     # Pro + flag enabled: both images registered with detected media types and listed in instructions.
     pro_context = _context()

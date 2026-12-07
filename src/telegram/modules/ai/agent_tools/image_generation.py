@@ -67,18 +67,18 @@ async def generate_image_for_user(
     # Claim before awaiting: parallel tool calls and chat-model retries must never double-charge.
     session.attempted = True
     async with track_ai_tool("generate_image"):
+        # Re-read mode policy, rollout gating, and Pro entitlement immediately before the provider call.
+        if not mode_allows(context.mode, AIModelPurpose.image_generation):
+            return _("Image generation is not available in this chat mode.")
+        if not await is_enabled(
+            "ai_chatbot_image_generation",
+            chat_tid=context.chat_tid,
+            redis=context.services.redis,
+        ):
+            return _("Image generation is not enabled for this chat.")
+        if not await AIUsageModel.is_pro(context.chat_iid):
+            return _("Image generation requires Pro for this chat.")
         try:
-            # Re-read mode policy, rollout gating, and Pro entitlement immediately before the provider call.
-            if not mode_allows(context.mode, AIModelPurpose.image_generation):
-                return _("Image generation is not available in this chat mode.")
-            if not await is_enabled(
-                "ai_chatbot_image_generation",
-                chat_tid=context.chat_tid,
-                redis=context.services.redis,
-            ):
-                return _("Image generation is not enabled for this chat.")
-            if not await AIUsageModel.is_pro(context.chat_iid):
-                return _("Image generation requires Pro for this chat.")
             image_bytes = await generate_image(
                 prompt.strip(),
                 context.mode,
@@ -86,6 +86,7 @@ async def generate_image_for_user(
                 references=selected_references,
             )
         except (httpx.HTTPError, ValueError) as error:
+            session.generation_failed = True
             log.warning(
                 "AI image generation failed",
                 mode=context.mode.value,

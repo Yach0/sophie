@@ -450,7 +450,7 @@ async def ai_chatbot_reply(
         )
         output_text = str(result.output)
         image_session = context.image_generation
-        if image_session is not None and image_session.attempted and image_session.photo is None:
+        if image_session is not None and image_session.generation_failed:
             # Replace accumulated narration with the actual outcome before rendering and caching.
             output_text = _("Image generation failed. No photo was generated.")
         diagrams = ()
