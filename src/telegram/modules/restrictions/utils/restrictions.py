@@ -96,18 +96,44 @@ async def _snapshot(bot: Bot, chat_tid: int, user_tid: int) -> tuple[MutePermiss
     return snapshot, True
 
 
-async def _restore(bot: Bot, chat_tid: int, user_tid: int, *, expired_only: bool = False) -> bool:
+async def _release_untracked_restriction(bot: Bot, chat_tid: int, user_tid: int, member: ChatMember) -> bool:
+    if not isinstance(member, ChatMemberRestricted):
+        return isinstance(member, ChatMemberMember)
+    # All-true lifts the individual restriction; Telegram still enforces the
+    # current group defaults. This cannot reconstruct pre-snapshot permissions.
+    return await bot.restrict_chat_member(
+        chat_tid,
+        user_tid,
+        permissions=_ALL_PERMISSIONS,
+        use_independent_chat_permissions=True,
+        until_date=None,
+    )
+
+
+async def _restore(
+    bot: Bot,
+    chat_tid: int,
+    user_tid: int,
+    *,
+    expired_only: bool = False,
+    allow_untracked_unmute: bool = False,
+) -> bool:
     snapshot = await MutePermissionsModel.find_one({"chat_tid": chat_tid, "user_tid": user_tid})
     if snapshot is None:
-        return False
+        if expired_only or not allow_untracked_unmute:
+            return False
+        member = await bot.get_chat_member(chat_id=chat_tid, user_id=user_tid)
+        return await _release_untracked_restriction(bot, chat_tid, user_tid, member)
     now = datetime.now(UTC)
     if expired_only and (snapshot.expires_at is None or snapshot.expires_at > now):
         return False
     member = await bot.get_chat_member(chat_id=chat_tid, user_id=user_tid)
     if not isinstance(member, ChatMemberRestricted) or not _owns_restriction(snapshot, member):
-        # Legacy snapshots have no ownership proof: leave the current state alone.
+        # Automated restoration cannot use legacy or superseded ownership proof.
         await snapshot.delete()
         log.warning("Discarded superseded mute snapshot", chat_tid=chat_tid, user_tid=user_tid)
+        if allow_untracked_unmute and not expired_only:
+            return await _release_untracked_restriction(bot, chat_tid, user_tid, member)
         return isinstance(member, ChatMemberMember)
     return await _restore_owned_snapshot(bot, snapshot, member, now)
 
@@ -254,9 +280,14 @@ async def execute_restriction(
     *,
     until_date: timedelta | None = None,
     expired_only: bool = False,
+    allow_untracked_unmute: bool = False,
     on_applied: Callable[[], None] | None = None,
 ) -> RestrictionResult:
-    """Observe successful application before subsequent snapshot or lock bookkeeping."""
+    """Apply restrictions and observe success before subsequent bookkeeping.
+
+    Only an explicitly authorized moderator command may allow an untracked
+    unmute. Automated callers must retain the default ownership requirement.
+    """
     try:
         # Serialize all Sophie moderation writes, including CAPTCHA replacement.
         async with _mute_lock(chat_tid, user_tid):
@@ -270,7 +301,13 @@ async def execute_restriction(
                 case RestrictionAction.MUTE | RestrictionAction.RESTRICT:
                     applied = await _apply(bot, action, chat_tid, user_tid, until_date, on_applied)
                 case RestrictionAction.UNMUTE:
-                    applied = await _restore(bot, chat_tid, user_tid, expired_only=expired_only)
+                    applied = await _restore(
+                        bot,
+                        chat_tid,
+                        user_tid,
+                        expired_only=expired_only,
+                        allow_untracked_unmute=allow_untracked_unmute,
+                    )
             if (
                 applied
                 and on_applied is not None

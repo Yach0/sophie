@@ -103,6 +103,8 @@ class BaseRestrictionHandler(SophieMessageHandler):
             connection.tid,
             user.chat_id,
             until_date=until_date,
+            # Command filters and the target guards above authorize this recovery.
+            allow_untracked_unmute=self.restriction_action is RestrictionAction.UNMUTE,
         )
         if not restriction_result.applied:
             return await reply_or_answer(self.event, self.failed_action_text)

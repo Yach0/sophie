@@ -73,6 +73,26 @@ async def test_cannot_target_self(test_client: TestClient, command: str, keyword
     assert not [r for r in requests if r.request_type in (_BAN, _UNBAN, _RESTRICT)]
 
 
+async def test_untracked_unmute_requires_bot_restrict_permission(test_client: TestClient) -> None:
+    admin_user, group, target_id = await _setup_moderated_group(test_client)
+    await grant_bot_admin(group.id, can_restrict_members=False)
+
+    requests = await test_client.send_command(command="unmute", from_user=admin_user, args=str(target_id), chat=group)
+
+    assert not [request for request in requests if request.request_type == _RESTRICT]
+
+
+async def test_untracked_unmute_cannot_target_bot(test_client: TestClient) -> None:
+    admin_user, group, _target_id = await _setup_moderated_group(test_client)
+
+    requests = await test_client.send_command(
+        command="unmute", from_user=admin_user, args=str(test_client.bot.id), chat=group
+    )
+
+    assert any("cannot unmute myself" in (request.text or "").lower() for request in requests)
+    assert not [request for request in requests if request.request_type == _RESTRICT]
+
+
 @pytest.mark.parametrize("command,keyword", [("kick", "kick"), ("ban", "ban"), ("mute", "mute")])
 async def test_cannot_target_admin(test_client: TestClient, command: str, keyword: str) -> None:
     admin_user, group, target_id = await _setup_moderated_group(test_client)
@@ -164,22 +184,9 @@ async def test_kick_reports_failure_when_telegram_rejects_it(
     assert any("failed to kick" in (request.text or "").lower() for request in requests)
 
 
-async def test_unmute_clears_pending_welcome_security_user_after_success(test_client: TestClient) -> None:
-    admin_user, group, target_id = await _setup_moderated_group(test_client)
-    target_model = await ChatModel.get_by_tid(target_id)
-    group_model = await ChatModel.get_by_tid(group.id)
-    assert target_model is not None and group_model is not None
-    await WSUserModel.ensure_user(target_model, group_model, is_join_request=False)
-    assert (await execute_restriction(test_client.bot, RestrictionAction.MUTE, group.id, target_id)).applied
-
-    requests = await test_client.send_command(command="unmute", from_user=admin_user, args=str(target_id), chat=group)
-
-    assert any(request.request_type == _RESTRICT for request in requests)
-    assert await WSUserModel.is_user(target_model.iid, group_model.iid) is None
-
-
-async def test_unmute_preserves_pending_welcome_security_user_when_telegram_fails(
-    test_client: TestClient, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("has_snapshot", [False, True])
+async def test_unmute_clears_pending_welcome_security_user_after_success(
+    test_client: TestClient, has_snapshot: bool
 ) -> None:
     admin_user, group, target_id = await _setup_moderated_group(test_client)
     target_model = await ChatModel.get_by_tid(target_id)
@@ -187,6 +194,32 @@ async def test_unmute_preserves_pending_welcome_security_user_when_telegram_fail
     assert target_model is not None and group_model is not None
     await WSUserModel.ensure_user(target_model, group_model, is_join_request=False)
     assert (await execute_restriction(test_client.bot, RestrictionAction.MUTE, group.id, target_id)).applied
+    if not has_snapshot:
+        # A pre-MR717 mute exists in Telegram without a permission snapshot.
+        await MutePermissionsModel.delete_all()
+
+    requests = await test_client.send_command(command="unmute", from_user=admin_user, args=str(target_id), chat=group)
+
+    assert any(request.request_type == _RESTRICT for request in requests)
+    release = next(request for request in requests if request.request_type == _RESTRICT)
+    assert all(release.params["permissions"].values())
+    assert release.params["use_independent_chat_permissions"] is True
+    assert not release.params.get("until_date")
+    assert await WSUserModel.is_user(target_model.iid, group_model.iid) is None
+
+
+@pytest.mark.parametrize("has_snapshot", [False, True])
+async def test_unmute_preserves_pending_welcome_security_user_when_telegram_fails(
+    test_client: TestClient, monkeypatch: pytest.MonkeyPatch, has_snapshot: bool
+) -> None:
+    admin_user, group, target_id = await _setup_moderated_group(test_client)
+    target_model = await ChatModel.get_by_tid(target_id)
+    group_model = await ChatModel.get_by_tid(group.id)
+    assert target_model is not None and group_model is not None
+    await WSUserModel.ensure_user(target_model, group_model, is_join_request=False)
+    assert (await execute_restriction(test_client.bot, RestrictionAction.MUTE, group.id, target_id)).applied
+    if not has_snapshot:
+        await MutePermissionsModel.delete_all()
 
     async def _reject(*args: object, **kwargs: object) -> bool:
         raise TelegramBadRequest(method=None, message="not enough rights")  # type: ignore[arg-type]

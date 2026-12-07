@@ -16,13 +16,13 @@ import pytest
 from aiogram import Bot
 from aiogram.exceptions import TelegramBadRequest
 from aiogram.methods import ApproveChatJoinRequest, EditMessageMedia, RestrictChatMember, TelegramMethod
-from aiogram.types import Chat, Message, User
+from aiogram.types import Chat, ChatPermissions, Message, User
 from aiogram_test_framework import TestClient
 from aiogram_test_framework.factories import MessageFactory, UserFactory
 from aiogram_test_framework.types import RequestType
 
 from sophie_bot.constants import WELCOMESECURITY_KICK_TIMEOUT_HOURS
-from sophie_bot.db.models import ChatModel, GreetingsModel, RulesModel, WSUserModel
+from sophie_bot.db.models import ChatModel, GreetingsModel, MutePermissionsModel, RulesModel, WSUserModel
 from sophie_bot.db.models.greetings import WelcomeMute, WelcomeSecurity
 from sophie_bot.db.models.group_user_whitelist import GroupUserWhitelistModel
 from sophie_bot.db.models.notes import Saveable
@@ -137,6 +137,56 @@ async def test_correct_captcha_unmutes_and_clears_pending(test_client: TestClien
 
     assert _restricts(requests, user.tid), "Passing the captcha should unmute the user"
     assert await WSUserModel.is_user(user.iid, chat.iid) is None, "The pending row should be cleared on pass"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("external_deadline", [False, True])
+async def test_captcha_cannot_release_unowned_mute(test_client: TestClient, external_deadline: bool) -> None:
+    admin, group, _model = await create_test_user_and_group(test_client)
+    await grant_admin(group.id, admin.id)
+    await grant_bot_admin(group.id)
+    await _enable_ws(group.id)
+    chat, user, captcha_message = await _register_pending_user(test_client, group.id)
+    if external_deadline:
+        # A newer external mute with the same permissions but a different deadline.
+        await test_client.bot.restrict_chat_member(
+            group.id,
+            user.tid,
+            permissions=ChatPermissions(**dict.fromkeys(ChatPermissions.model_fields, False)),
+            until_date=datetime.now(UTC) + timedelta(hours=2),
+        )
+    else:
+        # Legacy pending CAPTCHA state alone does not prove a successful mute.
+        await MutePermissionsModel.delete_all()
+    await _solve_fsm_captcha(test_client, user.tid)
+    confirm = WelcomeSecurityConfirmCB(chat_iid=str(chat.iid), is_join_request=False).pack()
+
+    requests = await test_client.send_callback(
+        confirm, from_user=User(id=user.tid, is_bot=False, first_name="Solver"), message=captcha_message
+    )
+
+    assert not _restricts(requests, user.tid)
+    pending = await WSUserModel.is_user(user.iid, chat.iid)
+    assert pending is not None and pending.passed
+    requests = await test_client.send_command(command="unmute", from_user=admin, args=str(user.tid), chat=group)
+    assert _restricts(requests, user.tid)
+    assert await WSUserModel.is_user(user.iid, chat.iid) is None
+
+
+async def test_whitelisted_scheduler_cannot_release_legacy_captcha_mute(test_client: TestClient) -> None:
+    await set_feature(test_client, "group_user_whitelist", True)
+    _admin, group, _model = await create_test_user_and_group(test_client)
+    await grant_bot_admin(group.id)
+    await _enable_ws(group.id)
+    chat, user, _captcha_message = await _register_pending_user(test_client, group.id)
+    await MutePermissionsModel.delete_all()
+    await GroupUserWhitelistModel.add_user(group.id, user.tid)
+    test_client.capture.clear()
+
+    await KickUnpassedUsers(test_client.dispatcher.workflow_data["services"]).handle()
+
+    assert not test_client.capture.get_by_type(RequestType.RESTRICT_CHAT_MEMBER)
+    assert await WSUserModel.is_user(user.iid, chat.iid) is not None
 
 
 @pytest.mark.asyncio

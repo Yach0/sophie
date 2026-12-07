@@ -414,6 +414,67 @@ async def test_unmute_without_snapshot_does_not_grant_permissions(mock_bot: Asyn
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("legacy_snapshot", [False, True])
+async def test_manual_unmute_releases_untracked_restriction(mock_bot: AsyncMock, legacy_snapshot: bool) -> None:
+    mock_bot.get_chat_member.return_value = make_member(False)
+    if legacy_snapshot:
+        await MutePermissionsModel(chat_tid=CHAT_TID, user_tid=USER_TID).insert()
+
+    result = await execute_restriction(
+        mock_bot, RestrictionAction.UNMUTE, CHAT_TID, USER_TID, allow_untracked_unmute=True
+    )
+
+    assert result.applied is True
+    mock_bot.restrict_chat_member.assert_awaited_once_with(
+        CHAT_TID,
+        USER_TID,
+        permissions=ChatPermissions(**dict.fromkeys(ChatPermissions.model_fields, True)),
+        use_independent_chat_permissions=True,
+        until_date=None,
+    )
+    assert await MutePermissionsModel.find_one({"chat_tid": CHAT_TID}) is None
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("has_snapshot", [False, True])
+async def test_expiry_never_uses_manual_unmute_fallback(mock_bot: AsyncMock, has_snapshot: bool) -> None:
+    mock_bot.get_chat_member.return_value = make_member(False)
+    if has_snapshot:
+        await MutePermissionsModel(
+            chat_tid=CHAT_TID, user_tid=USER_TID, expires_at=datetime.now(UTC) - timedelta(seconds=1)
+        ).insert()
+
+    result = await execute_restriction(
+        mock_bot,
+        RestrictionAction.UNMUTE,
+        CHAT_TID,
+        USER_TID,
+        expired_only=True,
+        allow_untracked_unmute=True,
+    )
+
+    assert result.applied is False
+    mock_bot.restrict_chat_member.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_manual_unmute_preserves_owned_snapshot_permissions_and_deadline(mock_bot: AsyncMock) -> None:
+    deadline = datetime.now(UTC).replace(microsecond=0) + timedelta(hours=2)
+    original = make_member(True, deadline).model_copy(update={"can_invite_users": False})
+    mock_bot.get_chat_member.side_effect = [original, make_member(False)]
+    await execute_restriction(mock_bot, RestrictionAction.MUTE, CHAT_TID, USER_TID)
+
+    result = await execute_restriction(
+        mock_bot, RestrictionAction.UNMUTE, CHAT_TID, USER_TID, allow_untracked_unmute=True
+    )
+
+    assert result.applied is True
+    restored = mock_bot.restrict_chat_member.await_args.kwargs
+    assert restored["permissions"].can_invite_users is False
+    assert restored["until_date"] == deadline
+
+
+@pytest.mark.asyncio
 async def test_concurrent_mutes_keep_one_original_snapshot(mock_bot: AsyncMock) -> None:
     member_permissions = ChatPermissions(**dict.fromkeys(ChatPermissions.model_fields, True))
     mock_bot.get_chat_member = AsyncMock(
@@ -594,13 +655,16 @@ async def test_welcome_restriction_reuses_captcha_snapshot(mock_bot: AsyncMock) 
 
 
 @pytest.mark.asyncio
-async def test_restore_respects_tightened_group_defaults(mock_bot: AsyncMock) -> None:
+@pytest.mark.parametrize("manual_unmute", [False, True])
+async def test_restore_respects_tightened_group_defaults(mock_bot: AsyncMock, manual_unmute: bool) -> None:
     mock_bot.get_chat_member.side_effect = [make_member(True), make_member(False)]
     await execute_restriction(mock_bot, RestrictionAction.MUTE, CHAT_TID, USER_TID)
     defaults = ChatPermissions(**dict.fromkeys(ChatPermissions.model_fields, True))
     defaults.can_invite_users = False
     mock_bot.get_chat.return_value.permissions = defaults
-    await execute_restriction(mock_bot, RestrictionAction.UNMUTE, CHAT_TID, USER_TID)
+    await execute_restriction(
+        mock_bot, RestrictionAction.UNMUTE, CHAT_TID, USER_TID, allow_untracked_unmute=manual_unmute
+    )
     assert mock_bot.restrict_chat_member.await_args.kwargs["permissions"].can_invite_users is False
 
 
