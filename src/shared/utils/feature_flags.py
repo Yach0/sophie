@@ -367,7 +367,7 @@ _FEATURE_DEFINITIONS: Final[dict[FeatureType, FeatureDefinition]] = {
     "welcomecaptcha_autokick": _feature(True),
     "ai_translations_service_tier": _feature("flex", _SERVICE_TIER_FEATURE),
     "ai_proactive_support": _feature(False),
-    "ai_proactive_replies_model": _feature("openai/gpt-5-nano", _AI_MODEL_FEATURE),
+    "ai_proactive_replies_model": _feature("openai/gpt-6-luna", _AI_MODEL_FEATURE),
     "ai_proactive_replies_prompt": _feature(
         "Use balanced judgment about whether Sophie should join the conversation. "
         "Reply when there is a natural, useful, or funny opportunity, including a clear invitation or an open question "
