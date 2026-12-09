@@ -6,7 +6,8 @@ icon: 📢
 ### Report messages to chat admins
 
 > Allows users to report messages to chat administrators. \
-> Admins will be notified about reported messages and can take appropriate action.
+> Admins with permission to restrict members can warn, mute, or ban the reported user from the report. \
+> Each report accepts one action. Mutes and bans have no time limit. Muting requires a supergroup.
 
 ## Available commands
 

@@ -4761,8 +4761,11 @@ msgstr "الإبلاغ عن الرسائل إلى مشرفي الدردشة"
 msgid "Allows users to report messages to chat administrators."
 msgstr "يسمح للمستخدمين بالإبلاغ عن الرسائل إلى مشرفي الدردشة."
 
-msgid "Admins will be notified about reported messages and can take appropriate action."
-msgstr "سيتم إشعار المشرفين بالرسائل المبلغ عنها ويمكنهم اتخاذ الإجراء المناسب."
+msgid "Admins with permission to restrict members can warn, mute, or ban the reported user from the report."
+msgstr ""
+
+msgid "Each report accepts one action. Mutes and bans have no time limit. Muting requires a supergroup."
+msgstr ""
 
 msgid "Reports the replied message."
 msgstr "يقدم تقريرًا عن الرسالة المردودة."
@@ -4783,6 +4786,21 @@ msgstr "تم الإبلاغ عن المستخدم {user} ({user_id})!"
 
 msgid "Reported by"
 msgstr "تم الإبلاغ عنه بواسطة"
+
+msgid "This report has already been handled."
+msgstr ""
+
+msgid "I cannot take moderation action against this user."
+msgstr ""
+
+msgid "This report has already been claimed."
+msgstr ""
+
+msgid "Reported message"
+msgstr ""
+
+msgid "Could not apply the moderation action. Please try again."
+msgstr ""
 
 msgid "REST API"
 msgstr "واجهة برمجة تطبيقات REST"

@@ -4728,8 +4728,11 @@ msgstr "Nahlásit zprávy správcům chatu"
 msgid "Allows users to report messages to chat administrators."
 msgstr "Umožňuje uživatelům nahlásit zprávy správcům chatu."
 
-msgid "Admins will be notified about reported messages and can take appropriate action."
-msgstr "Správci budou informováni o nahlášených zprávách a mohou přijmout vhodná opatření."
+msgid "Admins with permission to restrict members can warn, mute, or ban the reported user from the report."
+msgstr ""
+
+msgid "Each report accepts one action. Mutes and bans have no time limit. Muting requires a supergroup."
+msgstr ""
 
 msgid "Reports the replied message."
 msgstr "Nahlásí odpovězenou zprávu."
@@ -4750,6 +4753,21 @@ msgstr "Uživatel {user} ({user_id}) byl nahlášen!"
 
 msgid "Reported by"
 msgstr "Nahlášeno od"
+
+msgid "This report has already been handled."
+msgstr ""
+
+msgid "I cannot take moderation action against this user."
+msgstr ""
+
+msgid "This report has already been claimed."
+msgstr ""
+
+msgid "Reported message"
+msgstr ""
+
+msgid "Could not apply the moderation action. Please try again."
+msgstr ""
 
 msgid "REST API"
 msgstr "REST API"

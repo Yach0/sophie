@@ -4709,8 +4709,11 @@ msgstr "Reportar mensajes a los administradores del chat"
 msgid "Allows users to report messages to chat administrators."
 msgstr "Permite a los usuarios reportar mensajes a los administradores del chat."
 
-msgid "Admins will be notified about reported messages and can take appropriate action."
-msgstr "Los administradores serán notificados sobre los mensajes reportados y podrán tomar las medidas apropiadas."
+msgid "Admins with permission to restrict members can warn, mute, or ban the reported user from the report."
+msgstr ""
+
+msgid "Each report accepts one action. Mutes and bans have no time limit. Muting requires a supergroup."
+msgstr ""
 
 msgid "Reports the replied message."
 msgstr "Informa sobre el mensaje respondido."
@@ -4731,6 +4734,21 @@ msgstr "¡El usuario {user} ({user_id}) ha sido reportado!"
 
 msgid "Reported by"
 msgstr "Reportado por"
+
+msgid "This report has already been handled."
+msgstr ""
+
+msgid "I cannot take moderation action against this user."
+msgstr ""
+
+msgid "This report has already been claimed."
+msgstr ""
+
+msgid "Reported message"
+msgstr ""
+
+msgid "Could not apply the moderation action. Please try again."
+msgstr ""
 
 msgid "REST API"
 msgstr "API REST"

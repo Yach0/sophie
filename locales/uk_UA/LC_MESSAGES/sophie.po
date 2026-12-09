@@ -4727,8 +4727,11 @@ msgstr "Повідомлення про повідомлення адмінам 
 msgid "Allows users to report messages to chat administrators."
 msgstr "Дозволяє користувачам повідомляти про повідомлення адміністраторам чату."
 
-msgid "Admins will be notified about reported messages and can take appropriate action."
-msgstr "Адміни будуть повідомлені про повідомлені повідомлення та зможуть вжити відповідних заходів."
+msgid "Admins with permission to restrict members can warn, mute, or ban the reported user from the report."
+msgstr ""
+
+msgid "Each report accepts one action. Mutes and bans have no time limit. Muting requires a supergroup."
+msgstr ""
 
 msgid "Reports the replied message."
 msgstr "Повідомляє про відповісти на повідомлення."
@@ -4749,6 +4752,21 @@ msgstr "Користувача {user} ({user_id}) повідомлено!"
 
 msgid "Reported by"
 msgstr "Повідомлено користувачем"
+
+msgid "This report has already been handled."
+msgstr ""
+
+msgid "I cannot take moderation action against this user."
+msgstr ""
+
+msgid "This report has already been claimed."
+msgstr ""
+
+msgid "Reported message"
+msgstr ""
+
+msgid "Could not apply the moderation action. Please try again."
+msgstr ""
 
 msgid "REST API"
 msgstr "REST API"

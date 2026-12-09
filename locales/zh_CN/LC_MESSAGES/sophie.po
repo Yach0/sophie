@@ -4704,8 +4704,11 @@ msgstr "向聊天管理员举报消息"
 msgid "Allows users to report messages to chat administrators."
 msgstr "允许用户向聊天管理员举报消息。"
 
-msgid "Admins will be notified about reported messages and can take appropriate action."
-msgstr "管理员将收到有关被举报消息的通知并可以采取适当行动。"
+msgid "Admins with permission to restrict members can warn, mute, or ban the reported user from the report."
+msgstr ""
+
+msgid "Each report accepts one action. Mutes and bans have no time limit. Muting requires a supergroup."
+msgstr ""
 
 msgid "Reports the replied message."
 msgstr "举报回复消息。"
@@ -4726,6 +4729,21 @@ msgstr "用户 {user} ({user_id}) 已被举报！"
 
 msgid "Reported by"
 msgstr "举报者"
+
+msgid "This report has already been handled."
+msgstr ""
+
+msgid "I cannot take moderation action against this user."
+msgstr ""
+
+msgid "This report has already been claimed."
+msgstr ""
+
+msgid "Reported message"
+msgstr ""
+
+msgid "Could not apply the moderation action. Please try again."
+msgstr ""
 
 msgid "REST API"
 msgstr "REST API"

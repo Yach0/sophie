@@ -4705,8 +4705,11 @@ msgstr "Mesajları sohbet yöneticilerine bildir"
 msgid "Allows users to report messages to chat administrators."
 msgstr "Kullanıcıların mesajları sohbet yöneticilerine bildirmesine izin verir."
 
-msgid "Admins will be notified about reported messages and can take appropriate action."
-msgstr "Yöneticiler, bildirilen mesajlar hakkında bilgi alacak ve uygun eylemde bulunabilecektir."
+msgid "Admins with permission to restrict members can warn, mute, or ban the reported user from the report."
+msgstr ""
+
+msgid "Each report accepts one action. Mutes and bans have no time limit. Muting requires a supergroup."
+msgstr ""
 
 msgid "Reports the replied message."
 msgstr "Yanıtlanan mesajı raporlar."
@@ -4727,6 +4730,21 @@ msgstr "Kullanıcı {user} ({user_id}) bildirildi!"
 
 msgid "Reported by"
 msgstr "Bildiren"
+
+msgid "This report has already been handled."
+msgstr ""
+
+msgid "I cannot take moderation action against this user."
+msgstr ""
+
+msgid "This report has already been claimed."
+msgstr ""
+
+msgid "Reported message"
+msgstr ""
+
+msgid "Could not apply the moderation action. Please try again."
+msgstr ""
 
 msgid "REST API"
 msgstr "REST API"
