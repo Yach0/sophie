@@ -18,8 +18,9 @@ class SentryTracingMiddleware(BaseMiddleware):
     never fires. Wrapping the update dispatch here gives every inner middleware, DB/cache
     call, and handler a nested span, producing real performance traces and profiles.
 
-    Registered as the first inner ``update`` middleware, so it runs after the media-group
-    aggregator: that keeps album-collection idle time out of the span duration.
+    Registered as an outer ``update`` middleware right after the media-group aggregator (and
+    before FSM / SaveChats), so their queries belong to this update's segment while
+    album-collection idle time stays out of the span duration.
 
     Effective sampling is governed by ``sentry_traces_sample_rate`` (default 1.0
     when a Sentry DSN is set). Lower it to reduce volume, or set it to zero to
@@ -48,5 +49,11 @@ class SentryTracingMiddleware(BaseMiddleware):
         if command_name:
             attributes["command"] = command_name
 
-        with sentry_sdk.start_span(name=span_name, attributes=attributes, parent_span=None):
-            return await handler(event, data)
+        # Fork the scope and reset the propagation context per update. Concurrent update tasks
+        # otherwise share one scope: the active span leaks into sibling updates and the polling
+        # loop, so unrelated updates' queries pile into one segment (false N+1 detections) and the
+        # whole process ends up under a single trace ID.
+        with sentry_sdk.isolation_scope():
+            sentry_sdk.new_trace()
+            with sentry_sdk.start_span(name=span_name, attributes=attributes, parent_span=None):
+                return await handler(event, data)

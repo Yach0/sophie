@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+import asyncio
 from datetime import UTC, datetime
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from aiogram.types import Chat, Message, Update, User
+import sentry_sdk
+from aiogram.types import Chat, Message, TelegramObject, Update, User
 
 from src.telegram.middlewares.sentry_tracing import SentryTracingMiddleware
 
@@ -60,3 +63,30 @@ async def test_span_wraps_handler_exception(mock_update: Update) -> None:
         await middleware(handler, mock_update, data)
 
     span.__exit__.assert_called_once()
+
+
+@pytest.mark.asyncio
+async def test_concurrent_updates_get_isolated_scopes_and_traces(mock_update: Update) -> None:
+    """Concurrent updates must not share a Sentry scope or trace ID (SOPHIE-2CW)."""
+    middleware = SentryTracingMiddleware()
+    seen: list[tuple[int, str | None]] = []
+    both_started = asyncio.Barrier(2)
+
+    async def handler(_event: TelegramObject, _data: dict[str, Any]) -> None:
+        await both_started.wait()
+        seen.append((id(sentry_sdk.get_isolation_scope()), sentry_sdk.get_traceparent()))
+
+    outer_scope = sentry_sdk.get_isolation_scope()
+    outer_traceparent = sentry_sdk.get_traceparent()
+
+    await asyncio.gather(middleware(handler, mock_update, {}), middleware(handler, mock_update, {}))
+
+    assert len(seen) == 2
+    (scope_a, trace_a), (scope_b, trace_b) = seen
+    assert scope_a != scope_b
+    assert id(outer_scope) not in (scope_a, scope_b)
+    assert trace_a is not None and trace_b is not None
+    assert trace_a.split("-")[0] != trace_b.split("-")[0]
+    # The caller's (polling loop's) scope and trace are left untouched.
+    assert sentry_sdk.get_isolation_scope() is outer_scope
+    assert sentry_sdk.get_traceparent() == outer_traceparent
