@@ -1166,6 +1166,9 @@ msgstr "[视频转录：{text}]"
 msgid "Prefer to use tables when comparing items"
 msgstr "比较项目时优先使用表格"
 
+msgid "Compacting context..."
+msgstr "正在压缩上下文..."
+
 msgid "Use the conversation history only for context, but respond specifically to the latest prompt."
 msgstr "仅将对话历史用作上下文，但要专门回答最近的问题。"
 

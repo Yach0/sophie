@@ -92,14 +92,14 @@ async def test_candidate_projection_enforces_reserves_without_changing_primary(n
     before = history._state.model_dump_json()
     model = TestModel(model_name="unknown")
     candidate = AIModelCandidate(model=model, model_name="unknown", context_window_tokens=32768)
-    prompt, messages = history.project_for_candidate(candidate)
+    prompt, messages = await history.project_for_candidate(candidate)
     assert messages == []
     assert history._runtime_update in prompt
     assert history._state.model_dump_json() == before
     assert len(history._state.events) == 1
     history.prompt.append(BinaryContent(data=b"image", media_type="image/jpeg"))
     with pytest.raises(ValueError, match="exceeds its token budget"):
-        history.project_for_candidate(candidate)
+        await history.project_for_candidate(candidate)
     assert history._state.model_dump_json() == before
 
 
@@ -247,7 +247,7 @@ async def test_same_upstream_name_uses_selected_candidates_registered_capacity()
     candidate = AIModelCandidate(
         model=TestModel(model_name=counter.model_name), model_name="other-provider/glm", context_window_tokens=10000
     )
-    prompt, messages = history.project_for_candidate(candidate)
+    prompt, messages = await history.project_for_candidate(candidate)
     assert prompt == history.prompt
     assert messages == []
     assert len(history._state.events) == 1

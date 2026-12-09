@@ -1131,6 +1131,9 @@ msgstr ""
 msgid "Prefer to use tables when comparing items"
 msgstr ""
 
+msgid "Compacting context..."
+msgstr ""
+
 msgid "Use the conversation history only for context, but respond specifically to the latest prompt."
 msgstr ""
 

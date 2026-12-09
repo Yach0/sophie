@@ -1169,6 +1169,9 @@ msgstr "[Videon transkriptio: {text}]"
 msgid "Prefer to use tables when comparing items"
 msgstr "Suosi taulukoiden käyttöä kohteiden vertailussa"
 
+msgid "Compacting context..."
+msgstr "Tiivistetään kontekstia..."
+
 msgid "Use the conversation history only for context, but respond specifically to the latest prompt."
 msgstr "Käytä keskusteluhistoriaa vain kontekstina, mutta vastaa erityisesti uusimpaan kehotukseen."
 

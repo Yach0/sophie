@@ -266,7 +266,7 @@ async def test_cached_media_replay_survives_speaker_name_changes(
     )
 
     await history._resolve_cached_media(alias_context.services, on_activity=None)
-    _, messages = history.project_for_candidate(AIModelCandidate(model=TestModel(), model_name="test"))
+    _, messages = await history.project_for_candidate(AIModelCandidate(model=TestModel(), model_name="test"))
 
     assert len(messages) == 4
     assert messages[0] == original_messages[0]
@@ -365,15 +365,21 @@ async def test_selected_tokenizer_changes_retained_history_without_truncating_cu
         _events(old, "tokenizer-sensitive answer " + "x" * 40000),
         _message(301, user_id=CONFIG.bot_id),
     )
+    on_activity = AsyncMock()
     current = await _build(
         _message(302, "current question remains complete"),
         context,
         token_budget=6000,
         token_budgets=(ModelTokenBudget(counter=counter, input_tokens=6000),),
+        on_activity=on_activity,
     )
     try:
         assert ("tokenizer-sensitive answer" in _payload(current)) is compact
         assert "current question remains complete" in _payload(current)
+        if compact:
+            on_activity.assert_not_awaited()
+        else:
+            on_activity.assert_awaited_once_with("Compacting context...")
     finally:
         await current.abort()
 
@@ -400,26 +406,33 @@ async def test_fallback_projection_fits_without_pruning_primary(
         ModelTokenBudget(counter=_compact_counter(), input_tokens=16000),
         ModelTokenBudget(counter=fallback, input_tokens=fallback_window),
     )
+    on_activity = AsyncMock()
     current = await _build(
         _message(312, "current question"),
         context,
         token_budget=16000,
         token_budgets=budgets,
+        on_activity=on_activity,
     )
     try:
         assert "fallback-sensitive answer" in _payload(current)
+        on_activity.assert_not_awaited()
         state_before = current._state.model_dump_json()
-        prompt, projected = current.project_for_candidate(
-            AIModelCandidate(
-                model=TestModel(model_name="fallback-test"),
-                model_name="fallback-test",
-            )
+        candidate = AIModelCandidate(
+            model=TestModel(model_name="fallback-test"),
+            model_name="fallback-test",
         )
+        prompt, projected = await current.project_for_candidate(candidate)
         payload = ModelMessagesTypeAdapter.dump_json(projected).decode()
         assert ("fallback-sensitive answer" in payload) is retained
         assert "current question" in "".join(part for part in prompt if isinstance(part, str))
         assert current._state.model_dump_json() == state_before
         assert "current question" in _payload(current)
+        await current.project_for_candidate(candidate)
+        if retained:
+            on_activity.assert_not_awaited()
+        else:
+            on_activity.assert_awaited_once_with("Compacting context...")
         await current.finish_run(_events(current, "fallback reply"), _message(313, user_id=CONFIG.bot_id))
         reloaded = await _build(_message(314, "next primary turn"), context, token_budget=16000, token_budgets=budgets)
         try:
@@ -1332,7 +1345,7 @@ async def test_prepared_history_uses_model_capacity_or_explicit_chat_cap(
             assert len(current._state.events) == 4
             before = current._state.model_dump_json()
             fallback = ai_run.modern_context_candidates(plan)[-1]
-            prompt, projected = current.project_for_candidate(fallback)
+            prompt, projected = await current.project_for_candidate(fallback)
             assert projected == []
             assert "current question" in "".join(part for part in prompt if isinstance(part, str))
             assert current._state.model_dump_json() == before

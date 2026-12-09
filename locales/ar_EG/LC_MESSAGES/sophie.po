@@ -1181,6 +1181,9 @@ msgstr "[نسخ الفيديو: {text}]"
 msgid "Prefer to use tables when comparing items"
 msgstr "يفضل استخدام الجداول عند مقارنة العناصر"
 
+msgid "Compacting context..."
+msgstr "جارٍ تقليص سياق المحادثة..."
+
 msgid "Use the conversation history only for context, but respond specifically to the latest prompt."
 msgstr "استخدم سجل المحادثة كمرجع فقط، لكن رد تحديدًا على آخر سؤال."
 

@@ -1171,6 +1171,9 @@ msgstr "[Транскрипция видео: {text}]"
 msgid "Prefer to use tables when comparing items"
 msgstr "Предпочитать использование таблиц при сравнении элементов"
 
+msgid "Compacting context..."
+msgstr "Сокращаю контекст..."
+
 msgid "Use the conversation history only for context, but respond specifically to the latest prompt."
 msgstr "Используйте историю разговоров только как контекст, но отвечайте конкретно на самый последний вопрос."
 

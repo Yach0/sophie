@@ -1166,6 +1166,9 @@ msgstr "[Video transkripsiyonu: {text}]"
 msgid "Prefer to use tables when comparing items"
 msgstr "Öğeleri karşılaştırırken tabloları kullanmayı tercih edin"
 
+msgid "Compacting context..."
+msgstr "Bağlam kısaltılıyor..."
+
 msgid "Use the conversation history only for context, but respond specifically to the latest prompt."
 msgstr "Konuşma geçmişini yalnızca bağlam için kullan, ancak özellikle en son soruya yanıt ver."
 

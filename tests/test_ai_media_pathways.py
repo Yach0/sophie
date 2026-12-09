@@ -522,7 +522,7 @@ async def test_media_reaches_selected_ai_input(
         )
     history = await _build(current, context)
     try:
-        prompt, messages = history.project_for_candidate(AIModelCandidate(model=TestModel(), model_name="test"))
+        prompt, messages = await history.project_for_candidate(AIModelCandidate(model=TestModel(), model_name="test"))
         parts = [
             *prompt,
             *(
@@ -538,7 +538,7 @@ async def test_media_reaches_selected_ai_input(
             assert "speech from attachment" in "".join(part for part in parts if isinstance(part, str))
         else:
             assert any(isinstance(part, BinaryContent) and part.media_type == "image/jpeg" for part in parts)
-            text_prompt, text_messages = history.project_for_candidate(
+            text_prompt, text_messages = await history.project_for_candidate(
                 AIModelCandidate(model=TestModel(), model_name="text", supports_images=False)
             )
             assert not any(isinstance(part, BinaryContent) for part in text_prompt)
@@ -741,7 +741,7 @@ async def test_text_model_budget_does_not_reserve_image_tokens(
     history = await _build(_media_message("animation", thumbnail=True).model_copy(update={"message_id": 10}), context)
     history._token_budgets += (ModelTokenBudget(_byte_counter("small-text"), 3000),)
     try:
-        prompt, _messages = history.project_for_candidate(
+        prompt, _messages = await history.project_for_candidate(
             AIModelCandidate(model=TestModel(model_name="small-text"), model_name="small-text", supports_images=False)
         )
         assert not any(isinstance(part, BinaryContent) for part in prompt)

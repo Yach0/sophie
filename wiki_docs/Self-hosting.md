@@ -408,6 +408,8 @@ model, gets an independently budgeted request projection; smaller fallback windo
 never delete primary session history. Runtime snapshots are restored in the projection
 if pruning removes the turn carrying them. An oversized current request fails before
 it reaches that candidate's provider.
+When preparing a reply drops older history to fit the budget, the chatbot shows
+“Compacting context...” once in the progress message.
 
 The default `ai_chatbot_modern_context_tokens=0` uses the registered model capacity
 minus reserves. Positive values remain explicit input caps, including existing chat

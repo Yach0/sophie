@@ -1169,6 +1169,9 @@ msgstr "[Transcription vidéo : {text}]"
 msgid "Prefer to use tables when comparing items"
 msgstr "Préférer l'utilisation de tableaux lors de la comparaison d'éléments"
 
+msgid "Compacting context..."
+msgstr "Réduction du contexte..."
+
 msgid "Use the conversation history only for context, but respond specifically to the latest prompt."
 msgstr "Utilisez l'historique de conversation uniquement comme contexte, mais répondez spécifiquement à la question la plus récente."
 
