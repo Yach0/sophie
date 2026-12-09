@@ -454,7 +454,13 @@ class ModernContext:
     _USER_LINK = re.compile(r"tg://user\?id=(-?\d+)(?:&[^\s<>\]\)]+)?", re.IGNORECASE)
 
     def __init__(
-        self, *, redis: Redis, chat_tid: int, mode: AIMode = AIMode.support, state: _Session | None = None
+        self,
+        *,
+        redis: Redis,
+        chat_tid: int,
+        mode: AIMode = AIMode.support,
+        state: _Session | None = None,
+        on_activity: ActivityCallback | None = None,
     ) -> None:
         self._redis = redis
         self._chat_tid = chat_tid
@@ -479,6 +485,8 @@ class ModernContext:
         self._request_id = 0
         self._current_message_ids: set[int] = set()
         self._current_speaker_ids: set[int] = set()
+        self._on_activity = on_activity
+        self._compaction_reported = False
 
     @property
     def session_id(self) -> str:
@@ -562,7 +570,9 @@ class ModernContext:
     ) -> ModernContext:
         if token_budget <= 0:
             raise ValueError("Modern context requires a positive token budget")
-        history = cls(redis=context.services.redis, chat_tid=context.chat_tid, mode=context.mode)
+        history = cls(
+            redis=context.services.redis, chat_tid=context.chat_tid, mode=context.mode, on_activity=on_activity
+        )
         history._budget = token_budget
         history._token_budgets = tuple(token_budgets)
         if any(budget.input_tokens <= 0 for budget in token_budgets[:1]):
@@ -653,9 +663,11 @@ class ModernContext:
             cutoff = datetime.now(UTC) - MESSAGE_CACHE_TTL
             for event in history._state.events:
                 event.media_rows = [row for row in event.media_rows if row.created_at and row.created_at >= cutoff]
-            history._prune()
+            if history._prune():
+                await history._report_compaction()
             await history._resolve_cached_media(context.services, on_activity=on_activity)
-            history._prune()
+            if history._prune():
+                await history._report_compaction()
             history.message_history = [
                 message for batch in history._state.events for message in history._event_messages(batch)
             ]
@@ -1201,7 +1213,7 @@ class ModernContext:
             ]
         return messages
 
-    def project_for_candidate(
+    async def project_for_candidate(
         self, candidate: AIModelCandidate, continuation: Sequence[ModelRequest | ModelResponse] = ()
     ) -> tuple[list[UserContent], list[ModelRequest | ModelResponse]]:
         """Budget an isolated request; fallback attempts never shrink the primary session."""
@@ -1214,8 +1226,9 @@ class ModernContext:
         projection.prompt = list(self.prompt) if candidate.supports_images else _without_inline_images(self.prompt)
         projection._token_budgets = (budget,)
         projection._budget = budget.input_tokens - budget.counter.count_messages(continuation)
-        projection._prune()
-        projection._restore_runtime_update()
+        pruned = projection._prune()
+        if projection._restore_runtime_update() or pruned:
+            await self._report_compaction()
         messages = [message for event in projection._state.events for message in projection._event_messages(event)]
         return projection.prompt, messages
 
@@ -1228,9 +1241,14 @@ class ModernContext:
                 return budget
         return ModelTokenBudget(TokenCounter(candidate.model.model_name), self._budget)
 
-    def _restore_runtime_update(self) -> None:
+    async def _report_compaction(self) -> None:
+        if self._on_activity is not None and not self._compaction_reported:
+            self._compaction_reported = True
+            await self._on_activity(_("Compacting context..."))
+
+    def _restore_runtime_update(self) -> bool:
         if not self._runtime_update:
-            return
+            return False
         # Direct callers may omit the current runtime snapshot from their prompt.
         if any(
             self._runtime_update in (user_prompt_text(part.content) or "")
@@ -1241,11 +1259,11 @@ class ModernContext:
             for part in message.parts
             if isinstance(part, UserPromptPart)
         ):
-            return
+            return False
         self.prompt.insert(0, self._runtime_update)
-        self._prune()
+        return self._prune()
 
-    def _prune(self, *, include_current: bool = True) -> None:
+    def _prune(self, *, include_current: bool = True) -> bool:
         budget = (
             self._token_budgets[0] if self._token_budgets else ModelTokenBudget(TokenCounter("unknown"), self._budget)
         )
@@ -1306,6 +1324,7 @@ class ModernContext:
         self._state.deliveries = {
             message_id for message_id in self._state.deliveries if message_id > self._state.watermark
         }
+        return bool(removed)
 
     async def finish_run(
         self,

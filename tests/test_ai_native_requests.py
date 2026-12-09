@@ -150,7 +150,7 @@ async def test_context_projection_keeps_live_tool_results_on_fallback(adjacent_h
     projections: list[tuple[str, list[ModelRequest | ModelResponse]]] = []
     mutations: list[int] = []
 
-    def project(
+    async def project(
         candidate: AIModelCandidate, continuation: Sequence[ModelRequest | ModelResponse]
     ) -> tuple[list[UserContent], list[ModelRequest | ModelResponse]]:
         projections.append((candidate.model_name, list(continuation)))
@@ -208,7 +208,7 @@ async def test_context_reserves_space_for_live_tool_messages() -> None:
     )
     continuation = [ModelResponse(parts=[TextPart("tool output " * 2000)])]
     with pytest.raises(ValueError, match="exceeds its token budget"):
-        history.project_for_candidate(candidate, continuation)
+        await history.project_for_candidate(candidate, continuation)
     assert history.prompt == ["current"]
     assert history._budget == 1000
 
@@ -236,7 +236,7 @@ async def test_projection_uses_normalized_run_boundary(
     projections: list[list[ModelMessage]] = []
     payloads: list[dict[str, object]] = []
 
-    def project(
+    async def project(
         candidate: AIModelCandidate, continuation: Sequence[ModelMessage]
     ) -> tuple[list[UserContent], list[ModelMessage]]:
         projections.append(list(continuation))
@@ -299,7 +299,7 @@ async def test_stream_boundary_keeps_earlier_live_text_after_history_cleanup(
         *[ModelRequest(parts=[ToolReturnPart("missing", "orphan", str(index))]) for index in range(6)],
     ]
 
-    def project(
+    async def project(
         candidate: AIModelCandidate, continuation: Sequence[ModelMessage]
     ) -> tuple[list[UserContent], list[ModelMessage]]:
         return ["current prompt"], history[:2]
@@ -354,7 +354,7 @@ async def test_projection_preserves_validation_retry_and_already_projected_syste
     continuations: list[list[ModelMessage]] = []
     validations: list[str] = []
 
-    def project(
+    async def project(
         candidate: AIModelCandidate, continuation: Sequence[ModelMessage]
     ) -> tuple[list[UserContent], list[ModelMessage]]:
         continuations.append(list(continuation))
@@ -404,7 +404,7 @@ async def test_projection_does_not_revive_expired_request_system_prompts(
     ]
     payloads: list[dict[str, object]] = []
 
-    def project(
+    async def project(
         candidate: AIModelCandidate, continuation: Sequence[ModelMessage]
     ) -> tuple[list[UserContent], list[ModelMessage]]:
         return ["projected prompt"], history if retain_history else []
@@ -457,7 +457,7 @@ async def test_projection_replaces_only_current_prompt_after_hook_rewrite(
     payloads: list[dict[str, object]] = []
     image = ImageUrl("https://example.com/context.png")
 
-    def project(
+    async def project(
         candidate: AIModelCandidate, continuation: Sequence[ModelMessage]
     ) -> tuple[list[UserContent], list[ModelMessage]]:
         return ["projected prompt", image], []

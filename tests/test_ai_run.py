@@ -677,7 +677,7 @@ async def test_request_recovery_keeps_completed_tool_results(streaming: bool, re
     mutations: list[int] = []
     continuations: list[Sequence[ModelRequest | ModelResponse]] = []
 
-    def project(
+    async def project(
         candidate: AIModelCandidate, continuation: Sequence[ModelRequest | ModelResponse]
     ) -> tuple[list[UserContent], list[ModelRequest | ModelResponse]]:
         continuations.append(continuation)
@@ -892,7 +892,7 @@ async def test_request_budget_reserves_a_tool_free_final_answer(
     async def on_text(text: str) -> None:
         streamed.append(text)
 
-    def project(
+    async def project(
         candidate: AIModelCandidate, continuation: Sequence[ModelRequest | ModelResponse]
     ) -> tuple[list[UserContent], list[ModelRequest | ModelResponse]]:
         return ["Make changes"], history

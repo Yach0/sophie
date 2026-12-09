@@ -64,7 +64,7 @@ TextStreamCallback = Callable[[str], Awaitable[None]]
 ToolCallCallback = Callable[[str], Awaitable[None]]
 ContextProjection = Callable[
     [AIModelCandidate, Sequence[ModelRequest | ModelResponse]],
-    tuple[list[UserContent], list[ModelRequest | ModelResponse]],
+    Awaitable[tuple[list[UserContent], list[ModelRequest | ModelResponse]]],
 ]
 
 # Cheap, broadly-capable model used as a last resort once every candidate the catalog offers has
@@ -587,7 +587,7 @@ class _ModelRequests:
             )
         return request_context
 
-    def _project_messages(
+    async def _project_messages(
         self,
         ctx: RunContext[object],
         messages: list[ModelRequest | ModelResponse],
@@ -595,7 +595,7 @@ class _ModelRequests:
     ) -> list[ModelRequest | ModelResponse]:
         current = _current_run_messages(ctx, messages)
         try:
-            prompt, history = project(self.active, current[1:])
+            prompt, history = await project(self.active, current[1:])
         except ValueError as error:
             index = self.candidates.index(self.active)
             if index + 1 < len(self.candidates):
@@ -616,7 +616,7 @@ class _ModelRequests:
         standing = _omitted_system_prompts(messages, [*history, *current])
         return [*standing, *history, first_request, *current[1:]]
 
-    def prepare(self, ctx: RunContext[object], request_context: ModelRequestContext) -> ModelRequestContext:
+    async def prepare(self, ctx: RunContext[object], request_context: ModelRequestContext) -> ModelRequestContext:
         active = next((candidate for candidate in self.candidates if candidate.model is request_context.model), None)
         if active is None:
             raise RuntimeError("The model request does not match an AI plan candidate")
@@ -624,7 +624,7 @@ class _ModelRequests:
         messages = request_context.messages
         options = self.request_options
         if options is not None and options.context_projection is not None:
-            messages = self._project_messages(ctx, messages, options.context_projection)
+            messages = await self._project_messages(ctx, messages, options.context_projection)
         settings = cast(
             ModelSettings,
             _candidate_model_settings(
