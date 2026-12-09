@@ -36,11 +36,8 @@ def distribution_metric(
     if not sentry_metrics_enabled():
         return
 
-    kwargs: dict[str, Any] = {"attributes": _normalize_attributes(attributes)}
-    if unit is not None:
-        kwargs["unit"] = unit
     # deepsource: skip - PYL-E1123 - sentry_sdk metrics methods accept attributes
-    sentry_sdk.metrics.distribution(name, value, **kwargs)
+    sentry_sdk.metrics.distribution(name, value, **_metric_kwargs(attributes, unit))
 
 
 def set_gauge_metric(
@@ -54,11 +51,8 @@ def set_gauge_metric(
 
     normalized_attributes = _normalize_attributes(attributes)
     _set_gauge_state(name, value, normalized_attributes)
-    kwargs: dict[str, Any] = {"attributes": normalized_attributes}
-    if unit is not None:
-        kwargs["unit"] = unit
     # deepsource: skip - PYL-E1123 - sentry_sdk metrics methods accept attributes
-    sentry_sdk.metrics.gauge(name, value, **kwargs)
+    sentry_sdk.metrics.gauge(name, value, **_metric_kwargs(attributes, unit))
 
 
 def change_gauge_metric(
@@ -72,11 +66,8 @@ def change_gauge_metric(
 
     normalized_attributes = _normalize_attributes(attributes)
     next_value = _change_gauge_state(name, delta, normalized_attributes)
-    kwargs: dict[str, Any] = {"attributes": normalized_attributes}
-    if unit is not None:
-        kwargs["unit"] = unit
     # deepsource: skip - PYL-E1123 - sentry_sdk metrics methods accept attributes
-    sentry_sdk.metrics.gauge(name, next_value, **kwargs)
+    sentry_sdk.metrics.gauge(name, next_value, **_metric_kwargs(attributes, unit))
 
 
 def reset_gauge_metrics() -> None:
@@ -89,6 +80,13 @@ def _normalize_attributes(attributes: MetricAttributes | None) -> dict[str, Metr
         return {}
 
     return {key: value for key, value in attributes.items() if value is not None}
+
+
+def _metric_kwargs(attributes: MetricAttributes | None, unit: str | None) -> dict[str, Any]:
+    kwargs: dict[str, Any] = {"attributes": _normalize_attributes(attributes)}
+    if unit is not None:
+        kwargs["unit"] = unit
+    return kwargs
 
 
 def _make_gauge_key(name: str, attributes: Mapping[str, MetricAttributeValue]) -> GaugeKey:
