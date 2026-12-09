@@ -66,7 +66,10 @@ async def test_explicit_transcription_billing_failure_is_concise(
     assert raised.value.sentry_event_id == event["event_id"]
     assert SophieErrorHandler.capture_sentry(raised.value) == event["event_id"]
     assert len(runtime_sentry_events) == 1
-    assert event["event_id"] in text
+    reference = f"<b>Reference ID</b>: <code>{event['event_id']}</code>"
+    assert text.endswith(reference)
+    # The opaque reference can contain the provider code by chance.
+    reply_text = text.removesuffix(reference)
     assert event["tags"]["ai.origin"] == "explicit"
     assert event["tags"]["ai.operation"] == "transcription"
     assert event["tags"]["ai.status_code"] == "402"
@@ -75,8 +78,8 @@ async def test_explicit_transcription_billing_failure_is_concise(
     assert "AI request failed" in text
     assert "Audio transcription could not be completed. Please try again later." in text
     assert len(text) < 250
-    assert "billing_no_api_budget_configured" not in text
-    assert "2314" not in text
+    assert "billing_no_api_budget_configured" not in reply_text
+    assert "2314" not in reply_text
     warning.assert_called_once_with(
         "Audio transcription failed",
         model="voxtral-mini-latest",
