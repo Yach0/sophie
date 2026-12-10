@@ -29,7 +29,7 @@
     "prosemirror-transform": "1.12.7",
     "prosemirror-view": "1.44.0",
     "qs": "6.17.1",
-    "seroval": "1.8.5",
+    "seroval": "1.8.6",
     "shell-quote": "1.12.0",
     "yaml": "2.9.1"
   },
