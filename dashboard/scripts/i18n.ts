@@ -1,4 +1,12 @@
-import { mkdirSync, readdirSync, writeFileSync } from 'node:fs'
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
@@ -15,22 +23,42 @@ function ttag(args: Array<string>): string {
   return result.stdout
 }
 
+const catalogPath = 'locales/dashboard.pot'
+
+function extract(target: string) {
+  ttag([
+    'extract',
+    '--sortByMsgid',
+    '--extractLocation',
+    'never',
+    '--output',
+    target,
+    '--ignore',
+    '**/*.{test,spec}.{ts,tsx}',
+    'src/**/*.{ts,tsx}',
+  ])
+}
+
 mkdirSync('locales', { recursive: true })
 
 switch (process.argv[2]) {
   case 'extract': {
-    const target = process.argv[3] ?? 'locales/dashboard.pot'
-    ttag([
-      'extract',
-      '--sortByMsgid',
-      '--extractLocation',
-      'never',
-      '--output',
-      target,
-      '--ignore',
-      '**/*.{test,spec}.{ts,tsx}',
-      'src/**/*.{ts,tsx}',
-    ])
+    extract(process.argv[3] ?? catalogPath)
+    break
+  }
+  case 'check': {
+    const temp = mkdtempSync(join(tmpdir(), 'sophie-pot-'))
+    try {
+      const target = join(temp, 'dashboard.pot')
+      extract(target)
+      if (!readFileSync(target).equals(readFileSync(catalogPath))) {
+        throw new Error(
+          'Dashboard translations are stale. Run bun run i18n:extract.',
+        )
+      }
+    } finally {
+      rmSync(temp, { recursive: true, force: true })
+    }
     break
   }
   case 'compile': {
@@ -45,5 +73,5 @@ switch (process.argv[2]) {
     break
   }
   default:
-    throw new Error('Use extract or compile')
+    throw new Error('Use extract, check or compile')
 }

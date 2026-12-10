@@ -18,8 +18,6 @@ dashboard_check:
   script:
     - bun run gen:api
     - git diff --exit-code -- src/lib/api-schema.d.ts
-    - bun run i18n:extract
-    - git diff --exit-code -- locales/dashboard.pot
     - bun run check
     - bun run build
     - git diff --exit-code -- src/routeTree.gen.ts

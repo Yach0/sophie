@@ -1,7 +1,3 @@
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { cleanup, fireEvent, render, within } from '@testing-library/react'
 import { Editor } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
@@ -107,20 +103,3 @@ it('updates the Telegram toolbar and button editor when the locale changes', () 
     editor.destroy()
   }
 })
-
-it('extracts TSX translations into a deterministic gettext template', () => {
-  const temp = mkdtempSync(join(tmpdir(), 'sophie-pot-'))
-  try {
-    const target = join(temp, 'dashboard.pot')
-    execFileSync('bun', ['run', 'i18n:extract', target])
-    const pot = readFileSync(target, 'utf8')
-    expect(pot).toContain('Content-Type: text/plain; charset=utf-8')
-    expect(pot).toContain('msgid "Workspace navigation"\nmsgstr ""')
-    expect(pot).toContain('msgid "Enter your operator token."\nmsgstr ""')
-    expect(pot).toContain('msgid "Toggle Collapsible Quote"\nmsgstr ""')
-    expect(pot).toContain('msgid "Add Button"\nmsgstr ""')
-    expect(pot).toBe(readFileSync('locales/dashboard.pot', 'utf8'))
-  } finally {
-    rmSync(temp, { recursive: true, force: true })
-  }
-}, 20_000)

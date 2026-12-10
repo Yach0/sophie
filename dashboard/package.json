@@ -8,11 +8,12 @@
     "test": "vitest run",
     "lint": "oxlint",
     "format": "oxfmt",
-    "check": "bun run lint . && bun run format --check . && bun run typecheck && bun run test",
+    "check": "bun run lint . && bun run format --check . && bun run typecheck && bun run i18n:check && bun run test",
     "gen:api": "openapi-typesafe openapi.json --default-non-nullable false -o src/lib/api-schema.d.ts",
     "start": "bun --bun srvx --prod --entry dist/server/server.js --static ../client",
     "typecheck": "tsc --noEmit",
     "i18n:extract": "bun scripts/i18n.ts extract",
+    "i18n:check": "bun scripts/i18n.ts check",
     "i18n:compile": "bun scripts/i18n.ts compile"
   },
   "overrides": {
