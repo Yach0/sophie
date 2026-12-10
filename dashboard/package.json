@@ -27,7 +27,7 @@
     "picomatch": "4.0.7",
     "prosemirror-model": "1.25.13",
     "prosemirror-transform": "1.12.7",
-    "prosemirror-view": "1.44.0",
+    "prosemirror-view": "1.44.1",
     "qs": "6.17.1",
     "seroval": "1.8.5",
     "shell-quote": "1.12.0",
