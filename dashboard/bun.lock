@@ -86,7 +86,7 @@
     "hono": "4.13.23",
     "ip-address": "10.7.7",
     "launch-editor": "2.14.2",
-    "path-to-regexp": "9.0.0",
+    "path-to-regexp": "9.0.1",
     "picomatch": "4.0.7",
     "prosemirror-model": "1.25.13",
     "prosemirror-transform": "1.12.7",
@@ -1343,7 +1343,7 @@
 
     "path-scurry": ["path-scurry@2.0.2", "", { "dependencies": { "lru-cache": "^11.0.0", "minipass": "^7.1.2" } }, "sha512-3O/iVVsJAPsOnpwWIeD+d6z/7PmqApyQePUtCndjatj/9I5LylHvt5qluFaBT3I5h3r1ejfR056c+FCv+NnNXg=="],
 
-    "path-to-regexp": ["path-to-regexp@9.0.0", "", {}, "sha512-kfo5HIFCfEH24bcHSWEFIfrwiCsm/DXR+j1fc0696VIdWkICdAcKH2LxRClvz5HQcG4iCQpb4qBZ7pttGPG/dA=="],
+    "path-to-regexp": ["path-to-regexp@9.0.1", "", {}, "sha512-chr6hUVY0v3a2i2VfLvSNuMYXG31fKOc/eTay7y1JqemLvtnHhCY7l6VoF83Q6OZOHajiEOD+P68nn5myU0R7g=="],
 
     "path-type": ["path-type@4.0.0", "", {}, "sha512-gDKb8aZMDeD/tZWs9P6+q0J9Mwkdl6xMV8TjnGP3qJVJ06bdMgkbBlLU8IdfOsIsFz2BW1rNVT3XuNEl8zPAvw=="],
 
