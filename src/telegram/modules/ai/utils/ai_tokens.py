@@ -34,6 +34,7 @@ _TOKENIZER_LOAD_LOCK = Lock()
 # Bound exposure to cl100k estimation error even for a large registered context window.
 # Known tokenizers use their full registered capacity instead.
 UNKNOWN_TOKENIZER_CONTEXT_CAP = 8192
+GPT6_ESTIMATED_CONTEXT_CAP = 32768
 UNKNOWN_TOKENIZER_INPUT_PERCENT = 80
 TOOL_SCHEMA_TOKEN_RESERVE = 4096
 
@@ -122,7 +123,11 @@ class ModelTokenBudget:
     ) -> ModelTokenBudget:
         if configured_limit < 0:
             raise ValueError("Modern context input cap cannot be negative")
-        capacity = min(context_window, UNKNOWN_TOKENIZER_CONTEXT_CAP) if counter.tokenizer is None else context_window
+        capacity = context_window
+        if counter.tokenizer is None:
+            name = counter.model_name.lower().removeprefix("openai/")
+            cap = GPT6_ESTIMATED_CONTEXT_CAP if name.startswith(("gpt-6-", "gpt-6.")) else UNKNOWN_TOKENIZER_CONTEXT_CAP
+            capacity = min(context_window, cap)
         available = max(0, capacity - output_tokens - TOOL_SCHEMA_TOKEN_RESERVE)
         if counter.tokenizer is None:
             available = available * UNKNOWN_TOKENIZER_INPUT_PERCENT // 100

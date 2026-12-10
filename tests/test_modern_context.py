@@ -1301,6 +1301,33 @@ async def test_flash_sticker_reply_preserves_current_request_while_pruning_histo
         await history.abort()
 
 
+@pytest.mark.parametrize("name", ["openai/gpt-6.1-terra", "gpt-6-luna"])
+async def test_prepared_gpt6_history_accepts_photo_reply(
+    context: SophieAIToolContext, monkeypatch: pytest.MonkeyPatch, name: str
+) -> None:
+    model = TestModel(model_name=name)
+    candidate = AIModelCandidate(model=model, model_name=name, context_window_tokens=1050000)
+    plan = AIModelPlan((candidate,))
+    monkeypatch.setattr(ai_run, "get_ai_model", lambda name: TestModel(model_name="unknown-fallback"))
+    monkeypatch.setattr(ai_run, "registered_context_window_tokens", lambda name: 8192)
+    monkeypatch.setattr(ModernContext, "_default_context", AsyncMock(return_value=("Be helpful.", "")))
+    photo_bytes = b"photo bytes"
+    monkeypatch.setattr(context.services.bot, "download", AsyncMock(return_value=BytesIO(photo_bytes)))
+    photo = PhotoSize(file_id="photo", file_unique_id="unique", width=100, height=100)
+    reply = _message(402, photo=[photo]).model_copy(update={"text": None})
+    incoming = _message(403, "What's in the photo?", reply_to_message=reply)
+
+    history = await chatbot_context.prepare_chatbot_history(incoming, context, model_plan=plan)
+    try:
+        assert history._budget == 21299
+        prompt, messages = await history.project_for_candidate(candidate)
+        assert BinaryContent(data=photo_bytes, media_type="image/jpeg") in prompt
+        assert "What's in the photo?" in "".join(part for part in prompt if isinstance(part, str))
+        assert messages == []
+    finally:
+        await history.abort()
+
+
 @pytest.mark.parametrize("name", ["glm-5.3", "glm-5.3-flash"])
 @pytest.mark.parametrize("configured_limit", [0, 10000])
 async def test_prepared_history_uses_model_capacity_or_explicit_chat_cap(

@@ -391,12 +391,11 @@ use `tiktoken` (including `gpt-5.6-luna` / `openai/gpt-5.6-luna`, using the GPT-
 `ba32f8c19c8738e2c57c71798c601d477a7bf844`; provider prefixes and routing suffixes
 on both model names are accepted.
 Unrecognized model names use the bundled OpenAI `cl100k_base` tokenizer as an
-estimate. `UNKNOWN_TOKENIZER_CONTEXT_CAP=8192` and
-`UNKNOWN_TOKENIZER_INPUT_PERCENT=80` in `ai_tokens.py` define an application policy:
-limit exposure to estimation error by capping the registered capacity at 8192 and
-keeping 80% of the input left after output and tool-schema reserves. These chosen
-safety limits are not a measured tokenizer ratio or a provider context-window claim;
-models with known tokenizers use their registered capacities. A smaller registered
+estimate. Sophie caps the registered capacity at 8,192 tokens by default, or at
+32,768 for OpenAI GPT-6 models so their input budget can fit photos. It keeps
+80% of the input left after output and tool-schema reserves. These limits give
+the estimates room for error. Models with known tokenizers use their registered
+capacities. A smaller registered
 window still wins, and exhausted reserves leave zero input capacity, so admission
 rejects that candidate. This policy cannot guarantee a fit for an unknown tokenizer;
 register a supported tokenizer to use a model's larger window confidently.
@@ -411,10 +410,10 @@ it reaches that candidate's provider.
 When preparing a reply drops older history to fit the budget, the chatbot shows
 “Compacting context...” once in the progress message.
 
-The default `ai_chatbot_modern_context_tokens=0` uses the registered model capacity
-minus reserves. Positive values remain explicit input caps, including existing chat
-and global overrides; clear these overrides with `/op_ff ... unset` to use the
-model-aware default. This setting does not replace the registered capacities. Admission also
+The default `ai_chatbot_modern_context_tokens=0` uses the model's input budget
+after tokenizer limits and reserves. Positive values set an additional input cap.
+Clear chat or global overrides with `/op_ff ... unset` to use the model-aware
+default. Admission also
 reserves the configured response limit (2048 tokens when unlimited), 4096 tokens of safety/tool-schema headroom, and
 per-message/part framing allowances. Each image reserves 4096 estimated tokens,
 independently of its transport size. These are conservative allowances, not a guarantee
